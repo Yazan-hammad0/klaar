@@ -925,7 +925,7 @@ function renderExams(){
   stopTimer(); run = null;
   var t = S.track, v = $("#v-exams"), html;
   if (t === "drive"){
-    html = '<h2 class="h2">CBR mock exams</h2><p class="lead">Same rules as the real theory exam since April 2025: one mixed test, timed, no feedback until you hand in. You need <b>44 of 50</b>. Only about 4 in 10 people pass first time.</p>';
+    html = '<h2 class="h2">CBR mock exams</h2><p class="lead">Same rules as the real theory exam since April 2025: one mixed test, timed, no feedback until you hand in. You need <b>44 of 50</b>.</p>';
   } else {
     html = '<h2 class="h2">Integration exams</h2><p class="lead">In Dutch, timed like the real exam and scored at the end. You pass a mock with 75%. Score 85% or more and you are ready to book that part. B1 to C1 unlock once all four exam parts are passed.</p>';
   }

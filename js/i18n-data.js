@@ -506,7 +506,6 @@ window.I18N_DATA = {rows: [
 ["Working proficiency: reports, HR, formal writing","الكفاءة المهنية: تقارير وموارد بشرية وكتابة رسمية"],
 ["CBR mock exams","الامتحانات التجريبية لـ CBR"],
 ["Same rules as the real theory exam since April 2025: one mixed test, timed, no feedback until you hand in. You need","نفس قواعد امتحان النظرية الحقيقي منذ أبريل 2025: اختبار واحد متنوّع، بوقت محدد، ولا ملاحظات حتى تسلّم. تحتاج إلى"],
-[". Only about 4 in 10 people pass first time.",". حوالي 4 من كل 10 أشخاص فقط ينجحون من المرة الأولى."],
 ["Integration exams","امتحانات الاندماج"],
 ["In Dutch, scored at the end like the real exam. 85%+ on an exam part = ready to book it. B1 to C1 unlock once all four exam parts are passed.","باللغة الهولندية، وتظهر النتيجة في النهاية مثل الامتحان الحقيقي. 85% أو أكثر في جزء = جاهز لحجزه. تُفتح مستويات B1 إلى C1 بعد اجتياز الأجزاء الأربعة."],
 ["Choose a test","اختر اختبارًا"],
