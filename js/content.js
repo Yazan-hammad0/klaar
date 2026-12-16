@@ -723,6 +723,43 @@ EXTRA.drive = EXTRA.drive.concat([
   {t:"Motorway", q:"A moped rider wants to take the motorway to get somewhere faster. Is that allowed?", o:["Yes", "Only in the right lane", "No", "Only at night"], c:2,
    e:"A motorway is only for vehicles that can go faster than 60 km/h. A moped cannot.", source:G(34)}
 ]);
+/* Driver-assist systems (ADAS): in the theory exam since 1 Apr 2026 (Staatscourant 2025, 40398). Plain words first, the short name in brackets.
+   Checked 16 Dec 2026 against the Staatscourant explanation and the RDW page. */
+var STC = "https://zoek.officielebekendmakingen.nl/stcrt-2025-40398.html", RDWA = "https://www.rdw.nl/over-rdw/actueel/dossiers/rijhulpsystemen", T = "Driver-assist systems";
+EXTRA.drive = EXTRA.drive.concat([
+  {t:T, q:"Your car has driver-assist systems (ADAS). Does it drive itself?", o:["Yes, on the motorway", "No, they only help you", "Yes, if all systems are on", "Only in slow traffic"], c:1,
+   e:"Driver-assist systems support and warn you. None of them makes the car self-driving.", source:STC},
+  {t:T, q:"Who is responsible for driving a car that has driver-assist systems?", o:["The car maker", "You, the driver", "The systems, while on", "Nobody, if a system fails"], c:1,
+   e:"You stay responsible for driving. The systems only help.", source:RDWA},
+  {t:T, q:"A driver-assist system is helping you drive. What must you keep doing?", o:["Rest until the system warns you", "Check the screen for warnings", "Watch the road, hands on wheel", "Only keep an eye on your speed"], c:2,
+   e:"Stay alert, keep your hands on the wheel and watch the road, also while a system helps.", source:STC},
+  {t:T, q:"What do you set with adaptive cruise control (ACC)?", o:["Your speed and the gap ahead", "Your speed and the lane to keep", "The route and your arrival time", "Only the gap to the car ahead"], c:0,
+   e:"With adaptive cruise control you set the speed you want and the gap to the car in front.", source:STC},
+  {t:T, q:"Adaptive cruise control (ACC) is on. A slower car drives ahead of you in your lane. What does ACC do?", o:["Keeps your set speed and warns", "Slows down to keep your gap", "Steers you into the next lane", "Switches off and hands back"], c:1,
+   e:"Your car slows down to keep the gap to the slower car in front.", source:RDWA},
+  {t:T, q:"Adaptive cruise control (ACC) is on and the car ahead brakes suddenly. What is ACC made to do?", o:["Only warn you, you must brake", "Keep going at the speed you set", "Steer around the car in front", "Keep the gap, so it brakes too"], c:3,
+   e:"Adaptive cruise control keeps the gap, also when the car in front brakes suddenly. Watch the road anyway and brake yourself if needed.", source:RDWA},
+  {t:T, q:"What does lane departure warning (LDW) do?", o:["Steers you back into your lane", "Changes lanes when you indicate", "Warns you when you drift out", "Warns of cars in your blind spot"], c:2,
+   e:"Lane departure warning warns you when you drift out of your lane without using your indicator. It does not steer.", source:STC},
+  {t:T, q:"How does lane departure warning (LDW) warn you?", o:["It brakes hard to slow you down", "A shaking wheel and/or a sound", "It flashes your headlights at you", "It turns on your hazard lights"], c:1,
+   e:"It warns with a light shake of the steering wheel and/or a sound.", source:RDWA},
+  {t:T, q:"You move to the next lane and use your indicator first. Will lane departure warning (LDW) warn you?", o:["Yes, it warns every time you cross", "Only when you are on a motorway", "Only if there is a car next to you", "No, only if you don't indicate"], c:3,
+   e:"It warns when you drift out of your lane without using your indicator. Indicating tells it you mean to move.", source:STC},
+  {t:T, q:"Lane keep assist (LKA) steers you back into your lane, but you want to move over. What can you do?", o:["Nothing, it has control", "Brake first, then steer", "Overrule it by steering", "Stop and restart the car"], c:2,
+   e:"Lane keep assist steers you back unless you overrule it. You can always steer yourself.", source:RDWA},
+  {t:T, q:"What do lane systems like lane keep assist (LKA) need to work well?", o:["Clear lines on the road", "Dry weather and daylight", "A car driving in front of you", "A speed above 100 km/h"], c:0,
+   e:"Some driver-assist systems need clear lines and signs on the road to work.", source:RDWA},
+  {t:T, q:"What can automatic emergency braking (AEB) do when there is danger?", o:["Only sound a loud alarm", "Brake the car to a stop", "Steer you around the danger", "Switch on your hazard lights"], c:1,
+   e:"Automatic emergency braking can make an emergency stop and bring the car to a standstill.", source:STC},
+  {t:T, q:"You brake for danger and your car has automatic emergency braking (AEB). What does AEB add?", o:["Nothing, you are braking", "Softer braking so you don't skid", "A warning for the cars behind", "Full braking power at once"], c:3,
+   e:"When you brake, it gives the full braking power straight away, so the stop is shorter.", source:STC},
+  {t:T, q:"When does blind spot warning (BSW) show its light?", o:["When you drive too close behind", "When your lane is about to end", "When someone overtakes you", "When you reverse into a space"], c:2,
+   e:"Blind spot warning shows a light when someone is overtaking you.", source:STC},
+  {t:T, q:"The blind spot warning (BSW) light is on, and you start to change lanes anyway. What does it do?", o:["Nothing, the light is enough", "Warns with light and/or sound", "Brakes the car to a full stop", "Takes over and steers for you"], c:1,
+   e:"If you still change lanes, it warns you with a light and/or a sound. Check your mirrors and look over your shoulder yourself.", source:STC},
+  {t:T, q:"Your car lets you take your hands off the wheel for a while. What do its sensors keep watching?", o:["Your phone screen", "The car behind you", "Your eyes", "Your seat belt"], c:2,
+   e:"Sensors keep watching your eyes. If you keep not paying attention, the car warns you and can switch the help off for a while.", source:RDWA}
+]);
 })();
 var DRIVE = (function(){
 function svg(inner, vb){ return '<svg viewBox="'+(vb||"0 0 100 100")+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'; }
@@ -848,7 +885,13 @@ var GLOSSARY = {
   bestemmingsverkeer:{label:"Bestemmingsverkeer (destination traffic)",def:"Dutch for 'destination traffic'. A sign reading 'uitgezonderd bestemmingsverkeer' bans through-traffic, but vehicles that genuinely need to be there (residents, deliveries, visitors) are allowed in.",icon:GICONS.pedestrianZone},
   priorityRoad:{label:"Priority road (voorrangsweg)",def:"A road marked with a yellow diamond sign. Traffic joining from side roads must give way to you, until a matching end-of-priority sign cancels it.",icon:signSvg("priority-road")},
   noParking:{label:"No parking",def:"You may not leave your vehicle unattended here, but you may still stop briefly, for example to drop someone off.",icon:signSvg("no-parking")},
-  noStopping:{label:"No stopping",def:"Stricter than 'no parking': you may not stop your vehicle here at all, not even briefly, except in a genuine emergency.",icon:GICONS.hazardLights}
+  noStopping:{label:"No stopping",def:"Stricter than 'no parking': you may not stop your vehicle here at all, not even briefly, except in a genuine emergency.",icon:GICONS.hazardLights},
+  adas:{label:"Driver-assist systems (ADAS)",def:"Systems in the car that use cameras, radar and sensors to help and warn you. They don't drive the car for you: you stay responsible."},
+  acc:{label:"Adaptive cruise control (ACC)",def:"You set your speed and the gap to the car in front. If that car is slower, your car slows down to keep the gap."},
+  ldw:{label:"Lane departure warning (LDW)",def:"Warns you, with a shake of the steering wheel and/or a sound, when you drift out of your lane without using your indicator."},
+  lka:{label:"Lane keep assist (LKA)",def:"Steers you back into your lane when you drift out. You can always overrule it by steering yourself."},
+  aeb:{label:"Automatic emergency braking (AEB)",def:"Brakes the car to a stop when there is danger, and gives full braking power as soon as you brake."},
+  bsw:{label:"Blind spot warning (BSW)",def:"A light that shows when someone is overtaking you, with a light and/or sound if you start to change lanes anyway."}
 };
 
 var GLOSSARY_PATTERNS = [
@@ -859,7 +902,9 @@ var GLOSSARY_PATTERNS = [
   ["hazard lights","hazardLights"],["hard shoulder","hardShoulder"],["zip merging","zipMerging"],
   ["no stopping","noStopping"],["no parking","noParking"],["per mille","perMille"],
   ["broken line","roadLine"],["solid line","roadLine"],["roundabout","roundabout"],
-  ["give way","giveWay"],["high beams?","beams"],["low beams?","beams"],["ritsen","zipMerging"]
+  ["give way","giveWay"],["high beams?","beams"],["low beams?","beams"],["ritsen","zipMerging"],
+  ["driver-assist systems?","adas"],["adaptive cruise control","acc"],["lane departure warning","ldw"],["lane keep assist","lka"],
+  ["automatic emergency braking","aeb"],["blind spot warning","bsw"]
 ];
 var GLOSSARY_RE = new RegExp("\\b(" + GLOSSARY_PATTERNS.map(function(p){ return p[0]; }).join("|") + ")\\b", "gi");
 function keyForMatch(text){

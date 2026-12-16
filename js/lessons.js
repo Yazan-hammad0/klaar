@@ -90,6 +90,9 @@ var SRC = {
   roFiets: "https://www.rijksoverheid.nl/onderwerpen/fiets/vraag-en-antwoord/welke-regels-gelden-voor-mijn-elektrische-fiets-e-bike",
   rdwTips: "https://www.rdw.nl/particulier/voertuigen/auto/apk/tips-voor-een-veilige-auto",
   rdwApk: "https://www.rdw.nl/particulier/voertuigen/auto/apk/wanneer-en-hoe-vaak-apk-keuren",
+  /* driver-assist systems: the exam rule (Staatscourant 2025, 40398, in force 1 Apr 2026) and the RDW page. Checked 16 Dec 2026 */
+  stcAdas: "https://zoek.officielebekendmakingen.nl/stcrt-2025-40398.html",
+  rdwAdas: "https://www.rdw.nl/over-rdw/actueel/dossiers/rijhulpsystemen",
   speedRules: "https://www.rijksoverheid.nl/vraag-en-antwoord/verkeersveiligheid/wat-is-de-maximumsnelheid-voor-auto-s-op-de-snelweg"
 };
 
@@ -595,6 +598,36 @@ var SCENES = {
     '<path class="cv-arrow" d="M74 70H126M81 64L74 70L81 76M119 64L126 70L119 76"/>' + '<text class="cv-t" x="100" y="58" style="fill:#C0392B">5 m at most</text>' +
     ctext(49, 138, "Towed", "cv-s") + ctext(151, 138, "Your car", "cv-s") + ctext(100, 172, "Gap between the two cars", "cv-t")); },
 
+  /* Dec 2026: driver-assist systems. Top-down lanes run upwards, traffic on the right */
+  adasHelp: function(){ return civ("ah",
+    '<rect class="cv-blue" x="74" y="64" width="52" height="30" rx="10"/><rect class="cv-card" x="110" y="69" width="10" height="20" rx="2"/>' +
+    '<path class="cv-line" d="M134 66Q146 79 134 92M144 58Q162 79 144 100M66 66Q54 79 66 92M56 58Q38 79 56 100"/>' +
+    ctext(100, 124, "Cameras and radar help you", "cv-t") + ctext(100, 142, "They do not drive for you", "cv-t") +
+    ctext(100, 170, "Hands on the wheel, eyes on the road", "cv-s")); },
+  adasAcc: function(){ return civ("ac",
+    '<path class="cv-line" d="M10 118H190"/><rect class="cv-blue" x="22" y="88" width="50" height="26" rx="9"/><rect class="cv-warm" x="128" y="88" width="50" height="26" rx="9"/>' +
+    '<path class="cv-arrow" d="M76 70H124M83 64L76 70L83 76M117 64L124 70L117 76"/>' + ctext(100, 58, "Gap you set", "cv-t") +
+    ctext(47, 140, "You", "cv-s") + ctext(153, 140, "Slower car", "cv-s") +
+    ctext(100, 166, "Your car slows down", "cv-t") + ctext(100, 182, "to keep the gap", "cv-t")); },
+  adasLane: function(){ return civ("al",
+    '<rect class="cv-dark" x="40" y="10" width="120" height="150" rx="4"/><path class="sc-dash" d="M100 14V156" style="stroke-width:2"/>' +
+    '<rect class="cv-blue" x="104" y="74" width="26" height="44" rx="8" transform="rotate(-14 117 96)"/>' +
+    '<path class="cv-arrow" d="M100 64Q122 50 132 30M124 34L132 30L132 39"/>' +
+    ctext(100, 178, "Warns, or steers you back", "cv-t") + ctext(100, 194, "You can always steer yourself", "cv-s")); },
+  adasBrake: function(){ return civ("ab",
+    '<path class="cv-line" d="M10 118H190"/><rect class="cv-blue" x="30" y="88" width="50" height="26" rx="9"/>' +
+    '<path class="cv-red" style="stroke:#C0392B;stroke-width:5;stroke-linejoin:round" d="M150 66L176 112H124Z"/>' + ctext(150, 104, "!", "cv-hbig") +
+    '<path class="cv-arrow" style="stroke:#C0392B" d="M86 100H112M106 94L112 100L106 106"/>' +
+    ctext(100, 148, "Danger ahead: the car can brake", "cv-t") + ctext(100, 164, "all the way to a stop", "cv-t")); },
+  adasBlind: function(){ return civ("bs",
+    '<rect class="cv-dark" x="40" y="10" width="120" height="150" rx="4"/><path class="sc-dash" d="M100 14V156" style="stroke-width:2"/>' +
+    '<rect class="cv-blue" x="116" y="70" width="26" height="44" rx="8"/><rect class="cv-warm" x="58" y="104" width="26" height="44" rx="8"/>' +
+    '<circle cx="112" cy="84" r="7" style="fill:#F59E0B"/>' +
+    ctext(100, 178, "A light warns you", "cv-t") + ctext(100, 194, "Still look over your shoulder", "cv-s")); },
+  adasEyes: function(){ return civ("ae",
+    '<path class="cv-card" d="M40 80Q100 30 160 80Q100 130 40 80Z"/><circle class="cv-blue" cx="100" cy="80" r="20"/><circle cx="100" cy="80" r="8" style="fill:#0F1A2E"/>' +
+    ctext(100, 140, "The car watches your eyes", "cv-t") + ctext(100, 160, "Not paying attention?", "cv-s") + ctext(100, 176, "It warns, then can switch the help off", "cv-s")); },
+
   /* Nov 2026 steps: licence from abroad, hands-free, trailer limits, nobody in the boot, after a crash */
   alcAbroad: function(){ return civ("aa",
     ctext(100, 28, "Your first licence, anywhere", "cv-t") +
@@ -902,6 +935,26 @@ window.LESSONS = {
       {scene:"lightsCheck", h:"Lights and wipers: check them yourself",
        t:"Check your lights, brake lights and reversing lights regularly. Use front fog lights when you can see less than 200 m, and the rear fog light below 50 m. Replace wipers before they look worn and keep the washer fluid topped up.",
        why:"You need to see and be seen, and lights and wipers are how you do both.", src:SRC.rdwTips}
+    ],
+    "Driver-assist systems": [
+      {scene:"adasHelp", h:"They help you drive, they don't drive for you",
+       t:"Many cars have driver-assist systems (often called ADAS). They use cameras, radar and other sensors to support and warn you. None of them makes the car self-driving: stay alert, keep your hands on the wheel and watch the road. You stay responsible for driving. Since 1 April 2026 the theory exam asks how these systems work.",
+       why:"The systems only help for a moment and in some situations, so a person still has to be in charge.", src:SRC.stcAdas},
+      {scene:"adasAcc", h:"Adaptive cruise control (ACC): your speed and your gap",
+       t:"With adaptive cruise control you set the speed you want and the gap to the car in front. If a slower car is ahead, your car slows down to keep that gap, also when that car brakes suddenly.",
+       why:"It keeps a steady gap for you, but you still watch the road and brake yourself when needed.", src:SRC.rdwAdas},
+      {scene:"adasLane", h:"Lane warning and lane assist",
+       t:"Lane departure warning (LDW) warns you when you drift out of your lane without using your indicator: a light shake of the steering wheel and/or a sound. Lane keep assist (LKA) goes further and steers you back into your lane, unless you overrule it by steering yourself. These systems need clear lines on the road to work.",
+       why:"Drifting out of your lane by accident is a common cause of crashes, and a warning gives you time to correct.", src:SRC.rdwAdas},
+      {scene:"adasBrake", h:"Automatic emergency braking (AEB)",
+       t:"Automatic emergency braking steps in when there is danger: it can make an emergency stop and bring the car to a standstill. If you brake yourself, it gives you the full braking power straight away.",
+       why:"Many drivers brake too late or too softly in a shock, and full braking power makes the stop shorter.", src:SRC.stcAdas},
+      {scene:"adasBlind", h:"Blind spot warning and cameras",
+       t:"Blind spot warning (BSW) shows a light when someone is overtaking you. If you still start to change lanes, it warns with a light and/or a sound. Many cars also have a camera: for reversing, front and rear, or all around the car (360 degrees).",
+       why:"A warning is extra help. You still check your mirrors and look over your shoulder yourself.", src:SRC.stcAdas},
+      {scene:"adasEyes", h:"Hands off the wheel? The car watches your eyes",
+       t:"Some cars let you take your hands off the wheel for a while. Sensors then keep watching your eyes, and reading while you drive is still not allowed. If you keep not paying attention, the car warns you and in the end can switch the help off for a while.",
+       why:"The system can only be used safely while you are ready to take over.", src:SRC.rdwAdas}
     ],
     "Safety": [
       {scene:"safeHorn", h:"Horn and headlights: only to warn of danger",
@@ -1295,7 +1348,7 @@ window.LESSONS = {
   }
 };
 /* the order lessons come in: basics first, motorway and hazards later */
-window.LESSON_ORDER = {drive:["Priority", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
+window.LESSON_ORDER = {drive:["Priority", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Driver-assist systems", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
 /* exam-section topics that share a lesson with a skill */
 window.LESSON_ALIAS = {civic:{"A2 Luisteren":"Listening", "A2 Lezen":"Reading", "A2 Schrijven":"Grammar", "Elections":"Government", "History":"History and holidays", "Holidays":"History and holidays"}};
 window.LESSON_SCENE = function(id){ return SCENES[id] ? SCENES[id]() : ""; };

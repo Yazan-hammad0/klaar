@@ -26,7 +26,13 @@ var WHY = {
     bestemmingsverkeer:"It keeps through-traffic out of quiet streets while residents and visitors can still get in.",
     priorityRoad:"Main roads keep traffic moving, so side roads give way to them.",
     noParking:"Short stops for passengers or loading are fine; leaving the car is not.",
-    noStopping:"Even a short stop here would block traffic or sight lines."
+    noStopping:"Even a short stop here would block traffic or sight lines.",
+    adas:"The systems only help for a moment and in some situations, so a person still has to be in charge.",
+    acc:"It keeps a steady gap for you, but you still watch the road and brake yourself when needed.",
+    ldw:"Drifting out of your lane by accident is a common cause of crashes, and a warning gives you time to correct.",
+    lka:"You are the driver, so your steering always wins.",
+    aeb:"Many drivers brake too late or too softly in a shock, and full braking power makes the stop shorter.",
+    bsw:"A warning is extra help. You still check your mirrors and look over your shoulder yourself."
   },
   civic: {
     polderModel:"Many groups have a say, so decisions take longer but are widely supported.",
