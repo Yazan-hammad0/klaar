@@ -28,6 +28,7 @@ var WHY = {
     noParking:"Short stops for passengers or loading are fine; leaving the car is not.",
     noStopping:"Even a short stop here would block traffic or sight lines.",
     adas:"The systems only help for a moment and in some situations, so a person still has to be in charge.",
+    rpm:"Fuel use depends on how fast the engine turns, so the rev counter tells you when to change up.",
     acc:"It keeps a steady gap for you, but you still watch the road and brake yourself when needed.",
     ldw:"Drifting out of your lane by accident is a common cause of crashes, and a warning gives you time to correct.",
     lka:"You are the driver, so your steering always wins.",

@@ -93,6 +93,9 @@ var SRC = {
   /* driver-assist systems: the exam rule (Staatscourant 2025, 40398, in force 1 Apr 2026) and the RDW page. Checked 16 Dec 2026 */
   stcAdas: "https://zoek.officielebekendmakingen.nl/stcrt-2025-40398.html",
   rdwAdas: "https://www.rdw.nl/over-rdw/actueel/dossiers/rijhulpsystemen",
+  /* eco driving: CBR driving procedure B (version 1 Jan 2024), page 13, and Milieu Centraal for the speed figures. Checked 16 Dec 2026 */
+  cbrEco: "https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=13",
+  mcEco: "https://www.milieucentraal.nl/duurzaam-vervoer/auto-op-diesel-benzine-of-gas/zuinig-rijden/",
   speedRules: "https://www.rijksoverheid.nl/vraag-en-antwoord/verkeersveiligheid/wat-is-de-maximumsnelheid-voor-auto-s-op-de-snelweg"
 };
 
@@ -602,6 +605,30 @@ var SCENES = {
     ctext(49, 138, "Towed", "cv-s") + ctext(151, 138, "Your car", "cv-s") + ctext(100, 172, "Gap between the two cars", "cv-t")); },
 
   /* Dec 2026: driver-assist systems. Top-down lanes run upwards, traffic on the right */
+  /* Dec 2026: eco driving */
+  ecoShift: function(){ return civ("es",
+    '<path class="cv-card" d="M42 92A58 58 0 0 1 158 92Z"/><path d="M77 50.2A46 46 0 0 1 88.1 45.6" style="fill:none;stroke:#16A34A;stroke-width:8"/>' +
+    '<path class="cv-line" d="M100 90L84.7 53" style="stroke:#C0392B"/><circle cx="100" cy="90" r="4" style="fill:#C0392B"/>' +
+    ctext(66, 88, "0", "cv-s") + ctext(71, 72, "1", "cv-s") + ctext(83, 62, "2", "cv-s") + ctext(100, 57, "3", "cv-s") + ctext(117, 62, "4", "cv-s") + ctext(129, 72, "5", "cv-s") + ctext(134, 88, "6", "cv-s") +
+    ctext(100, 110, "x 1000 rpm", "cv-s") + ctext(100, 150, "2,000 to 2,500 rpm: change up", "cv-t") + ctext(100, 170, "Use the highest gear that fits", "cv-s")); },
+  ecoRoll: function(){ return civ("er",
+    '<path class="cv-line" d="M10 118H190"/><rect class="cv-blue" x="22" y="88" width="50" height="26" rx="9"/><path class="cv-arrow" d="M80 101H120M113 95L120 101L113 107"/>' +
+    '<rect class="cv-dark" x="163" y="88" width="4" height="30"/><rect class="cv-dark" x="156" y="44" width="18" height="44" rx="4"/><circle cx="165" cy="54" r="5" style="fill:#C0392B"/><circle cx="165" cy="66" r="5" style="fill:#64748B"/><circle cx="165" cy="78" r="5" style="fill:#64748B"/>' +
+    ctext(100, 150, "Foot off early, stay in gear", "cv-t") + ctext(100, 168, "The engine then gets no fuel", "cv-s")); },
+  ecoAhead: function(){ return civ("ea",
+    '<path class="cv-card" d="M40 70Q100 25 160 70Q100 115 40 70Z"/><circle class="cv-blue" cx="100" cy="70" r="18"/><circle cx="100" cy="70" r="7" style="fill:#0F1A2E"/>' +
+    ctext(100, 140, "Look far ahead", "cv-t") + ctext(100, 160, "Steady speed, use cruise control", "cv-s")); },
+  ecoStop: function(){ return civ("et",
+    '<circle class="cv-card" cx="100" cy="70" r="40"/><path class="cv-line" d="M100 70V44M100 70L118 78" style="stroke:#0F1A2E"/>' +
+    ctext(100, 136, "Waiting over 1 minute?", "cv-t") + ctext(100, 154, "Switch the engine off", "cv-t") + ctext(100, 172, "Keep required lights on", "cv-s")); },
+  ecoLoad: function(){ return civ("el",
+    '<rect class="cv-blue" x="55" y="70" width="90" height="34" rx="12"/><circle cx="78" cy="106" r="9" style="fill:#0F1A2E"/><circle cx="122" cy="106" r="9" style="fill:#0F1A2E"/>' +
+    '<rect class="cv-warm" x="70" y="48" width="60" height="18" rx="7"/><path class="cv-plus" d="M84 40L116 74M116 40L84 74"/>' +
+    ctext(100, 140, "No roof box you don't need", "cv-t") + ctext(100, 158, "Tyre pressure: check monthly", "cv-s") + ctext(100, 174, "Air con off when not needed", "cv-s")); },
+  ecoSpeed: function(){ return civ("ep",
+    '<text class="cv-t" style="font-size:28px" x="50" y="78">130</text><text class="cv-t" style="font-size:28px" x="150" y="78">100</text>' + '<path class="cv-arrow" d="M82 68H118M111 62L118 68L111 74"/>' +
+    ctext(100, 112, "15 to 25% less fuel", "cv-t") + ctext(100, 140, "Most economical: 60 to 90 km/h", "cv-s") + ctext(100, 160, "Don't idle to warm up: drive", "cv-s")); },
+
   adasHelp: function(){ return civ("ah",
     '<rect class="cv-blue" x="74" y="64" width="52" height="30" rx="10"/><rect class="cv-card" x="110" y="69" width="10" height="20" rx="2"/>' +
     '<path class="cv-line" d="M134 66Q146 79 134 92M144 58Q162 79 144 100M66 66Q54 79 66 92M56 58Q38 79 56 100"/>' +
@@ -941,6 +968,26 @@ window.LESSONS = {
       {scene:"lightsCheck", h:"Lights and wipers: check them yourself",
        t:"Check your lights, brake lights and reversing lights regularly. Use front fog lights when you can see less than 200 m, and the rear fog light below 50 m. Replace wipers before they look worn and keep the washer fluid topped up.",
        why:"You need to see and be seen, and lights and wipers are how you do both.", src:SRC.rdwTips}
+    ],
+    "Eco driving": [
+      {scene:"ecoShift", h:"Change up early",
+       t:"In a car where you change gear yourself, change up between 2,000 and 2,500 rpm (how fast the engine turns, shown on the rev counter). Drive in the highest gear that suits your speed. When the gap ahead allows it, speed up firmly: press the accelerator at least halfway.",
+       why:"A higher gear at lower revs burns less fuel, and a firm start gets you into that gear sooner.", src:SRC.cbrEco},
+      {scene:"ecoRoll", h:"Ease off early and roll in gear",
+       t:"As soon as you see you will have to slow down, take your foot off the accelerator and stay in gear. Press the clutch only just before the engine drops to its slowest speed (idle).",
+       why:"With your foot off the accelerator and the car in gear, no fuel goes to the engine.", src:SRC.cbrEco},
+      {scene:"ecoAhead", h:"Look far ahead, keep a steady speed",
+       t:"Look far ahead, so you see changes early and can react in time. Driving at a steady speed saves fuel, and cruise control helps you keep it.",
+       why:"Every time you brake and speed up again, you pay for it in fuel.", src:SRC.cbrEco},
+      {scene:"ecoStop", h:"Waiting more than a minute: engine off",
+       t:"If you expect to stand still for more than 1 minute, for example at a closed level crossing, switch the engine off. Keep the lights on that are required, and be ready to drive off at once if needed. A start-stop system does this for you.",
+       why:"An idling engine burns fuel and makes exhaust and noise for nothing.", src:SRC.cbrEco},
+      {scene:"ecoLoad", h:"Less drag, less weight, right tyres",
+       t:"Don't carry weight you don't need, and take off a roof box or roof rack you are not using. Check your tyre pressure every month and have the car serviced on time. Switch off the air conditioning and heated rear window when you don't need them.",
+       why:"Air resistance, weight, soft tyres and extra power use all cost fuel.", src:SRC.cbrEco},
+      {scene:"ecoSpeed", h:"Slower saves, idling doesn't warm up",
+       t:"At 100 km/h you use 15 to 25% less fuel than at 130 km/h, and 60 to 90 km/h is the most economical. Don't let the engine idle to warm it up before you leave: it warms up faster while you drive.",
+       why:"Driving fast and idling both burn fuel that gets you nowhere extra.", src:SRC.mcEco}
     ],
     "Driver-assist systems": [
       {scene:"adasHelp", h:"They help you drive, they don't drive for you",
@@ -1354,7 +1401,7 @@ window.LESSONS = {
   }
 };
 /* the order lessons come in: basics first, motorway and hazards later */
-window.LESSON_ORDER = {drive:["Priority", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Driver-assist systems", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
+window.LESSON_ORDER = {drive:["Priority", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Driver-assist systems", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
 /* exam-section topics that share a lesson with a skill */
 window.LESSON_ALIAS = {civic:{"A2 Luisteren":"Listening", "A2 Lezen":"Reading", "A2 Schrijven":"Grammar", "Elections":"Government", "History":"History and holidays", "Holidays":"History and holidays"}};
 window.LESSON_SCENE = function(id){ return SCENES[id] ? SCENES[id]() : ""; };

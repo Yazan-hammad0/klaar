@@ -761,6 +761,30 @@ EXTRA.drive = EXTRA.drive.concat([
    e:"Sensors keep watching your eyes. If you keep not paying attention, the car warns you and can switch the help off for a while.", source:RDWA}
 ]);
 })();
+/* Eco driving (CBR exam topic "verantwoorde verkeersdeelname en milieubewust rijden"). Facts from CBR driving procedure B page 13 and Milieu Centraal. Checked 16 Dec 2026 */
+var CBRE = "https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=13", MCE = "https://www.milieucentraal.nl/duurzaam-vervoer/auto-op-diesel-benzine-of-gas/zuinig-rijden/", EC = "Eco driving";
+EXTRA.drive = EXTRA.drive.concat([
+  {t:EC, q:"In a car with a manual gearbox, at about what engine speed do you change up to save fuel?", o:["1,000 to 1,500 rpm", "2,000 to 2,500 rpm", "3,000 to 3,500 rpm", "Just before the red zone"], c:1,
+   e:"Change up between 2,000 and 2,500 rpm and drive in the highest gear that suits your speed. Waiting until the engine roars wastes fuel.", source:CBRE},
+  {t:EC, q:"You see a red traffic light far ahead. What saves the most fuel?", o:["Ease off early, stay in gear", "Shift to neutral and let it roll", "Keep your speed, then brake late", "Press the clutch and let it coast"], c:0,
+   e:"With your foot off the accelerator and the car in gear, no fuel goes to the engine. Keep the clutch up until just before the engine drops to idle.", source:CBRE},
+  {t:EC, q:"You expect to wait a few minutes at a closed level crossing. What do you do?", o:["Keep the engine running to leave quickly", "Engine off, required lights on", "Rev the engine every now and then", "Switch off the engine and all lights"], c:1,
+   e:"For a stop of more than 1 minute, switch the engine off. Keep the required lights on and be ready to drive off when you can.", source:CBRE},
+  {t:EC, num:true, q:"You expect to stand still for a while. From how many minutes of waiting should you switch the engine off? (type a number)", a:["1", "one"],
+   e:"If you expect to wait more than 1 minute, switch the engine off. A start-stop system does this for you.", source:CBRE},
+  {t:EC, kind:"multi", q:"Which of these make your car use more fuel?", o:["An empty roof box on the roof", "Air conditioning on when you don't need it", "Driving in a high gear", "Cruise control on the motorway"], cs:[0, 1],
+   e:"A roof box adds air resistance and the air conditioning uses extra energy. A high gear and a steady speed with cruise control save fuel.", source:CBRE},
+  {t:EC, q:"How much less fuel do you use at 100 km/h than at 130 km/h?", o:["About 5%", "15 to 25%", "About 50%", "No difference"], c:1,
+   e:"Driving 100 instead of 130 km/h saves 15 to 25% fuel. You lose less time than you think.", source:MCE},
+  {t:EC, q:"At which speeds does a car use the least fuel per kilometre?", o:["30 to 50 km/h", "60 to 90 km/h", "100 to 120 km/h", "Above 120 km/h"], c:1,
+   e:"60 to 90 km/h is the most economical. Faster than that, fuel use goes up quickly.", source:MCE},
+  {t:EC, q:"It is a cold morning. How do you best warm up the engine?", o:["Let it idle for 5 minutes", "Just drive off", "Rev it a few times first", "Idle until the heater blows warm"], c:1,
+   e:"An idling engine warms up slowly and burns fuel for nothing. The engine warms up faster while you drive.", source:MCE},
+  {t:EC, q:"You drive away from a traffic light and the car ahead is far away. How do you speed up to save fuel?", o:["Very gently, barely touching the pedal", "Firmly, pedal at least halfway", "Flat out, pedal fully down", "In first gear up to 4,000 rpm"], c:1,
+   e:"When the gap ahead allows it, speed up firmly, pressing the accelerator at least halfway. You reach a high gear sooner, and that saves fuel.", source:CBRE},
+  {t:EC, q:"Your car has cruise control. Does using it on the motorway save fuel?", o:["Yes, it keeps your speed steady", "No, the system itself uses extra fuel", "Only above 130 km/h", "Only in an electric car"], c:0,
+   e:"Cruise control helps you drive at a steady speed, and a steady speed uses less fuel than speeding up and braking.", source:CBRE}
+]);
 var DRIVE = (function(){
 function svg(inner, vb){ return '<svg viewBox="'+(vb||"0 0 100 100")+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'; }
 
@@ -887,6 +911,7 @@ var GLOSSARY = {
   noParking:{label:"No parking",def:"You may not leave your vehicle unattended here, but you may still stop briefly, for example to drop someone off.",icon:signSvg("no-parking")},
   noStopping:{label:"No stopping",def:"Stricter than 'no parking': you may not stop your vehicle here at all, not even briefly, except in a genuine emergency.",icon:GICONS.hazardLights},
   adas:{label:"Driver-assist systems (ADAS)",def:"Systems in the car that use cameras, radar and sensors to help and warn you. They don't drive the car for you: you stay responsible."},
+  rpm:{label:"Engine speed (rpm)",def:"How fast the engine turns, in revolutions per minute. The rev counter on your dashboard shows it, usually in thousands."},
   acc:{label:"Adaptive cruise control (ACC)",def:"You set your speed and the gap to the car in front. If that car is slower, your car slows down to keep the gap."},
   ldw:{label:"Lane departure warning (LDW)",def:"Warns you, with a shake of the steering wheel and/or a sound, when you drift out of your lane without using your indicator."},
   lka:{label:"Lane keep assist (LKA)",def:"Steers you back into your lane when you drift out. You can always overrule it by steering yourself."},
@@ -923,7 +948,7 @@ var GLOSSARY_PATTERNS = [
   ["no stopping","noStopping"],["no parking","noParking"],["per mille","perMille"],
   ["broken line","roadLine"],["solid line","roadLine"],["roundabout","roundabout"],
   ["give way","giveWay"],["high beams?","beams"],["low beams?","beams"],["ritsen","zipMerging"],
-  ["driver-assist systems?","adas"],["adaptive cruise control","acc"],["lane departure warning","ldw"],["lane keep assist","lka"],
+  ["driver-assist systems?","adas"],["adaptive cruise control","acc"],["rpm","rpm"],["lane departure warning","ldw"],["lane keep assist","lka"],
   ["automatic emergency braking","aeb"],["blind spot warning","bsw"],
   ["dipped (?:headlights?|beams?)","beams"],["full beams?","beams"],
   ["APK","apk"],["junctions?","junction"],["oncoming","oncoming"],["overtak(?:e|es|ing|en)","overtake"],
@@ -1020,7 +1045,7 @@ var QUESTIONS = [
   {t:"Motorway", q:"A red cross shows above your lane on the motorway. You must:", o:["Leave that lane","Drive at 50 km/h","Use hazard lights","Stop on the hard shoulder"], c:0, e:"Red cross = lane closed. Change lanes safely. Driving under it is a fine.", source:"https://www.government.nl/site/binaries/site-content/collections/documents/2024/02/09/road-traffic-signs-and-regulations-in-the-netherlands/Road+Traffic+Signs+and+Regulations+in+the+Netherlands.pdf#page=45", map:{"g":"lanes3","matrix":[[63,"arrow"],[110,"arrow"],[157,"x"]],"items":[{"you":1,"x":160,"y":150,"r":0},{"x":110,"y":110,"r":0}]}},
   {t:"Railway crossings", q:"The barriers at a railway crossing go up, but the red lights keep flashing. You:", o:["Wait","Drive on carefully","Drive on if no train","Cross at walking pace"], c:0, e:"Flashing red means stop, even with the barriers up. A second train may be coming.", source:"https://www.government.nl/site/binaries/site-content/collections/documents/2024/02/09/road-traffic-signs-and-regulations-in-the-netherlands/Road+Traffic+Signs+and+Regulations+in+the+Netherlands.pdf#page=45", map:{"g":"rail","items":[{"you":1,"x":120,"y":160,"r":0}]}},
   {t:"Vehicle condition", q:"A new petrol car needs its first APK (MOT) after:", o:["4 years","3 years","2 years","5 years"], c:0, e:"Petrol cars: first APK after 4 years, then every 2 years, then yearly from 8 years old. Diesel: after 3 years."},
-  {t:"Vehicle condition", q:"What is the most fuel-efficient way to drive?", o:["Change up a gear early","Change up a gear late","Stay in a low gear","Idle at every red light"], c:0, e:"Change up a gear early, look ahead, and let the car roll to a stop when you can. This way of driving is called Het Nieuwe Rijden."},
+  {t:"Eco driving", q:"What is the most fuel-efficient way to drive?", o:["Change up a gear early","Change up a gear late","Stay in a low gear","Idle at every red light"], c:0, e:"Change up a gear early, look ahead, and let the car roll to a stop when you can. This way of driving is called Het Nieuwe Rijden.", source:"https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=13"},
   {t:"Safety", q:"On a long drive, how often should you take a break?", o:["Every 2 hours","Every 4 hours","Every hour","Only when tired"], c:0, e:"Advice: a 15-minute break every 2 hours. By the time you feel tired, it's late."},
 
   /* ---- Signs ---- */
