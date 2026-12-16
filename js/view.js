@@ -20,7 +20,7 @@ function at(X, d, inner){ var k = F / d; return '<g transform="translate(' + n(s
 var LAMP = 0.16;
 function carRear(c, o){
   o = o || {};
-  var lit = o.brake ? "dv-brake" : "dv-tail", ind = '<rect class="dv-ind" x="' + (o.blink === "left" ? -0.9 : 0.62) + '" y="-0.95" width="0.28" height="0.14"/>';
+  var lit = o.brake ? "dv-brake" : "dv-tail", bx = o.blink === "left" ? -0.76 : 0.76, ind = '<circle class="dv-glow dv-flash" cx="' + bx + '" cy="-0.88" r="0.34"/><rect class="dv-ind dv-flash" x="' + (bx - 0.18) + '" y="-0.97" width="0.36" height="0.18"/>';
   return '<rect class="dv-shadow" x="-1" y="-0.08" width="2" height="0.16" rx="0.08"/><rect class="dv-car ' + c + '" x="-0.9" y="-1.45" width="1.8" height="1.25" rx="0.22"/>' +
     '<rect class="dv-glass" x="-0.72" y="-1.38" width="1.44" height="0.42" rx="0.12"/><rect class="dv-tyre" x="-0.86" y="-0.28" width="0.34" height="0.28"/><rect class="dv-tyre" x="0.52" y="-0.28" width="0.34" height="0.28"/>' +
     '<rect class="' + lit + '" x="-0.86" y="-0.82" width="0.36" height="' + LAMP + '"/><rect class="' + lit + '" x="0.5" y="-0.82" width="0.36" height="' + LAMP + '"/>' +
@@ -159,6 +159,10 @@ function beam(high){
   var far = high ? 90 : 40;
   return '<path class="dv-beam" d="M' + pt(-1.2, NEAR) + "L" + pt(1.4, NEAR) + "L" + pt(2.2, far) + "L" + pt(-2.8, far) + 'Z"/>';
 }
+/* hotspot questions: lettered places to tap, spots:[[X, d, "name shown after answering", height]] */
+function spotMark(sp, i){
+  return '<g class="mp-spot" data-spot="' + i + '" transform="translate(' + n(sx(sp[0], sp[1])) + " " + n(sy(sp[1], sp[3] || 0.9)) + ')"><circle class="mp-hit" r="19"/><circle class="mp-sp" r="10.5"/><text y="4.3">' + String.fromCharCode(65 + i) + "</text></g>";
+}
 function hood(){ return '<path class="dv-hood" d="M0 190V176Q160 160 320 176V190Z"/><path class="dv-hoodline" d="M40 181Q160 168 280 181"/>'; }
 
 window.KLAAR_VIEW = function(s){
@@ -172,6 +176,6 @@ window.KLAAR_VIEW = function(s){
   if (s.night) flats += beam(s.night === "high");
   if (s.fog) things += fogLayer(s.fog);
   return '<svg class="dview' + (s.night ? " dv-night" : "") + '" viewBox="0 0 320 190" role="img" aria-hidden="true"><defs><clipPath id="dvc"><rect width="320" height="190" rx="14"/></clipPath></defs><g clip-path="url(#dvc)">' +
-    g + flats + things + hood() + "</g></svg>";
+    g + flats + things + hood() + "</g>" + (s.spots || []).map(spotMark).join("") + "</svg>";
 };
 })();

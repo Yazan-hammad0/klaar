@@ -178,13 +178,13 @@ function promptFor(t, n){
       "- Dutch traffic law as it is now (RVV 1990, BABW signs, CBR exam since April 2025). Only questions with one clearly correct answer. If you are not certain of a fact, do not use it.",
       "- Use the CBR English-exam terms; add the Dutch term in brackets where useful, e.g. built-up area (bebouwde kom).",
       "- Multiple choice: 3 or 4 options of similar length and style. The correct option must not be the longest. Distractors must be plausible, especially rules that are true in other countries.",
-      "- About 2 of the " + n + " are hazard situations: kind \"hazard\", a concrete scene with your speed and the distance, options exactly [\"Brake\",\"Release the accelerator\",\"Do nothing\"].",
+      "- About 2 of the " + n + " are hazard situations: topic \"Hazard perception\", kind \"mc\", a concrete scene with your speed and the distance that asks \"What do you do?\" or \"What will most likely happen next?\". Give 4 real actions or outcomes (such as brake now, ease off and get ready to brake, keep your speed, sound your horn), never just Brake / Release / Do nothing.",
       "- About 1 is kind \"num\": the answer is a number the learner types; give accepted answers as strings in \"a\".",
       "- \"e\": 1-2 sentences in English: why the answer is right and what the trap was.",
       "- Do not repeat or rephrase these existing questions:",
       stems(t),
       "Reply with only a JSON array like:",
-      '[{"topic":"Priority","kind":"mc","q":"...","o":["...","...","...","..."],"c":2,"e":"..."},{"topic":"Hazard perception","kind":"hazard","q":"You drive 50 km/h ...","o":["Brake","Release the accelerator","Do nothing"],"c":1,"e":"..."},{"topic":"Distances","kind":"num","q":"... (type a number)","a":["25"],"e":"..."}]'
+      '[{"topic":"Priority","kind":"mc","q":"...","o":["...","...","...","..."],"c":2,"e":"..."},{"topic":"Hazard perception","kind":"mc","q":"You drive 50 km/h ... What do you do?","o":["...","...","...","..."],"c":1,"e":"..."},{"topic":"Distances","kind":"num","q":"... (type a number)","a":["25"],"e":"..."}]'
     ].join("\n");
   }
   var secs = lv <= 1 ? "knm, a2-lezen, a2-luisteren, a2-schrijven" : (lv === 2 ? "knm, a2-lezen, a2-luisteren, a2-schrijven, b1" : (lv === 3 ? "knm, b1, b2" : "knm, b2, c1"));
@@ -214,13 +214,12 @@ function validate(t, raw){
   var out = [], stamp = Date.now(), lv = S.t[t].level;
   raw.forEach(function(r, i){
     if (!r || typeof r !== "object" || typeof r.q !== "string" || r.q.length < 8) return;
-    var kind = r.kind === "hazard" || r.kind === "num" || r.kind === "type" ? r.kind : "mc";
+    var kind = r.kind === "num" || r.kind === "type" ? r.kind : "mc";
     var q = {id:"g" + stamp + "-" + i, track:t, gen:true, topic:String(r.topic || "Mixed").slice(0, 40), kind:kind, q:r.q.slice(0, 700), e:String(r.e || "").slice(0, 600)};
     if (kind === "num" || kind === "type"){
       if (!Array.isArray(r.a) || !r.a.length) return;
       q.a = r.a.map(String).slice(0, 5);
     } else {
-      if (kind === "hazard") r.o = ["Brake", "Release the accelerator", "Do nothing"];
       if (!Array.isArray(r.o) || r.o.length < 2 || r.o.length > 5) return;
       var c = Number(r.c);
       if (!(c >= 0 && c < r.o.length) || Math.floor(c) !== c) return;
@@ -235,7 +234,6 @@ function validate(t, raw){
       if (q.sec === "knm" || q.sec.indexOf("a2") === 0) q.topic = q.topic;
     } else {
       q.lvl = lv;
-      if (DRIVE_TOPICS.indexOf(q.topic) < 0) q.topic = kind === "hazard" ? "Hazard perception" : q.topic;
     }
     out.push(q);
   });
@@ -407,7 +405,7 @@ function wireMulti(root, pick, onChange){
   });
 }
 /* spot questions (the CBR single-drag question): tap the right place, on the picture or on the letters under it */
-function spots(q){ return (q.map && q.map.spots) || []; }
+function spots(q){ return (q.map && q.map.spots) || (q.view && q.view.spots) || []; }
 function spotName(q, i){ var s = spots(q)[i]; return String.fromCharCode(65 + i) + (s && s[2] ? ", " + s[2] : ""); }
 function spotHtml(q, done){
   return (done ? "" : '<p class="ord-help">Tap the right place: in the picture, or a letter below.</p>') +
@@ -480,7 +478,7 @@ function fitsProfile(q){
     if (pr.nl === "none" && a < 30) return q.sec === "basics";
     if ((pr.nl === "none" || pr.nl === "a1") && a < 60) return q.sec === "basics" || q.sec === "knm" || q.sec === "a2-schrijven";
   }
-  if (q.track === "drive" && pr.drive === "new" && S.t.drive.ans < 30) return q.kind !== "hazard";
+  if (q.track === "drive" && pr.drive === "new" && S.t.drive.ans < 30) return q.topic !== "Hazard perception";
   return true;
 }
 function profileBoost(q){ return q.track === "drive" && prof().drive === "abroad" && DUTCH_SPECIFIC[q.topic] ? 2 : 0; }
@@ -901,7 +899,7 @@ function explain(){
 var DRIVE_MODES = [
   {id:"full", badge:"50", title:"Full mock exam", sub:"50 questions, 30 minutes. Pass with 44.", n:50, mins:30, pass:44},
   {id:"quick", badge:"20", title:"Quick mock", sub:"20 questions, 12 minutes. Pass with 18.", n:20, mins:12, pass:18},
-  {id:"hazard", badge:"!", title:"Hazard drill", sub:"Brake, release or nothing. 6 minutes.", n:20, mins:6, filter:function(q){ return q.kind === "hazard"; }}
+  {id:"hazard", badge:"!", title:"Spot the danger", sub:"Tap the danger, say what happens next or what you do. 6 minutes.", n:20, mins:6, filter:function(q){ return q.topic === "Hazard perception"; }}
 ];
 var CIVIC_MODES = [
   /* times are the real DUO exam times (inburgeren.nl, checked 17 Nov 2026); question counts are ours */
@@ -943,7 +941,7 @@ function renderExams(){
       (h.length ? '<span class="hist">' + h.slice(-6).map(function(x){ return '<span class="' + (x.p ? "ok" : "") + '">' + x.s + '/' + x.n + '</span>'; }).join("") + '</span>' : "") +
       '</span><span class="row-score">' + (best != null ? Math.round(best * 100) + "%" : "") + '</span></button>';
   });
-  html += '<p class="note">' + (t === "drive" ? "Book the real exam when you pass the full mock 3 times in a row. The real exam shows short animations for hazards; here they're written scenes." : "Original questions in the style of the real exam, not official DUO material. Also do the free practice exams on inburgeren.nl.") + ' New questions arrive with app updates.</p>';
+  html += '<p class="note">' + (t === "drive" ? "Book the real exam when you pass the full mock 3 times in a row. Hazard questions here use drawn pictures of the road ahead." : "Original questions in the style of the real exam, not official DUO material. Also do the free practice exams on inburgeren.nl.") + ' New questions arrive with app updates.</p>';
   v.innerHTML = html;
   $$(".row", v).forEach(function(b){ b.addEventListener("click", function(){ startExam(b.getAttribute("data-m")); }); });
 }

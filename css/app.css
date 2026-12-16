@@ -1360,3 +1360,6 @@ svg.dview.dv-night .dv-sky{fill:#0C1526}svg.dview.dv-night .dv-grass{fill:#18261
 svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fill:#FF3B3B}svg.dview.dv-night .dv-head{fill:#FFFBE6}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mp-body{fill:#3A4458;stroke:#6B7689}:root:not([data-theme="light"]) .mp-seat{fill:#566178;stroke:#6B7689}:root:not([data-theme="light"]) .mp-boot{fill:#465063;stroke:#6B7689}:root:not([data-theme="light"]) .dv-fogc{stop-color:#B9C1C9}:root:not([data-theme="light"]) .dv-tunwall{fill:#8F897D}}
 :root[data-theme="dark"] .mp-body{fill:#3A4458;stroke:#6B7689}:root[data-theme="dark"] .mp-seat{fill:#566178;stroke:#6B7689}:root[data-theme="dark"] .mp-boot{fill:#465063;stroke:#6B7689}:root[data-theme="dark"] .dv-fogc{stop-color:#B9C1C9}:root[data-theme="dark"] .dv-tunwall{fill:#8F897D}
+/* driver's-eye pictures: an indicator that is on flashes (still and lit with reduced motion) */
+.dv-glow{fill:#FFA51F;opacity:.35}.dv-flash{animation:scBlink 1s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){.dv-flash{animation:none}}

@@ -259,6 +259,9 @@ var SCENES = {
   hzRelease: function(){ return svg("hr", road(), '' + kid(166, 58) + '' + kid(176, 70) + '' + ball(170, 84) + '', [
     you([[0, 120, 215], [30, 120, 140], [100, 120, 70]], {steady:true, still:[0, 120, 130]})
   ]); },
+  hzPullOut: function(){ return svg("hp", road(), parked(151, 40) + parked(151, 100) + '<rect class="sc-ind sc-blink" x="142" y="86" width="4" height="4" rx="1"/><rect class="sc-ind sc-blink" x="142" y="110" width="4" height="4" rx="1"/>' + parked(151, 160), [
+    you([[0, 120, 215], [40, 120, 165], [100, 120, 135]], {steady:true, still:[0, 120, 160]})
+  ]); },
   hzNothing: function(){ return svg("hn", road(), tree(170, 60) + tree(30, 140), [
     you([[0, 120, 215], [100, 120, -25]], {steady:true, still:[0, 120, 120]})
   ]); },
@@ -828,17 +831,20 @@ window.LESSONS = {
        why:"You are joining or crossing traffic that is already moving, so it goes first.", src:SRC.anwbPriority}
     ],
     "Hazard perception": [
-      {scene:"hzBrake", h:"Brake: the danger is close",
+      {scene:"hzRelease", h:"Find the clue: who might move into your path",
+       t:"Many exam questions ask you to tap where the danger comes from. Look for the road user who is about to move into your path: children or a ball near the road, a parked car with its indicator on, a cyclist who looks back over the shoulder, passengers getting off a bus, a side road hidden behind a hedge. A question that asks what happens next wants the same thing: what that road user is most likely about to do.",
+       why:"A danger rarely comes out of nowhere. There is almost always a clue a few seconds before.", src:SRC.cbr},
+      {scene:"hzBrake", h:"Close danger: brake",
        t:"Someone is on your path, or about to be, and close by. A ball rolling out between parked cars means a child may follow. Only braking gives you enough room.",
-       why:"Releasing the accelerator slows you too little when the danger is a few seconds away.", src:SRC.cbr},
-      {scene:"hzRelease", h:"Release the accelerator: something might happen",
-       t:"Nothing is in your way yet, but it could be soon: children playing beside the road, a car that might pull out, brake lights far ahead. Take your foot off the accelerator and get ready to brake.",
+       why:"Easing off slows you too little when the danger is a few seconds away.", src:SRC.cbr},
+      {scene:"hzPullOut", h:"Possible danger: ease off",
+       t:"Nothing is in your way yet, but it could be soon: a car that might pull out, children playing beside the road, brake lights far ahead. Take your foot off the accelerator and get ready to brake.",
        why:"Losing a little speed early gives you time and room if it turns into real danger.", src:SRC.cbr},
-      {scene:"hzNothing", h:"Do nothing: the road stays clear",
-       t:"Your speed fits the situation and nobody is heading into your path. Keep going as you are.",
+      {scene:"hzNothing", h:"No danger: keep going",
+       t:"Your speed fits the situation and nobody is heading into your path. Keep your speed and your distance. A car waiting at shark teeth, oncoming traffic in its own lane or cyclists behind a ditch are no reason to slow down.",
        why:"Braking without a reason surprises the driver behind you.", src:SRC.cbr},
       {scene:"secondsAway", h:"Distance and speed decide",
-       t:"The same situation can need a different answer. Close or fast: brake. Far away or slow: release. Ask yourself how many seconds it takes to get there.",
+       t:"The same situation can need a different answer. Close or fast: brake. Far away or slow: ease off. Ask yourself how many seconds it takes to get there.",
        why:"At 50 km/h you cover about 14 m every second (50 ÷ 3.6).", src:SRC.cbr}
     ],
     "Distances": [
