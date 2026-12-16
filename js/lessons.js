@@ -617,6 +617,24 @@ var SCENES = {
   dashAirbag: function(){ return civ("dg", roadSign("dash-airbag", 100, 66, 84) + ctext(100, 140, "Airbag fault", "cv-t") + ctext(100, 158, "No need to stop at once", "cv-s") + ctext(100, 174, "Have it fixed soon", "cv-s")); },
   dashOrange: function(){ return civ("do", roadSign("dash-engine", 56, 50, 62) + roadSign("dash-tyre", 144, 50, 62) + roadSign("dash-steering", 56, 122, 62) + roadSign("dash-bulb", 144, 122, 62) + ctext(100, 182, "Engine, tyres, steering, lights", "cv-t")); },
 
+  /* Dec 2026: military convoys and funeral processions (RVV booklet) */
+  convWhat: function(){ var tr = function(x, y, c){ return '<rect x="' + x + '" y="' + y + '" width="34" height="18" rx="4" fill="' + c + '"/>'; };
+    return civ("cw", tr(20, 40, "#4D5D2E") + tr(62, 40, "#4D5D2E") + tr(104, 40, "#4D5D2E") + tr(146, 40, "#4D5D2E") + ctext(100, 82, "Military convoy: one commander", "cv-t") +
+      tr(20, 110, "#1F2937") + tr(62, 110, "#1F2937") + tr(104, 110, "#1F2937") + tr(146, 110, "#1F2937") + ctext(100, 152, "Funeral procession: cars marked", "cv-t")); },
+  convCut: function(){ var tr = function(x){ return '<rect x="' + x + '" y="62" width="30" height="16" rx="4" fill="#4D5D2E"/>'; };
+    return civ("cc", '<rect x="0" y="50" width="200" height="40" fill="#6B7280" opacity=".35"/>' + tr(8) + tr(48) + tr(88) + tr(128) + tr(168) +
+      '<rect x="92" y="118" width="16" height="26" rx="4" fill="#1D4ED8"/><path d="M86 96 L114 108 M114 96 L86 108" stroke="#D7152A" stroke-width="5" stroke-linecap="round"/>' +
+      ctext(100, 166, "Never cut through", "cv-t") + ctext(100, 182, "Wait until all of it has passed", "cv-s")); },
+  convLight: function(){ return civ("cl", '<rect x="24" y="24" width="22" height="56" rx="5" fill="#111827"/><circle cx="35" cy="38" r="7" fill="#EF4444"/><circle cx="35" cy="54" r="7" fill="#4B5563"/><circle cx="35" cy="70" r="7" fill="#4B5563"/>' +
+      '<rect x="70" y="44" width="30" height="16" rx="4" fill="#4D5D2E"/><rect x="110" y="44" width="30" height="16" rx="4" fill="#4D5D2E"/><rect x="150" y="44" width="30" height="16" rx="4" fill="#4D5D2E"/>' +
+      ctext(100, 120, "Started on green?", "cv-t") + ctext(100, 138, "The rest of the convoy follows", "cv-s")); },
+  convZebra: function(){ var z = ""; for (var y = 30; y < 110; y += 14) z += '<rect x="92" y="' + y + '" width="40" height="8" fill="#E5E7EB"/>';
+    return civ("cz", z + '<rect x="30" y="50" width="30" height="16" rx="4" fill="#4D5D2E"/><rect x="146" y="50" width="30" height="16" rx="4" fill="#4D5D2E"/>' +
+      ctext(100, 140, "No need to stop at a zebra", "cv-t") + ctext(100, 158, "so the column stays together", "cv-s")); },
+  convWalk: function(){ var ppl = ""; for (var i = 0; i < 5; i++) ppl += '<circle cx="' + (52 + i * 24) + '" cy="60" r="8" fill="#6B7280"/><circle cx="' + (52 + i * 24) + '" cy="84" r="8" fill="#6B7280"/>';
+    return civ("cv", ppl + '<circle cx="160" cy="50" r="6" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/><circle cx="40" cy="50" r="6" fill="#EF4444"/>' +
+      ctext(160, 30, "front", "cv-s") + ctext(40, 30, "rear", "cv-s") + ctext(100, 124, "On foot, outside town, in the dark", "cv-t") + ctext(100, 142, "White or yellow front left, red rear left", "cv-s")); },
+
   /* Dec 2026: people directing traffic (RVV booklet page 57) */
   ctlOrder: function(){ return civ("co", roadSign("ctl-raise", 100, 58, 84) + ctext(100, 128, "Person directing traffic", "cv-t") + ctext(100, 146, "then lights, then signs, then rules", "cv-s") + ctext(100, 164, "Police, Marechaussee, traffic controllers", "cv-s")); },
   ctlRaise: function(){ return civ("cr", roadSign("ctl-raise", 100, 58, 84) + ctext(100, 128, "Raised arm: everyone stops", "cv-t") + ctext(100, 146, "Already on the junction? Clear it", "cv-s")); },
@@ -1005,6 +1023,23 @@ window.LESSONS = {
       {scene:"dashOrange", h:"Orange lights: engine, tyres, steering, lights",
        t:"Engine outline: an engine fault, have it checked soon. If it blinks, stop somewhere safe and call for help. Tyre outline with an exclamation mark: a tyre has too little air, so stop safely and check. Steering wheel with an exclamation mark: the power steering may have failed and the steering feels heavy. Bulb with an exclamation mark: one of your lights is broken. Check them all, the brake lights too.",
        why:"You can still drive, but the problem can grow or make you less visible and less in control.", src:SRC.anwbLights}
+    ],
+    "Convoys and processions": [
+      {scene:"convWhat", h:"What counts as a convoy or procession",
+       t:"A military convoy (militaire colonne) is a group of military vehicles, or emergency services vehicles, driving together under one commander and carrying markings. A funeral procession (rouwstoet) is a group of cars following a body or ashes, and each car carries a mark that shows it.",
+       why:"You need to recognise them, because the normal rules change around them.", src:SRC.gov(17)},
+      {scene:"convCut", h:"Never cut through",
+       t:"You may never cut through a military convoy or a funeral procession, not even at an equal junction where you come from the right. Wait until the last vehicle has passed. The procession itself still has to follow signs, lights and priority rules to get started, so at a roundabout with shark teeth it gives way like anyone else.",
+       why:"A convoy or procession is meant to stay together. Cutting in splits it and can cause a crash.", src:SRC.gov(25)},
+      {scene:"convLight", h:"A convoy keeps going through the lights",
+       t:"Once a military convoy has started through a green light, the rest of it may follow after the light has changed. If your light turns green while it is still passing, you wait.",
+       why:"Splitting the convoy at a traffic light is exactly what the rule is there to prevent.", src:SRC.gov(44)},
+      {scene:"convZebra", h:"No stopping at zebra crossings",
+       t:"Drivers in a military convoy or a funeral procession don't have to give way to people at a zebra crossing. Everyone else still has to.",
+       why:"Both rules keep the group together. Watch out as a pedestrian: they may not stop for you.", src:SRC.gov(35)},
+      {scene:"convWalk", h:"Processions on foot may use the road",
+       t:"A march or a funeral procession on foot may walk on the road. Outside built-up areas at night or when it is dull, it carries a white or yellow light at the front left and a red light at the rear left.",
+       why:"The lights on the left side show drivers coming past where the group starts and ends.", src:SRC.gov(33)}
     ],
     "Traffic controllers": [
       {scene:"ctlOrder", h:"People directing traffic come first",
@@ -1455,7 +1490,7 @@ window.LESSONS = {
   }
 };
 /* the order lessons come in: basics first, motorway and hazards later */
-window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
+window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Convoys and processions", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
 /* exam-section topics that share a lesson with a skill */
 window.LESSON_ALIAS = {civic:{"A2 Luisteren":"Listening", "A2 Lezen":"Reading", "A2 Schrijven":"Grammar", "Elections":"Government", "History":"History and holidays", "Holidays":"History and holidays"}};
 window.LESSON_SCENE = function(id){ return SCENES[id] ? SCENES[id]() : ""; };

@@ -165,7 +165,7 @@ function weakTopics(t, n){
 function stems(t){
   return pool(t).slice(-70).map(function(q){ return "- " + String(q.q).slice(0, 90).replace(/\s+/g, " "); }).join("\n");
 }
-var DRIVE_TOPICS = ["Priority","Traffic controllers","Hazard perception","Speed limits","Distances","Signs","Road markings","Stopping & parking","Lane use","Motorway","Lights & visibility","Railway crossings","Mobile phones","Alcohol limit","Vehicle condition","Driver-assist systems","Eco driving","Dashboard lights","Safety","Seatbelts"];
+var DRIVE_TOPICS = ["Priority","Traffic controllers","Convoys and processions","Hazard perception","Speed limits","Distances","Signs","Road markings","Stopping & parking","Lane use","Motorway","Lights & visibility","Railway crossings","Mobile phones","Alcohol limit","Vehicle condition","Driver-assist systems","Eco driving","Dashboard lights","Safety","Seatbelts"];
 function promptFor(t, n){
   var lv = S.t[t].level, weak = weakTopics(t);
   if (t === "drive"){
@@ -1300,7 +1300,7 @@ function topicsHtml(t){
 
 /* ---------------- driving Home: a readiness ring, the route to a licence, one next step, topics as colour tiles ---------------- */
 var SHORT = {"Hazard perception":"Hazards", "Lights & visibility":"Lights", "Railway crossings":"Railway", "Vehicle condition":"Vehicle", "Road markings":"Markings",
-  "Alcohol limit":"Alcohol", "Stopping & parking":"Parking", "Mobile phones":"Phones", "Speed limits":"Speed", "Lane use":"Lanes", "Driver-assist systems":"Assist", "Eco driving":"Eco", "Dashboard lights":"Dashboard", "Traffic controllers":"Controllers"};
+  "Alcohol limit":"Alcohol", "Stopping & parking":"Parking", "Mobile phones":"Phones", "Speed limits":"Speed", "Lane use":"Lanes", "Driver-assist systems":"Assist", "Eco driving":"Eco", "Dashboard lights":"Dashboard", "Traffic controllers":"Controllers", "Convoys and processions":"Convoys"};
 var TILE_WORD = {weak:"Fix", going:"Going", strong:"Solid", "new":"New"};
 var ringShown = {};
 function readyState(t, p){ return p === 0 ? "new" : (p < 50 ? "weak" : (p < PASS_PCT[t] ? "going" : "strong")); }
