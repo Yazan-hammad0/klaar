@@ -617,6 +617,14 @@ var SCENES = {
   dashAirbag: function(){ return civ("dg", roadSign("dash-airbag", 100, 66, 84) + ctext(100, 140, "Airbag fault", "cv-t") + ctext(100, 158, "No need to stop at once", "cv-s") + ctext(100, 174, "Have it fixed soon", "cv-s")); },
   dashOrange: function(){ return civ("do", roadSign("dash-engine", 56, 50, 62) + roadSign("dash-tyre", 144, 50, 62) + roadSign("dash-steering", 56, 122, 62) + roadSign("dash-bulb", 144, 122, 62) + ctext(100, 182, "Engine, tyres, steering, lights", "cv-t")); },
 
+  /* Dec 2026: people directing traffic (RVV booklet page 57) */
+  ctlOrder: function(){ return civ("co", roadSign("ctl-raise", 100, 58, 84) + ctext(100, 128, "Person directing traffic", "cv-t") + ctext(100, 146, "then lights, then signs, then rules", "cv-s") + ctext(100, 164, "Police, Marechaussee, traffic controllers", "cv-s")); },
+  ctlRaise: function(){ return civ("cr", roadSign("ctl-raise", 100, 58, 84) + ctext(100, 128, "Raised arm: everyone stops", "cv-t") + ctext(100, 146, "Already on the junction? Clear it", "cv-s")); },
+  ctlSide: function(){ return civ("cs", roadSign("ctl-front", 56, 58, 76) + roadSign("ctl-back", 144, 58, 76) + ctext(56, 112, "Facing you", "cv-s") + ctext(144, 112, "Back to you", "cv-s") +
+    ctext(100, 140, "Arms out sideways: stop", "cv-t") + ctext(100, 158, "if you face their front or back", "cv-s")); },
+  ctlSlow: function(){ return civ("cl", roadSign("ctl-slow", 100, 58, 84) + ctext(100, 128, "Arm up and down: slow down", "cv-t")); },
+  ctlOther: function(){ return civ("ct", roadSign("ctl-f10", 56, 58, 76) + roadSign("ctl-police", 144, 58, 76) + ctext(56, 112, "Warden's sign", "cv-s") + ctext(144, 112, "Police car", "cv-s") + ctext(100, 140, "Both mean stop", "cv-t")); },
+
   /* Dec 2026: eco driving */
   ecoShift: function(){ return civ("es",
     '<path class="cv-card" d="M42 92A58 58 0 0 1 158 92Z"/><path d="M77 50.2A46 46 0 0 1 88.1 45.6" style="fill:none;stroke:#16A34A;stroke-width:8"/>' +
@@ -997,6 +1005,23 @@ window.LESSONS = {
       {scene:"dashOrange", h:"Orange lights: engine, tyres, steering, lights",
        t:"Engine outline: an engine fault, have it checked soon. If it blinks, stop somewhere safe and call for help. Tyre outline with an exclamation mark: a tyre has too little air, so stop safely and check. Steering wheel with an exclamation mark: the power steering may have failed and the steering feels heavy. Bulb with an exclamation mark: one of your lights is broken. Check them all, the brake lights too.",
        why:"You can still drive, but the problem can grow or make you less visible and less in control.", src:SRC.anwbLights}
+    ],
+    "Traffic controllers": [
+      {scene:"ctlOrder", h:"People directing traffic come first",
+       t:"You must follow signals from police officers, the Koninklijke Marechaussee (military police) and traffic controllers (verkeersregelaars) you can recognise by their uniform or vest. Their signals beat traffic lights, signs and the normal rules. Then come traffic lights, then signs, then the rules.",
+       why:"They are there because the normal set-up doesn't work right now, for example after an accident or at road works.", src:SRC.gov(49)},
+      {scene:"ctlRaise", h:"A raised arm: everyone stops",
+       t:"One arm raised straight up is the general stop signal. Stop before the junction. If you are already on the junction, carry on carefully and clear it.",
+       why:"A stopped car in the middle would block the traffic the officer is about to let through.", src:SRC.gov(57)},
+      {scene:"ctlSide", h:"Arms out sideways: stop if you face their front or back",
+       t:"One arm stretched out sideways stops traffic coming towards the officer's front. With their back to you, it stops you from behind. Both arms out stops traffic from the front and from behind. So if you see their chest or their back, you stop.",
+       why:"The officer's body blocks your direction, while the arm points along the road they are letting through.", src:SRC.gov(57)},
+      {scene:"ctlSlow", h:"Arm moving up and down: slow down",
+       t:"An arm held out with the palm down, moving up and down, means reduce your speed.",
+       why:"There is often something ahead you can't see yet, like an accident or people on the road.", src:SRC.gov(57)},
+      {scene:"ctlOther", h:"Other stop signals",
+       t:"A traffic warden (verkeersbrigadier), for example near a school, can stop you with a round red stop sign. A police car can stop you with a red light or a lit sign saying STOP or STOP POLITIE in red letters. Both mean stop, and so does a red flag or red light shown by staff walking with a train or tram.",
+       why:"These are the ways to stop traffic when an officer's arm can't be seen well enough.", src:SRC.gov(49)}
     ],
     "Eco driving": [
       {scene:"ecoShift", h:"Change up early",
@@ -1430,7 +1455,7 @@ window.LESSONS = {
   }
 };
 /* the order lessons come in: basics first, motorway and hazards later */
-window.LESSON_ORDER = {drive:["Priority", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
+window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
 /* exam-section topics that share a lesson with a skill */
 window.LESSON_ALIAS = {civic:{"A2 Luisteren":"Listening", "A2 Lezen":"Reading", "A2 Schrijven":"Grammar", "Elections":"Government", "History":"History and holidays", "Holidays":"History and holidays"}};
 window.LESSON_SCENE = function(id){ return SCENES[id] ? SCENES[id]() : ""; };
