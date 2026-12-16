@@ -32,7 +32,15 @@ var WHY = {
     ldw:"Drifting out of your lane by accident is a common cause of crashes, and a warning gives you time to correct.",
     lka:"You are the driver, so your steering always wins.",
     aeb:"Many drivers brake too late or too softly in a shock, and full braking power makes the stop shorter.",
-    bsw:"A warning is extra help. You still check your mirrors and look over your shoulder yourself."
+    bsw:"A warning is extra help. You still check your mirrors and look over your shoulder yourself.",
+    apk:"A car can be unsafe without the driver noticing, so a garage checks it at fixed times.",
+    junction:"Most crashes happen where roads meet, which is why so many rules are about junctions.",
+    oncoming:"It comes at you fast, so it decides when you may turn or overtake.",
+    overtake:"You spend time on the other side of the road, so you need a long, clear view.",
+    peakLane:"Opening an extra lane only when it is busy adds space without building a new road.",
+    matrixSign:"The road authority can change the limit or close a lane in seconds, for an accident or a jam.",
+    parkingDisc:"It lets towns limit how long you park without making you pay.",
+    tread:"Worn grooves can't move the water away, so the tyre slides on a wet road."
   },
   civic: {
     polderModel:"Many groups have a say, so decisions take longer but are widely supported.",

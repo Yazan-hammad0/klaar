@@ -891,7 +891,20 @@ var GLOSSARY = {
   ldw:{label:"Lane departure warning (LDW)",def:"Warns you, with a shake of the steering wheel and/or a sound, when you drift out of your lane without using your indicator."},
   lka:{label:"Lane keep assist (LKA)",def:"Steers you back into your lane when you drift out. You can always overrule it by steering yourself."},
   aeb:{label:"Automatic emergency braking (AEB)",def:"Brakes the car to a stop when there is danger, and gives full braking power as soon as you brake."},
-  bsw:{label:"Blind spot warning (BSW)",def:"A light that shows when someone is overtaking you, with a light and/or sound if you start to change lanes anyway."}
+  bsw:{label:"Blind spot warning (BSW)",def:"A light that shows when someone is overtaking you, with a light and/or sound if you start to change lanes anyway."},
+  /* Dec 2026: everyday driving words that beginners told us they did not know */
+  apk:{label:"APK (car safety check)",def:"The required check, done at a garage, that your car is safe to drive. Like the MOT in the UK. Newer cars go less often, older cars every year."},
+  junction:{label:"Junction",def:"A place where two or more roads meet, like a crossroads or a T-junction."},
+  oncoming:{label:"Oncoming traffic",def:"Traffic coming towards you from the other direction."},
+  overtake:{label:"Overtake",def:"To pass a vehicle that is going the same way as you, usually on its left."},
+  carriageway:{label:"Carriageway",def:"The part of the road meant for cars and other traffic. Not the pavement, the cycle path or the verge."},
+  verge:{label:"Verge (berm)",def:"The strip of grass or earth along the side of the road."},
+  onRamp:{label:"On-ramp (slip road)",def:"The short road you use to join a motorway. It leads into the lane where you speed up to merge."},
+  peakLane:{label:"Peak-hour lane (spitsstrook)",def:"An extra lane on the motorway that is only open at busy times. Signs above it show when you may use it."},
+  matrixSign:{label:"Matrix sign",def:"An electronic sign above a motorway lane. It can show a speed limit, an arrow, or a red cross that means the lane is closed."},
+  parkingDisc:{label:"Parking disc (parkeerschijf)",def:"A blue card with a clock. Set it to the time you arrive and put it behind the windscreen when you park in a blue zone."},
+  blueZone:{label:"Blue zone (blauwe zone)",def:"An area where you may park for free for a limited time, as long as you show a parking disc."},
+  tread:{label:"Tread",def:"The grooves in a tyre. They push water away so the tyre keeps its grip on the road."}
 };
 
 var GLOSSARY_PATTERNS = [
@@ -904,7 +917,12 @@ var GLOSSARY_PATTERNS = [
   ["broken line","roadLine"],["solid line","roadLine"],["roundabout","roundabout"],
   ["give way","giveWay"],["high beams?","beams"],["low beams?","beams"],["ritsen","zipMerging"],
   ["driver-assist systems?","adas"],["adaptive cruise control","acc"],["lane departure warning","ldw"],["lane keep assist","lka"],
-  ["automatic emergency braking","aeb"],["blind spot warning","bsw"]
+  ["automatic emergency braking","aeb"],["blind spot warning","bsw"],
+  ["dipped (?:headlights?|beams?)","beams"],["full beams?","beams"],
+  ["APK","apk"],["junctions?","junction"],["oncoming","oncoming"],["overtak(?:e|es|ing|en)","overtake"],
+  ["carriageways?","carriageway"],["verges?","verge"],["on-ramps?","onRamp"],["slip roads?","onRamp"],
+  ["peak-hour lanes?","peakLane"],["spitsstrook","peakLane"],["matrix signs?","matrixSign"],
+  ["parking disc","parkingDisc"],["blue zone","blueZone"],["blauwe zone","blueZone"],["tread","tread"]
 ];
 var GLOSSARY_RE = new RegExp("\\b(" + GLOSSARY_PATTERNS.map(function(p){ return p[0]; }).join("|") + ")\\b", "gi");
 function keyForMatch(text){
@@ -913,8 +931,11 @@ function keyForMatch(text){
   }
   return null;
 }
+/* official sign codes like (B1) mean nothing to a learner and the CBR exam does not use them: hide them on screen.
+   The stored text keeps them, so question ids and progress stay the same. */
+function hideSignCodes(text){ return String(text == null ? "" : text).replace(/ \(([A-L][0-9]{1,2})\)/g, "").replace(/, [A-L][0-9]{1,2}\)/g, ")"); }
 function markGlossary(text){
-  return escapeHtml(text).replace(GLOSSARY_RE, function(m){
+  return escapeHtml(hideSignCodes(text)).replace(GLOSSARY_RE, function(m){
     var key = keyForMatch(m);
     return key ? '<span class="term" tabindex="0" role="button" data-term="' + key + '">' + m + '</span>' : m;
   });

@@ -309,6 +309,8 @@ function levelName(t){ return t === "drive" ? "Level " + S.t.drive.level : CIVIC
 
 /* ---------------- glossary sheet ---------------- */
 function mark(t, s){ return LIBS[t].markGlossary(s); }
+/* answer buttons: same text, but no tappable words inside, so a tap always picks the answer */
+function optText(t, s){ return mark(t, s).replace(/<span class="term"[^>]*>([^<]*)<\/span>/g, "$1"); }
 function openSheet(html, noClose){
   var root = $("#overlay-root");
   root.innerHTML = '<div class="overlay" id="ov" role="dialog" aria-modal="true"><div class="sheet">' + html + (noClose ? "" : '<button class="btn" id="sheet-close">Got it</button>') + '</div></div>';
@@ -390,7 +392,7 @@ function multiHtml(q, order, picked, done){
   var h = (done ? "" : '<p class="ord-help">More than one answer can be right. Tick every right answer.</p>') + '<div class="opts">';
   order.forEach(function(orig){
     var on = picked.indexOf(orig) >= 0, good = q.cs.indexOf(orig) >= 0, cls = "opt multi" + (done ? (good ? " right" : (on ? " wrong" : "")) : (on ? " sel" : ""));
-    h += '<button class="' + cls + '" data-m="' + orig + '" role="checkbox" aria-checked="' + on + '"' + (done ? " disabled" : "") + '><span class="k">' + (on ? (done && !good ? "&#10005;" : "&#10003;") : "") + '</span><span>' + mark(q.track, q.o[orig]) + (done && good && !on ? ' <i class="missed">You missed this one</i>' : "") + '</span></button>';
+    h += '<button class="' + cls + '" data-m="' + orig + '" role="checkbox" aria-checked="' + on + '"' + (done ? " disabled" : "") + '><span class="k">' + (on ? (done && !good ? "&#10005;" : "&#10003;") : "") + '</span><span>' + optText(q.track, q.o[orig]) + (done && good && !on ? ' <i class="missed">You missed this one</i>' : "") + '</span></button>';
   });
   return h + '</div>';
 }
@@ -686,7 +688,7 @@ function renderFeed(entering){
     cur.order.forEach(function(orig, k){
       var cls = "opt";
       if (cur.done){ if (orig === q.c) cls += " right" + (cur.fresh ? " in" : ""); else if (orig === cur.sel) cls += " wrong" + (cur.fresh ? " in" : ""); }
-      html2 += '<button class="' + cls + '" data-o="' + orig + '"' + (cur.done ? " disabled" : "") + '><span class="k">' + String.fromCharCode(65 + k) + '</span><span>' + mark(q.track, q.o[orig]) + '</span></button>';
+      html2 += '<button class="' + cls + '" data-o="' + orig + '"' + (cur.done ? " disabled" : "") + '><span class="k">' + String.fromCharCode(65 + k) + '</span><span>' + optText(q.track, q.o[orig]) + '</span></button>';
     });
     html2 += '</div>';
   }
@@ -985,7 +987,7 @@ function renderRun(){
   } else {
     html += '<div class="opts">';
     run.order[run.i].forEach(function(orig, k){
-      html += '<button class="opt' + (run.ans[run.i] === orig ? " sel" : "") + '" data-o="' + orig + '"><span class="k">' + String.fromCharCode(65 + k) + '</span><span>' + mark(q.track, q.o[orig]) + '</span></button>';
+      html += '<button class="opt' + (run.ans[run.i] === orig ? " sel" : "") + '" data-o="' + orig + '"><span class="k">' + String.fromCharCode(65 + k) + '</span><span>' + optText(q.track, q.o[orig]) + '</span></button>';
     });
     html += '</div>';
   }
