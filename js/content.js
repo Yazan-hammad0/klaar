@@ -785,6 +785,32 @@ EXTRA.drive = EXTRA.drive.concat([
   {t:EC, q:"Your car has cruise control. Does using it on the motorway save fuel?", o:["Yes, it keeps your speed steady", "No, the system itself uses extra fuel", "Only above 130 km/h", "Only in an electric car"], c:0,
    e:"Cruise control helps you drive at a steady speed, and a steady speed uses less fuel than speeding up and braking.", source:CBRE}
 ]);
+/* Dashboard warning lights. Meanings and what to do: ANWB warning-light page; the start-up lamp test: CBR driving procedure B page 8. Checked 16 Dec 2026 */
+var ANWBL = "https://www.anwb.nl/auto/onderhoud-en-reparatie/autopech/waarschuwingslampjes", CBRS = "https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=8", DL = "Dashboard lights";
+EXTRA.drive = EXTRA.drive.concat([
+  {t:DL, sign:"dash-oil", q:"This red light comes on while you drive. What does it mean?", o:["The oil pressure is too low", "The fuel tank is almost empty", "The washer fluid is empty", "It is time for a service"], c:0,
+   e:"The oil can means the oil pressure is too low. Stop, check the oil and top it up. If the light stays on, do not drive on: call for help.", source:ANWBL},
+  {t:DL, sign:"dash-brake", q:"This red light comes on while you drive and stays on. What do you do?", o:["Stop safely, check brake fluid", "Drive on, just brake more gently", "Book a garage visit within a week", "Ignore it if the brakes still work"], c:0,
+   e:"It warns of low brake fluid, worn brake pads or a brake fault. A red light means stop: driving on can be dangerous.", source:ANWBL},
+  {t:DL, sign:"dash-battery", q:"You have started the engine and this red light stays on. What can be wrong?", o:["The battery is not being charged", "Your headlights are switched on now", "The battery has just been fully charged", "The car is running in eco mode"], c:0,
+   e:"This light may come on briefly when you start, then it should go out. If it stays on, the dynamo, the cables or a belt may be faulty. Stop somewhere safe and call for help.", source:ANWBL},
+  {t:DL, sign:"dash-coolant", q:"What does this red light warn you about?", o:["Coolant low or the engine too hot", "It is colder than 3 \u00b0C outside", "The air conditioning is switched on", "The engine oil is too cold"], c:0,
+   e:"The thermometer in water is the coolant light: the coolant may be low or the engine is getting too hot. Stop, let it cool and check the coolant.", source:ANWBL},
+  {t:DL, sign:"dash-airbag", q:"This red light stays on while you drive. Must you stop at once?", o:["Yes, stop right where you are", "No, but go to a garage soon", "Only if you carry a passenger", "Only on the motorway"], c:1,
+   e:"The airbag light means a fault in the airbag or seat belt tensioner. It is red, but you do not have to stop at once. Have it fixed as soon as you can.", source:ANWBL},
+  {t:DL, sign:"dash-engine", q:"This orange light comes on while you drive. What do you do?", o:["Stop at once, even on a busy road", "Drive on carefully, get it checked soon", "Ignore it, orange lights are only information", "Turn the engine off and on again"], c:1,
+   e:"An orange light means drive on carefully and have it checked. This one means an engine fault. If it starts to blink, it is more serious: stop somewhere safe.", source:ANWBL},
+  {t:DL, sign:"dash-engine", q:"The orange engine light starts to blink. What does that tell you?", o:["The problem is more serious: stop safely", "The light is warming up and will go out soon", "The fault has fixed itself", "You need to change up a gear"], c:0,
+   e:"A blinking warning light is more serious than one that stays on. Stop somewhere safe and call for help.", source:ANWBL},
+  {t:DL, sign:"dash-tyre", q:"What does this orange light mean?", o:["A tyre has too little air", "The handbrake is still on", "The car's ABS braking system has a fault", "The steering lock is on"], c:0,
+   e:"The tyre outline with an exclamation mark means a tyre pressure is too low, maybe a puncture. Stop safely and check your tyres.", source:ANWBL},
+  {t:DL, sign:"dash-steering", q:"This orange light comes on. What will you most likely notice?", o:["The steering feels heavy", "The brakes feel soft", "The car pulls to the right", "Your top speed is limited"], c:0,
+   e:"The steering wheel with an exclamation mark means the power steering may have failed. The car still steers, but it takes much more force. Get it to a garage soon.", source:ANWBL},
+  {t:DL, sign:"dash-bulb", q:"What does this orange light warn you about?", o:["One of your lights is broken", "Your main beam (high beam) is switched on", "It is getting dark outside", "Your rear fog light is on"], c:0,
+   e:"The bulb with an exclamation mark means a fault in your lights. Check them all, the brake lights too, and have the broken one replaced.", source:ANWBL},
+  {t:DL, sign:"dash-lamptest", q:"You switch on the ignition before starting the engine. Several warning lights come on. What does that mean?", o:["The car is testing its warning lights", "There are several faults that need a garage", "The battery is almost empty", "You must wait an hour before driving"], c:0,
+   e:"Switching on the ignition tests the warning lights. After starting, check the dashboard: a light that stays on means something is wrong.", source:CBRS}
+]);
 var DRIVE = (function(){
 function svg(inner, vb){ return '<svg viewBox="'+(vb||"0 0 100 100")+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'; }
 
@@ -811,7 +837,30 @@ function sRound(col){
   var one = '<path d="M68.4 65.4 A24 24 0 0 0 65.4 31.6" fill="none" stroke="' + col + '" stroke-width="8"/><path d="M57 24 L71.5 24.5 L60 38.5 Z" fill="' + col + '"/>';
   return one + '<g transform="rotate(120 50 50)">' + one + '</g><g transform="rotate(240 50 50)">' + one + '</g>';
 }
+/* dashboard warning lights (drawn after the common symbols; real cars differ a little, the manual has the full list) */
+var DASH_R = "#EF4444", DASH_O = "#F59E0B";
+function dashGlyph(k){
+  var R = DASH_R, O = DASH_O, t = function(x, y, sz, c, s){ return '<text x="' + x + '" y="' + y + '" font-size="' + sz + '" font-weight="700" text-anchor="middle" fill="' + c + '" font-family="sans-serif">' + s + '</text>'; };
+  switch(k){
+    case "oil": return '<rect x="30" y="36" width="10" height="6" fill="' + R + '"/><path d="M20 44h32l8-6h14l-18 24H24a4 4 0 0 1-4-4z" fill="' + R + '"/><path d="M74 39l10-5" stroke="' + R + '" stroke-width="4" stroke-linecap="round"/><path d="M84 46q-4 6 0 9q4-3 0-9z" fill="' + R + '"/>';
+    case "brake": return '<circle cx="50" cy="50" r="18" fill="none" stroke="' + R + '" stroke-width="5"/>' + t(50, 59, 26, R, "!") + '<path d="M26 34a26 26 0 0 0 0 32M74 34a26 26 0 0 1 0 32" fill="none" stroke="' + R + '" stroke-width="5" stroke-linecap="round"/>';
+    case "battery": return '<rect x="20" y="36" width="60" height="36" rx="4" fill="none" stroke="' + R + '" stroke-width="5"/><rect x="28" y="28" width="10" height="8" fill="' + R + '"/><rect x="62" y="28" width="10" height="8" fill="' + R + '"/><path d="M28 54h12M34 48v12M60 54h12" stroke="' + R + '" stroke-width="4"/>';
+    case "coolant": return '<path d="M44 22v32" stroke="' + R + '" stroke-width="7" stroke-linecap="round"/><circle cx="44" cy="58" r="8" fill="' + R + '"/><path d="M50 28h10M50 36h10M50 44h10" stroke="' + R + '" stroke-width="3"/><path d="M18 76q8-6 16 0t16 0t16 0t16 0" fill="none" stroke="' + R + '" stroke-width="4"/>';
+    case "airbag": return '<circle cx="34" cy="26" r="7" fill="' + R + '"/><path d="M32 38l-3 24h18l8 14" fill="none" stroke="' + R + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 44l18 18" stroke="' + R + '" stroke-width="3"/><circle cx="66" cy="42" r="13" fill="' + R + '"/>';
+    case "engine": return '<path d="M18 44h8v-6h12v-6h20v6h10l6 6h6v-6h4v26h-4v-6h-6v12H40l-6-6h-8v-6h-8z" fill="none" stroke="' + O + '" stroke-width="4" stroke-linejoin="round"/>';
+    case "tyre": return '<path d="M30 28q-10 22 0 44h40q10-22 0-44" fill="none" stroke="' + O + '" stroke-width="5" stroke-linecap="round"/><path d="M32 78v6M42 78v6M50 78v6M58 78v6M68 78v6" stroke="' + O + '" stroke-width="3"/>' + t(50, 62, 28, O, "!");
+    case "steering": return '<circle cx="42" cy="50" r="22" fill="none" stroke="' + O + '" stroke-width="5"/><circle cx="42" cy="50" r="5" fill="' + O + '"/><path d="M20 50h17M47 50h17M42 55v17" stroke="' + O + '" stroke-width="5"/>' + t(80, 62, 32, O, "!");
+    case "bulb": return '<path d="M50 18a20 20 0 0 1 12 36v8H38v-8a20 20 0 0 1 12-36z" fill="none" stroke="' + O + '" stroke-width="4"/><path d="M40 68h20M42 75h16" stroke="' + O + '" stroke-width="4"/>' + t(50, 50, 24, O, "!") + '<path d="M18 30l8 4M82 30l-8 4M14 48h9M86 48h-9" stroke="' + O + '" stroke-width="3" stroke-linecap="round"/>';
+  }
+  return "";
+}
+function dashSvg(k){
+  var tile = '<rect x="3" y="3" width="94" height="94" rx="16" fill="#111827"/>';
+  if (k === "lamptest") return svg(tile + ["oil", "battery", "engine", "brake"].map(function(g, i){ return '<g transform="translate(' + (8 + (i % 2) * 42) + ' ' + (8 + Math.floor(i / 2) * 42) + ') scale(.42)">' + dashGlyph(g) + "</g>"; }).join(""));
+  return svg(tile + dashGlyph(k));
+}
 function signSvg(kind){
+  if (String(kind).indexOf("dash-") === 0) return dashSvg(kind.slice(5));
   switch(kind){
     case "a1-50": return svg(S_RING + sNum("50", "#111", 38));
     case "a2-50": return svg(S_END + sNum("50", "#9AA3AF", 38) + S_STRIPES);

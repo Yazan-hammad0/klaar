@@ -95,6 +95,9 @@ var SRC = {
   rdwAdas: "https://www.rdw.nl/over-rdw/actueel/dossiers/rijhulpsystemen",
   /* eco driving: CBR driving procedure B (version 1 Jan 2024), page 13, and Milieu Centraal for the speed figures. Checked 16 Dec 2026 */
   cbrEco: "https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=13",
+  /* dashboard warning lights: ANWB warning-light page; the start-up lamp test: CBR driving procedure B page 8. Checked 16 Dec 2026 */
+  anwbLights: "https://www.anwb.nl/auto/onderhoud-en-reparatie/autopech/waarschuwingslampjes",
+  cbrStart: "https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=8",
   mcEco: "https://www.milieucentraal.nl/duurzaam-vervoer/auto-op-diesel-benzine-of-gas/zuinig-rijden/",
   speedRules: "https://www.rijksoverheid.nl/vraag-en-antwoord/verkeersveiligheid/wat-is-de-maximumsnelheid-voor-auto-s-op-de-snelweg"
 };
@@ -605,6 +608,15 @@ var SCENES = {
     ctext(49, 138, "Towed", "cv-s") + ctext(151, 138, "Your car", "cv-s") + ctext(100, 172, "Gap between the two cars", "cv-t")); },
 
   /* Dec 2026: driver-assist systems. Top-down lanes run upwards, traffic on the right */
+  /* Dec 2026: dashboard warning lights, drawn with the same symbols as the questions */
+  dashColours: function(){ return civ("dc", roadSign("dash-oil", 58, 62, 64) + roadSign("dash-engine", 142, 62, 64) +
+    ctext(58, 116, "Red", "cv-t") + ctext(58, 132, "Stop safely now", "cv-s") + ctext(142, 116, "Orange", "cv-t") + ctext(142, 132, "Drive on carefully", "cv-s") +
+    ctext(100, 172, "Blinking is worse than steady", "cv-s")); },
+  dashStart: function(){ return civ("ds", roadSign("dash-lamptest", 100, 66, 92) + ctext(100, 140, "Ignition on: the lights test", "cv-t") + ctext(100, 158, "After starting, check they go out", "cv-s")); },
+  dashRed: function(){ return civ("dr", roadSign("dash-oil", 56, 50, 62) + roadSign("dash-brake", 144, 50, 62) + roadSign("dash-battery", 56, 122, 62) + roadSign("dash-coolant", 144, 122, 62) + ctext(100, 182, "Oil, brakes, battery, coolant", "cv-t")); },
+  dashAirbag: function(){ return civ("dg", roadSign("dash-airbag", 100, 66, 84) + ctext(100, 140, "Airbag fault", "cv-t") + ctext(100, 158, "No need to stop at once", "cv-s") + ctext(100, 174, "Have it fixed soon", "cv-s")); },
+  dashOrange: function(){ return civ("do", roadSign("dash-engine", 56, 50, 62) + roadSign("dash-tyre", 144, 50, 62) + roadSign("dash-steering", 56, 122, 62) + roadSign("dash-bulb", 144, 122, 62) + ctext(100, 182, "Engine, tyres, steering, lights", "cv-t")); },
+
   /* Dec 2026: eco driving */
   ecoShift: function(){ return civ("es",
     '<path class="cv-card" d="M42 92A58 58 0 0 1 158 92Z"/><path d="M77 50.2A46 46 0 0 1 88.1 45.6" style="fill:none;stroke:#16A34A;stroke-width:8"/>' +
@@ -968,6 +980,23 @@ window.LESSONS = {
       {scene:"lightsCheck", h:"Lights and wipers: check them yourself",
        t:"Check your lights, brake lights and reversing lights regularly. Use front fog lights when you can see less than 200 m, and the rear fog light below 50 m. Replace wipers before they look worn and keep the washer fluid topped up.",
        why:"You need to see and be seen, and lights and wipers are how you do both.", src:SRC.rdwTips}
+    ],
+    "Dashboard lights": [
+      {scene:"dashColours", h:"Red means stop, orange means take care",
+       t:"A red warning light means stop: pull over somewhere safe straight away. A yellow or orange light means you can drive on carefully, but find out what is wrong and have it fixed soon. A light that blinks is more serious than one that stays on.",
+       why:"The colour tells you how urgent it is, even before you know what the symbol means.", src:SRC.anwbLights},
+      {scene:"dashStart", h:"The lights test themselves at the start",
+       t:"Switch on the ignition before you start the engine: the warning lights come on for a moment, as a test. After starting, check the dashboard. A light that stays on tells you something is wrong.",
+       why:"A warning light that never comes on could not warn you either.", src:SRC.cbrStart},
+      {scene:"dashRed", h:"Red lights: oil, brakes, battery, coolant",
+       t:"Oil can: the oil pressure is too low. Stop, check the oil, and do not drive on if the light stays on. Circle in brackets with an exclamation mark: low brake fluid or a brake fault, so driving on can be dangerous. Battery: the battery is not being charged (dynamo, cables or a belt). It may come on briefly when you start. Thermometer in water: the coolant is low or the engine is too hot.",
+       why:"Each of these can quickly damage the engine or make the car unsafe to drive.", src:SRC.anwbLights},
+      {scene:"dashAirbag", h:"The airbag light: red, but no need to stop at once",
+       t:"A seated person with a round airbag in front means a fault in the airbag or the seat belt tensioner. You do not have to stop at once, but go to a garage as soon as you can.",
+       why:"The car still drives normally. The risk is that the airbag may not work in a crash.", src:SRC.anwbLights},
+      {scene:"dashOrange", h:"Orange lights: engine, tyres, steering, lights",
+       t:"Engine outline: an engine fault, have it checked soon. If it blinks, stop somewhere safe and call for help. Tyre outline with an exclamation mark: a tyre has too little air, so stop safely and check. Steering wheel with an exclamation mark: the power steering may have failed and the steering feels heavy. Bulb with an exclamation mark: one of your lights is broken. Check them all, the brake lights too.",
+       why:"You can still drive, but the problem can grow or make you less visible and less in control.", src:SRC.anwbLights}
     ],
     "Eco driving": [
       {scene:"ecoShift", h:"Change up early",
@@ -1401,7 +1430,7 @@ window.LESSONS = {
   }
 };
 /* the order lessons come in: basics first, motorway and hazards later */
-window.LESSON_ORDER = {drive:["Priority", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Driver-assist systems", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
+window.LESSON_ORDER = {drive:["Priority", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"], civic:["Listening", "Words you hear", "Reading", "Grammar", "Writing", "Administration", "Healthcare", "Work life", "Housing", "Education", "Government", "Society", "History and holidays"]};
 /* exam-section topics that share a lesson with a skill */
 window.LESSON_ALIAS = {civic:{"A2 Luisteren":"Listening", "A2 Lezen":"Reading", "A2 Schrijven":"Grammar", "Elections":"Government", "History":"History and holidays", "Holidays":"History and holidays"}};
 window.LESSON_SCENE = function(id){ return SCENES[id] ? SCENES[id]() : ""; };
