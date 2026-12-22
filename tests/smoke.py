@@ -10,8 +10,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from browser import Browser
 
+# lessons marked done, so Practice goes straight to questions
+DONE = {t: -1 for t in ("Priority", "Hazard perception", "Distances", "Lane use", "Railway crossings",
+                        "Alcohol limit", "Mobile phones", "Seatbelts", "Vehicle condition", "Dashboard lights",
+                        "Convoys and processions", "Traffic controllers", "Eco driving",
+                        "Driver-assist systems", "Safety", "Road markings", "Speed limits",
+                        "Stopping & parking", "Lights & visibility", "Signs", "Motorway")}
 STATE = {"klaarStateV1": json.dumps({"v": 1, "onboarded": True, "track": "drive",
-                                     "prof": {"v": 2, "at": 1}})}
+                                     "prof": {"v": 2, "at": 1}, "t": {"drive": {"primers": DONE}}})}
 failures = []
 
 
@@ -47,6 +53,30 @@ def mock_exam(p, tag):
     check(p.js("!!document.querySelector('#v-exams .score')"), f"{tag}: no score after hand in")
 
 
+def practice(p, tag):
+    ready = False
+    for _ in range(25):  # the mix is random and may open on a picture question; draw again
+        for _ in range(3):  # tapping Practice again goes back to the picker
+            click(p, ".tab[data-view=feed]")
+            if p.js("!!document.querySelector('#v-feed [data-pk=mix]')"):
+                break
+        else:
+            check(False, f"{tag}: practice picker not reachable: " + p.js("document.querySelector('#v-feed').innerText.slice(0,200)"))
+            return
+        click(p, "#v-feed [data-pk=mix]")
+        ready = p.js("!!document.querySelector('#v-feed .opt[data-o]:not([disabled])')")
+        if ready:
+            break
+    check(ready, f"{tag}: practice mix did not reach a multiple-choice question")
+    if not ready:
+        return
+    p.js("document.querySelector('#v-feed .opt[data-o]').click()")
+    time.sleep(0.3)
+    check(p.js("document.activeElement.matches('.verdict')"), f"{tag}: focus not on the verdict after answering")
+    said = [n for n, _, _ in p.buttons() if "correct" in n.lower() or "wrong" in n.lower()]
+    check(said, f"{tag}: right and wrong answers not announced in practice")
+
+
 def main():
     with Browser() as b:
         for dark in (False, True):
@@ -62,6 +92,7 @@ def main():
                     check(p.js(f"document.querySelector('#v-{view}').innerText.trim().length > 20"), f"{tag}: {view} is empty")
                     check(p.js("document.documentElement.scrollWidth <= 390"), f"{tag}: {view} scrolls sideways")
                 mock_exam(p, tag)
+                practice(p, tag)
                 check(not p.errors, f"{tag}: page errors: {p.errors[:5]}")
                 print("checked", tag)
     for f in failures:

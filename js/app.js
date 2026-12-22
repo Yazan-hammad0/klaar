@@ -684,9 +684,10 @@ function renderFeed(entering){
   } else {
     html2 += '<div class="opts">';
     cur.order.forEach(function(orig, k){
-      var cls = "opt";
-      if (cur.done){ if (orig === q.c) cls += " right" + (cur.fresh ? " in" : ""); else if (orig === cur.sel) cls += " wrong" + (cur.fresh ? " in" : ""); }
-      html2 += '<button class="' + cls + '" data-o="' + orig + '"' + (cur.done ? " disabled" : "") + '><span class="k">' + String.fromCharCode(65 + k) + '</span><span>' + optText(q.track, q.o[orig]) + '</span></button>';
+      var cls = "opt", said = "";
+      /* colour alone says which was right, so say it in words for a screen reader too */
+      if (cur.done){ if (orig === q.c){ cls += " right" + (cur.fresh ? " in" : ""); said = orig === cur.sel ? "Your answer, correct" : "Correct answer"; } else if (orig === cur.sel){ cls += " wrong" + (cur.fresh ? " in" : ""); said = "Your answer, wrong"; } }
+      html2 += '<button class="' + cls + '" data-o="' + orig + '"' + (cur.done ? " disabled" : "") + '><span class="k">' + String.fromCharCode(65 + k) + '</span><span>' + optText(q.track, q.o[orig]) + (said ? '<span class="sr-only">. ' + said + '</span>' : "") + '</span></button>';
     });
     html2 += '</div>';
   }
@@ -746,6 +747,7 @@ function answer(a, btnRect){
   if (focus && focus.track === q.track && inFocus(q)){ focus.asked++; if (ok) focus.ok++; }
   if (ok) cur.cheer = cheerLine(q);
   renderFeed(); cur.fresh = false;
+  var said = $("#v-feed .verdict"); if (said){ said.setAttribute("tabindex", "-1"); said.focus({preventScroll:true}); }
   var card = $("#qcard");
   if (card){ card.classList.add(ok ? "hit" : "miss"); }
   if (ok) burst($(".opt.right") || $(".spot-b.right") || $(".inp"));
