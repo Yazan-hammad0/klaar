@@ -1,5 +1,5 @@
 /* Screen-tall layout for the home-screen app, update notice, service worker. */
-var KLAAR_VERSION = "b35222075b", KLAAR_NEWS = "Fixed a wrong rule: you may hold your phone while the car stands still, not only when parked.";
+var KLAAR_VERSION = "747255ce81", KLAAR_NEWS = "More questions now link to their official source.";
 (function(){
   /* iOS home-screen apps sometimes get a layout viewport shorter than the screen, which leaves a strip under the tab bar.
      Measure it and push the bottom chrome down into that strip. */
