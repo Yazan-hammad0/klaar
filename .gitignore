@@ -2,3 +2,4 @@
 .claude/
 notes.md
 node_modules/
+__pycache__/
