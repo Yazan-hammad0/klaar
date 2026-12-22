@@ -26,3 +26,8 @@ Read README.md first for the file map.
 - This repo is public. Never put personal details of the owner or users in it.
 - News: add an item to `news.json` (`id`, `title`, `body`, optional `track` drive/civic/all, `until`, `url` https only) and push. The app fetches it whenever the phone is online, so no release.py is needed for news alone. Practice must keep working offline.
 - Notifications: `sw.js` shows pushes and opens the app on tap. Sending them needs a server (planned with the move to Cloudflare); there is no permission prompt in the app until that exists.
+
+## Model routing (Claude Code)
+- Sonnet builds by default (`builder`).
+- Haiku searches and runs tests (`scout`, `test-runner`).
+- Opus only for hard design or debugging and the final review (`reviewer`).
