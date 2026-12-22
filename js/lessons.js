@@ -707,7 +707,7 @@ var SCENES = {
     '<path class="cv-dark2" style="stroke-width:5" d="M36 84Q36 58 53 58Q70 58 70 84" fill="none"/><rect class="cv-dark" x="30" y="82" width="12" height="20" rx="5"/><rect class="cv-dark" x="64" y="82" width="12" height="20" rx="5"/>' +
     ctext(53, 126, "Hands-free", "cv-t") +
     '<path class="cv-dark2" style="stroke-width:5" d="M140 98V62L168 56V92" fill="none"/><circle class="cv-dark" cx="134" cy="98" r="8"/><circle class="cv-dark" cx="162" cy="92" r="8"/>' +
-    ctext(147, 126, "Music, low", "cv-t") + ctext(100, 172, "Hold the phone only once parked", "cv-s")); },
+    ctext(147, 126, "Music, low", "cv-t") + ctext(100, 172, "Hold it only when standing still", "cv-s")); },
   trailerMax: function(){
     function sign(x, n, l){ return '<circle class="sc-sign" cx="' + x + '" cy="80" r="27" style="stroke-width:7"/><text class="sc-signnum" x="' + x + '" y="87" style="font-size:19px">' + n + '</text><text class="sc-mark" x="' + x + '" y="132">' + l + '</text>'; }
     return svg("tm", "", sign(36, "90", "Motorway") + sign(100, "80", "Other road") + sign(164, "50", "In town") + '<text class="sc-mark" x="100" y="176">With a trailer or caravan</text>', []);
@@ -979,7 +979,7 @@ window.LESSONS = {
        t:"When you cycle you may not hold a phone. Calling hands-free and listening to music are allowed if they cause no danger. When you stand still you may hold and use your phone.",
        why:"The danger is in riding with a device in your hand.", src:SRC.roFiets},
       {scene:"phoneFree", h:"Hands-free and music are fine",
-       t:"In the car you may call hands-free and listen to music. Keep the volume low enough to hear the traffic around you. Once you have parked, you may hold your phone and use it.",
+       t:"In the car you may call hands-free and listen to music. Keep the volume low enough to hear the traffic around you. While the car stands still, you may hold your phone and use it.",
        why:"The danger is a device in your hand while you drive, not the sound.", src:SRC.roPhone}
     ],
     "Seatbelts": [

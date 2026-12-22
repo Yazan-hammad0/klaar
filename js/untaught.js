@@ -102,7 +102,6 @@ window.UNTAUGHT = {
     "x-d-wrtbfg": "Breath test, then a test at the station",
     "x-d-12rw7ls": "Moped licence first: 0.2 limit for 7 years",
     /* Mobile phones */
-    "d47": "Driving includes waiting at a red light or in a jam",
     /* Vehicle condition */
     "d58": "Het Nieuwe Rijden"
   },
