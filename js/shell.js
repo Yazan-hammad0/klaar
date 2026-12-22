@@ -1,5 +1,5 @@
 /* Screen-tall layout for the home-screen app, update notice, service worker. */
-var KLAAR_VERSION = "ffcf52bd58", KLAAR_NEWS = "New topic: military convoys and funeral processions, with a 5-step lesson and 8 questions.";
+var KLAAR_VERSION = "e902cae5a1", KLAAR_NEWS = "Mock exams work better with a screen reader: your answer is announced and you keep your place.";
 (function(){
   /* iOS home-screen apps sometimes get a layout viewport shorter than the screen, which leaves a strip under the tab bar.
      Measure it and push the bottom chrome down into that strip. */

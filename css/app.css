@@ -1363,3 +1363,5 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 /* driver's-eye pictures: an indicator that is on flashes (still and lit with reduced motion) */
 .dv-glow{fill:#FFA51F;opacity:.35}.dv-flash{animation:scBlink 1s steps(1) infinite}
 @media (prefers-reduced-motion: reduce){.dv-flash{animation:none}}
+/* focused by script after Back or Next so a screen reader starts at the question; it is not a control, so no ring */
+.qtext[tabindex="-1"]:focus,.scenario[tabindex="-1"]:focus{outline:none}

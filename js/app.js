@@ -969,6 +969,10 @@ function updTimer(){
   if (left <= 0) finishExam(true);
 }
 function answered(k){ var a = run.ans[k]; if (Array.isArray(a)) return run.qs[k].kind === "multi" ? a.length > 0 : a.length === orderItems(run.qs[k]).length; return a !== null && a !== ""; }
+function openCount(){ return run.ans.filter(function(_, k){ return !answered(k); }).length; }
+function updHint(el){ var open = openCount(); el.textContent = open ? open + " unanswered. They count as wrong." : ""; }
+/* after Back or Next, put a screen reader on the new question */
+function focusQuestion(){ var el = $("#v-exams .qcard .scenario, #v-exams .qcard .qtext"); if (el){ el.setAttribute("tabindex", "-1"); el.focus({preventScroll:true}); } }
 function renderRun(){
   var q = run.qs[run.i], n = run.qs.length, last = run.i === n - 1, v = $("#v-exams");
   var html = '<div class="run-top"><button class="link" data-act="quit">&larr; Stop</button>' + (run.end ? '<span class="timer" id="x-timer">' + fmt(run.end - Date.now()) + '</span>' : '<b>' + esc(run.m.title) + '</b>') + '<span class="count">' + (run.i + 1) + ' / ' + n + '</span></div>';
@@ -983,20 +987,26 @@ function renderRun(){
   } else if (q.kind === "num" || q.kind === "type"){
     html += '<input class="inp" id="x-inp" style="width:100%" ' + (q.kind === "num" ? 'inputmode="decimal" placeholder="Type a number"' : 'autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Type je antwoord"') + ' aria-label="Your answer" value="' + esc(run.ans[run.i] || "") + '">';
   } else {
-    html += '<div class="opts">';
+    html += '<div class="opts" role="group" aria-label="Answers">';
     run.order[run.i].forEach(function(orig, k){
-      html += '<button class="opt' + (run.ans[run.i] === orig ? " sel" : "") + '" data-o="' + orig + '"><span class="k">' + String.fromCharCode(65 + k) + '</span><span>' + optText(q.track, q.o[orig]) + '</span></button>';
+      var on = run.ans[run.i] === orig;
+      html += '<button class="opt' + (on ? " sel" : "") + '" data-o="' + orig + '" aria-pressed="' + on + '"><span class="k">' + String.fromCharCode(65 + k) + '</span><span>' + optText(q.track, q.o[orig]) + '</span></button>';
     });
     html += '</div>';
   }
   html += '<div class="nav"><button class="btn ghost" data-act="prev"' + (run.i === 0 ? " disabled" : "") + '>Back</button><button class="btn" data-act="fwd">' + (last ? "Hand in" : "Next") + '</button></div>';
-  if (last){ var open = run.ans.filter(function(_, k){ return !answered(k); }).length; if (open) html += '<p class="hint">' + open + ' unanswered. They count as wrong.</p>'; }
+  if (last){ var open = openCount(); if (open) html += '<p class="hint">' + open + ' unanswered. They count as wrong.</p>'; }
   html += '</article>';
   v.innerHTML = html;
   $('[data-act="quit"]', v).addEventListener("click", renderExams);
-  $('[data-act="prev"]', v).addEventListener("click", function(){ if (run.i > 0){ run.i--; renderRun(); } });
-  $('[data-act="fwd"]', v).addEventListener("click", function(){ if (run.i < n - 1){ run.i++; renderRun(); scrollTop0(); } else finishExam(false); });
-  $$(".opt[data-o]", v).forEach(function(b){ b.addEventListener("click", function(){ run.ans[run.i] = +b.getAttribute("data-o"); renderRun(); }); });
+  $('[data-act="prev"]', v).addEventListener("click", function(){ if (run.i > 0){ run.i--; renderRun(); focusQuestion(); } });
+  $('[data-act="fwd"]', v).addEventListener("click", function(){ if (run.i < n - 1){ run.i++; renderRun(); scrollTop0(); focusQuestion(); } else finishExam(false); });
+  /* mark the pick in place: redrawing here would throw a screen reader back to the top of the page */
+  $$(".opt[data-o]", v).forEach(function(b){ b.addEventListener("click", function(){
+    run.ans[run.i] = +b.getAttribute("data-o");
+    $$(".opt[data-o]", v).forEach(function(x){ x.classList.toggle("sel", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    var hint = $(".hint", v); if (hint) updHint(hint);
+  }); });
   if (q.kind === "multi") wireMulti(v, run.ans[run.i], function(){});
   if (q.kind === "spot"){
     var xc = $(".qcard", v), xi = run.i;
