@@ -1052,7 +1052,7 @@ function finishExam(timedOut){
     var q = r.qs[k], a = r.ans[k], good = isRight(q, a);
     var yours = q.kind === "order" ? (Array.isArray(a) && a.length ? orderText(q, a) : "(no answer)") : q.kind === "multi" ? (Array.isArray(a) && a.length ? multiText(q, a) : "(no answer)") : q.kind === "spot" ? (a === null ? "(no answer)" : spotName(q, a)) : (q.o ? (a === null ? "(no answer)" : q.o[a]) : (a ? a : "(empty)"));
     html += '<div class="rv' + (good ? "" : " bad") + '"><div class="rq">' + esc(q.q) + '</div>' + (q.en ? '<div class="mut">' + esc(q.en) + '</div>' : "") +
-      '<div>' + (good ? '<b>&#10003; ' + esc(yours) + '</b>' : 'Yours: ' + esc(yours) + '<br><b>Correct: ' + esc(correctText(q)) + '</b>') + '</div><div class="mut">' + esc(q.e) + '</div></div>';
+      '<div>' + (good ? '<b>&#10003; ' + esc(yours) + '</b>' : 'Yours: ' + esc(yours) + '<br><b>Correct: ' + esc(correctText(q)) + '</b>') + '</div><div class="mut">' + esc(q.e) + '</div>' + (q.src ? srcLink(q.src) : "") + '</div>';
   });
   v.innerHTML = html;
   var id = r.m.id; run = null;
