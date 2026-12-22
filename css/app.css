@@ -1,7 +1,7 @@
 /* layout: plain header with the logo, one big card per screen, fixed bottom tab bar. Driving is ink and green light, inburgering paper and Delft blue */
 :root{
   --d-bg:#F3F4F1; --d-surface:#FFFFFF; --d-raise:#F7F8F5; --d-fg:#0E1726; --d-muted:#5B6474; --d-line:#E3E6E1;
-  --d-accent:#0E1726; --d-on:#FFFFFF; --d-accent-soft:#DDF3E5; --d-pop:#0B8A43;
+  --d-accent:#0E1726; --d-on:#FFFFFF; --d-accent-soft:#DDF3E5; --d-pop:#0A7F3E;
   --c-bg:#F4EFE4; --c-surface:#FFFDF8; --c-raise:#FAF6EE; --c-fg:#1A1B2E; --c-muted:#5E5A52; --c-line:#E6DFD0;
   --c-accent:#1F3A93; --c-on:#FFFFFF; --c-accent-soft:#E3E9FA; --c-pop:#1F3A93;
   --ok:#21804B; --ok-soft:#DDF1E5; --bad:#C0392B; --bad-soft:#FBE3E0;
@@ -15,7 +15,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --d-bg:#0B111B; --d-surface:#141C29; --d-raise:#1A2333; --d-fg:#EEF2F7; --d-muted:#9AA5B5; --d-line:#263142;
-    --d-accent:#EEF2F7; --d-on:#0B111B; --d-accent-soft:#12301F; --d-pop:#0B8A43;
+    --d-accent:#EEF2F7; --d-on:#0B111B; --d-accent-soft:#12301F; --d-pop:#0A7F3E;
     --c-bg:#100E0B; --c-surface:#1B1814; --c-raise:#24201A; --c-fg:#F2EEE6; --c-muted:#ABA393; --c-line:#2E2922;
     --c-accent:#9DB4F5; --c-on:#100E0B; --c-accent-soft:#1A2547; --c-pop:#2A4BB0;
     --ok:#47B97A; --ok-soft:#14321F; --bad:#EE7064; --bad-soft:#3B1814;
@@ -24,7 +24,7 @@
 }
 :root[data-theme="dark"]{
   --d-bg:#0B111B; --d-surface:#141C29; --d-raise:#1A2333; --d-fg:#EEF2F7; --d-muted:#9AA5B5; --d-line:#263142;
-  --d-accent:#EEF2F7; --d-on:#0B111B; --d-accent-soft:#12301F; --d-pop:#0B8A43;
+  --d-accent:#EEF2F7; --d-on:#0B111B; --d-accent-soft:#12301F; --d-pop:#0A7F3E;
   --c-bg:#100E0B; --c-surface:#1B1814; --c-raise:#24201A; --c-fg:#F2EEE6; --c-muted:#ABA393; --c-line:#2E2922;
   --c-accent:#9DB4F5; --c-on:#100E0B; --c-accent-soft:#1A2547; --c-pop:#2A4BB0;
   --ok:#47B97A; --ok-soft:#14321F; --bad:#EE7064; --bad-soft:#3B1814;
@@ -106,9 +106,9 @@ main{max-width:620px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
 .opt .k{flex:none;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--line);font:600 13px var(--font-mono);color:var(--muted)}
 .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
 .opt.right{border-color:var(--ok);background:var(--ok-soft)}
-.opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:var(--on)}
 .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
-.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--on)}
 .opt:disabled{cursor:default}
 .hz .opts{display:grid;grid-template-columns:1fr;gap:9px}
 .inrow{display:flex;gap:8px}
@@ -297,7 +297,7 @@ body{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 18px)
 .feed-head{gap:12px;margin-bottom:12px}
 .ring,.ring svg{width:52px;height:52px}
 .ring b{flex-direction:column;line-height:1;font-family:var(--font-body);font-weight:650;font-size:15px;font-variant-numeric:tabular-nums}
-.ring b small{font-size:9.5px;font-weight:600;opacity:.55;margin-top:2px}
+.ring b small{font-size:9.5px;font-weight:600;opacity:.8;margin-top:2px}
 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .chips::-webkit-scrollbar{display:none}
 .chip{font-size:12.5px;padding:6px 11px;border:0;background:color-mix(in srgb, var(--fg) 7%, transparent)}
@@ -322,7 +322,7 @@ body{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 18px)
 .toast{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + var(--vpad,0px) - var(--vgap) + 14px);border-radius:14px;
   background:color-mix(in srgb, var(--fg) 88%, transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.diag{font:500 10.5px var(--font-mono);opacity:.6}
+.diag{font:500 10.5px var(--font-mono);color:var(--muted)}
 @media (prefers-reduced-transparency: reduce){.tabbar{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.toast{background:var(--fg)}}
 @media (prefers-contrast: more){.tabbar{background:var(--surface);border-top:1px solid var(--fg)}.chip{border:1px solid var(--fg)}}
 
@@ -1122,7 +1122,7 @@ body[data-track="civic"] .sign .plan-fig b{color:#fff}
 .nx-cap{font-size:13px;font-weight:600;color:rgba(255,255,255,.7)}
 .nx-t{margin:0;font-family:var(--font-display);font-weight:650;font-size:24px;letter-spacing:-.02em;line-height:1.15;color:#fff}
 .nx-s{margin:0 0 12px;font-size:14px;line-height:1.45;color:rgba(255,255,255,.78)}
-.nx .btn.pop{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:17px;border-radius:16px;background:#0B8A43}
+.nx .btn.pop{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:17px;border-radius:16px;background:#0A7F3E}
 .nx .btn.pop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .tl{margin-top:22px;display:flex;flex-direction:column;gap:10px;animation:rise-in .5s cubic-bezier(.2,.9,.25,1) .16s both}
 .tl-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px}
@@ -1181,7 +1181,7 @@ body[data-track="civic"] .sign .plan-fig b{color:#fff}
 .lp-route .rd-btn{min-height:32px;padding:4px 14px;font-size:13px;border-width:1.5px}
 
 /* inburgering Home: Delft countdown, exam stamps, checklist, the official route */
-:root{--go:#0B8A43;--delft:#1F3A93;--delft-tx:#1F3A93;--tab-bg:#E8E1D2}
+:root{--go:#0A7F3E;--delft:#1F3A93;--delft-tx:#1F3A93;--tab-bg:#E8E1D2}
 body[data-track="civic"]{--go:var(--delft);--nx:#1A1B2E}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--delft:#2A4BB0;--delft-tx:#9DB4F5;--tab-bg:#24201A}
   :root:not([data-theme="light"]) body[data-track="civic"]{--nx:#24201A}}
