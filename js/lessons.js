@@ -641,7 +641,7 @@ var SCENES = {
   ctlOrder: function(){ return civ("co", roadSign("ctl-raise", 100, 58, 84) + ctext(100, 128, "Person directing traffic", "cv-t") + ctext(100, 146, "then lights, then signs, then rules", "cv-s") + ctext(100, 164, "Police, Marechaussee, traffic controllers", "cv-s")); },
   ctlRaise: function(){ return civ("cr", roadSign("ctl-raise", 100, 58, 84) + ctext(100, 128, "Raised arm: everyone stops", "cv-t") + ctext(100, 146, "Already on the junction? Clear it", "cv-s")); },
   ctlSide: function(){ return civ("cs", roadSign("ctl-front", 56, 58, 76) + roadSign("ctl-back", 144, 58, 76) + ctext(56, 112, "Facing you", "cv-s") + ctext(144, 112, "Back to you", "cv-s") +
-    ctext(100, 140, "Which arm is out matters", "cv-t") + ctext(100, 158, "left: front stops, right: behind stops", "cv-s")); },
+    ctext(100, 140, "Which arm is out matters", "cv-t") + ctext(100, 158, "officer's left: front, right: behind", "cv-s")); },
   ctlSlow: function(){ return civ("cl", roadSign("ctl-slow", 100, 58, 84) + ctext(100, 128, "Arm up and down: slow down", "cv-t")); },
   ctlOther: function(){ return civ("ct", roadSign("ctl-f10", 56, 58, 76) + roadSign("ctl-police", 144, 58, 76) + ctext(56, 112, "Warden's sign", "cv-s") + ctext(144, 112, "Police car", "cv-s") + ctext(100, 140, "Both mean stop", "cv-t")); },
 

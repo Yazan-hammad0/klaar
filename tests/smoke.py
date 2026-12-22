@@ -51,6 +51,7 @@ def mock_exam(p, tag):
             check(p.js("document.activeElement.matches('.qtext, .scenario')"), f"{tag}: focus not on question {i + 2}")
     check(seen_mc, f"{tag}: no multiple-choice question in the quick mock")
     check(p.js("!!document.querySelector('#v-exams .score')"), f"{tag}: no score after hand in")
+    check(p.js("document.activeElement.matches('.score')"), f"{tag}: focus not on the score after hand in")
     check(p.js("document.querySelectorAll('#v-exams .rv .src a').length > 0"), f"{tag}: mock review shows no source links")
 
 
@@ -91,7 +92,10 @@ def main():
                 for view in ("home", "learn", "feed", "exams"):
                     click(p, f".tab[data-view={view}]")
                     check(p.js(f"document.querySelector('#v-{view}').innerText.trim().length > 20"), f"{tag}: {view} is empty")
-                    check(p.js("document.documentElement.scrollWidth <= 390"), f"{tag}: {view} scrolls sideways")
+                    wide = p.js("document.documentElement.scrollWidth <= 390 ? '' : document.documentElement.scrollWidth + ' ' + "
+                                "[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>391).slice(0,4)"
+                                ".map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().right)).join('; ')")
+                    check(not wide, f"{tag}: {view} scrolls sideways: {wide}")
                 mock_exam(p, tag)
                 practice(p, tag)
                 check(not p.errors, f"{tag}: page errors: {p.errors[:5]}")

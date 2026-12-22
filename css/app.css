@@ -1366,4 +1366,4 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 /* focused by script after Back or Next so a screen reader starts at the question; it is not a control, so no ring */
 .qtext[tabindex="-1"]:focus,.scenario[tabindex="-1"]:focus{outline:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.verdict[tabindex="-1"]:focus{outline:none}
+.verdict[tabindex="-1"]:focus,.score[tabindex="-1"]:focus{outline:none}

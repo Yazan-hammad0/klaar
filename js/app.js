@@ -962,6 +962,8 @@ function startExam(id){
   stopTimer();
   if (run.end) tick = setInterval(updTimer, 1000);
   renderRun();
+  scrollTop0();
+  focusQuestion();
 }
 function fmt(ms){ var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + pad(s % 60); }
 function updTimer(){
@@ -1060,6 +1062,7 @@ function finishExam(timedOut){
   $('[data-act="back2"]', v).addEventListener("click", renderExams);
   $('[data-act="again"]', v).addEventListener("click", function(){ startExam(id); });
   scrollTop0();
+  var sc = $(".score", v); if (sc){ sc.setAttribute("tabindex", "-1"); sc.focus({preventScroll:true}); }
 }
 
 /* ---------------- PROGRESS ---------------- */
