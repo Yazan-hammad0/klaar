@@ -20,7 +20,7 @@ var SRC = {
   sickPay: "https://www.rijksoverheid.nl/vraag-en-antwoord/ziekteverzuim-van-het-werk/hoeveel-loon-krijg-ik-doorbetaald-als-ik-ziek-ben",
   ww: "https://www.uwv.nl/nl/ww/ww-aanvragen",
   bsn: "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/privacy-en-persoonsgegevens/hoe-kom-ik-aan-een-burgerservicenummer-bsn",
-  birth: "https://www.rijksoverheid.nl/onderwerpen/aangifte-geboorte-en-naamskeuze-kind/vraag-en-antwoord/aangifte-geboorte",
+  birth: "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/zwangerschap-en-geboorte/checklist-kind-krijgen",
   toeslagChange: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/toeslagen/wijzigingen_doorgeven/wijzigingen_doorgeven",
   digid: "https://www.digid.nl/en/security/tips-secure-login",
   /* KNM: government, housing, education. Checked on 17 Nov 2026 */
@@ -49,11 +49,11 @@ var SRC = {
   civilFirst: "https://wetten.overheid.nl/jci1.3:c:BWBR0002656&boek=1&titeldeel=5&artikel=68",
   sameSex: "https://www.rijksoverheid.nl/actueel/nieuws/2025/09/05/het-eise-eisinga-planetarium-en-25-jaar-openstelling-van-het-huwelijk-themas-nieuwe-munten-2026",
   veiligThuis: "https://www.rijksoverheid.nl/contact/contactgids/veilig-thuis",
-  may4: "https://www.4en5mei.nl/herdenken/wie-en-wat-herdenken-we",
+  may4: "https://www.4en5mei.nl/herdenken/",
   may5: "https://www.4en5mei.nl/vieren",
   flagDays: "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/grondwet-en-statuut/wanneer-kan-ik-de-vlag-uithangen-en-wat-is-de-vlaginstructie",
   prinsjesdag: "https://www.rijksoverheid.nl/onderwerpen/prinsjesdag-traditie-en-ceremonie/vraag-en-antwoord/wat-is-prinsjesdag",
-  ketiKoti: "https://rijksoverheid.nl/ministeries/ministerie-van-onderwijs-cultuur-en-wetenschap/evenementen/herdenkingsjaar-slavernijverleden-1-juli-2023-tot-1-juli-2024",
+  ketiKoti: "https://www.rijksoverheid.nl/themas/migratie-en-reizen/discriminatie-en-racisme/veelgestelde-vragen-herdenkingsjaar-slavernijverleden",
   delta: "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken",
   /* Dutch: Onze Taal and Taaladvies for grammar, Wiktionary for word meanings. Checked on 17 Nov 2026 */
   presentT: "https://onzetaal.nl/taalloket/d-t-of-dt",
@@ -752,7 +752,7 @@ var SCENES = {
   /* civic: administration */
   bsnCard: function(){ return civ("bc", '<rect class="cv-card" x="24" y="52" width="152" height="92" rx="10"/><circle class="cv-blue2" cx="62" cy="92" r="20"/><rect class="cv-blue2" x="44" y="114" width="36" height="16" rx="8"/>' +
     ctext(132, 84, "BSN", "cv-t") + '<path class="cv-line" d="M98 100H166M98 114H150"/>' + ctext(100, 172, "Gemeente → BRP → BSN", "cv-s")); },
-  birthDays: function(){ return civ("bd", calendar(100, 82, "3", "days") + ctext(100, 160, "Report the birth", "cv-t") + ctext(100, 178, "at the gemeente", "cv-s")); },
+  birthDays: function(){ return civ("bd", calendar(100, 82, "3", "work days") + ctext(100, 160, "Report the birth", "cv-t") + ctext(100, 178, "at the gemeente", "cv-s")); },
   toeslagWeeks: function(){ return civ("tw", calendar(100, 82, "4", "weeks") + ctext(100, 160, "New job, income or address?", "cv-t") + ctext(100, 178, "Tell the Belastingdienst", "cv-s")); },
   digidLock: function(){ return civ("dl", '<path class="cv-dark2" d="M74 86V68a26 26 0 0 1 52 0V86" fill="none"/><rect class="cv-blue" x="60" y="84" width="80" height="62" rx="10"/>' + ctext(100, 121, "DigiD", "cv-w") +
     ctext(100, 172, "Never share it", "cv-t") + ctext(100, 188, "Use DigiD Machtigen", "cv-s")); },
@@ -1479,8 +1479,8 @@ window.LESSONS = {
       {scene:"bsnCard", h:"Your BSN comes when you register at the gemeente",
        t:"You get your citizen service number (BSN) once you are registered in the Personal Records Database (BRP), which you do at your gemeente. You need it for work, tax and healthcare.",
        why:"Every government office finds you by this one number.", src:SRC.bsn},
-      {scene:"birthDays", h:"A baby is born: report it within 3 days",
-       t:"Report the birth within 3 days at the gemeente where your baby was born. If the mother lives in the Netherlands, the baby then gets a BSN automatically.",
+      {scene:"birthDays", h:"A baby is born: report it within 3 working days",
+       t:"Report the birth within 3 working days at the gemeente where your baby was born. The day of birth does not count. If the mother lives in the Netherlands, the baby then gets a BSN automatically.",
        why:"This first registration gives your child the BSN that everything else needs.", src:SRC.birth},
       {scene:"toeslagWeeks", h:"Toeslagen: report changes within 4 weeks",
        t:"Do you get a toeslag, such as zorgtoeslag or huurtoeslag? Report changes like a new job, a higher income or a move to the Belastingdienst within 4 weeks.",
