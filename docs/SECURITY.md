@@ -15,11 +15,11 @@ Follow "Password reset" in [BACKEND.md](BACKEND.md). No domain needed. Never put
 
 ### 2. Addresses the links may open
 Supabase, **Authentication**, **URL Configuration**:
-- **Site URL:** `https://yazan-hammad0.github.io/klaar/`
-- **Redirect URLs:** add exactly the same address and nothing with a `*`.
+- **Site URL:** `https://useklaar.nl/` once the site has moved (until then the old `github.io` address).
+- **Redirect URLs:** `https://useklaar.nl/`, plus the old address during the move ([DOMAIN.md](DOMAIN.md)). Nothing with a `*`.
 
 ### 3. Confirm email (only after step 1 works)
-**Authentication**, **Sign In / Providers**: first merge the branch `privacy/google-smtp` (it names Google as the mail sender), run `release.py` and push. Check that no line in `privacy/index.html` still says your email is not checked. Then turn **Confirm email** on and save. Then make a test account with an address outside your Supabase team and open the link.
+**Authentication**, **Sign In / Providers**: first make sure the live privacy page names Google as the mail sender (the domain branch does; `privacy/google-smtp` is the Gmail-only version). Check that no line in `privacy/index.html` still says your email is not checked. Then turn **Confirm email** on and save. Then make a test account with an address outside your Supabase team and open the link.
 
 ### 4. Passwords and abuse
 - **Authentication**, **Sign In / Providers**, **Email**: minimum password length `8`. Do not force special characters.
@@ -40,10 +40,10 @@ Supabase, **Authentication**, **URL Configuration**:
 ## Dependencies
 The app has none. CI uses `actions/checkout`. `marketing/make_assets.js` can use `playwright-core`, installed by hand and never shipped.
 
-## After the move to Cloudflare
-`_headers` adds what a page tag cannot: no framing by other sites, HTTPS only, no content sniffing, no camera, microphone or location. Check with https://securityheaders.com after the move, update Supabase's Site URL and Redirect URLs, and change `LIVE` in `js/stats.js` to the new address (usage and error counts stop otherwise).
+## Domain and headers
+The move to `useklaar.nl` ([DOMAIN.md](DOMAIN.md)) keeps GitHub Pages; Cloudflare only runs the DNS. So `_headers` is still ignored. If the site later moves to Cloudflare Pages, `_headers` adds what a page tag cannot: no framing by other sites, HTTPS only, no content sniffing, no camera, microphone or location. Check with https://securityheaders.com then.
 
 ## Known limits
-- On `github.io` the site shares its web address origin with any other page of the same GitHub account. Put nothing else there that you do not trust. A domain removes this.
+- Until the domain move, the site on `github.io` shares its web address origin with any other page of the same GitHub account. Put nothing else there that you do not trust. `useklaar.nl` removes this.
 - Signed-in sessions are kept in the phone's browser storage.
 - How long account data is kept is not yet decided.

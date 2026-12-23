@@ -10,6 +10,7 @@ Start here. This folder is the written side of the project: what is true now, wh
 | [SECURITY.md](SECURITY.md) | How data is protected, and the dashboard steps still to do |
 | [INCIDENT.md](INCIDENT.md) | What to do when something breaks or leaks, rollback and backups |
 | [BACKEND.md](BACKEND.md) | Accounts: how Supabase is set up, password reset |
+| [DOMAIN.md](DOMAIN.md) | Moving to useklaar.nl: DNS, mail, order of steps, rollback |
 | [../marketing/README.md](../marketing/README.md) | Messaging, posts and pictures |
 
 This repo is public. No personal details and no secrets in any of these files.
@@ -22,6 +23,7 @@ This repo is public. No personal details and no secrets in any of these files.
 | `js/`, `css/`, `fonts/`, `icons/` | The app (file by file in [../README.md](../README.md)) | No build step: file names are loaded directly |
 | `welcome/`, `privacy/`, `terms/` | Public pages | Claims must match the app |
 | `news.json` | In-app news | Goes live on push |
+| `CNAME` | The web address GitHub Pages serves | Adding or removing it moves the live site |
 | `release.py` | Stamps a new version | Without it installed apps never update |
 | `tests/` | Smoke test and link checker | |
 | `marketing/` | Copy and pictures | |

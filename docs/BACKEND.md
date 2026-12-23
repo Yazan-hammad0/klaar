@@ -106,7 +106,7 @@ grant execute on function public.delete_me() to authenticated;
    - Click **Save changes**.
 3. On the same page, open **Email** under Auth Providers and check it is enabled. Set **Minimum password length** to `8` if the field is there, and save.
 4. Left menu: **Authentication**, then **URL Configuration**.
-   - **Site URL**: `https://yazan-hammad0.github.io/klaar/` for now. Change it to the new domain after the move.
+   - **Site URL**: `https://useklaar.nl/`. Until the domain move it is the old `github.io` address: see [DOMAIN.md](DOMAIN.md).
    - Click **Save changes**.
 5. Optional but sensible: **Authentication**, **Rate Limits**. Leave the defaults.
 
@@ -144,13 +144,9 @@ python3 release.py "Save your progress to a free account and use it on any phone
 
 Then commit and push. Open the app, open your profile (top right), tap **Save your progress**, and make an account. In Supabase, **Table Editor**, `progress` should now show one row.
 
-## After the move to the new domain
+## The move to useklaar.nl
 
-1. On the old address: open the app, sign in (or check you are signed in), and let it sync once (profile says "Last saved ...").
-2. On the new address: open the app. On the first setup screen tap **I already have an account**, or later go to your profile and tap **I already have an account**. Sign in. Your progress comes back.
-3. In Supabase, **Authentication**, **URL Configuration**: change the Site URL to the new domain.
-
-The Supabase project does not change with the domain. The same `js/config.js` works on both addresses.
+See [DOMAIN.md](DOMAIN.md). It covers the custom sender on Google Workspace, the Site URL and Redirect URLs, and how learners keep their progress. The Supabase project does not change with the domain: the same `js/config.js` works on both addresses.
 
 ## What is stored
 

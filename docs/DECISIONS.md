@@ -11,6 +11,10 @@ Newest first.
 
 - **The privacy update for Google as email sender waits on its own branch** (`privacy/google-smtp`), so it is not published before Google actually sends anything. A personal Gmail address comes with no data processing agreement: move to a sender on a domain, with such an agreement, before strangers sign up.
 
+## Web address
+- **useklaar.nl is the main address, benklaar.nl redirects to it** (December 2026). The site stays on GitHub Pages with DNS at Cloudflare. Contact address: hello@useklaar.nl on Google Workspace. None of this is live until the steps in [DOMAIN.md](DOMAIN.md) are done.
+- The brand is "Klaar", with no tagline.
+
 ## Long-term ambition (not an offer, not built)
 **Pass or your money back.** Only with:
 - proper terms, written and checked before any mention of it;
