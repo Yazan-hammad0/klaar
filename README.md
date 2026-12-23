@@ -1,6 +1,6 @@
 # Klaar
 
-Practice for the Dutch CBR car theory exam, one question at a time. A home-screen web app: free, no account, works offline.
+Practice for the Dutch CBR car theory exam, one question at a time. A home-screen web app: free, no account needed, works offline.
 
 Live: https://yazan-hammad0.github.io/klaar/
 
@@ -21,7 +21,7 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | `welcome/` | The landing page for people who do not know Klaar yet |
 | `privacy/` | The privacy page, linked from the landing page and the profile. Update it whenever the app starts sending or storing something new |
 | `terms/` | The terms of use, linked from the landing page and the profile |
-| `docs/` | `BACKEND.md`: how to set up the Supabase project for accounts |
+| `docs/` | Status, decisions, launch, security and accounts. Start with `docs/README.md` |
 | `marketing/` | Messaging, ready-to-post copy, app screenshots and social pictures. Start with `marketing/README.md` |
 
 ## The app's files
@@ -50,7 +50,7 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | `sw.js` | Offline cache |
 | `release.py` | Stamps a new version so installed apps show the update card |
 
-Progress lives in the browser's localStorage on each phone (`klaarStateV1`). With an optional account (only once `js/config.js` is filled in) a copy is also saved to Supabase in the EU, and phones that sign in merge their progress. Without an account, progress is never sent anywhere. `js/stats.js` sends anonymous counts (screens, right/wrong per question, lessons finished, mock results) to GoatCounter, only on the live site, and and only after they switch it on.
+Progress lives in the browser's localStorage on each phone (`klaarStateV1`). With an optional account (only once `js/config.js` is filled in) a copy is also saved to Supabase in the EU, and phones that sign in merge their progress. Without an account, progress is never sent anywhere. `js/stats.js` sends anonymous counts (screens, right/wrong per question, lessons finished, mock results) to GoatCounter, only on the live site, and only after they switch it on.
 
 ## Making a change
 1. Edit the files.

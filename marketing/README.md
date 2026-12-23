@@ -6,12 +6,15 @@
 | `posts.md` | Copy-paste text for Reddit, WhatsApp, LinkedIn, Instagram, a story, a Reel script and two outreach emails |
 | `screenshots/` | Real app screens at iPhone size (1170 x 2532): Today, Learn (the lessons in order), a lesson step, a junction question and its explanation, hazard question, mock exams, and the licence plan |
 | `social/` | Instagram and LinkedIn carousel (1080 x 1350, six slides) and a story (1080 x 1920) |
-| `make_assets.js` | Remakes every picture from the live app |
+| `make_assets.py` | Remakes every picture with Python and Chrome, nothing to install: `python3 marketing/make_assets.py` |
+| `make_assets.js` | The older way, with Node and Playwright |
 | `../welcome/` | The landing page (https://yazan-hammad0.github.io/klaar/welcome/) |
 | `../icons/og.png` | The picture that WhatsApp, LinkedIn and Reddit show next to the link |
 
 ## Remake the pictures after the app changes
-One time only:
+Without Node: `python3 marketing/make_assets.py` from the Klaar folder. It starts its own server. Then look at the pictures and commit them.
+
+With Node, one time only:
 
 ```bash
 cd marketing && npm install playwright-core

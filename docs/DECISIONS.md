@@ -1,0 +1,23 @@
+# Decisions
+
+Newest first.
+
+## 23 December 2026
+- **Driving is the product.** Inburgering left the app and is kept in `archive/inburgering/`, to bring back later as a bundle or extra. Saved progress is not deleted.
+- **Accounts and data safety come before charging.** Password reset is to work properly. Sign-up is not hidden as a way around it.
+- **Legal placeholders and the paid plan section stay** for now, while only friends use Klaar. Nothing public may promise payment or a guarantee.
+- **Hazard answers are checked against sources**, not covered by a disclaimer. CBR publishes no answer key and no distance limits, so where the line between braking and easing off falls is judgement applying the CBR driving procedure.
+- **Usage counts are off until a person switches them on.** Less data, but we learn less about what people do. The alternative (on by default, with a clear notice) needs a legal view first.
+
+## Long-term ambition (not an offer, not built)
+**Pass or your money back.** Only with:
+- proper terms, written and checked before any mention of it;
+- proof that the exam was booked and of its result;
+- a required level of progress in Klaar that matches the claim (for example lessons done and mock exams passed).
+
+Until all of this exists, do not advertise it, hint at it or put it in the app, the site or posts.
+
+## Earlier
+- No frameworks, no build tools, small changes (see `CLAUDE.md`).
+- Audience: expats and international students in the Netherlands.
+- Turkish was dropped (November 2026). Arabic is switched off until reviewed.

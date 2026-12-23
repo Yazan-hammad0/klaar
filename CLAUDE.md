@@ -1,6 +1,6 @@
 # Working on Klaar
 
-Read README.md first for the file map.
+Read README.md first for the file map, then docs/STATUS.md (docs/README.md is the index). Update STATUS.md and DECISIONS.md with the change that makes them out of date.
 
 ## Rules
 - Small changes only: one problem, one fix, shipped the same day. No rewrites, no frameworks, no build tools.

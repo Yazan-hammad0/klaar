@@ -1,0 +1,7 @@
+# Read by Cloudflare Pages only. See docs/SECURITY.md
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://klaar.goatcounter.com; connect-src 'self' https://nzjybeucwhmjcnduyufd.supabase.co https://klaar.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
