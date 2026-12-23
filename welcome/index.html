@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Klaar: Dutch driving theory and inburgering, in English</title>
-<meta name="description" content="Practice app for the Dutch CBR car theory exam and the inburgering exams, in English. A lesson before every topic, pictures for every junction, mock exams in the real format and the official route, step by step.">
+<title>Klaar: Dutch driving theory, in English</title>
+<meta name="description" content="Practice app for the Dutch CBR car theory exam, in English. A lesson before every topic, pictures for every junction and mock exams in the real format.">
 <meta name="theme-color" content="#0E1726">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230E1726'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='%2319B35C'/%3E%3Cpath d='M11.6 16.3l3 3 5.8-6.2' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://yazan-hammad0.github.io/klaar/welcome/">
@@ -12,17 +12,15 @@
 <link rel="preload" href="../fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Green light for your Dutch driving theory exam.">
-<meta property="og:description" content="Practise the CBR theory exam in English. A lesson before every topic, pictures for every junction, mock exams in the real format. Inburgering included.">
+<meta property="og:description" content="Practise the CBR theory exam in English. A lesson before every topic, pictures for every junction, mock exams in the real format.">
 <meta property="og:image" content="https://yazan-hammad0.github.io/klaar/icons/og.png">
 <meta property="og:url" content="https://yazan-hammad0.github.io/klaar/welcome/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:'Familjen Grotesk';src:url(../fonts/familjen-grotesk-latin.woff2) format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
 @font-face{font-family:'Atkinson Hyperlegible Next';src:url(../fonts/atkinson-next-latin.woff2) format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
-:root{--ground:#F3F4F1;--card:#fff;--fg:#0E1726;--fg2:#33404F;--muted:#5B6474;--line:#E3E6E1;--ink:#0E1726;--green:#19B35C;--go:#0A7F3E;--greenText:#0A6B34;--amber:#F2A51A;--red:#E5533D;--soft:#E4F3EA;--frame:#0E1726;
-  --delft:#1F3A93;--paper:#F6F1E6;--paperCard:#FFFDF8;--paperLine:#E6DDCB;--delftText:#1F3A93;--delftSoft:#E3E9F8}
-@media (prefers-color-scheme:dark){:root{--ground:#0B111B;--card:#141C29;--fg:#EEF2F7;--fg2:#C9D2DE;--muted:#9AA5B5;--line:#263142;--greenText:#84D9A4;--soft:#14281E;--frame:#263142;
-  --paper:#0F1424;--paperCard:#171F35;--paperLine:#26304D;--delftText:#9DB4F5;--delftSoft:#1D2A52}}
+:root{--ground:#F3F4F1;--card:#fff;--fg:#0E1726;--fg2:#33404F;--muted:#5B6474;--line:#E3E6E1;--ink:#0E1726;--green:#19B35C;--go:#0A7F3E;--greenText:#0A6B34;--amber:#F2A51A;--red:#E5533D;--soft:#E4F3EA;--frame:#0E1726}
+@media (prefers-color-scheme:dark){:root{--ground:#0B111B;--card:#141C29;--fg:#EEF2F7;--fg2:#C9D2DE;--muted:#9AA5B5;--line:#263142;--greenText:#84D9A4;--soft:#14281E;--frame:#263142;}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--ground);color:var(--fg);font:18px/1.55 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -37,9 +35,7 @@ section{padding:96px 0 0}
 
 /* header and hero */
 header{background:var(--ink);color:#fff;position:relative;overflow:hidden;transition:background .35s}
-header.civic{background:var(--delft)}
 header::after{content:"";position:absolute;right:-180px;top:-120px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(25,179,92,.22),rgba(25,179,92,0) 65%);pointer-events:none;transition:opacity .35s}
-header.civic::after{opacity:0}
 .bar{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px;position:relative;z-index:2}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .wm{font-weight:700;font-size:30px;letter-spacing:-.035em;line-height:1}
@@ -47,22 +43,14 @@ header.civic::after{opacity:0}
 .ghost:hover{border-color:#fff}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:end;padding:36px 0 0;position:relative;z-index:1}
 .hero-txt{padding-bottom:80px}
-.mode{display:inline-flex;padding:5px;border-radius:999px;background:rgba(255,255,255,.1);margin:0 0 28px;gap:4px}
-.mode button{font:500 16px 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:rgba(255,255,255,.75);background:none;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;display:flex;align-items:center;gap:8px}
-.mode button svg{width:18px;height:18px}
-.mode button[aria-selected="true"]{background:#fff;color:var(--ink)}
-header.civic .mode button[aria-selected="true"]{color:var(--delft)}
 h1{font-size:clamp(46px,7vw,80px);line-height:.98;letter-spacing:-.045em;font-weight:600;margin:0 0 24px;text-wrap:balance}
 h1 span{color:var(--green)}
-header.civic h1 span{color:#BFD0FF}
 .lead{font-size:20px;color:rgba(255,255,255,.84);max-width:30em;margin:0 0 32px}
 .cta{display:inline-flex;align-items:center;gap:10px;background:var(--go);color:#fff;font-weight:600;font-size:19px;text-decoration:none;padding:17px 30px;border-radius:16px;box-shadow:0 10px 24px rgba(4,40,20,.3);transition:transform .15s}
 .cta:hover{transform:translateY(-2px)}
 .cta svg{width:20px;height:20px}
-header.civic .cta{background:#fff;color:var(--delft);box-shadow:0 10px 24px rgba(5,15,50,.35)}
 .stage{position:relative;height:560px}
 .stage .phone{position:absolute;left:50%;bottom:-2px;transform:translateX(-42%);height:540px;border-color:#22304A;border-bottom:0;border-radius:44px 44px 0 0;box-shadow:0 30px 70px rgba(0,0,0,.45)}
-header.civic .stage .phone{border-color:#16296B;background:#16296B}
 .tl{position:absolute;left:0;top:70px;width:74px;padding:10px;border-radius:40px;background:#1A2535;border:1px solid rgba(255,255,255,.1);display:grid;gap:10px;box-shadow:0 20px 40px rgba(0,0,0,.35);z-index:2}
 .tl i{display:block;width:54px;height:54px;border-radius:50%;opacity:.18}
 .tl .r{background:var(--red);color:var(--red)}.tl .a{background:var(--amber);color:var(--amber)}.tl .g{background:var(--green);position:relative}
@@ -147,24 +135,7 @@ header.civic .stage .phone{border-color:#16296B;background:#16296B}
 .route span{color:var(--fg2);font-size:16.5px}
 .note{font-size:15.5px;color:var(--muted);max-width:44em;margin-top:26px}
 
-/* inburgering: Delft blue on warm paper */
-.civ{background:var(--paper);margin-top:96px;padding:88px 0 96px;border-block:1px solid var(--paperLine);overflow-x:clip}
-.civ .tag{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:500;color:var(--delftText);margin:0 0 12px}
-.civ .tag svg{width:20px;height:20px}
-.civ h2{color:var(--delftText)}
-@media (prefers-color-scheme:dark){.civ h2{color:var(--fg)}}
-.civ-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center}
-.civ li::before{content:"";flex:none;width:22px;height:22px;margin-top:3px;border-radius:6px;background:var(--delftSoft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.3l3 3 6-6.3' fill='none' stroke='%231F3A93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat}
 .fan{position:relative;height:540px}
-.fan .phone{position:absolute;top:0;width:min(240px,40vw);height:500px;border-color:#16296B;background:#16296B;box-shadow:0 24px 50px rgba(15,30,80,.22)}
-.fan .phone:nth-child(1){left:0;transform:rotate(-5deg);top:30px}
-.fan .phone:nth-child(2){left:50%;margin-left:-120px;z-index:2}
-.fan .phone:nth-child(3){right:0;transform:rotate(5deg);top:30px}
-.parts-h{margin:24px 0 0;font-size:16px;color:var(--muted)}
-@media (prefers-color-scheme:dark){.civ li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.3l3 3 6-6.3' fill='none' stroke='%239DB4F5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
-.parts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
-.parts span{font-size:15.5px;font-weight:500;padding:6px 13px;border-radius:999px;border:1.5px solid var(--delftText);color:var(--delftText)}
-.civ .more{display:inline-block;margin-top:22px;font-weight:600;color:var(--delftText)}
 
 /* questions */
 .faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:start}
@@ -240,26 +211,15 @@ footer{color:var(--muted);font-size:14px;padding:36px 20px 48px;text-align:cente
     </div>
     <div class="hero">
       <div class="hero-txt">
-        <div class="mode" role="tablist" aria-label="What are you preparing for?">
-          <button role="tab" id="m-drive" aria-selected="true" aria-controls="hero-drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2.5M19 16v2.5M4 11h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="13.5" r="1" fill="currentColor"/><circle cx="16" cy="13.5" r="1" fill="currentColor"/></svg>Driving licence</button>
-          <button role="tab" id="m-civic" aria-selected="false" aria-controls="hero-civic" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V9l3-3V3h6v3l3 3v12zM10 21v-4h4v4M10 11h1M13 11h1M10 14h1M13 14h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Inburgering</button>
-        </div>
-        <div id="hero-drive" role="tabpanel" aria-labelledby="m-drive">
+        <div id="hero-drive">
           <h1>Pass the Dutch driving theory exam. <span>In English.</span></h1>
           <p class="lead">A short lesson before every topic, a picture for every junction, and mock exams with the real pass mark. Tell Klaar your exam date and it tells you what to do each day, until your light turns green.</p>
           <a class="cta" href="../index.html">Start practising <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
-        <div id="hero-civic" role="tabpanel" aria-labelledby="m-civic" hidden>
-          <h1>Pass your inburgering exams. <span>Know every step.</span></h1>
-          <p class="lead">Practise KNM, reading and listening in plain English. See which exams you have passed, how many days until you can apply to stay or become Dutch, and the official route on one screen.</p>
-          <a class="cta" href="../index.html">Start with inburgering <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </div>
       </div>
       <div class="stage">
-        <div class="tl" data-for="drive" aria-hidden="true"><i class="r"></i><i class="a"></i><i class="g"><svg viewBox="0 0 28 28"><path d="M7.5 14.5l4.5 4.5 8.5-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
-        <div class="phone" data-for="drive"><img src="img/1-plan.jpg" width="600" height="1298" alt="Klaar Today: one thing to fix first, a readiness ring at 78%, 9 days to the theory exam and the route to a licence"></div>
-        <div class="stamp" data-for="civic" aria-hidden="true" hidden>KNM<br>passed</div>
-        <div class="phone" data-for="civic" hidden><img src="img/8-inburgering.jpg" width="600" height="1298" alt="Inburgering Today: 1,026 days until you can apply to become Dutch, and a stamp for each exam"></div>
+        <div class="tl" aria-hidden="true"><i class="r"></i><i class="a"></i><i class="g"><svg viewBox="0 0 28 28"><path d="M7.5 14.5l4.5 4.5 8.5-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+        <div class="phone"><img src="img/1-plan.jpg" width="600" height="1298" alt="Klaar Today: one thing to fix first, a readiness ring at 78%, 9 days to the theory exam and the route to a licence"></div>
       </div>
     </div>
   </div>
@@ -406,41 +366,16 @@ footer{color:var(--muted);font-size:14px;padding:36px 20px 48px;text-align:cente
     </section>
   </div>
 
-  <section class="civ" id="inburgering">
-    <div class="wrap civ-grid">
-      <div>
-        <p class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V9l3-3V3h6v3l3 3v12zM10 21v-4h4v4M10 11h1M13 11h1M10 14h1M13 14h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Inburgering, in the same app</p>
-        <h2>Staying in the Netherlands? Get the exams done too.</h2>
-        <p class="intro" style="color:var(--fg2)">One tap switches Klaar from driving to inburgering. Same app, a different plan.</p>
-        <ul>
-          <li>KNM practice: work, healthcare, housing, government and history</li>
-          <li>Reading and listening practice at A2, with recorded Dutch audio</li>
-          <li>Mock exams with DUO's time limits</li>
-          <li>A countdown to when you can apply to stay or become Dutch</li>
-          <li>A checklist for your situation, and the official route step by step, with links to DUO, inburgeren.nl and the IND</li>
-        </ul>
-        <p class="parts-h">A stamp for each exam part as you pass it:</p>
-        <div class="parts"><span>KNM</span><span>Reading</span><span>Listening</span><span>Writing</span><span>Speaking</span></div>
-      </div>
-      <div class="fan">
-        <div class="phone"><img src="img/8b-stamps.jpg" width="600" height="1298" loading="lazy" alt="Your exams: a stamp for KNM, reading, listening, writing and speaking, and your checklist"></div>
-        <div class="phone"><img src="img/8-inburgering.jpg" width="600" height="1298" loading="lazy" alt="A countdown of days until you can apply to become Dutch"></div>
-        <div class="phone"><img src="img/9-route.jpg" width="600" height="1298" loading="lazy" alt="The official route: see which exams you need, book early, then pass and keep your diploma"></div>
-      </div>
-    </div>
-  </section>
-
   <div class="wrap">
     <section class="faq">
       <div>
         <h2>Questions people ask</h2>
       </div>
       <div>
-        <details><summary>Is Klaar made by the CBR or DUO?</summary><p>No. Klaar is an independent practice app. The questions are original, written in the style of the exams. Most driving answers link to an official or well-known source, so you can check them. You book the real exams yourself on cbr.nl and inburgeren.nl.</p></details>
+        <details><summary>Is Klaar made by the CBR?</summary><p>No. Klaar is an independent practice app. The questions are original, written in the style of the exams. Most driving answers link to an official or well-known source, so you can check them. You book the real exams yourself on cbr.nl.</p></details>
         <details><summary>What does it cost?</summary><p>Klaar is free during the beta.</p></details>
         <details><summary>Can I take the real theory exam in English?</summary><p>Yes. The CBR offers the car theory exam in English. Check cbr.nl for the current price and how to book.</p></details>
         <details><summary>Is Klaar enough to pass?</summary><p>Practise until you pass the full mock exam three times in a row. We also suggest the CBR's own practice material before the real exam. No app can promise you a pass.</p></details>
-        <details><summary>How do I switch to inburgering?</summary><p>Tap the last tab in the app. You get KNM, reading and listening practice, a stamp for each exam you pass, and the official route. You still book exams and apply on inburgeren.nl and ind.nl.</p></details>
         <details><summary>Where is my progress stored?</summary><p>On your phone. Tap Save your progress in your profile to keep it in your account too, so it follows you to a new phone.</p></details>
         <details><summary>Does it work on iPhone and Android?</summary><p>Yes, on both, in any modern browser. Add it to your home screen and it also works without internet.</p></details>
       </div>
@@ -475,15 +410,6 @@ footer{color:var(--muted);font-size:14px;padding:36px 20px 48px;text-align:cente
     return pick;
   }
   tablist('.tabs');
-  var head = document.getElementById('top'), meta = document.querySelector('meta[name="theme-color"]');
-  var pickMode = tablist('.mode', function(t){
-    var civic = t.id === 'm-civic';
-    head.classList.toggle('civic', civic);
-    [].forEach.call(document.querySelectorAll('.stage [data-for]'), function(el){ el.hidden = (el.getAttribute('data-for') === 'civic') !== civic; });
-    meta.setAttribute('content', civic ? '#1F3A93' : '#0E1726');
-  });
-  if (location.hash === '#inburgering-start') pickMode(document.getElementById('m-civic'));
-
   var opts = [].slice.call(document.querySelectorAll('#opts button'));
   opts.forEach(function(b){
     b.addEventListener('click', function(){

@@ -1,10 +1,10 @@
 # Klaar
 
-Practice for the Dutch CBR car theory exam and the Dutch integration exam (KNM and A2), one question at a time. A home-screen web app: free, no account, works offline.
+Practice for the Dutch CBR car theory exam, one question at a time. A home-screen web app: free, no account, works offline.
 
 Live: https://yazan-hammad0.github.io/klaar/
 
-Questions are original and written in the style of the real exams. They are not official CBR or DUO material.
+Questions are original and written in the style of the real exams. They are not official CBR material.
 
 ## How it's built
 No framework and no build step. GitHub Pages serves this folder as-is.
@@ -15,7 +15,7 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | (top level) | `index.html`, `manifest.webmanifest` and `sw.js` must stay here: they are the app's front door. `release.py` stamps a new version |
 | `js/` | The app's code and all questions and lessons (see the table below) |
 | `css/` | The one stylesheet |
-| `audio/` | Recorded Dutch audio and the script that makes it |
+| `archive/` | Things taken out of the app but kept. `archive/inburgering/` is the integration exam, with how to bring it back |
 | `icons/` | App icons and `og.png`, the picture shown next to the link when someone shares it |
 | `fonts/` | Familjen Grotesk (headings) and Atkinson Hyperlegible Next (reading), open licence. Served from here so no outside font service is contacted |
 | `welcome/` | The landing page for people who do not know Klaar yet |
@@ -28,10 +28,10 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 
 | File | What it holds |
 |---|---|
-| `index.html` | Page markup: header (current goal, profile button), five tabs (Today, Learn, Practice, Exams, and the car/house mode switch) |
+| `index.html` | Page markup: header (current goal, profile button), four tabs (Today, Learn, Practice, Exams) |
 | `css/app.css` | All styles, light and dark |
 | `js/content.js` | Question banks, road-sign drawings, glossaries. `EXTRA` holds the sourced questions added in Nov 2026, one question per line; the block right under it adds more, each checked on its page of the RVV booklet |
-| `js/lessons.js` | Topic lessons: short steps with an animated scene, the rule and why. Shown once before a topic's first questions. Driving: Priority, Signs, Road markings, Speed limits, Distances, Lane use, Stopping & parking, Lights & visibility, Railway crossings, Motorway, Seatbelts, Mobile phones, Alcohol limit, Vehicle condition, Safety, Hazard perception. Inburgering: Dutch (Listening: times and numbers, Reading, Grammar: word order, niet/geen, de/het) and KNM (Administration, Healthcare, Work life). Dutch steps can have `say` phrases you tap to hear; `LESSON_ALIAS` lets exam sections share a skill lesson |
+| `js/lessons.js` | Topic lessons: short steps with an animated scene, the rule and why. Shown once before a topic's first questions. Driving: Priority, Signs, Road markings, Speed limits, Distances, Lane use, Stopping & parking, Lights & visibility, Railway crossings, Motorway, Seatbelts, Mobile phones, Alcohol limit, Vehicle condition, Safety, Hazard perception. |
 | `tests/` | `python3 tests/smoke.py` checks the app in headless Chrome before a push; `python3 tests/links.py` checks that source links still open |
 | `js/untaught.js` | Questions practice holds back because their lesson does not teach the fact yet, with the missing fact. Mock exams still use them |
 | `js/view.js` | Driver's-eye pictures for hazard-perception questions: the road ahead in perspective, with every object placed in metres. Each question has a `view` spec |
@@ -43,7 +43,6 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | `js/shell.js` | Screen-tall layout for the home-screen app, the "new version" card, service worker registration |
 | `js/setup.js` | Step-by-step setup: language, name, goals, exam dates, a short placement check, time per day, then a plan. Existing users see it once |
 | `js/onboard.js` | Install guide per device and browser; hands over to the setup |
-| `audio/` | Recorded Dutch audio for the listening questions (two speakers that take turns: Piper's ronnie voice, and a female voice made by converting ronnie's speech into the sound of Piper's nathalie with kNN-VC; voices CC0, kNN-VC MIT). `audio/make_audio.py` records any new ones; `js/audio.js` lists what exists |
 | `js/config.js` | Accounts backend address and public key. Empty means no account features at all. Setup steps in `docs/BACKEND.md` |
 | `js/backend.js` | Talks to Supabase (accounts, saved progress) with plain fetch |
 | `js/sync.js` | Optional accounts: merges a phone's progress with the account copy, the sign-in sheet, sign out, delete account |

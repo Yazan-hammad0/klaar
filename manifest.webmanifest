@@ -1,7 +1,7 @@
 {
   "name": "Klaar",
   "short_name": "Klaar",
-  "description": "Practise for the Dutch driving theory exam and the Dutch integration exam. Practice works offline.",
+  "description": "Practise for the Dutch driving theory exam, in English. Practice works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

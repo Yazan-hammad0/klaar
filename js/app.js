@@ -13,7 +13,11 @@ function normNum(s){ return String(s || "").replace(/[^0-9.,]/g, "").replace(","
 function normTxt(s){ return String(s || "").toLowerCase().trim().replace(/[.!?,]+$/, ""); }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
-var LIBS = {drive: DRIVE, civic: CIVIC};
+/* Inburgering is archived (archive/inburgering/README.md). Its code stays here and switches on when its files are loaded again.
+   Saved inburgering progress is left untouched either way. */
+var CIVIC_ON = !!window.CIVIC;
+var LIBS = {drive: DRIVE, civic: window.CIVIC};
+document.body.classList.toggle("no-civic", !CIVIC_ON);
 var NAMES = {drive: "Rijbewijs", civic: "Inburgering"};
 var SUBS = {drive: "Driving licence", civic: "Inburgering"};
 var MAXLV = {drive: 5, civic: 4};
@@ -36,6 +40,7 @@ var STATIC = {drive: [], civic: []};
 DRIVE.QUESTIONS.forEach(function(q, i){
   STATIC.drive.push({id:"d" + i, track:"drive", topic:q.t, kind:driveKind(q), q:q.q, o:q.o, c:q.c, cs:q.cs, a:q.a, ans:q.ans, e:q.e, sign:q.sign, view:q.view, map:q.map, src:q.source, lvl:1});
 });
+if (CIVIC_ON){
 CIVIC.QUESTIONS.forEach(function(q, i){
   STATIC.civic.push({id:"c" + i, track:"civic", topic:q.t, kind:"mc", q:q.q, o:q.o, c:q.c, e:q.e, icon:q.icon, sec:"basics", lvl:1});
 });
@@ -44,6 +49,7 @@ CIVIC.STAGES.forEach(function(s){
     STATIC.civic.push({id:"s-" + s.id + "-" + i, track:"civic", topic:q.t || s.title, kind:q.type === "type" ? "type" : "mc", q:q.q, o:q.o, c:q.c, a:q.a, e:q.e, en:q.en, p:q.p, audio:q.audio, sec:s.id, lvl:SEC_LVL[s.id] || 1});
   });
 });
+}
 var XB = (typeof EXTRA !== "undefined" && EXTRA) ? EXTRA : {drive: [], civic: []};
 /* ids come from the question text. Two questions can share a text and differ only in the picture: the first keeps
    its id (so progress is kept), a later one gets an id that also takes its picture into account. */
@@ -81,7 +87,7 @@ function mergeState(raw){
   ["drive", "civic"].forEach(function(t){ if (raw.t && raw.t[t]) s.t[t] = Object.assign(freshTrack(), raw.t[t]); });
   /* each goal now keeps its own days; days from before that split count for both, so streaks survive */
   if (!s.split){ s.split = dayKey(); ["drive", "civic"].forEach(function(t){ Object.keys(s.days).forEach(function(d){ if (d !== s.split && !s.t[t].days[d]) s.t[t].days[d] = s.days[d]; }); }); }
-  if (s.track !== "civic") s.track = "drive";
+  if (!CIVIC_ON || s.track !== "civic") s.track = "drive";
   if (["home", "feed", "exams"].indexOf(s.view) < 0) s.view = "home";
   return s;
 }
@@ -1151,7 +1157,7 @@ function renderProfile(){
     html += '<div class="label">Language</div><div class="stats" role="group" aria-label="Language">' + Object.keys(I18N.langs).map(function(l){ return '<button class="btn ' + (I18N.get() === l ? "" : "ghost") + '" data-lang="' + l + '" lang="' + l + '" translate="no">' + I18N.langs[l].label + '</button>'; }).join("") + '</div>' +
       '<p class="note">Menus and instructions are in your language. Questions are still in English and Dutch.</p>';
   }
-  html += '<div class="label">Your goal</div><div class="pair" role="group" aria-label="Your goal">' + [["drive", "Driving theory"], ["civic", "Inburgering"]].map(function(g){ return '<button class="btn ' + (S.track === g[0] ? "" : "ghost") + '" data-goal-t="' + g[0] + '">' + g[1] + '</button>'; }).join("") + '</div><p class="note">Klaar shows one goal at a time. Your progress on the other one is kept.</p>';
+  if (CIVIC_ON) html += '<div class="label">Your goal</div><div class="pair" role="group" aria-label="Your goal">' + [["drive", "Driving theory"], ["civic", "Inburgering"]].map(function(g){ return '<button class="btn ' + (S.track === g[0] ? "" : "ghost") + '" data-goal-t="' + g[0] + '">' + g[1] + '</button>'; }).join("") + '</div><p class="note">Klaar shows one goal at a time. Your progress on the other one is kept.</p>';
   html += '<div class="label">Daily goal</div><div class="stats" role="group" aria-label="Daily goal">' + [15, 30, 50].map(function(g){ return '<button class="btn ' + (S.goal === g ? "" : "ghost") + '" data-goal="' + g + '">' + g + ' a day</button>'; }).join("") + '</div><p class="note">Counts right answers for the goal you are on. A wrong answer comes back later and counts when you get it right.</p>';
 
   html += '<div class="label">How you learn</div><div class="pair" role="group" aria-label="How you learn">' + [["learn", "Lessons first"], ["test", "Questions only"]].map(function(s){ return '<button class="btn ' + ((teachFirst() ? "learn" : "test") === s[0] ? "" : "ghost") + '" data-style="' + s[0] + '">' + s[1] + '</button>'; }).join("") + '</div>' +
@@ -1795,7 +1801,7 @@ function renderMilestone(){
 }
 function shareApp(){
   var url = location.origin + location.pathname.replace(/index\.html$/, "");
-  var text = "Klaar: free practice for the Dutch driving theory exam and the inburgering exam. Works offline.";
+  var text = "Klaar: free practice for the Dutch driving theory exam" + (CIVIC_ON ? " and the inburgering exam" : "") + ". Works offline.";
   if (navigator.share) navigator.share({title:"Klaar", text:text, url:url}).catch(function(){});
   else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function(){ toast("Link copied."); });
 }
@@ -2029,7 +2035,7 @@ function applyProfile(p, fresh){
   if (p.goal) S.goal = p.goal;
   if (p.civicLevel && S.t.civic.level < p.civicLevel) S.t.civic.level = p.civicLevel;
   else if (p.nl === "b1" && S.t.civic.level < 2) S.t.civic.level = 2;
-  if (p.goals && p.goals.length && p.goals.indexOf(S.track) < 0) S.track = p.goals[0];
+  if (p.goals && p.goals.length && p.goals.indexOf(S.track) < 0 && (CIVIC_ON || p.goals[0] === "drive")) S.track = p.goals[0];
   applyTrack();
   cur = null; save(); view = "home"; renderAll(); setView("home");
 }
