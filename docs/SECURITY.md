@@ -8,7 +8,7 @@
 - **Privacy:** no ads, no trackers, usage counts only after consent, no personal data in error counts.
 
 ## Dashboard steps still to do
-Do them after `decisions/2026-12-23` is merged: the live app before that cannot handle confirmation or reset links.
+The live app can handle confirmation and reset links.
 
 ### 1. Email sending
 Follow "Password reset" in [BACKEND.md](BACKEND.md). No domain needed. Never put the app password in the repo or a chat.
@@ -19,7 +19,7 @@ Supabase, **Authentication**, **URL Configuration**:
 - **Redirect URLs:** add exactly the same address and nothing with a `*`.
 
 ### 3. Confirm email (only after step 1 works)
-**Authentication**, **Sign In / Providers**: first have `privacy/index.html` updated (it says "Your email is not checked" and must name Google as the mail sender). Then turn **Confirm email** on and save. Then make a test account with an address outside your Supabase team and open the link.
+**Authentication**, **Sign In / Providers**: first merge the branch `privacy/google-smtp` (it names Google as the mail sender), run `release.py` and push. Check that no line in `privacy/index.html` still says your email is not checked. Then turn **Confirm email** on and save. Then make a test account with an address outside your Supabase team and open the link.
 
 ### 4. Passwords and abuse
 - **Authentication**, **Sign In / Providers**, **Email**: minimum password length `8`. Do not force special characters.

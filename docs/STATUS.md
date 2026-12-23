@@ -10,7 +10,8 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 
 ## Branches
 - `main` is what is live.
-- `decisions/2026-12-23` holds newer work and is **not merged**. It has safety fixes and rule corrections that the live app does not have yet.
+- `factcheck/2026-12-23` holds source and wording corrections from a check of all 407 driving questions. **Not merged.**
+- `privacy/google-smtp` names Google as the sender of account emails. **Not merged.** Merge it when email sending is set up.
 
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row.

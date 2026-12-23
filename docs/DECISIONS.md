@@ -9,6 +9,8 @@ Newest first.
 - **Hazard answers are checked against sources**, not covered by a disclaimer. CBR publishes no answer key and no distance limits, so where the line between braking and easing off falls is judgement applying the CBR driving procedure.
 - **Usage counts are off until a person switches them on.** Less data, but we learn less about what people do. The alternative (on by default, with a clear notice) needs a legal view first.
 
+- **The privacy update for Google as email sender waits on its own branch** (`privacy/google-smtp`), so it is not published before Google actually sends anything. A personal Gmail address comes with no data processing agreement: move to a sender on a domain, with such an agreement, before strangers sign up.
+
 ## Long-term ambition (not an offer, not built)
 **Pass or your money back.** Only with:
 - proper terms, written and checked before any mention of it;

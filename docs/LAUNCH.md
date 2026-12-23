@@ -3,7 +3,9 @@
 "Launch" means strangers can find and use Klaar. Tick in order.
 
 ## Now, for the friends already using it
-- [ ] Review and merge `decisions/2026-12-23`. The live app is behind it, including two answer corrections.
+- [x] Merge `decisions/2026-12-23` (23 December 2026).
+- [ ] Review and merge `factcheck/2026-12-23`.
+- [ ] After email sending is set up, merge `privacy/google-smtp`.
 - [ ] Set up email sending, then turn on "Confirm email" ([SECURITY.md](SECURITY.md), steps 1 to 3).
 - [ ] Protect `main` and switch on secret scanning on GitHub ([SECURITY.md](SECURITY.md), step 6).
 - [ ] iPhone test: install, update, offline, VoiceOver, password reset email from start to finish.
