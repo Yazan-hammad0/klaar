@@ -81,7 +81,6 @@ window.UNTAUGHT = {
     "x-d-moyiz6": "Stop within the distance you can see",
     /* Stopping & parking */
     "x-d-3isjio": "Bus stop without block marking: no stopping within 12 m",
-    "d43": "One-way street: park on both sides",
     "x-d-gx72qd": "Disabled parking card: only when the holder travels",
     "d44": "Blue zone: parking disc",
     "x-d-15shjur": "Parking disc: round up to the next half hour",

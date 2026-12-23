@@ -38,6 +38,7 @@ function hashId(s){ var h = 5381; s = String(s); for (var i = 0; i < s.length; i
 function driveKind(q){ return q.kind === "order" || q.kind === "multi" || q.kind === "spot" ? q.kind : (q.hz ? "hazard" : (q.num ? "num" : "mc")); }
 var STATIC = {drive: [], civic: []};
 DRIVE.QUESTIONS.forEach(function(q, i){
+  if (!q) return;   /* a removed question keeps its slot so later ids do not move */
   STATIC.drive.push({id:"d" + i, track:"drive", topic:q.t, kind:driveKind(q), q:q.q, o:q.o, c:q.c, cs:q.cs, a:q.a, ans:q.ans, e:q.e, sign:q.sign, view:q.view, map:q.map, src:q.source, lvl:1});
 });
 if (CIVIC_ON){
