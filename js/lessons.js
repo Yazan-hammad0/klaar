@@ -211,6 +211,10 @@ var SCENES = {
     {shape:"badge", text:"1", steady:true, path:[[0, 182, 88, 0, 0], [23, 182, 88, 0, 0], [24, 182, 88, 0, 1], [60, 182, 88, 0, 1], [62, 182, 88, 0, 0], [100, 182, 88, 0, 0]], still:[0, 182, 88, 0, 1]},
     {shape:"badge", text:"2", steady:true, path:[[0, 182, 112, 0, 0], [37, 182, 112, 0, 0], [38, 182, 112, 0, 1], [60, 182, 112, 0, 1], [62, 182, 112, 0, 0], [100, 182, 112, 0, 0]], still:[0, 182, 112, 0, 1]}
   ]); },
+  truckGap: function(){ return svg("tg", road(), "", [
+    {shape:"truck", color:"c-truck", steady:true, path:[[0, 120, 70], [100, 120, 40]], still:[0, 120, 55]},
+    you([[0, 120, 135], [100, 120, 170]], {steady:true, still:[0, 120, 160]})
+  ]); },
   brake4x: function(){ return svg("b4", road(), '<path class="sc-brakeline" d="M60 170H140"/>', [
     {shape:"car", color:"c-red", badge:"50", path:[[0, 80, 215], [15, 80, 170], [35, 80, 150], [100, 80, 150]], still:[0, 80, 150]},
     {shape:"car", color:"c-you", badge:"100", path:[[0, 120, 215], [8, 120, 170], [55, 120, 90], [100, 120, 90]], still:[0, 120, 90]}
@@ -528,6 +532,10 @@ var SCENES = {
     '<path class="cv-red" style="stroke:#C0392B;stroke-width:6;stroke-linejoin:round" d="M100 34L148 112H52Z"/>' + ctext(100, 100, "!", "cv-hbig") +
     '<path class="cv-line" d="M40 58Q26 76 40 94M28 50Q8 76 28 102M160 58Q174 76 160 94M172 50Q192 76 172 102"/>' +
     ctext(100, 148, "Horn and headlight flash", "cv-t") + ctext(100, 164, "only to warn of danger", "cv-t")); },
+  safeRest: function(){ return civ("sr",
+    ctext(100, 30, "Long drive", "cv-s") +
+    '<circle cx="100" cy="84" r="40" fill="none" stroke="#C0392B" stroke-width="6"/><path class="cv-line" style="stroke-width:5;stroke-linecap:round" d="M100 58V84L120 94"/>' +
+    ctext(100, 148, "Every 2 hours", "cv-t") + ctext(100, 168, "rest for 15 minutes", "cv-t")); },
   safeTriangle: function(){ return civ("st",
     '<path class="cv-arrow" d="M14 58H46M40 52L46 58L40 64"/>' + ctext(30, 48, "Traffic", "cv-s") +
     '<rect class="cv-dark" x="10" y="80" width="180" height="40" rx="6"/><path class="sc-dash" d="M14 100H186" style="stroke-width:1.4"/>' +
@@ -717,7 +725,7 @@ window.LESSONS = {
       {scene:"twoSec", h:"Stay at least 2 seconds behind",
        t:"When the car ahead passes a tree or post, count: one thousand and one, one thousand and two. If you reach it before you finish, you are too close.",
        why:"You need about a second to react, and after that you still need room to brake.", src:SRC.anwbDistance},
-      {scene:"twoSec", h:"Behind a truck, leave more than 2 seconds",
+      {scene:"truckGap", h:"Behind a truck, leave more than 2 seconds",
        t:"2 seconds is the minimum. Behind a vehicle you cannot see past, in the wet, or with someone close behind you, make the gap bigger by easing off.",
        why:"You cannot see what the truck driver sees, so you find out later when something happens ahead.", src:"https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=25"},
       {scene:"mps", h:"Speed in metres per second: divide by 3.6",
@@ -726,13 +734,16 @@ window.LESSONS = {
       {scene:"brake4x", h:"Twice as fast, four times the braking distance",
        t:"Braking distance grows with the square of your speed. From 50 to 100 km/h it becomes 4 times as long. Your reaction distance only doubles.",
        why:"At double the speed the brakes have to remove four times as much energy.", src:SRC.anwbSpeed},
+      {scene:"mps", h:"Stopping distance = reaction + braking",
+       t:"First you travel on while you react, then you still need room to brake. Add the two to get your stopping distance.",
+       why:"The car keeps its speed until your foot is on the brake.", src:SRC.anwbSpeed},
       {scene:"fog", h:"Always stop within what you can see",
        t:"In fog, heavy rain or a bend, your speed must let you stop within the clear road you can see. The speed sign is only a maximum.",
        why:"Something just out of sight still needs you to be able to stop for it.", src:SRC.gov(26)}
     ],
     "Lane use": [
       {scene:"keepRight", h:"Keep right, overtake on the left",
-       t:"Drive in the right-hand lane when it is free. Overtake on the left, then move back to the right.",
+       t:"Drive in the right-hand lane when it is free, in town too. Overtake on the left, then move back to the right.",
        why:"The left lane stays free for overtaking, so nobody needs to pass on the wrong side.", src:SRC.gov(24)},
       {scene:"passRight", h:"Overtaking on the right: only in these cases",
        t:"A driver who has moved to the left and indicates left is passed on the right. A tram is passed on the right too. Cyclists may pass slower vehicles, your car included, on the right, so check your mirror before you turn right. Never overtake just before or on a zebra crossing.",
@@ -906,6 +917,9 @@ window.LESSONS = {
       {scene:"safeHorn", h:"Horn and headlights: only to warn of danger",
        t:"You may only sound your horn or flash your headlights to warn of an emergency. Not to say hello, and not to hurry someone up.",
        why:"If the horn were used for chat, a real warning would get lost.", src:SRC.gov(30)},
+      {scene:"safeRest", h:"Long drive: a break every 2 hours",
+       t:"Plan a 15 minute break for every 2 hours of driving. If you are tired before that, stop earlier.",
+       why:"Tiredness slows your reactions, and you often notice it late.", src:"https://www.anwb.nl/verkeer/veiligheid/moe-achter-het-stuur-is-levensgevaarlijk"},
       {scene:"safeTriangle", h:"Broken down: the warning triangle",
        t:"If your stopped car could be a danger to approaching traffic, put a warning triangle on the road about 30 m behind it, facing the traffic. You do not need it when your hazard lights flash.",
        why:"Approaching drivers need time to see you and slow down.", src:SRC.gov(37)},

@@ -21,10 +21,8 @@ window.UNTAUGHT = {
     "x-d-67f7z8": "Two special manoeuvres: no fixed order",
     "x-d-d9ge3j": "Don't block a junction, even on green",
     "d23": "Joining from an on-ramp: give way to traffic on the motorway",
-    "d24": "Zip merging when a lane ends",
     "x-d-bxcsyi": "Moving into an exit lane is a special manoeuvre",
     /* Lane use */
-    "d45": "Free lane choice inside a built-up area",
     "x-d-1ts7qx1": "Combinations over 7 m: two right-hand lanes only",
     "x-d-7skt4n": "Cyclists may ride two abreast",
     "x-d-v2zwtx": "When to indicate",
@@ -68,7 +66,6 @@ window.UNTAUGHT = {
     "x-d-1bf0doy": "City bus: no seat belt needed",
     "x-d-nfrq3h": "Taxi: children under 3 without a child seat",
     /* Safety */
-    "d59": "Breaks every 2 hours",
     "x-d-1l1sem": "Breakdown on the motorway: get out right, wait behind the guardrail",
     "x-d-1m40p7n": "Breakdown in a tunnel: passengers 50 m past the car",
     "x-d-jrwqv9": "Novice licence: second serious offence means a CBR investigation",
@@ -91,7 +88,6 @@ window.UNTAUGHT = {
     /* Distances */
     "x-d-1jdcpjk": "Towing: at most 5 m",
     "x-d-u7h3tm": "Warning triangle: about 30 m",
-    "d37": "Stopping distance = reaction + braking distance",
     /* Alcohol limit */
     "x-d-1eqg6sy": "Drug saliva test, then a blood test",
     "x-d-wrtbfg": "Breath test, then a test at the station",
