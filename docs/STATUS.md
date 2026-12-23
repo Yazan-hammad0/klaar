@@ -11,13 +11,12 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
-| `main` | What is live, version `dbefd512dc` | Includes the fact check; d43 removed |
-| `night/2026-12-23` | Content, learning, UX, security, offline, tests, marketing drafts, docs | **Not merged, not released** |
+| `main` | What is live, version `edcaaa57a9` | Includes the fact check and the overnight work (`night/2026-12-23`) |
 | `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text | **Not merged.** Merging moves the live site at once |
 | `domain/move-notice` | One news card warning users before the move | **Not merged** |
 | `privacy/google-smtp` | Privacy text for sending with Gmail | **Not merged.** Replaced by the text on `domain/useklaar` if you move to Workspace |
 
-## On the night branch
+## Added overnight, now live
 - 161 lesson steps (was 109), 428 questions (was 406), 14 held back from practice (was 75). See [CONTENT.md](CONTENT.md).
 - Mock exam: mark and jump between questions, practise what you missed. Readiness fades with age. See [LEARNING.md](LEARNING.md).
 - Licence steps for newcomers, what the readiness number means, 44px tap targets.
