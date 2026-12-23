@@ -202,6 +202,14 @@ def screens(b, dark):
     click(p, "#v-feed .opt[data-o]")
     audit(p, f"{mode} answered question")
 
+    p.open()
+    p.wait("!!window.KLAAR")
+    click(p, ".tab[data-view=learn]")
+    click(p, "#v-learn [data-ln='Signs']")
+    click(p, "[data-act=ln-go]")
+    p.wait("!!document.querySelector('#v-feed .visual svg')")
+    audit(p, f"{mode} sign question")
+
     click(p, ".tab[data-view=exams]")
     audit(p, f"{mode} exams")
     click(p, "#v-exams .row[data-m=quick]")
