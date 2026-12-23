@@ -30,7 +30,7 @@ function seed(){
   var S = {v:1, updated:Date.now(), track:"drive", view:"home", t:{drive:freshTrack(), civic:freshTrack()}, days:{}, goal:30, plan:{}};
   S.prof = {v:2, name:"Sara", goals:["drive"], style:"learn", drive:"abroad", at:Date.now() - 12 * 86400000, exam:{drive:{date:dayKey(new Date(Date.now() + 9 * 86400000))}}};
   var level = {"Signs":0.95, "Speed limits":0.93, "Seatbelts":0.95, "Alcohol limit":0.92, "Mobile phones":0.95, "Motorway":0.9, "Lights & visibility":0.86, "Distances":0.84, "Priority":0.72, "Hazard perception":0.62, "Road markings":0.8, "Lane use":0.78, "Stopping & parking":0.7, "Railway crossings":0.9, "Vehicle condition":0.88, "Safety":0.9};
-  var qs = DRIVE.QUESTIONS.map(function(q, i){ return {id:"d" + i, topic:q.t}; }).concat(EXTRA.drive.map(function(q){ return {id:"x-d-" + hashId(q.q), topic:q.t}; }));
+  var qs = DRIVE.QUESTIONS.map(function(q, i){ return q && {id:"d" + i, topic:q.t}; }).concat(EXTRA.drive.map(function(q){ return q && {id:"x-d-" + hashId(q.q), topic:q.t}; })).filter(Boolean);   /* a removed question leaves an empty slot */
   var tr = S.t.drive;
   qs.forEach(function(q){ if (rnd() > 0.93) return; var ok = rnd() < (level[q.topic] || 0.8);
     tr.ans++; if (ok) tr.ok++; var tp = tr.topics[q.topic] || (tr.topics[q.topic] = {a:0, ok:0}); tp.a++; if (ok) tp.ok++;
