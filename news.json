@@ -1,6 +1,12 @@
 {
   "items": [
     {
+      "id": "2026-12-move-useklaar",
+      "track": "all",
+      "title": "Klaar is moving: keep your progress",
+      "body": "Klaar will soon move to useklaar.nl. Progress on this phone does not move by itself. Before then, open your profile (top right) and tap Save your progress to make a free account, or save a backup file. When useklaar.nl is open, sign in there or load the file, and add Klaar to your home screen again."
+    },
+    {
       "id": "2026-11-plan-drive",
       "track": "drive",
       "until": "2026-12-15",
