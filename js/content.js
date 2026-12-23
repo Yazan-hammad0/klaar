@@ -747,6 +747,79 @@ EXTRA.drive = EXTRA.drive.concat([
   {t:CP, q:"A procession on foot walks along a road outside town in the dark. Which lights must it carry?", o:["White or yellow front left, red rear left", "None, people walking never need lights", "A red light at the front and a white one at the back", "One flashing orange light in the middle of the group"], c:0,
    e:"Outside built-up areas, at night or when it is dull, a procession on foot carries a white or yellow light at the front left and a red light at the rear left.", source:RVVP(33)}
 ]);
+/* Added 23 Dec 2026: hazard scenes and the thinner CBR subjects. Every fact checked in the text of the linked page.
+   Where a hazard answer chooses between braking and easing off, that is judgement applying the CBR driving procedure. */
+(function(){
+var G = function(p){ return "https://www.government.nl/site/binaries/site-content/collections/documents/2024/02/09/road-traffic-signs-and-regulations-in-the-netherlands/Road+Traffic+Signs+and+Regulations+in+the+Netherlands.pdf#page=" + p; };
+var RP = function(p){ return "https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=" + p; };
+var KC = "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/auto/moet-ik-het-kentekenbewijs-bij-me-hebben-in-de-auto",
+    AH = "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/rijbewijs/met-welk-rijbewijs-mag-ik-een-motorvoertuig-met-aanhangwagen-besturen",
+    WA = "https://www.rdw.nl/paginas/boetebedragen",
+    VC = "Vehicle condition", RC = "Railway crossings", HP = "Hazard perception", EC = "Eco driving";
+function road(extra){ var o = {g:"road", items:[{you:1, x:120, y:150, r:0}]}; for (var k in extra) o[k] = extra[k]; return o; }
+EXTRA.drive = EXTRA.drive.concat([
+  {t:VC, q:"Which of these must you have with you when you drive your car? The police can ask for it.", o:["The last repair bill from your garage", "The registration card (kentekencard)", "The purchase contract", "The code you need to sell the car"], c:1,
+   e:"You carry the car's registration card when you drive. The code for transferring ownership is only needed when you sell, export, suspend or scrap the car.", source:KC},
+  {t:VC, q:"You had a car put in your name and the registration card has not arrived yet. For how long may you drive without it?", o:["Not at all", "2 days", "14 days", "3 months"], c:2,
+   e:"After a transfer you may drive for up to 14 days without the registration document while you wait for the card.", source:KC},
+  {t:VC, q:"A car stands in your name. Which insurance must it have at least?", o:["None until you drive abroad", "Fully comprehensive (all risk)", "Roadside breakdown assistance", "Third-party insurance (WA)"], c:3,
+   e:"The owner of the registration must have the vehicle WA insured. More cover is your own choice.", source:WA},
+  {t:VC, map:road({items:[{you:1, x:120, y:90, r:0}]}), q:"You carry a load on the back of your car. How far may it stick out behind the car at most, in metres? (type a number)", num:true, a:["1"],
+   e:"A load of goods may stick out at most 1 m behind the car, may not be wider than the car and may not stick out at the front.", source:AH},
+  {t:VC, q:"You want to carry long planks on your car. What may they never do?", o:["Stick out at the front", "Be tied to a roof rack", "Stick out 50 cm at the back", "Weigh more than 50 kg"], c:0,
+   e:"Nothing may stick out at the front of the car. At the back the limit is 1 m.", source:AH},
+  {t:VC, map:road({items:[{you:1, x:120, y:80, r:0, tow:1, lblSide:1}]}), q:"With licence B, you tow a caravan with a maximum mass above 750 kg. When is that allowed?", o:["Never, you always need licence BE", "When car and caravan together stay within 3,500 kg", "Whenever the caravan is empty on the road", "Only outside built-up areas and motorways"], c:1,
+   e:"Licence B covers a heavier trailer only if the maximum masses of car and trailer together do not exceed 3,500 kg. Above that you need B+ or BE.", source:AH},
+  {t:VC, map:{g:"road", park:1, items:[{you:1, x:152, y:120, r:0}]}, q:"You are about to pull away from the right side of the road. Which look comes last?", o:["The inside mirror", "Straight ahead", "The left mirror", "Over your left shoulder"], c:3,
+   e:"CBR's order is inside mirror, ahead, left mirror, then over your left shoulder. That last look covers the area the mirrors miss.", source:RP(20)},
+
+  {t:RC, map:{g:"rail", items:[{you:1, x:120, y:165, r:0}]}, q:"A train has just passed this crossing. What do you check before you drive on?", o:["That the car behind you has stopped and waits", "That no other train is coming from the other side", "That the road surface between the rails is dry", "That your headlights are switched on"], c:1,
+   e:"A second train can follow from the other direction. Look both ways again, and drive on only when the red lights are off.", source:RP(48)},
+  {t:RC, q:"Before a level crossing you pass a marker board with diagonal stripes. Roughly how many metres does each stripe stand for? (type a number)", num:true, a:["80"],
+   e:"The number of stripes shows the distance to the crossing: each one stands for about 80 m.", source:RP(48)},
+  {t:RC, map:{g:"rail", items:[{you:1, x:120, y:170, r:0}]}, q:"A low sun shines straight at you as you approach this crossing. What is the particular danger?", o:["The rails become too slippery to cross", "The barriers may fail to come down", "You may not see the red light at all", "Trains run slower in bright sunlight"], c:2,
+   e:"A low sun can make the red light completely invisible. Slow down and look left and right yourself.", source:RP(48)},
+  {t:RC, map:{g:"rail", items:[{you:1, x:120, y:170, r:0}]}, q:"Automatic half barriers: the train has passed and the barriers are on their way up, but the red light still flashes. What do you do?", o:["Wait until the red light goes out", "Drive on as soon as there is room under the arms", "Drive on if no second train is in sight", "Sound your horn and cross slowly"], c:0,
+   e:"With automatic half barriers the red light goes out only when the barriers are fully up. Until then you do not drive onto the crossing.", source:RP(48)},
+
+  {t:EC, q:"You see that the traffic light far ahead is red. Which way of slowing down saves the most fuel?", o:["Keep your speed and brake late", "Release the accelerator early and stay in gear", "Press the clutch and roll to the light", "Shift to neutral straight away"], c:1,
+   e:"Lifting off as soon as you see you must slow down, and staying in gear, saves fuel. Press the clutch only just before the engine reaches idle.", source:RP(13)},
+
+  {t:HP, view:{road:"town", parked:"right", items:[{k:"parkedCar", x:2.7, d:16, door:1, brake:1, c:"dv-c1", gap:1}, {k:"car", x:-3.2, d:28, front:1, c:"dv-c4"}]},
+   q:"You drive 50 km/h. About 16 m ahead the driver's door of a parked car swings open into your path, and a car is coming the other way. What do you do?", o:["Sound your horn and drive on", "Swing round it before the oncoming car", "Brake now", "Ease off and expect the door to close"], c:2,
+   e:"You cannot steer round the door because of the oncoming car, and it is close. Brake.", source:RP(16)},
+  {t:HP, view:{road:"town", items:[{k:"bay", d:35}, {k:"parkedCar", x:2.8, d:35, brake:1, c:"dv-c1"}]},
+   q:"You drive 50 km/h. 35 m ahead a car has just stopped at the kerb and its brake lights are still on. What do you do?", o:["Keep close to it and keep your speed", "Brake hard until you stand still", "Flash your lights so the driver waits", "Ease off and give it room"], c:3,
+   e:"A door may open on a car that has just stopped. Lose some speed and give it room. Nothing is in your way yet, so there is no need to brake hard.", source:RP(16)},
+  {t:HP, view:{road:"town", items:[{k:"bay", d:28}, {k:"parkedCar", x:2.6, d:28, reverse:1, c:"dv-c1"}]},
+   q:"You drive 50 km/h. 28 m ahead a parked car shows white reversing lights. What do you do?", o:["Ease off and be ready to stop", "Keep your speed, it has to wait for you", "Speed up to pass before it moves", "Sound your horn and keep going"], c:0,
+   e:"Reversing lights mean the car is about to move. It must let you go first, but do not count on the driver having seen you.", source:RP(16)},
+  {t:HP, view:{road:"town", items:[{k:"bay", d:20}, {k:"zebra", d:25}, {k:"car", x:2.3, d:19, brake:1, c:"dv-c3"}]},
+   q:"You drive 50 km/h. A car has stopped just before a zebra crossing in the space to your right, and it hides that side of the crossing. What do you do?", o:["Keep your speed, the zebra looks empty", "Brake and be ready to stop before the zebra", "Sound your horn and pass the stopped car", "Move left and overtake it at the zebra"], c:1,
+   e:"The car may be waiting for someone you cannot see. Approach very carefully, at a speed you can stop from.", source:RP(50)},
+  {t:HP, view:{road:"rural", fog:45},
+   q:"You drive 80 km/h on a rural road and run into thick fog. You can see only about 40 m ahead. What do you do?", o:["Keep your speed and watch the road edge", "Follow the middle line at the same speed", "Brake to a speed you can stop from", "Switch on high beam and carry on as before"], c:2,
+   e:"You must be able to stop within the road you can see. At 80 km/h you need more than 40 m, so slow down now.", source:RP(26)},
+  {t:HP, view:{road:"motorway", trees:1, night:"low", items:[{k:"truck", x:0, d:16}]},
+   q:"It is dark and raining. You drive 80 km/h on the motorway, less than 1 second behind a lorry. What do you do?", o:["Keep this gap, lorries brake slowly", "Flash your lights so the lorry speeds up", "Switch to high beam to see past it", "Ease off and make the gap much bigger"], c:3,
+   e:"You cannot see past a lorry and the road is wet, so you need more than 2 seconds. Easing off opens the gap without surprising anyone behind.", source:RP(25)},
+  {t:HP, view:{road:"town", items:[{k:"bay", d:22}, {k:"parkedCar", x:1.9, d:22, c:"dv-c3"}, {k:"bike", x:0.8, d:15}, {k:"car", x:-3.2, d:50, front:1, c:"dv-c4"}]},
+   q:"You drive 45 km/h. A cyclist ahead is about to reach a parked car, and a car is coming the other way. What do you do?", o:["Ease off and stay behind", "Pass the cyclist before the parked car", "Sound your horn so the cyclist stops", "Keep your speed and squeeze through"], c:0,
+   e:"The cyclist has to move out to get round the parked car, and there is no room for three side by side. Ease off and stay behind.", source:RP(24)},
+  {t:HP, view:{road:"town", items:[{k:"adult", x:2.0, d:35}]},
+   q:"You drive 50 km/h. 35 m ahead an older person stands at the edge of the road, looking the other way. What do you do?", o:["Keep your speed, they are on the pavement", "Ease off, they may cross", "Sound your horn and pass at the same speed", "Steer onto the other lane without slowing"], c:1,
+   e:"Older people may react and move more slowly, and this one has not looked your way. Lose some speed so you can stop.", source:RP(19)},
+  {t:HP, view:{road:"town", items:[{k:"adult", x:4.6, d:40}]},
+   q:"You drive 50 km/h. A man walks along the pavement well back from the road, away from you. Nothing else is happening. What do you do?", o:["Brake in case he turns round", "Sound your horn as a warning", "Keep going as you are", "Ease off until you are past him"], c:2,
+   e:"He is well away from the road and moving along it. There is no reason to slow down, and braking would only surprise drivers behind you.", source:RP(19)},
+  {t:HP, view:{road:"rural", trees:1, items:[{k:"car", x:0, d:45}]},
+   q:"You drive 60 km/h on a dry rural road, about 45 m behind a car that keeps a steady speed. What do you do?", o:["Ease off to make the gap bigger", "Brake gently to be safe", "Move up closer to it", "Keep your speed and distance"], c:3,
+   e:"At 60 km/h 2 seconds is about 33 m, so 45 m is enough. Nothing is changing.", source:RP(25)},
+  {t:HP, kind:"spot", view:{road:"town", items:[{k:"bay", d:22}, {k:"parkedCar", x:2.7, d:22, reverse:1, c:"dv-c1"}, {k:"adult", x:-6, d:30}, {k:"car", x:-3.2, d:60, front:1, c:"dv-c4"}], spots:[[-3.2, 60, "the oncoming car", 2.4], [2.7, 22, "the car with its reversing lights on", 2.4], [-6, 30, "the person on the left pavement", 2.6]]},
+   q:"You drive 40 km/h along this street. Tap where the danger is most likely to come from.", c:1,
+   e:"The white lights show the parked car is about to reverse into the road. Ease off and be ready to stop.", source:RP(16)}
+]);
+})();
 var DRIVE = (function(){
 function svg(inner, vb){ return '<svg viewBox="'+(vb||"0 0 100 100")+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'; }
 

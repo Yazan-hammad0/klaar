@@ -13,6 +13,8 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - `factcheck/2026-12-23` holds source and wording corrections from a check of all 407 driving questions. **Not merged.**
 - `privacy/google-smtp` names Google as the sender of account emails. **Not merged.** Merge it when email sending is set up.
 
+Content round of 23 December (not released yet: `release.py` has not been run): lesson steps for 61 held-back questions, 23 new questions. 14 questions are still held back. Details in [CONTENT.md](CONTENT.md).
+
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row.
 
