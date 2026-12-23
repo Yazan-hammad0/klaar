@@ -259,6 +259,13 @@ var SCENES = {
     you([[0, 45, 205], [15, 45, 145], [52, 45, 145], [62, 45, 120], [72, 70, 105, 90], [100, 230, 105, 90]], {badge:"2", still:[0, 45, 145]})
   ]); },
 
+  /* in town a signalling bus gets to leave its stop: you wait behind it */
+  busPull: function(){ return svg("bp", road(), '<path class="sc-kerb" d="M140 40V150"/>', [
+    {shape:"truck", color:"c-bus", steady:true, path:[[0, 134, 92, 0], [25, 134, 92, 0], [42, 122, 60, -12], [56, 120, 40, 0], [100, 120, -60, 0]], still:[0, 130, 84, -10]},
+    {shape:"badge", text:"\u2190", steady:true, path:[[0, 108, 98, 0, 1], [26, 108, 98, 0, 1], [34, 108, 98, 0, 0], [100, 108, 98, 0, 0]], still:[0, 108, 98, 0, 1]},
+    you([[0, 120, 215], [22, 120, 160], [50, 120, 160], [100, 120, 20]], {still:[0, 120, 158]})
+  ]); },
+
   /* hazard perception */
   hzBrake: function(){ return svg("hb", road(), '<rect class="sc-drive" x="140" y="0" width="22" height="200"/>' + parked(151, 40) + parked(151, 122) + parked(151, 158), [
     {shape:"ball", path:[[0, 151, 84, 0, 0], [20, 151, 84, 0, 1], [55, 72, 84, 0, 1], [70, 72, 84, 0, 0], [100, 72, 84, 0, 0]], still:[0, 110, 84, 0, 1]},
@@ -895,7 +902,10 @@ window.LESSONS = {
        why:"The light decides who goes, and passengers have to cross your path to reach the pavement.", src:SRC.gov(36)},
       {scene:"driveway", h:"Special manoeuvres: you give way to everyone",
        t:"Coming out of a driveway or parking place, reversing, a U-turn or changing lanes is a special manoeuvre (bijzondere manoeuvre). You let all other traffic go first, from every direction.",
-       why:"You are joining or crossing traffic that is already moving, so it goes first.", src:SRC.anwbPriority}
+       why:"You are joining or crossing traffic that is already moving, so it goes first.", src:SRC.anwbPriority},
+      {scene:"busPull", h:"In town, let a bus leave its stop",
+       t:"Inside a built-up area (bebouwde kom), give a bus room to pull away from a stop when its driver signals. Outside built-up areas pulling away is a normal special manoeuvre, so the bus waits for you.",
+       why:"Buses stop often in town and could wait a long time if nobody let them back in.", src:SRC.gov(37)}
     ],
     "Hazard perception": [
       {scene:"hzRelease", h:"Find the clue: who might move into your path",
