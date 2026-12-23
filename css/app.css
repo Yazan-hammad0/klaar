@@ -1423,3 +1423,5 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 /* unit finished: both buttons full width. Streak and exam chips: the edge fade only covers chips that scroll past */
 .unit-done .fb-actions .btn{width:100%;align-self:stretch}
 .chips{padding-inline-end:24px}
+/* closing a news card: a 44px target without making the card taller */
+.news-x{min-width:44px;min-height:44px;margin-block:-10px;margin-inline-end:-12px}
