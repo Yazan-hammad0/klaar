@@ -6,6 +6,7 @@ Start here. This folder is the written side of the project: what is true now, wh
 |---|---|
 | [STATUS.md](STATUS.md) | Where the project stands today |
 | [DECISIONS.md](DECISIONS.md) | What was decided, and the long-term ambition |
+| [CONTENT.md](CONTENT.md) | Coverage per topic, what is still held back, and which answers are judgement |
 | [LAUNCH.md](LAUNCH.md) | The checklist before strangers use Klaar |
 | [SECURITY.md](SECURITY.md) | How data is protected, and the dashboard steps still to do |
 | [INCIDENT.md](INCIDENT.md) | What to do when something breaks or leaks, rollback and backups |
