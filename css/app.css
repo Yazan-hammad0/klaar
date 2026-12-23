@@ -1392,3 +1392,13 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .xg[aria-current]{outline:2px solid var(--accent);outline-offset:1px}
 .xg.mk::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .x-again{display:block;width:100%;margin-top:10px}
+/* every control at least 44px tall (measured at 390px wide, Dec 2026), and result chips that read in light and dark */
+.btn,.onb-link,.rep .link,.rep-row .chip,.lp-route .rd-btn{min-height:44px}
+.lp-link{display:flex;align-items:center;min-height:44px}
+.src a{padding:13px 0}
+.src{margin-block:0}
+.acct-small a{position:relative}
+.acct-small a::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+.hist span{background:var(--tw-bg);color:var(--tw-fg)}
+.hist span.ok{background:var(--tst-bg);color:var(--tst-fg)}
+.row.done .badge{background:#1F7A48;color:#fff}
