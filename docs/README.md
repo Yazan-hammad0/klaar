@@ -5,6 +5,8 @@ Start here. This folder is the written side of the project: what is true now, wh
 | Read this | For |
 |---|---|
 | [STATUS.md](STATUS.md) | Where the project stands today |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the app is put together, and the rules that protect saved progress |
+| [RUNBOOK.md](RUNBOOK.md) | Domain, mail, database, company and payment setup, in order |
 | [DECISIONS.md](DECISIONS.md) | What was decided, and the long-term ambition |
 | [CONTENT.md](CONTENT.md) | Coverage per topic, what is still held back, and which answers are judgement |
 | [LAUNCH.md](LAUNCH.md) | The checklist before strangers use Klaar |

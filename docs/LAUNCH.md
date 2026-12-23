@@ -4,8 +4,10 @@
 
 ## Now, for the friends already using it
 - [x] Merge `decisions/2026-12-23` (23 December 2026).
-- [ ] Review and merge `factcheck/2026-12-23`.
-- [ ] After email sending is set up, merge `privacy/google-smtp`.
+- [x] Merge `factcheck/2026-12-23` and remove the unsourced question (23 December 2026).
+- [ ] Review `night/2026-12-23`, then run `release.py` and merge it.
+- [ ] Domain: follow [RUNBOOK.md](RUNBOOK.md), steps 1 to 5.
+- [ ] Privacy text for the mail sender: `domain/useklaar` (Workspace) or `privacy/google-smtp` (Gmail), not both.
 - [ ] Set up email sending, then turn on "Confirm email" ([SECURITY.md](SECURITY.md), steps 1 to 3).
 - [ ] Protect `main` and switch on secret scanning on GitHub ([SECURITY.md](SECURITY.md), step 6).
 - [ ] iPhone test: install, update, offline, VoiceOver, password reset email from start to finish.
