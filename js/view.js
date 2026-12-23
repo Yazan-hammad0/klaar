@@ -25,7 +25,8 @@ function carRear(c, o){
     '<rect class="dv-glass" x="-0.72" y="-1.38" width="1.44" height="0.42" rx="0.12"/><rect class="dv-tyre" x="-0.86" y="-0.28" width="0.34" height="0.28"/><rect class="dv-tyre" x="0.52" y="-0.28" width="0.34" height="0.28"/>' +
     '<rect class="' + lit + '" x="-0.86" y="-0.82" width="0.36" height="' + LAMP + '"/><rect class="' + lit + '" x="0.5" y="-0.82" width="0.36" height="' + LAMP + '"/>' +
     (o.hazard ? '<rect class="dv-ind" x="-0.9" y="-0.98" width="0.28" height="0.14"/><rect class="dv-ind" x="0.62" y="-0.98" width="0.28" height="0.14"/>' : (o.blink ? ind : "")) +
-    (o.brake ? '<rect class="dv-brake" x="-0.3" y="-1.44" width="0.6" height="0.07"/>' : "");
+    (o.brake ? '<rect class="dv-brake" x="-0.3" y="-1.44" width="0.6" height="0.07"/>' : "") +
+    (o.reverse ? '<rect class="dv-head" x="-0.46" y="-0.82" width="0.22" height="0.16"/><rect class="dv-head" x="0.24" y="-0.82" width="0.22" height="0.16"/>' : "");
 }
 function carFront(c){
   return '<rect class="dv-shadow" x="-1" y="-0.08" width="2" height="0.16" rx="0.08"/><rect class="dv-car ' + c + '" x="-0.9" y="-1.45" width="1.8" height="1.25" rx="0.22"/>' +
@@ -118,7 +119,9 @@ var DRAW = {
   bus: function(o){ return wall("dv-busside", o.x - 1.27, o.d, o.d + 12, 3) + at(o.x, o.d, busRearSide(o)); },
   truck: function(o){ return at(o.x, o.d, truckRear()); },
   tractor: function(o){ return at(o.x, o.d, o.rear ? tractorRear() : tractor(o.side || -1)); },
-  parkedCar: function(o){ return wall("dv-carside " + (o.c || "dv-c3"), o.x - 0.9 * (o.x > 0 ? 1 : -1), o.d, o.d + 4.3, 1.3) + at(o.x, o.d, carRear(o.c || "dv-c3", o)); },
+  parkedCar: function(o){ return wall("dv-carside " + (o.c || "dv-c3"), o.x - 0.9 * (o.x > 0 ? 1 : -1), o.d, o.d + 4.3, 1.3) + at(o.x, o.d, carRear(o.c || "dv-c3", o)) +
+    /* a door standing open into the road, on the left side of a car parked on your right */
+    (o.door ? at(o.x, o.d + 2, '<path class="dv-car ' + (o.c || "dv-c3") + '" d="M-0.9 -1.38L-1.8 -1.28V-0.34L-0.9 -0.28Z"/><path class="dv-glass" d="M-0.98 -1.29L-1.7 -1.21V-0.9L-0.98 -0.92Z"/>') : ""); },
   child: function(o){ return at(o.x, o.d, person(1.25, "dv-kid", o)); },
   adult: function(o){ return at(o.x, o.d, person(1.75, o.c || "dv-coat", o)); },
   pram: function(o){ return at(o.x, o.d, pram()); },

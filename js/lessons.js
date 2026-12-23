@@ -1222,7 +1222,7 @@ add("Safety", pic("nHazardLights", {g:"motor", items:[{you:1, x:130, y:170, r:0,
   "The driver behind may only see your brake lights late.", CBRP(18));
 
 add("Vehicle condition", card("nPapers", lines(["In the car when you drive", "Registration card", "(kentekencard)"])), "Carry the registration card",
-  "When you drive, have the car's registration card (kentekencard) with you. With an old paper registration from before 2014, carry both the vehicle part and the name part. The police can ask for it.",
+  "When you drive, have the car's registration card (kentekencard) with you. With an old paper registration from before 2014, carry both the vehicle part and the name part. Just had the car put in your name? You may drive up to 14 days while the card is on its way.",
   "It shows which car this is and whose name it is in.", RO + "documenten/vraag-en-antwoord/auto/moet-ik-het-kentekenbewijs-bij-me-hebben-in-de-auto");
 add("Vehicle condition", card("nWam", lines(["Car in your name", "WA insurance", "Required"])), "In your name means insured",
   "If a car is registered in your name, it must have at least third-party insurance (WA). Without it you can be fined.",
