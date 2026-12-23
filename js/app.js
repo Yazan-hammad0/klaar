@@ -78,13 +78,47 @@ function pool(t){ return allPool(t).filter(function(q){ return !held(q); }); }
 /* ---------------- state ---------------- */
 function freshTrack(){ return {xp:0, ans:0, ok:0, level:1, recent:[], topics:{}, seen:{}, primers:{}, wrong:[], mocks:{}, combo:0, aiOk:false, days:{}, right:{}, last:{}, drill:{}}; }
 function freshState(){ return {v:1, updated:0, track:"drive", view:"feed", t:{drive:freshTrack(), civic:freshTrack()}, days:{}, goal:30, plan:{}}; }
+/* Saved state can come from a backup file or the account, so treat it as untrusted: screens build HTML from it.
+   No string keeps < > or ", and every number and list has the type the app expects. */
+function scrub(x, depth){
+  if (typeof x === "string") return x.replace(/[<>"]/g, "").slice(0, 300);
+  if (typeof x === "number") return isFinite(x) ? x : 0;
+  if (x === null || typeof x !== "object") return x === true || x === false ? x : null;
+  if (depth > 8) return null;
+  if (Array.isArray(x)) return x.slice(0, 5000).map(function(v){ return scrub(v, depth + 1); });
+  var o = {};
+  Object.keys(x).forEach(function(k){ if (k !== "__proto__") o[scrub(k, 0)] = scrub(x[k], depth + 1); });
+  return o;
+}
+function isMap(x){ return !!x && typeof x === "object" && !Array.isArray(x); }
+function numbers(o){ var r = {}; if (isMap(o)) Object.keys(o).forEach(function(k){ if (typeof o[k] === "number") r[k] = o[k]; }); return r; }
+function cleanTrack(raw){
+  var d = freshTrack(), tr = Object.assign(freshTrack(), isMap(raw) ? raw : {});
+  Object.keys(d).forEach(function(k){
+    var v = tr[k];
+    if (typeof d[k] === "number") tr[k] = typeof v === "number" ? v : d[k];
+    else if (Array.isArray(d[k])) tr[k] = Array.isArray(v) ? v : [];
+    else if (isMap(d[k])) tr[k] = isMap(v) ? v : {};
+  });
+  ["seen", "right", "days", "last", "primers"].forEach(function(k){ tr[k] = numbers(tr[k]); });
+  Object.keys(tr.topics).forEach(function(k){ var t = tr.topics[k] || {}; tr.topics[k] = {a: Number(t.a) || 0, ok: Number(t.ok) || 0}; });
+  Object.keys(tr.mocks).forEach(function(k){
+    tr.mocks[k] = (Array.isArray(tr.mocks[k]) ? tr.mocks[k] : []).filter(isMap).map(function(m){ return {s: Number(m.s) || 0, n: Number(m.n) || 0, p: !!m.p, at: Number(m.at) || 0}; });
+  });
+  tr.wrong = tr.wrong.filter(function(w){ return isMap(w) && typeof w.id === "string"; });
+  return tr;
+}
 function mergeState(raw){
   var s = freshState();
-  if (!raw || typeof raw !== "object") return s;
+  if (!isMap(raw)) return s;
+  raw = scrub(raw, 0);
   ["updated", "track", "view", "goal", "arrived", "onboarded", "prof", "split", "wiped"].forEach(function(k){ if (raw[k] != null) s[k] = raw[k]; });
-  if (raw.days) s.days = raw.days;
-  if (raw.plan) s.plan = raw.plan;
-  ["drive", "civic"].forEach(function(t){ if (raw.t && raw.t[t]) s.t[t] = Object.assign(freshTrack(), raw.t[t]); });
+  s.days = numbers(raw.days);
+  if (isMap(raw.plan)) s.plan = raw.plan;
+  if (!isMap(s.prof)) delete s.prof;
+  s.goal = typeof s.goal === "number" && s.goal >= 1 && s.goal <= 500 ? Math.round(s.goal) : 30;
+  ["updated", "wiped"].forEach(function(k){ if (k in s && typeof s[k] !== "number") delete s[k]; });
+  ["drive", "civic"].forEach(function(t){ if (raw.t && raw.t[t]) s.t[t] = cleanTrack(raw.t[t]); });
   /* each goal now keeps its own days; days from before that split count for both, so streaks survive */
   if (!s.split){ s.split = dayKey(); ["drive", "civic"].forEach(function(t){ Object.keys(s.days).forEach(function(d){ if (d !== s.split && !s.t[t].days[d]) s.t[t].days[d] = s.days[d]; }); }); }
   if (!CIVIC_ON || s.track !== "civic") s.track = "drive";
@@ -1205,13 +1239,16 @@ function backupSave(){
   setTimeout(function(){ URL.revokeObjectURL(url); link.remove(); }, 1500);
 }
 function backupLoad(f){
+  if (f.size > 2000000){ toast("That file isn't a Klaar backup."); return; }
   var r = new FileReader();
   r.onload = function(){
-    try{
-      var d = JSON.parse(r.result);
-      if (!d || d.app !== "klaar" || !d.state) throw 0;
-      S = mergeState(d.state); S.updated = Date.now(); lsSet(LS, S); applyTrack(); renderAll(); toast("Backup restored.");
-    }catch(e){ toast("That file isn't a Klaar backup."); }
+    var d = null; try{ d = JSON.parse(r.result); }catch(e){}
+    if (!d || d.app !== "klaar" || !isMap(d.state) || !isMap(d.state.t)){ toast("That file isn't a Klaar backup."); return; }
+    var from = d.at ? " from " + new Date(d.at).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"}) : "";
+    if (!window.confirm("Replace the progress on this phone with the backup" + from + "?")) return;
+    var before = S;
+    try{ S = mergeState(d.state); S.updated = Date.now(); applyTrack(); renderAll(); lsSet("klaarStateBeforeRestore", before); lsSet(LS, S); toast("Backup restored."); }
+    catch(e){ S = before; applyTrack(); renderAll(); toast("That backup could not be read. Your progress is unchanged."); }
   };
   r.readAsText(f);
 }

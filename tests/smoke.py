@@ -79,8 +79,24 @@ def practice(p, tag):
     check(said, f"{tag}: right and wrong answers not announced in practice")
 
 
+def hostile_state(b):
+    """A backup file or account record full of markup must never become part of the page."""
+    x = '"><img src=x onerror="window.PWN=1">'
+    bad = {"v": 1, "onboarded": True, "goal": x, "prof": {"v": 2, "at": 1, "name": x},
+           "t": {"drive": {"xp": x, "topics": None, "mocks": {"full": [{"s": x, "n": x}]}, "primers": {"Priority": -1}}}}
+    p = b.page(storage={"klaarStateV1": json.dumps(bad)})
+    p.open()
+    p.wait("!!window.KLAAR")
+    for view in ("home", "exams", "feed"):
+        click(p, f".tab[data-view={view}]")
+    check(not p.js("!!window.PWN || !!document.querySelector('img[src=x]')"), "saved state can inject markup")
+    check(not p.errors, f"hostile saved state: page errors: {p.errors[:3]}")
+    print("checked hostile saved state")
+
+
 def main():
     with Browser() as b:
+        hostile_state(b)
         for dark in (False, True):
             for standalone in (False, True):
                 tag = f"{'dark' if dark else 'light'}{', home screen' if standalone else ''}"
