@@ -28,7 +28,7 @@ The share of the practice questions (everything not in `js/untaught.js`) whose l
 
 The 14 days, 60 days and one half are our own choice, not a measured forgetting curve.
 
-Readiness is a study figure. It does not predict or guarantee an exam result.
+Readiness is a study figure. It does not predict or guarantee an exam result. "What does N% ready mean?" under the ring says the same in the app (`readySheet` in `js/app.js`): keep it in step with this section.
 
 ## Topic state
 Judged on the latest answer to each seen question (all-time accuracy when fewer than 3 have one). `weak`: at least 3 answers and under 70%. `strong`: every question seen and the faded score at or above the pass mark.

@@ -1498,6 +1498,7 @@ function driveHomeHtml(t, P){
       '<div><span class="rc-cap">No theory exam date yet</span></div>') +
     '<span class="rc-today">' + today + ' of ' + S.goal + ' today' + (sk > 1 ? ", " + sk + "-day streak" : "") + '</span>' +
     '<button class="link rc-date" data-act="plan-date-edit">' + (ex && ex.exact ? "Change date" : "Add exam date") + '</button></div></div>' +
+    '<button class="link rc-what" data-act="ready-what">What does ' + P.ready + '% ready mean?</button>' +
     '<div class="plan-date" hidden id="plan-date"><label for="plan-date-in">Theory exam date</label><div class="hero-row"><input type="date" class="inp" id="plan-date-in" value="' + esc((((prof().exam || {})[t]) || {}).date || "") + '"><button class="btn" data-act="plan-date-ok">Save</button></div></div>' +
     (P.raise ? '<button class="rc-raise" data-act="plan-raise" data-n="' + P.raise + '">You need about ' + P.pace + ' a day to be ready. <b>Make my goal ' + P.raise + '</b></button>' : "") +
     '<div class="rc-route"><div class="rc-route-h"><span>' + (lic().from === "eu" ? "You can usually swap your licence" : (R.licence ? (R.by ? "Licence by " : "Licence around ") + monthName(R.licence, true) : "Your route to a licence")) + '</span><button class="link" data-act="your-plan">Your plan ›</button></div>' +
@@ -1527,6 +1528,19 @@ function topicSheet(t, name){
     (les && seenLes ? '<button class="btn ghost" data-act="tsh-les">Read the lesson again</button>' : "") + '</div>', true);
   var go = $('[data-act="tsh-go"]'); if (go) go.addEventListener("click", function(){ closeSheet(); practiseTopic(t, name); });
   var le = $('[data-act="tsh-les"]'); if (le) le.addEventListener("click", function(){ closeSheet(); practiseTopic(t, name, true); });
+}
+/* what the ring is made of (docs/LEARNING.md), in plain words */
+function readySheet(t){
+  var P = plan(t), right = 0;
+  P.topics.forEach(function(x){ right += x.right; });
+  openSheet('<div class="rws"><h2>What ' + P.ready + '% ready means</h2>' +
+    '<p>It is about how many of the ' + P.total + ' practice questions you got right the last time you answered them.</p>' +
+    '<ul class="rw"><li><b class="tabular">' + right + '</b> right on your latest answer</li>' +
+    '<li><b class="tabular">' + P.seen + '</b> answered so far</li>' +
+    '<li><b class="tabular">' + P.left + '</b> not seen yet. They count as zero.</li></ul>' +
+    '<p>A right answer counts in full for ' + FRESH_DAYS + ' days, then slowly counts for less, down to half after 60 days. Answer it again to bring it back.</p>' +
+    '<p>The line to aim for is ' + PASS_PCT[t] + '%, the same share as the real pass mark. Mock exams are not part of this number.</p>' +
+    '<p><b>It is a study figure.</b> It does not predict or promise that you will pass.</p></div>');
 }
 /* the ring fills and the number counts up, only when the number changed since you last saw it */
 function animateRing(v, t){
@@ -1563,6 +1577,7 @@ function renderLicencePlan(){
   var v = $("#v-home"), t = "drive", L = lic(), D = licDates(), P = plan(t), ex = P.exam;
   function opt(key, val, label){ var on = String(L[key]) === String(val); return '<button class="lp-opt' + (on ? " on" : "") + '" data-lic="' + key + '" data-val="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; }
   var html = '<div class="run-top"><button class="link" data-act="lp-back">&larr; Home</button><h1>Your licence plan</h1><span></span></div>';
+  if (window.KLAAR_STEPS) html += '<details class="lp-card lp-steps"><summary>New here? The steps to a Dutch licence</summary>' + KLAAR_STEPS() + '</details>';
   html += '<section class="lp-card"><h3>Do you have a driving licence from another country?</h3><div class="lp-opts">' +
     opt("from", "none", "No") + opt("from", "eu", "Yes, from the EU, EEA or Switzerland") + opt("from", "other", "Yes, from another country") + '</div>';
   if (L.from === "eu") html += '<p class="lp-say ts-strong">You can usually swap it for a Dutch licence at your town hall. No exams. Check the rules for your licence first.</p><a class="lp-link" href="https://www.rdw.nl/en" target="_blank" rel="noopener">Swapping a licence on rdw.nl ›</a>';
@@ -1939,6 +1954,7 @@ function renderHome(){
   var gl = $('[data-act="glossary"]', v); if (gl) gl.addEventListener("click", function(){ setView("glossary"); });
   $$("details[data-fold]", v).forEach(function(d){ d.addEventListener("toggle", function(){ homeOpen[d.getAttribute("data-fold")] = d.open; }); });
   $$("[data-tile]", v).forEach(function(b){ b.addEventListener("click", function(){ topicSheet(t, b.getAttribute("data-tile")); }); });
+  var rw = $('[data-act="ready-what"]', v); if (rw) rw.addEventListener("click", function(){ readySheet(t); });
   var yp = $('[data-act="your-plan"]', v); if (yp) yp.addEventListener("click", function(){ homeSub = "plan"; renderLicencePlan(); scrollTop0(); });
   animateRing(v, t);
   if (t === "civic") wireCivic(v);
