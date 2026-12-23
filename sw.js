@@ -1,5 +1,5 @@
 // Klaar offline cache. release.py stamps VERSION; a new VERSION makes phones download everything fresh.
-const VERSION = "f27555931f";
+const VERSION = "592f98598e";
 const CACHE = "klaar-" + VERSION;
 // Kept across releases. A clip's name is a hash of its text, so bump the number here if you re-record existing clips.
 const AUDIO = "klaar-audio-1";

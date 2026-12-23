@@ -21,13 +21,14 @@ var Backend = (function(){
   }
   function toSession(d){ return {access: d.access_token, refresh: d.refresh_token, uid: d.user && d.user.id, email: d.user && d.user.email, exp: Date.now() + (Number(d.expires_in) || 3600) * 1000}; }
 
-  /* a new account by email and password. "Confirm email" must be off in Supabase, or no session comes back. */
-  function signUp(email, password){
-    return call("/auth/v1/signup", {email: email, password: password}).then(function(d){
-      if (!d || !d.access_token){ var err = new Error("no session"); err.status = 409; err.code = "no_session"; throw err; }
-      return toSession(d);
+  /* A new account by email and password. With "Confirm email" off in Supabase a session comes back at once; with it on,
+     nothing does until the person opens the emailed link, which returns to redirect. Both work. */
+  function signUp(email, password, redirect){
+    return call("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirect), {email: email, password: password}).then(function(d){
+      return d && d.access_token ? toSession(d) : null;
     });
   }
+  function resendConfirm(email, redirect){ return call("/auth/v1/resend?redirect_to=" + encodeURIComponent(redirect), {type: "signup", email: email}); }
   function signIn(email, password){ return call("/auth/v1/token?grant_type=password", {email: email, password: password}).then(toSession); }
   /* Forgotten password. Supabase mails a link that comes back to redirect with a one-hour sign-in in the address
      (#access_token=...&type=recovery). It only delivers to real users once SMTP is set up: see docs/BACKEND.md. */
@@ -49,5 +50,5 @@ var Backend = (function(){
   function deleteMe(session){ return call("/rest/v1/rpc/delete_me", {}, session.access); }
   function signOut(session){ return call("/auth/v1/logout?scope=local", {}, session.access).catch(function(){}); }
 
-  return {on: on, signUp: signUp, signIn: signIn, recover: recover, whoIs: whoIs, setPassword: setPassword, fresh: fresh, saveProgress: saveProgress, loadProgress: loadProgress, deleteMe: deleteMe, signOut: signOut};
+  return {on: on, signUp: signUp, signIn: signIn, recover: recover, resendConfirm: resendConfirm, whoIs: whoIs, setPassword: setPassword, fresh: fresh, saveProgress: saveProgress, loadProgress: loadProgress, deleteMe: deleteMe, signOut: signOut};
 })();

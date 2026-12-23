@@ -267,8 +267,10 @@ function openForm(mode, done){
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.textContent = "Check the email address."; return; }
     if (pw.length < 8){ err.textContent = "Use a password of at least 8 characters."; return; }
     err.textContent = ""; go.disabled = true; go.textContent = signup ? "Creating your account" : "Signing in";
-    var p = signup ? Backend.signUp(email, pw).catch(function(e){ if (/user_already_exists/i.test(String(e && e.code))) return Backend.signIn(email, pw); throw e; }) : Backend.signIn(email, pw);
+    var here = location.origin + location.pathname;
+    var p = signup ? Backend.signUp(email, pw, here).catch(function(e){ if (/user_already_exists/i.test(String(e && e.code))) return Backend.signIn(email, pw); throw e; }) : Backend.signIn(email, pw);
     p.then(function(s){
+      if (!s){ openCheckEmail(email); return "stop"; }
       return claim(s).then(function(yes){
         if (!yes){ Backend.signOut(s); var d = afterSheet; afterSheet = null; if (d) d(false); return "stop"; }
         return signedIn(s);
@@ -281,9 +283,29 @@ function openForm(mode, done){
       refresh();
       if (d) d(true);
     }).catch(function(e){
+      if (/email_not_confirmed/i.test(String(e && e.code))){ openCheckEmail(email); return; }
       err.textContent = nice(e); go.disabled = false; go.textContent = signup ? "Create account" : "Sign in";
       if (signup && /user_already_exists|invalid_credentials/i.test(String(e && e.code))) err.textContent = "That email already has an account with another password. Sign in instead.";
     });
+  });
+}
+/* waiting for the link that confirms a new account: never a dead end */
+function openCheckEmail(email){
+  K.sheet('<div class="acct"><h2>Check your email</h2>' +
+    '<p>We sent a link to <b translate="no">' + esc(email) + '</b>. Open it to finish your account. Your progress is safe on this phone meanwhile.</p>' +
+    '<p class="acct-hint">Nothing there? Look in your spam folder, check the address, or send it again.</p>' +
+    '<p class="acct-err" id="acct-err" role="status"></p>' +
+    '<button class="btn pop" data-act="acct-resend" style="width:100%">Send it again</button>' +
+    '<button class="link acct-swap" data-act="acct-back">Use another address</button>' +
+    '<button class="link acct-later" data-act="acct-later">Close</button></div>', true);
+  var root = document.getElementById("overlay-root"), msg = root.querySelector("#acct-err"), again = root.querySelector('[data-act="acct-resend"]');
+  var end = function(){ var d = afterSheet; afterSheet = null; if (d) setTimeout(function(){ d(false); }, 260); };
+  root.querySelector("#ov").addEventListener("click", function(e){ if (e.target.id === "ov") end(); });
+  root.querySelector('[data-act="acct-later"]').addEventListener("click", function(){ K.closeSheet(); end(); });
+  root.querySelector('[data-act="acct-back"]').addEventListener("click", function(){ openForm("up", afterSheet); });
+  again.addEventListener("click", function(){
+    again.disabled = true; msg.textContent = "";
+    Backend.resendConfirm(email, location.origin + location.pathname).then(function(){ msg.textContent = "Sent. It can take a few minutes."; }, function(e){ msg.textContent = nice(e); again.disabled = false; });
   });
 }
 /* ---------------- forgotten password ---------------- */
@@ -321,10 +343,10 @@ function openForgot(email){
 var RECOVER = "klaarRecover";
 function readRecovery(){
   var h = String(location.hash || "").slice(1), q = {};
-  if (/(^|&)(type=recovery|error_code=)/.test(h)){
+  if (/(^|&)(type=recovery|type=signup|error_code=)/.test(h)){
     h.split("&").forEach(function(p){ var i = p.indexOf("="); if (i > 0) try{ q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, " ")); }catch(e){} });
     try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
-    var got = q.access_token && q.refresh_token ? {access_token: q.access_token, refresh_token: q.refresh_token, expires_in: q.expires_in} : {bad: true};
+    var got = q.access_token && q.refresh_token ? {access_token: q.access_token, refresh_token: q.refresh_token, expires_in: q.expires_in, type: q.type} : {bad: true};
     try{ sessionStorage.setItem(RECOVER, JSON.stringify(got)); }catch(e){}
     return got;
   }
@@ -336,7 +358,8 @@ function recoveryDone(){
   setTimeout(function(){ if (window.KLAAR_SETUP && KLAAR_SETUP.needed()) KLAAR_SETUP.open(false); }, 260);
 }
 function openRecovery(got){
-  K.sheet('<div class="acct" id="acct-rec"><h2>Choose a new password</h2><p id="acct-who" role="status">Checking your link.</p></div>', true);
+  var confirming = got.type === "signup";
+  K.sheet('<div class="acct" id="acct-rec"><h2>' + (confirming ? "Finish your account" : "Choose a new password") + '</h2><p id="acct-who" role="status">Checking your link.</p></div>', true);
   var root = document.getElementById("overlay-root");
   var closeBtn = function(label){
     var b = document.createElement("button"); b.className = "link acct-later"; b.textContent = label;
@@ -354,6 +377,20 @@ function openRecovery(got){
   if (got.bad){ expired(); return; }
   Backend.whoIs(got.access_token).then(function(u){
     var box = root.querySelector("#acct-rec"); if (!box) return;
+    if (confirming){
+      box.innerHTML = '<h2>Your email is confirmed</h2><p>Sign in on this phone as <b translate="no">' + esc(u.email) + '</b>?</p><button class="btn pop" data-act="acct-confirm" style="width:100%">Sign in</button>';
+      closeBtn("Not now");
+      box.querySelector('[data-act="acct-confirm"]').addEventListener("click", function(){
+        var sn = {access: got.access_token, refresh: got.refresh_token, uid: u.id, email: u.email, exp: Date.now() + (Number(got.expires_in) || 3600) * 1000};
+        try{ sessionStorage.removeItem(RECOVER); }catch(e){}
+        if (sess && sess.uid !== sn.uid) setSess(null);
+        claim(sn).then(function(yes){
+          if (!yes){ Backend.signOut(sn); recoveryDone(); return; }
+          return signedIn(sn).then(function(){ K.closeSheet(); recoveryDone(); refresh(); K.toast("Signed in. If Klaar is on your home screen, open it there and sign in."); });
+        });
+      });
+      return;
+    }
     box.innerHTML = '<h2>Choose a new password</h2><p>For the account <b translate="no">' + esc(u.email) + '</b>.</p>' +
       (sess && sess.uid !== u.id ? '<p class="acct-err">This phone is signed in as <b translate="no">' + esc(sess.email) + '</b>. This link is for another account. If you did not ask for it, tap Not now.</p>' : "") +
       '<form class="acct-form" novalidate>' +
