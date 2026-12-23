@@ -12,6 +12,7 @@ Start here. This folder is the written side of the project: what is true now, wh
 | [PRIVACY-DATA-MAP.md](PRIVACY-DATA-MAP.md) | What personal data there is, why, how long, how to delete or export it |
 | [INCIDENT.md](INCIDENT.md) | What to do when something breaks or leaks, rollback and backups |
 | [LEARNING.md](LEARNING.md) | Readiness, repeats, the mock exam against the CBR, known limits |
+| [DOMAIN.md](DOMAIN.md) | Moving to useklaar.nl: state today, steps, checks, rollback |
 | [BACKEND.md](BACKEND.md) | Accounts: how Supabase is set up, password reset |
 | [../marketing/README.md](../marketing/README.md) | Messaging, posts and pictures |
 
@@ -26,7 +27,7 @@ This repo is public. No personal details and no secrets in any of these files.
 | `welcome/`, `privacy/`, `terms/` | Public pages | Claims must match the app |
 | `news.json` | In-app news | Goes live on push |
 | `release.py` | Stamps a new version | Without it installed apps never update |
-| `tests/` | Smoke test, learning and security tests, live access-rule test, link checker | |
+| `tests/` | Smoke, learning, security, offline, question bank and accessibility tests (CI), live access-rule test, link checker | |
 | `marketing/` | Copy and pictures | |
 | `docs/` | These documents | |
 | `archive/inburgering/` | The integration exam, kept for later | Do not delete |
