@@ -1447,7 +1447,7 @@ function licDates(){
 var OFFICIAL = [
   ["Book your theory exam", "mijn.cbr.nl, log in with DigiD", "https://mijn.cbr.nl"],
   ["The CBR in English", "Exams, prices and waiting times", "https://www.cbr.nl/en"],
-  ["Driving licence rules", "government.nl", "https://www.government.nl/topics/driving-licence"],
+  ["Driving licence rules", "government.nl", "https://www.government.nl/themes/transport/driving-licence"],
   ["Swap a foreign licence", "rdw.nl", "https://www.rdw.nl/en"]
 ];
 function renderLicencePlan(){
