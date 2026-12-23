@@ -327,6 +327,7 @@ function record(q, ok, fromExam){
   var dk = dayKey(); S.days[dk] = (S.days[dk] || 0) + 1;
   tr.days[dk] = (tr.days[dk] || 0) + 1; if (ok) tr.right[dk] = (tr.right[dk] || 0) + 1;
   var leveled = false;
+  if (!ok) tr.wrong = tr.wrong.filter(function(w){ return w.id !== q.id; });   /* one retry per question */
   if (!fromExam){
     tr.combo = ok ? tr.combo + 1 : 0;
     tr.xp += ok ? 10 + Math.min(tr.combo, 10) : 2;
@@ -590,12 +591,13 @@ function startLesson(first){
 function pickNext(t){
   var tr = S.t[t];
   var inUnit = focus && focus.track === t && focus.asked < focus.n;
+  /* a retry that cannot be asked now (just asked, not taught yet, unknown on this version, or outside this unit) stays on the list */
   for (var i = 0; i < tr.wrong.length; i++){
-    if (tr.wrong[i].due <= tr.ans && !(inUnit && INDEX[tr.wrong[i].id] && !inFocus(INDEX[tr.wrong[i].id]))){   /* other topics' retries wait until the unit is done */
-      var w = tr.wrong.splice(i, 1)[0];
-      if (INDEX[w.id] && w.id !== lastId && !held(INDEX[w.id])){ if (inUnit && focus.ids) focus.ids[w.id] = 1; return INDEX[w.id]; }
-      i--;
-    }
+    var w = tr.wrong[i], wq = INDEX[w.id];
+    if (w.due > tr.ans || !wq || w.id === lastId || held(wq) || (inUnit && !inFocus(wq))) continue;
+    tr.wrong.splice(i, 1);
+    if (inUnit && focus.ids) focus.ids[w.id] = 1;
+    return wq;
   }
   var cap = levelCap(t);
   var p = pool(t).filter(function(q){ return (q.lvl || 1) <= cap; }), all = p;
@@ -1309,26 +1311,40 @@ function examDays(t){
   var left = span - Math.floor((Date.now() - (prof().at || Date.now())) / 86400000);
   return left > 0 ? {n:left, exact:false} : null;
 }
+/* A right answer counts in full for FRESH_DAYS, then fades to FRESH_FLOOR at STALE_DAYS (docs/LEARNING.md).
+   Nothing is deleted: answering again brings it back. An entry without a real time does not fade. */
+var FRESH_DAYS = 14, STALE_DAYS = 60, FRESH_FLOOR = 0.5;
+function freshness(at){
+  if (!(at > 1e12)) return 1;
+  var days = (Date.now() - at) / 86400000;
+  return days <= FRESH_DAYS ? 1 : Math.max(FRESH_FLOOR, 1 - (1 - FRESH_FLOOR) * (days - FRESH_DAYS) / (STALE_DAYS - FRESH_DAYS));
+}
 /* per topic: how much of it you have seen and how often you get it right */
 function topicStats(t){
   var tr = S.t[t], by = {}, order = [], cap = levelCap(t), last = tr.last || {};
   pool(t).forEach(function(q){
     if ((q.lvl || 1) > cap) return;
-    var x = by[q.topic]; if (!x){ x = by[q.topic] = {name:q.topic, total:0, seen:0, right:0, old:0}; order.push(q.topic); }
-    x.total++; if (tr.seen[q.id]){ x.seen++; if (last[q.id] === 1) x.right++; else if (last[q.id] == null) x.old++; }
+    var x = by[q.topic]; if (!x){ x = by[q.topic] = {name:q.topic, total:0, seen:0, known:0, right:0, fresh:0, old:0, stale:0}; order.push(q.topic); }
+    x.total++;
+    var at = tr.seen[q.id]; if (!at) return;
+    var f = freshness(at); x.seen++;
+    if (last[q.id] == null){ x.old += f; return; }
+    x.known++; if (last[q.id] === 1){ x.right++; x.fresh += f; if (f < 1) x.stale++; }
   });
   return order.map(function(k){
     var x = by[k], a = tr.topics[k] || {a:0, ok:0};
-    x.a = a.a; x.acc = a.a ? a.ok / a.a : null;
-    x.state = !x.seen ? "new" : (a.a >= 3 && x.acc < 0.7 ? "weak" : (x.seen >= x.total && x.acc >= PASS_PCT[t] / 100 ? "strong" : "going"));
-    x.score = (x.right + x.old * (x.acc == null ? 0 : x.acc)) / x.total;   /* answers from before results were kept per question count at the topic's average */
+    var ever = a.a ? a.ok / a.a : null;
+    /* where you stand now: your latest answer to each question. With too few of those (older saved progress), all answers ever. */
+    x.a = x.known >= 3 ? x.known : a.a; x.acc = x.known >= 3 ? x.right / x.known : ever;
+    x.score = (x.fresh + x.old * (ever == null ? 0 : ever)) / x.total;   /* answers from before results were kept per question count at the topic's average */
+    x.state = !x.seen ? "new" : (x.a >= 3 && x.acc < 0.7 ? "weak" : (x.seen >= x.total && x.score >= PASS_PCT[t] / 100 ? "strong" : "going"));
     return x;
   });
 }
 function mistakes(t){ var tr = S.t[t], last = tr.last || {}, cap = levelCap(t); return pool(t).filter(function(q){ return last[q.id] === 0 && (q.lvl || 1) <= cap; }); }
 function plan(t){
-  var tr = S.t[t], ts = topicStats(t), total = 0, seen = 0, score = 0;
-  ts.forEach(function(x){ total += x.total; seen += x.seen; score += x.score * x.total; });
+  var tr = S.t[t], ts = topicStats(t), total = 0, seen = 0, score = 0, stale = 0;
+  ts.forEach(function(x){ total += x.total; seen += x.seen; score += x.score * x.total; stale += x.stale; });
   var left = total - seen, ex = examDays(t), mockDays = ex ? (ex.n > 14 ? 5 : (ex.n > 5 ? 2 : 0)) : 0;
   var pace = ex && left ? Math.ceil(left / Math.max(1, ex.n - mockDays)) : 0;
   var today = dayKey(), drilled = tr.drill || {};
@@ -1344,13 +1360,14 @@ function plan(t){
   else if (weak[0]) next = fix(weak[0]);
   else if (miss) next = redo;
   else if (left) next = {kind:"mix", title:"Practise new questions", why:left + " questions you have not seen yet."};
-  else next = {kind:"mock", title:"Take a mock exam", why:"You have seen every question. A mock exam shows if you are ready."};
+  else if (stale >= 10) next = {kind:"mix", title:"Refresh older answers", why:stale + " right answers are more than " + FRESH_DAYS + " days old, so they count for less."};
+  else next = {kind:"mock", title:"Take a mock exam", why:"You have seen every question. A mock exam is a good check."};
   var status, raise = 0;
   if (!left) status = ex ? "Every question seen. Use the days left for mock exams and your weak topics." : "Every question seen. Mock exams are the real check now.";
   else if (!ex) status = "At " + S.goal + " a day you see every question in " + (Math.ceil(left / S.goal) === 1 ? "1 day" : Math.ceil(left / S.goal) + " days") + ". Add your exam date and the plan works back from it.";
   else if (pace <= S.goal) status = "On pace. " + pace + " new questions a day covers everything" + (mockDays ? " and leaves " + mockDays + " days for mock exams." : " before the exam.");
   else { raise = Math.min(80, Math.ceil(pace / 5) * 5); status = "Behind. You need about " + pace + " questions a day to see everything before the exam. Your daily goal is " + S.goal + "."; }
-  return {topics:ts, total:total, seen:seen, left:left, ready:total ? Math.round(score / total * 100) : 0, exam:ex, pace:pace, status:status, raise:raise > S.goal ? raise : 0, next:next};
+  return {topics:ts, total:total, seen:seen, left:left, ready:total ? Math.floor(score / total * 100 + 1e-9) : 0,   /* rounded down, so 87.5% never shows as the 88% pass mark */ exam:ex, pace:pace, status:status, raise:raise > S.goal ? raise : 0, next:next};
 }
 /* practise one topic: its lesson first if you have not had it, else a drill of up to 10 (missed and new ones first) */
 function practiseTopic(t, topic, lessonOnly){
@@ -2161,7 +2178,7 @@ function adoptState(m){
   if (view === "home" && !homeSub) renderHome();
   else if (view === "learn") renderLearn();
 }
-window.KLAAR = {replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
+window.KLAAR = {plan:plan, poolIds:function(t){ return pool(t).map(function(q){ return q.id; }); }, replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
   isProfiled:function(){ return !!(S.prof && S.prof.at); }, hasProgress:function(){ return S.t.drive.ans + S.t.civic.ans; }, profile:function(){ return S.prof || null; }, applyProfile:applyProfile, isOnboarded:function(){ return !!S.onboarded; }, goal:function(){ return S.goal; }, finish:function(t, g){ if (t === 'drive' || t === 'civic') setTrack(t); if (g) S.goal = g; S.onboarded = true; save(); renderAll(); }};
 applyTrack();
 renderSync();

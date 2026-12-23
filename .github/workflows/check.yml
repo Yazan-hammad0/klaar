@@ -19,3 +19,8 @@ jobs:
         env:
           CHROME: /usr/bin/google-chrome
           CHROME_FLAGS: --no-sandbox
+      - name: Learning logic
+        run: python3 tests/learning.py
+        env:
+          CHROME: /usr/bin/google-chrome
+          CHROME_FLAGS: --no-sandbox

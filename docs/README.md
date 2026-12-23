@@ -9,6 +9,7 @@ Start here. This folder is the written side of the project: what is true now, wh
 | [LAUNCH.md](LAUNCH.md) | The checklist before strangers use Klaar |
 | [SECURITY.md](SECURITY.md) | How data is protected, and the dashboard steps still to do |
 | [INCIDENT.md](INCIDENT.md) | What to do when something breaks or leaks, rollback and backups |
+| [LEARNING.md](LEARNING.md) | Readiness, repeats, the mock exam against the CBR, known limits |
 | [BACKEND.md](BACKEND.md) | Accounts: how Supabase is set up, password reset |
 | [../marketing/README.md](../marketing/README.md) | Messaging, posts and pictures |
 
@@ -23,7 +24,7 @@ This repo is public. No personal details and no secrets in any of these files.
 | `welcome/`, `privacy/`, `terms/` | Public pages | Claims must match the app |
 | `news.json` | In-app news | Goes live on push |
 | `release.py` | Stamps a new version | Without it installed apps never update |
-| `tests/` | Smoke test and link checker | |
+| `tests/` | Smoke test, learning tests and link checker | |
 | `marketing/` | Copy and pictures | |
 | `docs/` | These documents | |
 | `archive/inburgering/` | The integration exam, kept for later | Do not delete |
