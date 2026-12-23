@@ -810,7 +810,12 @@ function wireFeed(v){
     inp.addEventListener("input", function(){ cur.input = inp.value; });
     inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ if (!cur.done && inp.value.trim()) answer(inp.value); else if (cur.done) leaveThenNext(); } });
   }
-  var chk = $('[data-act="check"]', v); if (chk) chk.addEventListener("click", function(){ if (inp && inp.value.trim()) answer(inp.value); });
+  var chk = $('[data-act="check"]', v); if (chk) chk.addEventListener("click", function(){
+    var val = inp ? inp.value.trim() : "";
+    if (!val) toast("Type your answer first.");
+    else if (inp.inputMode === "decimal" && !/\d/.test(val)) toast("Type a number.");
+    else answer(inp.value);
+  });
   var nx = $('[data-act="next"]', v); if (nx) nx.addEventListener("click", leaveThenNext);
   /* report a question: sends the question id and the reason, nothing about the person */
   var rp = $('[data-act="report"]', v);
@@ -1026,7 +1031,10 @@ function renderRun(){
   if (last){ var open = openCount(); if (open) html += '<p class="hint">' + open + ' unanswered. They count as wrong.</p>'; }
   html += '</article>';
   v.innerHTML = html;
-  $('[data-act="quit"]', v).addEventListener("click", renderExams);
+  $('[data-act="quit"]', v).addEventListener("click", function(){
+    if (openCount() < n && !confirm("Stop this mock exam? Your answers will be lost.")) return;
+    renderExams();
+  });
   $('[data-act="prev"]', v).addEventListener("click", function(){ if (run.i > 0){ run.i--; renderRun(); focusQuestion(); } });
   $('[data-act="fwd"]', v).addEventListener("click", function(){ if (run.i < n - 1){ run.i++; renderRun(); scrollTop0(); focusQuestion(); } else finishExam(false); });
   /* mark the pick in place: redrawing here would throw a screen reader back to the top of the page */
@@ -1148,12 +1156,13 @@ function renderProfile(){
   html += '<div class="label">Your level and goals</div><div class="ai-box"><p>' + esc(profileLine()) + '</p><button class="btn ghost" data-act="redo-prof" style="width:100%">Change my level and goals</button></div>';
   html += '<div class="label">Share Klaar</div><div class="ai-box"><p>Know someone preparing for these exams? Send them the link. It shows them how to install it.</p><button class="btn ghost" data-act="share-app" style="width:100%">Share the link</button></div>';
   html += '<div class="label">Start again</div><div class="ai-box"><p>Clears your answers, mocks and streak on this phone. Your name, language and goals stay.</p><button class="btn ghost danger" data-act="reset" style="width:100%">Start from scratch</button></div>';
-  html += '<div class="label">Backup</div><div class="ai-box"><p>' + (window.KLAAR_SYNC && KLAAR_SYNC.signedIn() ? "Your progress is saved to your account. A backup file is an extra copy you keep yourself." : "Progress lives on this phone. Save a backup file now and then, so a new phone or a cleared browser doesn\'t wipe it.") + '</p><div class="pair"><button class="btn ghost" data-act="bk-save">Save backup</button><label class="btn ghost" for="bk-file">Restore<input type="file" id="bk-file" accept="application/json,.json" hidden></label></div></div>';
+  html += '<div class="label">Backup</div><div class="ai-box"><p>' + (window.KLAAR_SYNC && KLAAR_SYNC.signedIn() ? "Your progress is saved to your account. A backup file is an extra copy you keep yourself." : "Progress lives on this phone. Save a backup file now and then, so a new phone or a cleared browser doesn\'t wipe it.") + '</p><div class="pair"><button class="btn ghost" data-act="bk-save">Save backup</button><button class="btn ghost" data-act="bk-load">Restore</button><input type="file" id="bk-file" accept="application/json,.json" hidden></div></div>';
   if (window.KLAAR_STATS && KLAAR_STATS.ready()) html += '<div class="label">Anonymous stats</div><div class="ai-box"><p>Klaar counts which screens are used and which questions people get wrong, so the hard parts can be fixed. If you report a question, the question number and your reason are sent, also when stats are off. No name, no email, no cookies. Your progress is never part of these counts. <a href="privacy/" target="_blank" rel="noopener">Read the privacy page</a></p><button class="btn ghost" data-act="stats" style="width:100%">' + (KLAAR_STATS.on() ? "Turn off anonymous stats" : "Turn on anonymous stats") + '</button></div>';
   html += '<p class="note">Works offline. Practice questions are original and in the style of the real exams, not official CBR or DUO material.</p><p class="note prof-links"><a href="terms/" target="_blank" rel="noopener">Terms</a> <a href="privacy/" target="_blank" rel="noopener">Privacy</a></p><p class="note diag" id="diag"></p>';
   v.innerHTML = html;
   $('[data-act="prof-back"]', v).addEventListener("click", function(){ setView(backTo); });
   if (window.KLAAR_SYNC) KLAAR_SYNC.wire(v);
+  var bkl = $('[data-act="bk-load"]', v); if (bkl) bkl.addEventListener("click", function(){ $("#bk-file", v).click(); });
   var stb = $('[data-act="stats"]', v); if (stb) stb.addEventListener("click", function(){ KLAAR_STATS.set(!KLAAR_STATS.on()); stb.textContent = KLAAR_STATS.on() ? "Turn off anonymous stats" : "Turn on anonymous stats"; });
   var nm = $("#prof-name", v), nt = null;
   nm.addEventListener("input", function(){ clearTimeout(nt); nt = setTimeout(function(){ S.prof = S.prof || {}; S.prof.name = nm.value.trim().slice(0, 30); save(); renderAvatar(); var a = $(".prof-card .avatar", v); if (a) a.innerHTML = avatarInner(); }, 300); });
@@ -1708,7 +1717,7 @@ function journey(t){
   var steps, P = S.plan;
   function real(key, name, msg){ return {name:name, key:key, done:!!P[key], p:0, msg:msg}; }
   if (t === "drive") steps = [
-    {name:"Learn the rules", done:tr.ok >= 100, p:Math.min(1, tr.ok / 100), msg:tr.ok + " of 100 questions answered right. " + Math.max(0, 100 - tr.ok) + " more and you know the basics."},
+    {name:"Learn the rules", done:tr.ok >= 100, p:Math.min(1, tr.ok / 100), msg:tr.ok + " of 100 questions answered right. " + Math.max(0, 100 - tr.ok) + " more to finish this step."},
     {name:"Score 85% in practice", done:tr.level >= 2 || (rec.length >= 20 && recAcc >= 0.85), p:Math.min(1, recAcc / 0.85), msg:rec.length < 10 ? "Answer " + (10 - rec.length) + " more to see your score." : "Your last " + rec.length + " answers: " + Math.round(recAcc * 100) + "% right. Aim for 85%."},
     {name:"Pass the quick mock", done:mockPassed(t, "quick"), p:0, msg:"20 questions in 12 minutes. You need 18 right.", go:true},
     {name:"Pass the full mock 3 in a row", done:inRow >= 3 || !!P["d-mock3"], p:inRow / 3, msg:"Full mocks passed in a row: " + Math.min(inRow, 3) + " of 3. Three in a row means you're ready.", go:true},
@@ -1720,7 +1729,7 @@ function journey(t){
   else {
     var a2 = [["c-lezen", "Lezen"], ["c-luisteren", "Luisteren"], ["c-schrijven", "Schrijven"], ["c-spreken", "Spreken"]], a2n = a2.filter(function(x){ return P[x[0]]; }).length;
     steps = [
-      {name:"Learn the basics", done:tr.ok >= 60, p:Math.min(1, tr.ok / 60), msg:tr.ok + " of 60 questions answered right. " + Math.max(0, 60 - tr.ok) + " more and you know the basics."},
+      {name:"Learn the basics", done:tr.ok >= 60, p:Math.min(1, tr.ok / 60), msg:tr.ok + " of 60 questions answered right. " + Math.max(0, 60 - tr.ok) + " more to finish this step."},
       {name:"Pass the KNM mock", done:mockPassed(t, "knm"), p:0, msg:"Dutch society, scored like the real KNM exam.", go:true},
       {name:"Pass the reading mock", done:mockPassed(t, "a2-lezen"), p:0, msg:"Short Dutch texts at A2, like the real reading exam.", go:true},
       {name:"Pass listening and writing", done:mockPassed(t, "a2-luisteren") && mockPassed(t, "a2-schrijven"), p:(mockPassed(t, "a2-luisteren") ? 0.5 : 0) + (mockPassed(t, "a2-schrijven") ? 0.5 : 0), msg:"Two more practice exams and the A2 part is covered.", go:true},
