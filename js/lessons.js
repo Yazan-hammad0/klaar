@@ -1031,7 +1031,7 @@ window.LESSONS = {
        t:"Missed your exit? Drive on to the next one. Stop on the hard shoulder only in an emergency.",
        why:"On a road this fast, anything standing still or going backwards is very dangerous.", src:SRC.gov(34)},
       {scene:"speedSigns", h:"130 by law, often 100 by day",
-       t:"The maximum is 130 km/h, but on many motorways signs set 100 km/h from 06:00 to 19:00. A speed on a matrix sign above your lane always wins.",
+       t:"The maximum is 130 km/h, but on many motorways signs set 100 km/h from 06:00 to 19:00. If a matrix sign above your lane shows a lower speed than the sign beside the road, the lower one counts.",
        why:"Signs and matrix signs adjust the limit to the road, the time of day and the traffic.", src:SRC.speedRules},
       {scene:"matrixLanes", h:"Signs above your lane: red cross, white arrow, green arrow",
        t:"A red cross above a lane closes it: don't drive in it. A white arrow is the first warning that a red cross is coming, so move over the way it points. A green arrow, or a speed, means the lane is open.",
@@ -1181,7 +1181,7 @@ add("Stopping & parking", card("nDisabled", lines(["Disabled parking card", "Onl
   "With a disabled person's parking card you may use a disabled space only if the parking is directly linked to transporting the card holder.",
   "The card belongs to the person, not to the car.", SRC.gov(30));
 
-add("Distances", pic("nTow", {g:"road", items:[{you:1, x:120, y:60, r:0, tow:1, lblSide:1}]}), "Towing: at most 5 m apart",
+add("Distances", pic("nTow", {g:"road", items:[{you:1, x:120, y:50, r:0, lblSide:1}, {x:120, y:130, r:0}]}), "Towing: at most 5 m apart",
   "When you tow another car, the back of your car and the front of the towed car may be at most 5 m apart.",
   "A longer line is hard to see, and others may try to drive between you.", SRC.gov(36));
 add("Distances", pic("nTriangle", {g:"road", items:[{you:1, x:120, y:50, r:0}, {k:"triangle", x:120, y:160}]}), "Warning triangle: about 30 m",
@@ -1227,8 +1227,8 @@ add("Vehicle condition", card("nPapers", lines(["In the car when you drive", "Re
 add("Vehicle condition", card("nWam", lines(["Car in your name", "WA insurance", "Required"])), "In your name means insured",
   "If a car is registered in your name, it must have at least third-party insurance (WA). Without it you can be fined.",
   "It pays the damage you cause to others.", RDW + "paginas/boetebedragen");
-add("Vehicle condition", card("nLoad", lines(["Load on a car", "Behind: at most 1 m", "Front: nothing"])), "Loads: how far they may stick out",
-  "A load of goods may not be wider than the car and may stick out at most 1 m at the back. Nothing may stick out at the front.",
+add("Vehicle condition", card("nLoad", lines(["Load on a car", "Behind: at most 1 m"])), "Loads: how far they may stick out",
+  "A load may stick out at most 1 m behind the car.",
   "What others do not expect, they hit.", RO + "documenten/vraag-en-antwoord/rijbewijs/met-welk-rijbewijs-mag-ik-een-motorvoertuig-met-aanhangwagen-besturen");
 add("Vehicle condition", pic("nTrailerB", {g:"road", items:[{you:1, x:120, y:100, r:0, tow:1, lblSide:1}]}), "What licence B may tow",
   "With licence B you may tow a trailer of up to 750 kg maximum mass. A heavier one is allowed if car and trailer together stay at or under 3,500 kg. Above that you need B+ (code 96) or BE.",

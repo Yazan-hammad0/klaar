@@ -36,13 +36,13 @@ CBR lists eight subjects ([topics page](https://www.cbr.nl/nl/rijbewijs-halen/au
 | Seatbelts | 4 / 8 | 16 / 16 | 4 / 0 |
 | Mobile phones | 3 / 3 | 14 / 14 | 0 / 0 |
 | Alcohol limit | 5 / 7 | 17 / 17 | 3 / 1 |
-| Vehicle condition | 3 / 8 | 16 / 23 | 0 / 0 |
+| Vehicle condition | 3 / 8 | 16 / 22 | 0 / 0 |
 | Eco driving | 6 / 6 | 11 / 12 | 1 / 0 |
 | Dashboard lights | 5 / 5 | 11 / 11 | 0 / 0 |
 | Driver-assist systems | 6 / 6 | 16 / 16 | 0 / 0 |
 | Safety | 6 / 10 | 16 / 16 | 5 / 2 |
 | Hazard perception | 5 / 7 | 34 / 45 | 0 / 0 |
-| **Total** | **109 / 161** | **406 / 429** | **75 / 14** |
+| **Total** | **109 / 161** | **406 / 428** | **75 / 14** |
 
 Someone who had already finished a lesson is not shown its new steps as a new lesson, but the released questions now reach them in practice. The explanation after each answer still teaches the fact, and the steps are in the lesson review.
 
@@ -51,7 +51,7 @@ The fact was not found in the text of the government.nl booklet, rijksoverheid.n
 
 | Question ids | Fact | Note |
 |---|---|---|
-| `x-d-b8cz2c` | Unsigned roundabout: traffic from the right goes first | **Please check this one.** The CBR driving procedure (page 51) calls a roundabout something other than a junction, while the booklet's right-first rule is about junctions. The question may need a better source or removing |
+| `x-d-b8cz2c` | Unsigned roundabout: traffic from the right goes first | Rests on ANWB (motoring association), now linked. No government or CBR page found that says it. Still held back from practice; appears in mock exams. |
 | `x-d-67f7z8` | Two special manoeuvres have no fixed order | Source is ANWB |
 | `x-d-19296pn` | Where the priority road sign stands | Source is ANWB |
 | `x-d-xvx5u8` | Bicycle street sign L51 | Source is ANWB |
@@ -79,3 +79,6 @@ The reversing lights and the open car door are new drawings in `js/view.js`.
 - Driving licence documents and what to do after a crash with damage.
 - Traffic controllers, convoys, dashboard lights: no new questions this round.
 - Older questions that cite wetten.overheid.nl, ANWB and other sources were not re-checked here.
+
+
+A second review removed one new question (long planks): a load that cannot be split may stick out at the front under conditions, so the answer was unsafe.
