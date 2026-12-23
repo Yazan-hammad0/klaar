@@ -2,9 +2,10 @@
 
 iPhone size, light and dark, in the browser and as a home-screen app: every tab, a quick
 mock from start to hand in, no page errors. Also checks what a screen reader is told in
-the mock exam. Needs only Python and Google Chrome.
+the mock exam, the question list and marking in a mock, "Practise what you missed", the
+steps to a licence and what the readiness number means. Needs only Python and Google Chrome.
 """
-import json, sys, time
+import json, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -79,6 +80,54 @@ def practice(p, tag):
     check(said, f"{tag}: right and wrong answers not announced in practice")
 
 
+def mock_grid(p, tag):
+    """Mark a question, jump around with the question list, hand in empty, practise what was missed."""
+    click(p, ".tab[data-view=exams]")
+    click(p, "#v-exams .row[data-m=quick]")
+    check(p.js("document.querySelector('#v-exams .xgrid').hidden"), f"{tag}: question list open before asking")
+    click(p, "#v-exams [data-act=mark]")
+    check(p.js("var m=document.querySelector('#v-exams [data-act=mark]'); m.getAttribute('aria-pressed')+' '+m.textContent") == "true Marked",
+          f"{tag}: marking is not shown or announced")
+    click(p, "#v-exams [data-act=grid]")
+    cells = p.js("[...document.querySelectorAll('#v-exams .xg')].map(b => b.getAttribute('aria-label'))")
+    check(len(cells) == 20 and cells[0] == "Question 1, not answered, marked" and cells[1] == "Question 2, not answered",
+          f"{tag}: question list wrong: {len(cells)} {cells[:2]}")
+    click(p, "#v-exams .xg[data-go='19']")
+    check(p.js("document.querySelector('#v-exams .count').textContent") == "20 / 20", f"{tag}: question list does not jump")
+    check("1 marked to check" in p.js("document.querySelector('#v-exams .hint').textContent"), f"{tag}: marked question not counted")
+    click(p, "#v-exams [data-act=fwd]")
+    check(p.js("document.querySelector('#v-exams .score b').textContent") == "0/20", f"{tag}: empty mock not scored 0")
+    check(p.js("!!document.querySelector('#v-exams [data-act=missed]')"), f"{tag}: no Practise what you missed")
+    missed = p.js("[...document.querySelectorAll('#v-exams .rv.bad .rq')].map(e => e.textContent)")
+    p.js("document.querySelector('#v-feed').innerHTML = ''")  # drop the earlier practice card, the new one may draw late
+    click(p, "#v-exams [data-act=missed]")
+    p.wait("!!document.querySelector('#v-feed #qcard')")
+    check(p.js("!document.querySelector('#v-feed').hidden && !!document.querySelector('#v-feed #qcard')"),
+          f"{tag}: practising missed questions shows no question")
+    asked = p.js("(document.querySelector('#v-feed #qcard .scenario') || document.querySelector('#v-feed #qcard .qtext') || {}).textContent")
+    missed = [re.sub(r" \([A-L]\d{1,2}\)|(?<=), [A-L]\d{1,2}(?=\))", "", m) for m in missed]  # practice hides sign codes
+    check(asked in missed, f"{tag}: practice after the mock asks something that was not missed: {asked!r}")
+
+
+def today_help(p, tag):
+    """The two things that explain the app to someone new: the readiness number and the steps to a licence."""
+    click(p, ".tab[data-view=home]")
+    ready = p.js("window.KLAAR.plan('drive').ready")
+    click(p, "#v-home [data-act=ready-what]")
+    sheet = p.js("(document.querySelector('#overlay-root [role=dialog]')||{}).innerText||''")
+    check(f"What {ready}% ready means" in sheet and "not seen yet" in sheet, f"{tag}: readiness not explained: {sheet[:120]!r}")
+    click(p, "#sheet-close")
+    time.sleep(0.3)
+    check(not p.js("!!document.querySelector('#overlay-root [role=dialog]')"), f"{tag}: readiness sheet does not close")
+    click(p, "#v-home [data-act=your-plan]")
+    click(p, "#v-home .lp-steps summary")
+    check(p.js("var d=document.querySelector('#v-home .lp-steps'); d.open && d.querySelectorAll('.guide li').length >= 3"),
+          f"{tag}: steps to a licence missing from the plan")
+    check(p.js("var a=[...document.querySelectorAll('#v-home .lp-steps .guide-src a')]; a.length > 0 && a.every(x => x.href.startsWith('https://'))"),
+          f"{tag}: steps to a licence have no sources")
+    click(p, "#v-home [data-act=lp-back]")
+
+
 def hostile_state(b):
     """A backup file or account record full of markup must never become part of the page."""
     x = '"><img src=x onerror="window.PWN=1">'
@@ -114,6 +163,8 @@ def main():
                     check(not wide, f"{tag}: {view} scrolls sideways: {wide}")
                 mock_exam(p, tag)
                 practice(p, tag)
+                today_help(p, tag)
+                mock_grid(p, tag)
                 check(not p.errors, f"{tag}: page errors: {p.errors[:5]}")
                 print("checked", tag)
     for f in failures:
