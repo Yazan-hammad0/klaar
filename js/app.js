@@ -1935,6 +1935,7 @@ function renderLearn(){
 var view = S.view = "home";
 function applyTrack(){
   document.body.setAttribute("data-track", S.track);
+  if (S.track === "civic" && window.KLAAR_AUDIO && "serviceWorker" in navigator) navigator.serviceWorker.ready.then(function(r){ if (r.active) r.active.postMessage({audio: KLAAR_AUDIO}); });
   $("#brand-sub").textContent = SUBS[S.track];
   var mn = $("#ms-name"); if (mn) mn.textContent = S.track === "drive" ? "Driving" : "Inburgering";
   var ms = $("#mode-sw"); if (ms) ms.setAttribute("aria-label", "Mode: " + (S.track === "drive" ? "driving licence" : "inburgering") + ". Double-tap to switch to " + (S.track === "drive" ? "inburgering" : "driving licence") + ".");

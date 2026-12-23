@@ -1,5 +1,5 @@
 // Klaar offline cache. release.py stamps VERSION; a new VERSION makes phones download everything fresh.
-const VERSION = "edad9df30c";
+const VERSION = "93b15c8203";
 const CACHE = "klaar-" + VERSION, FONTS = "klaar-fonts";
 const SHELL = ["./", "./index.html", "./css/app.css", "./js/i18n-data.js", "./js/i18n.js", "./js/content.js", "./js/audio.js", "./js/lessons.js", "./js/untaught.js", "./js/view.js", "./js/map.js", "./js/glossary.js", "./js/stats.js", "./js/config.js", "./js/backend.js", "./js/app.js", "./js/sync.js", "./js/shell.js", "./js/setup.js", "./js/onboard.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./fonts/familjen-grotesk-latin.woff2", "./fonts/atkinson-next-latin.woff2"];
 self.addEventListener("install", e => {
@@ -24,6 +24,7 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate" && rest !== "" && rest !== "index.html") return;
   // news is fetched fresh whenever the phone is online; never cache it here
   if (rest === "news.json") return;
+  if (/^audio\/[^\/]+\.mp3$/.test(rest)) { e.respondWith(clip(url.href, req.headers.get("range"))); return; }
   // network first for the page (so updates arrive), cache when offline
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return res; })
@@ -31,6 +32,31 @@ self.addEventListener("fetch", e => {
     return;
   }
   e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })));
+});
+
+// Listening clips. Cached whole, and cut into the byte range asked for, because iPhone Safari only plays ranged answers.
+async function fetchClip(cache, href) {
+  const hit = await cache.match(href);
+  if (hit) return hit;
+  const res = await fetch(href);
+  if (res.status === 200) await cache.put(href, res.clone());
+  return res;
+}
+async function clip(href, range) {
+  const res = await fetchClip(await caches.open(CACHE), href);
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range || "");
+  if (!m || res.status !== 200) return res;
+  const buf = await res.arrayBuffer(), size = buf.byteLength;
+  const start = m[1] ? +m[1] : Math.max(0, size - +m[2]), end = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  return new Response(buf.slice(start, end + 1), {status: 206, headers: {"Content-Type": "audio/mpeg", "Content-Range": "bytes " + start + "-" + end + "/" + size, "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes"}});
+}
+// The app sends the clip list once someone is in inburgering mode, so listening also works offline.
+self.addEventListener("message", e => {
+  const list = e.data && e.data.audio;
+  if (!Array.isArray(list)) return;
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    for (const h of list) if (/^\w+$/.test(h)) await fetchClip(c, new URL("audio/" + h + ".mp3", self.location).href).catch(() => {});
+  }));
 });
 
 // Notifications. Sending them needs a small server (see notes); this part shows them and opens the app when you tap one.
