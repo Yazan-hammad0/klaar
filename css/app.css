@@ -7,9 +7,9 @@
   --ok:#21804B; --ok-soft:#DDF1E5; --bad:#C0392B; --bad-soft:#FBE3E0;
   --bg:var(--d-bg); --surface:var(--d-surface); --raise:var(--d-raise); --fg:var(--d-fg); --muted:var(--d-muted); --line:var(--d-line);
   --accent:var(--d-accent); --on:var(--d-on); --accent-soft:var(--d-accent-soft); --pop:var(--d-pop);
-  --font-display:'Overpass','Arial Narrow',system-ui,sans-serif;
-  --font-body:'Overpass',system-ui,-apple-system,sans-serif;
-  --font-mono:'Overpass Mono',ui-monospace,Menlo,monospace;
+  --font-display:system-ui,-apple-system,sans-serif;
+  --font-body:system-ui,-apple-system,sans-serif;
+  --font-mono:ui-monospace,Menlo,monospace;
   --tabbar:64px;
 }
 @media (prefers-color-scheme: dark){
@@ -870,13 +870,9 @@ input,textarea{caret-color:var(--accent)}
 .plan-fig b,.tp-sub,.m-big{font-variant-numeric:tabular-nums}
 
 /* ================= The look: Dutch road signs (Nov 2026) =================
-   Letters: Overpass, an open font drawn from the highway-sign alphabet, served from fonts/ (no outside font service).
    Sign blue is for signs (the header and the plan panel), plate yellow is for the one main action on a screen.
    Section headings are plain sentence case. No small capitals, no monospace. */
-@font-face{font-family:'Overpass';src:url(../fonts/overpass-latin.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-:root{--font-display:'Overpass',-apple-system,BlinkMacSystemFont,system-ui,'Segoe UI',Roboto,sans-serif;
-  --font-body:'Overpass',-apple-system,BlinkMacSystemFont,system-ui,'Segoe UI',Roboto,sans-serif;
-  --font-mono:var(--font-body);--asphalt:#1B2433;--plate-ink:#1A1405}
+:root{--font-mono:var(--font-body);--asphalt:#1B2433;--plate-ink:#1A1405}
 .timer,.count,.row-score,.badge,.src,.sync,.opt .k,.pr-count{font-variant-numeric:tabular-nums}
 body{font-weight:500;letter-spacing:.005em}
 .top{padding-block:14px 12px}

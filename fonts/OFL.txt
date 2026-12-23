@@ -1,9 +1,6 @@
 Fonts in this folder, all under the SIL Open Font License, Version 1.1 (text below):
 - familjen-grotesk-latin.woff2: Copyright 2022 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
 - atkinson-next-latin.woff2: Copyright 2020 Braille Institute of America, Inc. (https://www.brailleinstitute.org/freefont), Atkinson Hyperlegible Next
-- overpass-latin.woff2: notice below
-
-Google Inc.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

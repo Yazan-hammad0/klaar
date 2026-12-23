@@ -73,8 +73,7 @@ def static_checks(root):
     manifest = json.loads((root / "manifest.webmanifest").read_text())
     wanted += [i["src"] for i in manifest["icons"]]
     for u in wanted:
-        if "overpass" not in u:  # an old @font-face that no rule uses any more
-            check(u in shell, f"not available offline: {u}")
+        check(u in shell, f"not available offline: {u}")
     check(manifest["start_url"] == manifest["scope"] == "./", "manifest paths must stay relative")
 
 
