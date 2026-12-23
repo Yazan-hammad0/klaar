@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = ["js/content.js", "js/lessons.js", "js/app.js", "welcome/index.html", "privacy/index.html", "terms/index.html"]
-SKIP = ("w3.org", "yazan-hammad0.github.io", "fonts.g", "supabase.co", "goatcounter.com", "gc.zgo.at")
+SKIP = ("w3.org", "yazan-hammad0.github.io", "useklaar.nl", "fonts.g", "supabase.co", "goatcounter.com", "gc.zgo.at")
 
 
 def urls():

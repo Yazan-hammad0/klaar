@@ -12,7 +12,7 @@
 const { chromium } = require('playwright-core');
 const fs = require('fs'), path = require('path');
 
-const SITE = 'yazan-hammad0.github.io/klaar';          // shown on the pictures
+const SITE = 'useklaar.nl';          // shown on the pictures
 const ARGS = process.argv.slice(2), SHOTS = !ARGS.includes('--no-shots');
 const BASE = ARGS.find(a => !a.startsWith('--')) || 'http://localhost:8765/';
 const HERE = __dirname, ROOT = path.join(HERE, '..');

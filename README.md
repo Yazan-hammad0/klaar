@@ -2,7 +2,7 @@
 
 Practice for the Dutch CBR car theory exam, one question at a time. A home-screen web app: free, no account needed, works offline.
 
-Live: https://yazan-hammad0.github.io/klaar/
+Live: https://useklaar.nl/
 
 Questions are original and written in the style of the real exams. They are not official CBR material.
 

@@ -6,7 +6,7 @@
 (function(){
 "use strict";
 var SITE = "klaar";  /* the GoatCounter code, e.g. "klaar" for https://klaar.goatcounter.com */
-var LIVE = "yazan-hammad0.github.io";
+var LIVE = "useklaar.nl";
 function off(){ try{ return localStorage.getItem("klaarStats") !== "on"; }catch(e){ return true; } }
 function slug(s){ return String(s || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 function send(path, title, asked){

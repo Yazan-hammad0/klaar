@@ -1,7 +1,7 @@
 # Ready-to-post copy
 
-Link to use everywhere: https://yazan-hammad0.github.io/klaar/welcome/
-(On phone-only channels like WhatsApp and Instagram, use https://yazan-hammad0.github.io/klaar/ so people land straight in the app.)
+Link to use everywhere: https://useklaar.nl/welcome/
+(On phone-only channels like WhatsApp and Instagram, use https://useklaar.nl/ so people land straight in the app.)
 
 Before posting: fill in anything in [square brackets]. Only say things about yourself that are true. Klaar is free during the beta. There is no paid plan and no date for one: never promise a price or a refund.
 
@@ -25,7 +25,7 @@ So I built Klaar ("ready" in Dutch). It is a web app, free while in beta, and yo
 
 It has over 400 questions right now. The questions are my own, not CBR exam questions.
 
-Link: https://yazan-hammad0.github.io/klaar/welcome/
+Link: https://useklaar.nl/welcome/
 
 What I would love to know: which questions feel wrong or unclear, and what is missing compared to what you used?
 
@@ -37,7 +37,7 @@ Hi all. If you are preparing for the Dutch driving theory exam (CBR) in English:
 
 You put in your exam date and it tells you what to practise each day. Junctions are drawn out, answers explain the rule, and there are mock exams in the real format (50 questions, 44 to pass). When your light turns green, you are ready.
 
-Free in beta, no account needed, works offline: https://yazan-hammad0.github.io/klaar/
+Free in beta, no account needed, works offline: https://useklaar.nl/
 
 It is new, so if something is unclear or wrong, tell me and I will fix it.
 
@@ -58,7 +58,7 @@ What it does:
 
 It is free while in beta and needs no account. When the light is green, you are klaar.
 
-If you work with international students or relocating employees, I would like to hear what they struggle with most: https://yazan-hammad0.github.io/klaar/welcome/
+If you work with international students or relocating employees, I would like to hear what they struggle with most: https://useklaar.nl/welcome/
 
 (Attach: social/carousel-1.png to carousel-6.png as a document or image post.)
 
@@ -79,7 +79,7 @@ When the light is green, you are klaar. Free in beta, no account needed. Link in
 ## 5. Instagram story (social/story.png)
 
 Sticker text: "Green light for your exam"
-Link sticker: https://yazan-hammad0.github.io/klaar/
+Link sticker: https://useklaar.nl/
 
 ---
 
@@ -104,11 +104,11 @@ Hi [name],
 
 Many of your international students want a Dutch driving licence, and the theory exam is where a lot of them get stuck. The study material is mostly in Dutch.
 
-I built Klaar, a practice app for the CBR car theory exam in English, free while in beta. It works on any phone and needs no account: progress stays on the student's phone unless they choose to make one (privacy page: https://yazan-hammad0.github.io/klaar/privacy/). A readiness ring turns green as they improve.
+I built Klaar, a practice app for the CBR car theory exam in English, free while in beta. It works on any phone and needs no account: progress stays on the student's phone unless they choose to make one (privacy page: https://useklaar.nl/privacy/). A readiness ring turns green as they improve.
 
 Would you be open to sharing it in your newsletter or welcome pack? I can send a short text and a picture in the right size.
 
-Link: https://yazan-hammad0.github.io/klaar/welcome/
+Link: https://useklaar.nl/welcome/
 
 Thanks,
 [your name]
@@ -125,6 +125,6 @@ I saw that you teach in English. I built Klaar, a practice app for the CBR theor
 
 It is free for your students while in beta. Could I send you a link to try, and hear what your students find hardest? I would like to cover exactly those.
 
-Link: https://yazan-hammad0.github.io/klaar/welcome/
+Link: https://useklaar.nl/welcome/
 
 [your name]

@@ -8,7 +8,7 @@
 | `social/` | Instagram and LinkedIn carousel (1080 x 1350, six slides) and a story (1080 x 1920) |
 | `make_assets.py` | Remakes every picture with Python and Chrome, nothing to install: `python3 marketing/make_assets.py` |
 | `make_assets.js` | The older way, with Node and Playwright |
-| `../welcome/` | The landing page (https://yazan-hammad0.github.io/klaar/welcome/) |
+| `../welcome/` | The landing page (https://useklaar.nl/welcome/) |
 | `../icons/og.png` | The picture that WhatsApp, LinkedIn and Reddit show next to the link |
 
 ## Remake the pictures after the app changes
