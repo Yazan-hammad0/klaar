@@ -841,8 +841,13 @@ function wireFeed(v){
 function leaveThenNext(){
   var c = $("#v-feed #qcard");
   if (c && c.classList.contains("leave")) return;
-  if (!c || reduced()){ nextQuestion(); return; }
-  c.classList.add("leave"); setTimeout(nextQuestion, 170);
+  /* then put a screen reader on the new question, not at the top of the page */
+  var go = function(){
+    nextQuestion();
+    var el = $("#v-feed #qcard .scenario, #v-feed #qcard .qtext"); if (el){ el.setAttribute("tabindex", "-1"); el.focus({preventScroll:true}); }
+  };
+  if (!c || reduced()){ go(); return; }
+  c.classList.add("leave"); setTimeout(go, 170);
 }
 function atEnd(){ var se = scroller(); return se.scrollTop + se.clientHeight >= se.scrollHeight - 4; }
 function rubber(x, dim){ var c = 0.55; return (x * dim * c) / (dim + c * Math.abs(x)); }
@@ -1003,6 +1008,7 @@ function updTimer(){
 }
 function answered(k){ var a = run.ans[k]; if (Array.isArray(a)) return run.qs[k].kind === "multi" ? a.length > 0 : a.length === orderItems(run.qs[k]).length; return a !== null && a !== ""; }
 function openCount(){ return run.ans.filter(function(_, k){ return !answered(k); }).length; }
+function refreshHint(){ var h = $("#v-exams .qcard .hint"); if (h) updHint(h); }
 function updHint(el){ var open = openCount(); el.textContent = open ? open + " unanswered. They count as wrong." : ""; }
 /* after Back or Next, put a screen reader on the new question */
 function focusQuestion(){ var el = $("#v-exams .qcard .scenario, #v-exams .qcard .qtext"); if (el){ el.setAttribute("tabindex", "-1"); el.focus({preventScroll:true}); } }
@@ -1043,14 +1049,14 @@ function renderRun(){
     $$(".opt[data-o]", v).forEach(function(x){ x.classList.toggle("sel", x === b); x.setAttribute("aria-pressed", String(x === b)); });
     var hint = $(".hint", v); if (hint) updHint(hint);
   }); });
-  if (q.kind === "multi") wireMulti(v, run.ans[run.i], function(){});
+  if (q.kind === "multi") wireMulti(v, run.ans[run.i], refreshHint);
   if (q.kind === "spot"){
     var xc = $(".qcard", v), xi = run.i;
     paintSpot(xc, q, run.ans[xi], false);
-    wireSpot(xc, function(i){ run.ans[xi] = run.ans[xi] === i ? null : i; paintSpot(xc, q, run.ans[xi], false); });
+    wireSpot(xc, function(i){ run.ans[xi] = run.ans[xi] === i ? null : i; paintSpot(xc, q, run.ans[xi], false); refreshHint(); });
   }
   var inp = $("#x-inp", v);
-  if (inp){ inp.addEventListener("input", function(){ run.ans[run.i] = inp.value; }); inp.addEventListener("keydown", function(e){ if (e.key === "Enter") $('[data-act="fwd"]', v).click(); }); }
+  if (inp){ inp.addEventListener("input", function(){ run.ans[run.i] = inp.value; refreshHint(); }); inp.addEventListener("keydown", function(e){ if (e.key === "Enter") $('[data-act="fwd"]', v).click(); }); }
   if (q.kind === "order"){
     var pk = Array.isArray(run.ans[run.i]) ? run.ans[run.i] : (run.ans[run.i] = []), oc = $(".qcard", v);
     paintOrder(oc, q, pk, false); wireOrder(oc, q, pk, function(){});
