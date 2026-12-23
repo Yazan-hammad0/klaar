@@ -17,7 +17,7 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | `css/` | The one stylesheet |
 | `audio/` | Recorded Dutch audio and the script that makes it |
 | `icons/` | App icons and `og.png`, the picture shown next to the link when someone shares it |
-| `fonts/` | Overpass, the app's font (open licence, in `OFL.txt`). Served from here so no outside font service is contacted |
+| `fonts/` | Familjen Grotesk (headings) and Atkinson Hyperlegible Next (reading), open licence. Served from here so no outside font service is contacted |
 | `welcome/` | The landing page for people who do not know Klaar yet |
 | `privacy/` | The privacy page, linked from the landing page and the profile. Update it whenever the app starts sending or storing something new |
 | `terms/` | The terms of use, linked from the landing page and the profile |
@@ -32,6 +32,7 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | `css/app.css` | All styles, light and dark |
 | `js/content.js` | Question banks, road-sign drawings, glossaries. `EXTRA` holds the sourced questions added in Nov 2026, one question per line; the block right under it adds more, each checked on its page of the RVV booklet |
 | `js/lessons.js` | Topic lessons: short steps with an animated scene, the rule and why. Shown once before a topic's first questions. Driving: Priority, Signs, Road markings, Speed limits, Distances, Lane use, Stopping & parking, Lights & visibility, Railway crossings, Motorway, Seatbelts, Mobile phones, Alcohol limit, Vehicle condition, Safety, Hazard perception. Inburgering: Dutch (Listening: times and numbers, Reading, Grammar: word order, niet/geen, de/het) and KNM (Administration, Healthcare, Work life). Dutch steps can have `say` phrases you tap to hear; `LESSON_ALIAS` lets exam sections share a skill lesson |
+| `tests/` | `python3 tests/smoke.py` checks the app in headless Chrome before a push; `python3 tests/links.py` checks that source links still open |
 | `js/untaught.js` | Questions practice holds back because their lesson does not teach the fact yet, with the missing fact. Mock exams still use them |
 | `js/view.js` | Driver's-eye pictures for hazard-perception questions: the road ahead in perspective, with every object placed in metres. Each question has a `view` spec |
 | `js/map.js` | Top-down pictures for driving questions: the junction or road from above, your car marked "You", other road users and arrows for where each one goes. Each question has a `map` spec. Order questions (`kind:"order"`, like the CBR drag question) give road users an `id` and `name` and list the right order in `ans` Spot questions (`kind:"spot"`, the CBR single-drag question) add `spots:[[x, y, name]]` to the map: lettered places to tap, with `c` the right one. Multi questions (`kind:"multi"`) have several right answers in `cs`. |
