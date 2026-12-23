@@ -127,7 +127,13 @@ function mergeState(raw){
 }
 var LS = "klaarStateV1", LSG = "klaarGenV1";
 function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
-function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+var wiping = false, warned = false;
+function lsSet(k, v){
+  if (wiping) return;
+  try{ localStorage.setItem(k, JSON.stringify(v)); }
+  catch(e){ if (!warned){ warned = true; setTimeout(function(){ toast("This phone is not saving your progress. Free some space, or save a backup from your profile."); }, 500); } }
+}
+(function(){ try{ var raw = localStorage.getItem(LS); if (raw) JSON.parse(raw); }catch(e){ try{ localStorage.setItem("klaarStateBad", localStorage.getItem(LS)); }catch(x){} } })();
 var S = mergeState(lsGet(LS));
 (function(){ var g = lsGet(LSG); if (g){ GEN.drive = Array.isArray(g.drive) ? g.drive : []; GEN.civic = Array.isArray(g.civic) ? g.civic : []; } reindex(); })();
 function T(){ return S.t[S.track]; }
@@ -1201,7 +1207,7 @@ function renderProfile(){
   if (window.KLAAR_SYNC) html += KLAAR_SYNC.profileHtml();
   html += '<div class="label">Your level and goals</div><div class="ai-box"><p>' + esc(profileLine()) + '</p><button class="btn ghost" data-act="redo-prof" style="width:100%">Change my level and goals</button></div>';
   html += '<div class="label">Share Klaar</div><div class="ai-box"><p>Know someone preparing for these exams? Send them the link. It shows them how to install it.</p><button class="btn ghost" data-act="share-app" style="width:100%">Share the link</button></div>';
-  html += '<div class="label">Start again</div><div class="ai-box"><p>Clears your answers, mocks and streak on this phone. Your name, language and goals stay.</p><button class="btn ghost danger" data-act="reset" style="width:100%">Start from scratch</button></div>';
+  html += '<div class="label">Start again</div><div class="ai-box"><p>Clears your answers, mocks and streak on this phone. Your name, language and goals stay.</p><button class="btn ghost danger" data-act="reset" style="width:100%">Start from scratch</button><button class="btn ghost danger" data-act="wipe" style="width:100%;margin-top:10px">Delete everything on this phone</button></div>';
   html += '<div class="label">Backup</div><div class="ai-box"><p>' + (window.KLAAR_SYNC && KLAAR_SYNC.signedIn() ? "Your progress is saved to your account. A backup file is an extra copy you keep yourself." : "Progress lives on this phone. Save a backup file now and then, so a new phone or a cleared browser doesn\'t wipe it.") + '</p><div class="pair"><button class="btn ghost" data-act="bk-save">Save backup</button><button class="btn ghost" data-act="bk-load">Restore</button><input type="file" id="bk-file" accept="application/json,.json" hidden></div></div>';
   if (window.KLAAR_STATS && KLAAR_STATS.ready()) html += '<div class="label">Anonymous stats</div><div class="ai-box"><p>Klaar counts which screens are used and which questions people get wrong, so the hard parts can be fixed. If you report a question, the question number and your reason are sent, also when stats are off. No name, no email, no cookies. Your progress is never part of these counts. <a href="privacy/" target="_blank" rel="noopener">Read the privacy page</a></p><button class="btn ghost" data-act="stats" style="width:100%">' + (KLAAR_STATS.on() ? "Turn off anonymous stats" : "Turn on anonymous stats") + '</button></div>';
   html += '<p class="note">Works offline. Practice questions are original and in the style of the real exams, not official CBR or DUO material.</p><p class="note prof-links"><a href="terms/" target="_blank" rel="noopener">Terms</a> <a href="privacy/" target="_blank" rel="noopener">Privacy</a></p><p class="note diag" id="diag"></p>';
@@ -1217,6 +1223,9 @@ function renderProfile(){
   var dg = $("#diag", v); if (dg && window.KLAAR_DIAG){ dg.textContent = "Version " + KLAAR_VERSION; dg.addEventListener("click", function(){ dg.textContent = window.KLAAR_DIAG(); }); }
   var bx = $('[data-act="bk-save"]', v); if (bx) bx.addEventListener("click", backupSave);
   var rs = $('[data-act="reset"]', v); if (rs) rs.addEventListener("click", function(){ if (rs.getAttribute("data-sure")){ resetProgress(); toast("Fresh start. Your progress is back to zero."); return; } rs.setAttribute("data-sure", "1"); rs.textContent = "Tap again to clear everything"; });
+  var wp = $('[data-act="wipe"]', v); if (wp) wp.addEventListener("click", function(){
+    if (window.confirm("Delete your progress, name, exam date and settings from this phone?" + (window.KLAAR_SYNC && KLAAR_SYNC.signedIn() ? " You will be signed out. Your account and the progress saved in it are not deleted: use Delete account for that." : ""))) wipePhone();
+  });
   var bi = $("#bk-file", v); if (bi) bi.addEventListener("change", function(){ if (bi.files && bi.files[0]) backupLoad(bi.files[0]); });
   $$("[data-goal-t]", v).forEach(function(b){ b.addEventListener("click", function(){ var t = b.getAttribute("data-goal-t"); if (t === S.track || !confirmLeave()) return; S.prof = S.prof || {}; S.prof.goals = [t]; setTrack(t); toast(t === "drive" ? "Now on driving theory." : "Now on inburgering."); }); });
   $$("[data-goal]", v).forEach(function(b){ b.addEventListener("click", function(){ S.goal = +b.getAttribute("data-goal"); save(); renderProfile(); }); });
@@ -2092,6 +2101,12 @@ function placementSave(t, results){
     results.forEach(function(r){ var q = INDEX[r.id]; if (q && r.ok) tr.primers[q.topic] = tr.primers[q.topic] || -1; });  /* known: skip that lesson, still on Home */
   }
   save();
+}
+function wipePhone(){
+  wiping = true;
+  if (window.KLAAR_SYNC) KLAAR_SYNC.forget();
+  [localStorage, sessionStorage].forEach(function(st){ try{ Object.keys(st).forEach(function(k){ if (k.indexOf("klaar") === 0) st.removeItem(k); }); }catch(e){} });
+  location.reload();
 }
 function resetProgress(){ var keep = {arrived:S.arrived, prof:S.prof, goal:S.goal}; S = freshState(); S.arrived = keep.arrived; S.prof = keep.prof; S.goal = keep.goal; S.onboarded = true; if (window.KLAAR_SYNC && KLAAR_SYNC.signedIn()) S.wiped = Date.now(); cur = null; lesson = null; focus = null; lastId = null; save(); applyTrack(); setView("home"); }
 /* accounts (js/sync.js): take a merged state into the one already on screen. Fields are copied into the existing objects,

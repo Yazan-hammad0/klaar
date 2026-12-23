@@ -9,7 +9,8 @@ var Backend = (function(){
     var headers = {"apikey": key, "Content-Type": "application/json"};
     if (token) headers.Authorization = "Bearer " + token;
     if (extra) Object.keys(extra).forEach(function(k){ headers[k] = extra[k]; });
-    return fetch(base + path, {method: method || (body === undefined ? "GET" : "POST"), headers: headers, body: body === undefined ? undefined : JSON.stringify(body)})
+    var stop = window.AbortController ? new AbortController() : null, t = stop && setTimeout(function(){ stop.abort(); }, 15000);
+    return fetch(base + path, {method: method || (body === undefined ? "GET" : "POST"), headers: headers, body: body === undefined ? undefined : JSON.stringify(body), signal: stop ? stop.signal : undefined})
       .then(function(r){
         return r.text().then(function(txt){
           var data = null; try{ data = txt ? JSON.parse(txt) : null; }catch(e){}

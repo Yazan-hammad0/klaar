@@ -1,13 +1,13 @@
 /* Anonymous usage counts, so we can see which screens get used and which questions people get wrong.
    Sent to GoatCounter (no cookies, no IP addresses stored, nothing that identifies a person).
-   Off until SITE is set, only on the live site, and each user can switch it off in their profile.
+   Off until SITE is set, only on the live site, and and only after the person switches it on (setup or profile).
    What is counted: app opens, screens, answers (question id + right/wrong), finished lessons, mock results.
    A report on a question (question id + reason) is sent when the user taps it, also with stats switched off: they asked for it. */
 (function(){
 "use strict";
 var SITE = "klaar";  /* the GoatCounter code, e.g. "klaar" for https://klaar.goatcounter.com */
 var LIVE = "yazan-hammad0.github.io";
-function off(){ try{ return localStorage.getItem("klaarStats") === "off"; }catch(e){ return false; } }
+function off(){ try{ return localStorage.getItem("klaarStats") !== "on"; }catch(e){ return true; } }
 function slug(s){ return String(s || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 function send(path, title, asked){
   if (!SITE || location.hostname !== LIVE || (off() && !asked)) return;
@@ -20,6 +20,7 @@ function send(path, title, asked){
 window.KLAAR_STATS = {
   ready: function(){ return !!SITE; },
   on: function(){ return !!SITE && !off(); },
+  chosen: function(){ try{ return localStorage.getItem("klaarStats") !== null; }catch(e){ return true; } },
   set: function(v){ try{ localStorage.setItem("klaarStats", v ? "on" : "off"); }catch(e){} },
   view: function(v){ send("view/" + v, "Screen: " + v); },
   answer: function(q, ok){ if (!q) return;

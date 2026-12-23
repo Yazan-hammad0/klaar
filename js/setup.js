@@ -211,6 +211,7 @@ var SCREENS = {
   plan:function(){
     var L = planLines();
     return {html:'<h1>' + (a.name ? "Your plan, " + esc(a.name) : "Your plan") + '</h1><ul class="su-plan">' + L.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><p class="sub">You can change all of this in your profile, top right.</p>' +
+        (window.KLAAR_STATS && KLAAR_STATS.ready() && !KLAAR_STATS.chosen() ? '<label class="su-consent"><input type="checkbox" id="su-stats"><span>Help improve Klaar: share anonymous counts, like which questions people get wrong. No name, no email, no cookies. <a href="privacy/" target="_blank" rel="noopener">Privacy</a></span></label>' : "") +
         '<div class="su-foot"><button class="btn su-main pop" id="su-start">Start</button>' + (quick && has("drive") && !a.place_drive ? '<button class="onb-link" id="su-check">Driven before? Take a 2-minute check and skip what you know</button>' : "") + '</div>',
       wire:function(el){ $("#su-start", el).addEventListener("click", finish);
         var ck = $("#su-check", el); if (ck) ck.addEventListener("click", function(){ runPlacement("drive", "placeDrive"); }); }};
@@ -218,6 +219,7 @@ var SCREENS = {
 };
 
 function finish(){
+  var box = document.getElementById("su-stats"); if (box) KLAAR_STATS.set(box.checked);
   ["drive", "civic"].forEach(function(t){ var r = a["place_" + t]; if (r && r.res && r.res.length) K.placementSave(t, r.res); });
   var old = K.profile() || {};
   K.applyProfile({v:2, name:a.name || "", goals:a.goals, drive:a.drive || old.drive, nl:a.nl || old.nl, civicLevel:a.civicLevel || 0,

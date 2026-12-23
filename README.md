@@ -50,7 +50,7 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | `sw.js` | Offline cache |
 | `release.py` | Stamps a new version so installed apps show the update card |
 
-Progress lives in the browser's localStorage on each phone (`klaarStateV1`). With an optional account (only once `js/config.js` is filled in) a copy is also saved to Supabase in the EU, and phones that sign in merge their progress. Without an account, progress is never sent anywhere. `js/stats.js` sends anonymous counts (screens, right/wrong per question, lessons finished, mock results) to GoatCounter, only on the live site, and each user can turn it off in their profile.
+Progress lives in the browser's localStorage on each phone (`klaarStateV1`). With an optional account (only once `js/config.js` is filled in) a copy is also saved to Supabase in the EU, and phones that sign in merge their progress. Without an account, progress is never sent anywhere. `js/stats.js` sends anonymous counts (screens, right/wrong per question, lessons finished, mock results) to GoatCounter, only on the live site, and and only after they switch it on.
 
 ## Making a change
 1. Edit the files.

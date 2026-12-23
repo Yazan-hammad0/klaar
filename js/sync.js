@@ -163,7 +163,7 @@ function sync(){
   }, function(e){
     /* the sign-in itself ran out or was removed: sign out on this phone, keep the progress */
     if (e && e.auth && (e.status === 400 || e.status === 401 || e.status === 403)){ setSess(null); meta = {gone: 1}; put(META, meta); refresh(); K.toast("You were signed out. Your progress is safe on this phone."); return false; }
-    fails++; meta.err = Date.now(); put(META, meta);
+    fails++; meta.err = Date.now(); meta.refused = !!(e && e.status >= 400 && e.status < 500 && e.status !== 429); put(META, meta);
     later(Math.min(600000, 30000 * Math.pow(2, Math.min(fails, 5))));
     return false;
   }).then(function(ok){
@@ -224,7 +224,7 @@ function signedIn(s){
 /* ---------------- screens ---------------- */
 function nice(e){
   var c = String((e && (e.code || e.message)) || "");
-  if (e instanceof TypeError || /Failed to fetch|NetworkError|Load failed/i.test(c)) return "No connection. Try again when you are online.";
+  if ((e && e.name === "AbortError") || e instanceof TypeError || /Failed to fetch|NetworkError|Load failed/i.test(c)) return "No connection. Try again when you are online.";
   if (/email_address_not_authorized/i.test(c)) return "Klaar cannot send email to this address yet. Your progress is safe on this phone.";
   if (/same_password/i.test(c)) return "That is your old password. Pick a new one, or go back and sign in with it.";
   if (/user_already_exists|already registered/i.test(c)) return "That email already has an account. Sign in instead.";
@@ -405,7 +405,7 @@ function when(t){
 function profileHtml(){ return on ? '<div id="acct-wrap">' + accountInner() + '</div>' : ""; }
 function accountInner(){
   if (!sess) return '<div class="label">Your account</div><div class="ai-box" id="acct-box">' + (meta.gone ? "<p><b>You were signed out.</b> Your progress is safe on this phone. Sign in again to keep saving it to your account.</p>" : "") + '<p>Your progress is saved on this phone only. Make a free account to keep it safe and to use it on another phone.</p><button class="btn ghost" data-act="acct-open" style="width:100%">Save your progress</button><button class="link acct-swap" data-act="acct-in">I already have an account</button></div>';
-  var st = meta.err && meta.err > (meta.at || 0) ? "Not saved yet. Klaar tries again when you are online." : meta.at ? "Last saved " + when(meta.at) + "." : "Saving soon.";
+  var st = meta.err && meta.err > (meta.at || 0) ? (meta.refused ? "Your account did not accept the last save. Your progress is safe on this phone: save a backup file below." : "Not saved yet. Klaar tries again when you are online.") : meta.at ? "Last saved " + when(meta.at) + "." : "Saving soon.";
   return '<div class="label">Your account</div><div class="ai-box" id="acct-box"><p>Signed in as <b>' + esc(sess.email || "your account") + '</b>. Your progress is saved to your account and joins up on every phone you sign in on.</p><p class="note acct-st" id="acct-st">' + esc(st) + '</p>' +
     '<div class="pair"><button class="btn ghost" data-act="acct-out">Sign out</button><button class="btn ghost danger" data-act="acct-del">Delete account</button></div></div>';
 }
@@ -464,7 +464,9 @@ function wireNudge(v){ var n = v && v.querySelector('[data-act="acct-nudge"]'); 
 /* setup's "I already have an account": sign in first, then skip setup if the account already has it */
 function signInFirst(done){ openForm("in", done); }
 
-window.KLAAR_SYNC = {on: function(){ return on; }, signedIn: function(){ return !!sess; }, dirty: dirty, sync: sync, profileHtml: profileHtml, wire: wire, nudgeHtml: nudgeHtml, wireNudge: wireNudge, signInFirst: signInFirst, open: openForm};
+/* "Delete everything on this phone": sign out here and write nothing more */
+function forget(){ clearTimeout(timer); if (sess) Backend.signOut(sess); sess = null; on = false; }
+window.KLAAR_SYNC = {forget: forget, on: function(){ return on; }, signedIn: function(){ return !!sess; }, dirty: dirty, sync: sync, profileHtml: profileHtml, wire: wire, nudgeHtml: nudgeHtml, wireNudge: wireNudge, signInFirst: signInFirst, open: openForm};
 if (!on) return;
 
 var got = readRecovery();

@@ -1,6 +1,6 @@
 // Klaar offline cache. release.py stamps VERSION; a new VERSION makes phones download everything fresh.
-const VERSION = "512dd6ac9a";
-const CACHE = "klaar-" + VERSION, FONTS = "klaar-fonts";
+const VERSION = "f27555931f";
+const CACHE = "klaar-" + VERSION;
 // Kept across releases. A clip's name is a hash of its text, so bump the number here if you re-record existing clips.
 const AUDIO = "klaar-audio-1";
 const SHELL = ["./", "./index.html", "./css/app.css", "./js/i18n-data.js", "./js/i18n.js", "./js/content.js", "./js/lessons.js", "./js/untaught.js", "./js/view.js", "./js/map.js", "./js/glossary.js", "./js/stats.js", "./js/config.js", "./js/backend.js", "./js/app.js", "./js/sync.js", "./js/shell.js", "./js/setup.js", "./js/onboard.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./fonts/familjen-grotesk-latin.woff2", "./fonts/atkinson-next-latin.woff2"];
@@ -8,16 +8,12 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== FONTS && k !== AUDIO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("klaar-") && k !== CACHE && k !== AUDIO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    e.respondWith(caches.open(FONTS).then(c => c.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok || res.type === "opaque") c.put(req, res.clone()); return res; }).catch(() => hit))));
-    return;
-  }
   if (url.origin !== location.origin) return;
   // Only the app itself is cached. The landing page (welcome/), privacy/, terms/ and marketing/ are ordinary web pages: leave them to the browser,
   // or a visit to them would overwrite the app's saved page and break opening the app offline.
@@ -29,8 +25,11 @@ self.addEventListener("fetch", e => {
   if (/^audio\/[^\/]+\.mp3$/.test(rest)) { e.respondWith(clip(url.href, req.headers.get("range"))); return; }
   // network first for the page (so updates arrive), cache when offline
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return res; })
-      .catch(() => caches.match("./index.html", {ignoreSearch: true})));
+    const saved = () => caches.match("./index.html", {ignoreSearch: true});
+    e.respondWith(fetch(req).then(res => {
+      if (res.ok && !res.redirected){ const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return res; }
+      return saved().then(hit => hit || res);
+    }).catch(saved));
     return;
   }
   e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })));
