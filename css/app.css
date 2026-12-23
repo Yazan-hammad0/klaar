@@ -1372,3 +1372,4 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 /* small links and buttons: a finger-sized touch area without changing how they look */
 .rc-date,.rc-route .link,[data-act="plan"].link,#inst-how,[aria-label="Dismiss"],.prof-links a,a[href="privacy/"]{position:relative}
 .rc-date::after,.rc-route .link::after,[data-act="plan"].link::after,#inst-how::after,[aria-label="Dismiss"]::after,.prof-links a::after,a[href="privacy/"]::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+.run-top h1{font:inherit;font-weight:700;letter-spacing:0;margin:0}

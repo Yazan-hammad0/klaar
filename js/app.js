@@ -1076,7 +1076,7 @@ function finishExam(timedOut){
   else verdict = ok ? "Passed. Next level unlocked." : "Not yet. Review below and try again.";
   var topics = Object.keys(wrongBy).sort(function(a, b){ return wrongBy[b] - wrongBy[a]; });
   var v = $("#v-exams");
-  var html = '<div class="run-top"><button class="link" data-act="back">&larr; All tests</button><b>' + esc(r.m.title) + '</b><span></span></div>';
+  var html = '<div class="run-top"><button class="link" data-act="back">&larr; All tests</button><h1>' + esc(r.m.title) + '</h1><span></span></div>';
   html += '<article class="qcard"><div class="score"><b class="' + (ok ? "ok" : "no") + '">' + s + '/' + n + '</b><span>pass mark ' + need + '/' + n + '</span></div>' +
     '<p style="font-weight:700;text-align:center;margin:14px 0 6px">' + esc(verdict) + '</p>' +
     (topics.length ? '<p class="note" style="text-align:center">Weakest: ' + topics.slice(0, 3).map(function(x){ return esc(x) + " (" + wrongBy[x] + ")"; }).join(", ") + '. These now come up more often in practice.</p>' : "") +
@@ -1138,7 +1138,7 @@ function renderAvatar(){ var b = $("#prof-btn"); if (b) b.innerHTML = avatarInne
 var backTo = "home";
 function renderProfile(){
   var v = $("#v-profile"), html = '';
-  html += '<div class="run-top"><button class="link" data-act="prof-back">&larr; Back</button><b>Profile</b><span></span></div>';
+  html += '<div class="run-top"><button class="link" data-act="prof-back">&larr; Back</button><h1>Profile</h1><span></span></div>';
   html += '<div class="prof-card"><span class="avatar big" aria-hidden="true">' + avatarInner() + '</span>' +
     '<div class="prof-id"><input class="inp" id="prof-name" maxlength="30" autocomplete="given-name" placeholder="Your name" aria-label="Your name" value="' + esc(prof().name || "") + '"><span class="prof-line">' + esc(profileLine()) + '</span></div></div>';
   if (window.I18N && Object.keys(I18N.langs).length > 1){
@@ -1447,7 +1447,7 @@ var OFFICIAL = [
 function renderLicencePlan(){
   var v = $("#v-home"), t = "drive", L = lic(), D = licDates(), P = plan(t), ex = P.exam;
   function opt(key, val, label){ var on = String(L[key]) === String(val); return '<button class="lp-opt' + (on ? " on" : "") + '" data-lic="' + key + '" data-val="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; }
-  var html = '<div class="run-top"><button class="link" data-act="lp-back">&larr; Home</button><b>Your licence plan</b><span></span></div>';
+  var html = '<div class="run-top"><button class="link" data-act="lp-back">&larr; Home</button><h1>Your licence plan</h1><span></span></div>';
   html += '<section class="lp-card"><h3>Do you have a driving licence from another country?</h3><div class="lp-opts">' +
     opt("from", "none", "No") + opt("from", "eu", "Yes, from the EU, EEA or Switzerland") + opt("from", "other", "Yes, from another country") + '</div>';
   if (L.from === "eu") html += '<p class="lp-say ts-strong">You can usually swap it for a Dutch licence at your town hall. No exams. Check the rules for your licence first.</p><a class="lp-link" href="https://www.rdw.nl/en" target="_blank" rel="noopener">Swapping a licence on rdw.nl ›</a>';
@@ -1651,7 +1651,7 @@ var PERM_STEPS = [
 function renderCivicRoute(){
   var v = $("#v-home"), C = civ(), goal = C.goal || "citizen", pl = S.plan || {};
   var second = goal === "permanent" ? "2. Staying for good" : "2. Becoming Dutch";
-  var html = '<div class="run-top"><button class="link" data-act="rt-back">&larr; Home</button><b>The official route</b><span></span></div>';
+  var html = '<div class="run-top"><button class="link" data-act="rt-back">&larr; Home</button><h1>The official route</h1><span></span></div>';
   if (goal !== "integrate") html += '<div class="rt-tabs" role="tablist"><button role="tab" data-tab="a" aria-selected="' + (routeTab === "a") + '">1. Your exams</button><button role="tab" data-tab="b" aria-selected="' + (routeTab === "b") + '">' + second + '</button></div>';
   if (routeTab === "a" || goal === "integrate"){
     html += '<h2 class="rt-h">Book and pass your inburgering exams</h2><ol class="rt-steps">' + EXAM_STEPS.map(function(s){
