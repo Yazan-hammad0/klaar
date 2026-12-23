@@ -1369,3 +1369,6 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .verdict[tabindex="-1"]:focus,.score[tabindex="-1"]:focus{outline:none}
 .onb h1[tabindex="-1"]:focus,.onb h2[tabindex="-1"]:focus,.sheet h2[tabindex="-1"]:focus{outline:none}
 .tsh .link{display:block;width:100%;min-height:44px}
+/* small links and buttons: a finger-sized touch area without changing how they look */
+.rc-date,.rc-route .link,[data-act="plan"].link,#inst-how,[aria-label="Dismiss"],.prof-links a,a[href="privacy/"]{position:relative}
+.rc-date::after,.rc-route .link::after,[data-act="plan"].link::after,#inst-how::after,[aria-label="Dismiss"]::after,.prof-links a::after,a[href="privacy/"]::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}

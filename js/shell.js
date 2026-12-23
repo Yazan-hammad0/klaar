@@ -1,5 +1,5 @@
 /* Screen-tall layout for the home-screen app, update notice, service worker. */
-var KLAAR_VERSION = "9fd90d41c1", KLAAR_NEWS = "Screen readers now stay inside pop-ups, and lesson options have a Close button.";
+var KLAAR_VERSION = "b5f72612e7", KLAAR_NEWS = "Small links and the close button are easier to tap.";
 (function(){
   /* iOS home-screen apps sometimes get a layout viewport shorter than the screen, which leaves a strip under the tab bar.
      Measure it and push the bottom chrome down into that strip. */
