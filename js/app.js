@@ -399,7 +399,7 @@ document.addEventListener("click", function(e){
   e.stopPropagation(); e.preventDefault();
   var g = LIBS[S.track].GLOSSARY[t.getAttribute("data-term")];
   if (!g) return;
-  openSheet('<div class="sheet-head">' + (g.icon || "") + '<h2>' + esc(g.label) + '</h2></div><p>' + esc(g.def) + '</p>');
+  openSheet('<div class="sheet-head">' + (g.icon || "").replace("<svg ", '<svg aria-hidden="true" ') + '<h2>' + esc(g.label) + '</h2></div><p>' + esc(g.def) + '</p>');
 }, true);
 
 /* ---------------- toast ---------------- */
@@ -442,7 +442,7 @@ var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 L13 8 L4
 function visualFor(q){
   if (q.map && window.KLAAR_MAP) return '<div class="visual mpv">' + KLAAR_MAP(q.map) + '</div>';
   if (q.view && window.KLAAR_VIEW) return '<div class="visual dv">' + KLAAR_VIEW(q.view) + '</div>';
-  if (q.sign && DRIVE.signSvg) return '<div class="visual">' + DRIVE.signSvg(q.sign) + '</div>';
+  if (q.sign && DRIVE.signSvg) return '<div class="visual" role="img" aria-label="Picture for this question">' + DRIVE.signSvg(q.sign).replace("<svg ", '<svg aria-hidden="true" ') + '</div>';
   if (q.icon && CIVIC.topicIcon) return '<div class="visual">' + CIVIC.topicIcon(q.icon) + '</div>';
   return "";
 }

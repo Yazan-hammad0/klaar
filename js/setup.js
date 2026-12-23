@@ -125,7 +125,7 @@ function runPlacement(t, cur){
     var total = t === "drive" ? qs.length : 8;
     el.querySelector(".onb-in").innerHTML = '<div class="su-top"><span></span><div class="su-bar"><i style="width:' + Math.round(res.length / total * 100) + '%"></i></div><span class="su-count tabular">' + (res.length + 1) + '</span></div>' +
       '<div class="su-body' + (reduce ? "" : " su-in") + '"><p class="su-kicker">' + (t === "drive" ? "Quick check" : "Dutch check") + '</p>' +
-      (q.sign && window.DRIVE && DRIVE.signSvg ? '<div class="visual">' + DRIVE.signSvg(q.sign) + '</div>' : "") +
+      (q.sign && window.DRIVE && DRIVE.signSvg ? '<div class="visual" role="img" aria-label="Picture for this question">' + DRIVE.signSvg(q.sign).replace("<svg ", '<svg aria-hidden="true" ') + '</div>' : "") +
       (q.p ? '<div class="passage" translate="no">' + esc(q.p) + '</div>' : "") +
       '<p class="qtext" translate="no">' + esc(q.q) + '</p><div class="opts">' + order.map(function(k, n){ return '<button class="opt" data-o="' + k + '"><span class="k">' + String.fromCharCode(65 + n) + '</span><span translate="no">' + esc(q.o[k]) + '</span></button>'; }).join("") + '</div>' +
       '<button class="onb-link su-idk" id="su-idk">I don\'t know</button></div>';
