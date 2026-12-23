@@ -127,6 +127,8 @@ if (typeof module !== "undefined" && module.exports){ module.exports = {merge: m
 /* ---------------- account and sync ---------------- */
 var K = window.KLAAR, on = !!(window.Backend && Backend.on && K && K.state);
 var OWNER = "klaarOwnerV1", STASH = "klaarStashV1", AUTH = "klaarAuthV1", META = "klaarSyncV1", NUDGE = "klaarNudgeV1";
+/* copies app.js keeps aside (before a restore, or unreadable saves). They go when the progress leaves this phone. */
+function dropCopies(){ ["klaarStateBeforeRestore", "klaarStateBad"].forEach(function(k){ put(k, null); }); }
 function get(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
 function put(k, v){ try{ if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -202,6 +204,7 @@ function claim(s){
       if (a === "own"){
         var kept = get(STASH);
         put(STASH, {uid: owner, state: K.state()});
+        dropCopies();
         K.replace(kept && kept.uid === s.uid ? kept.state : null);
         put(OWNER, s.uid);
       } else if (a === "add") put(OWNER, s.uid);
@@ -483,7 +486,7 @@ function openSignOut(){
       }
       if (sess) Backend.signOut(sess);
       setSess(null); meta = {}; put(META, null); K.closeSheet();
-      if (how === "clear"){ put(OWNER, null); put(STASH, null); K.replace(null); }
+      if (how === "clear"){ put(OWNER, null); put(STASH, null); dropCopies(); K.replace(null); }
       K.toast(how === "clear" ? "Signed out and removed from this phone." : "Signed out. Your progress stays on this phone.");
       refresh();
     });
@@ -516,6 +519,14 @@ if (got){
   openRecovery(got);
 }
 
+/* Another tab of this browser changed the sign-in. Take its newer tokens (using an old one again ends the session).
+   If it signed out or switched account, start over, or this tab would write the old progress back and on to that account. */
+window.addEventListener("storage", function(e){
+  if (!sess || (e.key !== AUTH && e.key !== null)) return;
+  var s = get(AUTH);
+  if (s && s.uid === sess.uid){ sess = s; return; }
+  sess = null; clearTimeout(timer); location.reload();
+});
 window.addEventListener("online", function(){ if (sess) later(2000); });
 document.addEventListener("visibilitychange", function(){
   if (!sess) return;

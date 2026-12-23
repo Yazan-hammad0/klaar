@@ -1295,7 +1295,7 @@ function backupLoad(f){
     var from = d.at ? " from " + new Date(d.at).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"}) : "";
     if (!window.confirm("Replace the progress on this phone with the backup" + from + "?")) return;
     var before = S;
-    try{ S = mergeState(d.state); S.updated = Date.now(); applyTrack(); renderAll(); lsSet("klaarStateBeforeRestore", before); lsSet(LS, S); toast("Backup restored."); }
+    try{ S = mergeState(d.state); S.updated = Date.now(); if (before.wiped) S.wiped = S.updated;  /* or an earlier "Start again" undoes the restore at the next sync */ applyTrack(); renderAll(); lsSet("klaarStateBeforeRestore", before); lsSet(LS, S); toast("Backup restored."); }
     catch(e){ S = before; applyTrack(); renderAll(); toast("That backup could not be read. Your progress is unchanged."); }
   };
   r.readAsText(f);
