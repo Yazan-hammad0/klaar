@@ -21,7 +21,7 @@ Accounts are optional. Without one, Klaar works exactly as before, fully offline
 
 ## Why a password and not an emailed link
 
-On Supabase's free built-in email sender, mail only reaches members of your own Supabase team, 2 an hour ([Supabase docs](https://supabase.com/docs/guides/auth/auth-smtp)). So a sign-in link or code cannot reach real learners. Klaar therefore uses email and password, with "Confirm email" turned off. The cost: email addresses are not checked.
+On Supabase's free built-in email sender, mail only reaches members of your own Supabase team, 2 an hour ([Supabase docs](https://supabase.com/docs/guides/auth/auth-smtp)). So a sign-in link or code cannot reach real learners. Klaar therefore uses email and password, with "Confirm email" turned off. The cost: email addresses are not checked. Once email sending works, turn it on: [SECURITY.md](SECURITY.md), step 3.
 
 ## Password reset: the one step still to do
 

@@ -19,7 +19,7 @@ Supabase, **Authentication**, **URL Configuration**:
 - **Redirect URLs:** add exactly the same address and nothing with a `*`.
 
 ### 3. Confirm email (only after step 1 works)
-**Authentication**, **Sign In / Providers**: turn **Confirm email** on and save. Then make a test account with an address outside your Supabase team and open the link.
+**Authentication**, **Sign In / Providers**: first have `privacy/index.html` updated (it says "Your email is not checked" and must name Google as the mail sender). Then turn **Confirm email** on and save. Then make a test account with an address outside your Supabase team and open the link.
 
 ### 4. Passwords and abuse
 - **Authentication**, **Sign In / Providers**, **Email**: minimum password length `8`. Do not force special characters.
@@ -41,7 +41,7 @@ Supabase, **Authentication**, **URL Configuration**:
 The app has none. CI uses `actions/checkout`. `marketing/make_assets.js` can use `playwright-core`, installed by hand and never shipped.
 
 ## After the move to Cloudflare
-`_headers` adds what a page tag cannot: no framing by other sites, HTTPS only, no content sniffing, no camera, microphone or location. Check with https://securityheaders.com after the move, and update Supabase's Site URL and Redirect URLs.
+`_headers` adds what a page tag cannot: no framing by other sites, HTTPS only, no content sniffing, no camera, microphone or location. Check with https://securityheaders.com after the move, update Supabase's Site URL and Redirect URLs, and change `LIVE` in `js/stats.js` to the new address (usage and error counts stop otherwise).
 
 ## Known limits
 - On `github.io` the site shares its web address origin with any other page of the same GitHub account. Put nothing else there that you do not trust. A domain removes this.

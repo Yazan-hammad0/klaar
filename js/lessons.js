@@ -715,7 +715,7 @@ window.LESSONS = {
        t:"Nothing is in your way yet, but it could be soon: a car that might pull out, children playing beside the road, brake lights far ahead. Take your foot off the accelerator and get ready to brake.",
        why:"Losing a little speed early gives you time and room if it turns into real danger.", src:SRC.cbr},
       {scene:"hzNothing", h:"No danger: keep going",
-       t:"Your speed fits the situation and nobody is heading into your path. Keep your speed and your distance. A car waiting at shark teeth, oncoming traffic in its own lane or cyclists behind a ditch are no reason to slow down.",
+       t:"Your speed fits the situation and nobody is heading into your path. Keep your speed and your distance. A car waiting at shark teeth, oncoming traffic in its own lane or cyclists behind a ditch are no reason to slow down. A truck close ahead that blocks your view is a reason: ease off until the gap is more than 2 seconds.",
        why:"Braking without a reason surprises the driver behind you.", src:SRC.cbr},
       {scene:"secondsAway", h:"Distance and speed decide",
        t:"The same situation can need a different answer. Close or fast: brake. Far away or slow: ease off. Ask yourself how many seconds it takes to get there.",
@@ -744,7 +744,7 @@ window.LESSONS = {
     "Lane use": [
       {scene:"keepRight", h:"Keep right, overtake on the left",
        t:"Drive in the right-hand lane when it is free, in town too. Overtake on the left, then move back to the right.",
-       why:"The left lane stays free for overtaking, so nobody needs to pass on the wrong side.", src:SRC.gov(24)},
+       why:"The left lane stays free for overtaking, so nobody needs to pass on the wrong side.", src:SRC.gov(23)},
       {scene:"passRight", h:"Overtaking on the right: only in these cases",
        t:"A driver who has moved to the left and indicates left is passed on the right. A tram is passed on the right too. Cyclists may pass slower vehicles, your car included, on the right, so check your mirror before you turn right. Never overtake just before or on a zebra crossing.",
        why:"The car turning left and the tram on its rails leave only the right side free.", src:SRC.gov(24)},
