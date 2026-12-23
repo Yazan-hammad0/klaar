@@ -1,12 +1,14 @@
 // Klaar offline cache. release.py stamps VERSION; a new VERSION makes phones download everything fresh.
-const VERSION = "d938ee92b2";
+const VERSION = "ef382bf0fb";
 const CACHE = "klaar-" + VERSION, FONTS = "klaar-fonts";
+// Kept across releases. A clip's name is a hash of its text, so bump the number here if you re-record existing clips.
+const AUDIO = "klaar-audio-1";
 const SHELL = ["./", "./index.html", "./css/app.css", "./js/i18n-data.js", "./js/i18n.js", "./js/content.js", "./js/audio.js", "./js/lessons.js", "./js/untaught.js", "./js/view.js", "./js/map.js", "./js/glossary.js", "./js/stats.js", "./js/config.js", "./js/backend.js", "./js/app.js", "./js/sync.js", "./js/shell.js", "./js/setup.js", "./js/onboard.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./fonts/familjen-grotesk-latin.woff2", "./fonts/atkinson-next-latin.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== FONTS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== FONTS && k !== AUDIO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
@@ -38,23 +40,24 @@ self.addEventListener("fetch", e => {
 async function fetchClip(cache, href) {
   const hit = await cache.match(href);
   if (hit) return hit;
-  const res = await fetch(href);
-  if (res.status === 200) await cache.put(href, res.clone());
+  const res = await fetch(href, {cache: "reload"});
+  if (res.status === 200) await cache.put(href, res.clone()).catch(() => {}); // a full phone must still play it
   return res;
 }
 async function clip(href, range) {
-  const res = await fetchClip(await caches.open(CACHE), href);
+  const res = await fetchClip(await caches.open(AUDIO), href);
   const m = /^bytes=(\d*)-(\d*)$/.exec(range || "");
-  if (!m || res.status !== 200) return res;
+  if (!m || (!m[1] && !m[2]) || res.status !== 200) return res;
   const buf = await res.arrayBuffer(), size = buf.byteLength;
   const start = m[1] ? +m[1] : Math.max(0, size - +m[2]), end = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (start >= size || start > end) return new Response(null, {status: 416, headers: {"Content-Range": "bytes */" + size}});
   return new Response(buf.slice(start, end + 1), {status: 206, headers: {"Content-Type": "audio/mpeg", "Content-Range": "bytes " + start + "-" + end + "/" + size, "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes"}});
 }
 // The app sends the clip list once someone is in inburgering mode, so listening also works offline.
 self.addEventListener("message", e => {
   const list = e.data && e.data.audio;
   if (!Array.isArray(list)) return;
-  e.waitUntil(caches.open(CACHE).then(async c => {
+  e.waitUntil(caches.open(AUDIO).then(async c => {
     for (const h of list) if (/^\w+$/.test(h)) await fetchClip(c, new URL("audio/" + h + ".mp3", self.location).href).catch(() => {});
   }));
 });

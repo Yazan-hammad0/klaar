@@ -529,7 +529,7 @@ EXTRA.drive = EXTRA.drive.concat([
    map:{g:"lanes3", note:"Motorway", spots:[[63, 110, "the left lane"], [110, 110, "the middle lane"], [157, 110, "the right lane"]]}},
   {t:"Lane use", kind:"spot", q:"You drive up this road and want to turn left at the junction. Tap where you put your car before the turn.", c:1,
    e:"To turn left you move as close to the middle of the road as you can, on your own side. Traffic behind you can then pass on your right.", source:G(26),
-   map:{g:"cross", spots:[[82, 152, "the oncoming lane"], [105, 152, "next to the centre line"], [127, 152, "the right side of your lane"]]}},
+   map:{g:"cross", spots:[[82, 152, "the oncoming lane"], [105, 182, "next to the centre line"], [127, 152, "the right side of your lane"]]}},
   {t:"Railway crossings", kind:"spot", q:"Traffic is queuing on the far side of this level crossing. No train is coming. Tap where you wait.", c:0,
    e:"Never drive onto a level crossing unless you can cross it completely. Wait before the tracks until there is room for your car on the other side.", source:G(25),
    map:{g:"rail", sig:"none", items:[{x:120, y:66, r:0}, {x:120, y:30, r:0, c:"c-dark"}], spots:[[120, 152, "before the crossing"], [120, 100, "on the tracks"], [80, 100, "on the tracks, in the other lane"]]}},

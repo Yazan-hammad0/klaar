@@ -328,14 +328,14 @@ document.addEventListener("click", function(e){ if (!dlgHead) dlgTrigger = e.tar
 function syncDialog(){
   var top = $("#overlay-root .overlay:not(.out)") || $("#onb") || $("#setup");
   [].forEach.call(document.body.children, function(el){
-    if (el.tagName === "SCRIPT" || el.classList.contains("toast")) return;
+    if (el.tagName === "SCRIPT" || el.classList.contains("toast") || el.classList.contains("upd")) return;
     el.inert = !!top && el !== top && !el.contains(top);
   });
   if (!top){
     if (dlgHead){ dlgHead = null; if (dlgBack && dlgBack.isConnected && (document.activeElement === document.body || !document.activeElement)) dlgBack.focus({preventScroll: true}); dlgBack = null; }
     return;
   }
-  var h = $("h1, h2", top);
+  var h = $("h1, h2, .qtext", top);
   if (!h || h === dlgHead) return;
   if (!dlgHead) dlgBack = dlgTrigger;
   dlgHead = h;
@@ -808,14 +808,15 @@ function wireFeed(v){
   var inp = $("#feed-inp", v);
   if (inp){
     inp.addEventListener("input", function(){ cur.input = inp.value; });
-    inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ if (!cur.done && inp.value.trim()) answer(inp.value); else if (cur.done) leaveThenNext(); } });
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ if (!cur.done){ var c = $('[data-act="check"]', v); if (c) c.click(); } else leaveThenNext(); } });
   }
-  var chk = $('[data-act="check"]', v); if (chk) chk.addEventListener("click", function(){
+  var chk = $('[data-act="check"]', v); if (chk) chk.addEventListener("click", checkTyped);
+  function checkTyped(){
     var val = inp ? inp.value.trim() : "";
     if (!val) toast("Type your answer first.");
     else if (inp.inputMode === "decimal" && !/\d/.test(val)) toast("Type a number.");
     else answer(inp.value);
-  });
+  }
   var nx = $('[data-act="next"]', v); if (nx) nx.addEventListener("click", leaveThenNext);
   /* report a question: sends the question id and the reason, nothing about the person */
   var rp = $('[data-act="report"]', v);
@@ -1038,8 +1039,7 @@ function renderRun(){
   html += '</article>';
   v.innerHTML = html;
   $('[data-act="quit"]', v).addEventListener("click", function(){
-    if (openCount() < n && !confirm("Stop this mock exam? Your answers will be lost.")) return;
-    renderExams();
+    if (confirmLeave()) renderExams();
   });
   $('[data-act="prev"]', v).addEventListener("click", function(){ if (run.i > 0){ run.i--; renderRun(); focusQuestion(); } });
   $('[data-act="fwd"]', v).addEventListener("click", function(){ if (run.i < n - 1){ run.i++; renderRun(); scrollTop0(); focusQuestion(); } else finishExam(false); });
@@ -1059,13 +1059,13 @@ function renderRun(){
   if (inp){ inp.addEventListener("input", function(){ run.ans[run.i] = inp.value; refreshHint(); }); inp.addEventListener("keydown", function(e){ if (e.key === "Enter") $('[data-act="fwd"]', v).click(); }); }
   if (q.kind === "order"){
     var pk = Array.isArray(run.ans[run.i]) ? run.ans[run.i] : (run.ans[run.i] = []), oc = $(".qcard", v);
-    paintOrder(oc, q, pk, false); wireOrder(oc, q, pk, function(){});
+    paintOrder(oc, q, pk, false); wireOrder(oc, q, pk, refreshHint);
     $('[data-act="ord-clear"]', v).addEventListener("click", function(){ pk.length = 0; paintOrder(oc, q, pk, false); });
   }
   wireAudio(v, q);
 }
 function finishExam(timedOut){
-  stopTimer();
+  stopTimer(); if (run) run.done = true;
   var r = run, t = r.t, n = r.qs.length, s = 0, wrongBy = {};
   r.qs.forEach(function(q, k){ var ok = isRight(q, r.ans[k]); if (ok) s++; else wrongBy[q.topic] = (wrongBy[q.topic] || 0) + 1; record(q, ok, true); });
   var need = passMark(r.m, n), ok = s >= need;
@@ -1178,7 +1178,7 @@ function renderProfile(){
   var bx = $('[data-act="bk-save"]', v); if (bx) bx.addEventListener("click", backupSave);
   var rs = $('[data-act="reset"]', v); if (rs) rs.addEventListener("click", function(){ if (rs.getAttribute("data-sure")){ resetProgress(); toast("Fresh start. Your progress is back to zero."); return; } rs.setAttribute("data-sure", "1"); rs.textContent = "Tap again to clear everything"; });
   var bi = $("#bk-file", v); if (bi) bi.addEventListener("change", function(){ if (bi.files && bi.files[0]) backupLoad(bi.files[0]); });
-  $$("[data-goal-t]", v).forEach(function(b){ b.addEventListener("click", function(){ var t = b.getAttribute("data-goal-t"); if (t === S.track) return; S.prof = S.prof || {}; S.prof.goals = [t]; setTrack(t); toast(t === "drive" ? "Now on driving theory." : "Now on inburgering."); }); });
+  $$("[data-goal-t]", v).forEach(function(b){ b.addEventListener("click", function(){ var t = b.getAttribute("data-goal-t"); if (t === S.track || !confirmLeave()) return; S.prof = S.prof || {}; S.prof.goals = [t]; setTrack(t); toast(t === "drive" ? "Now on driving theory." : "Now on inburgering."); }); });
   $$("[data-goal]", v).forEach(function(b){ b.addEventListener("click", function(){ S.goal = +b.getAttribute("data-goal"); save(); renderProfile(); }); });
   $$("[data-lang]", v).forEach(function(b){ b.addEventListener("click", function(){ I18N.set(b.getAttribute("data-lang")); }); });
   $$("[data-style]", v).forEach(function(b){ b.addEventListener("click", function(){ S.prof = S.prof || {}; S.prof.style = b.getAttribute("data-style"); lesson = null; save(); renderProfile(); }); });
@@ -1824,7 +1824,7 @@ function renderHome(){
   renderProgress(html);
   wirePlan(v, t);
   var mk = $('[data-act="mistakes"]', v); if (mk) mk.addEventListener("click", function(){ practiseMistakes(t); });
-  var og = $('[data-act="other-goal"]', v); if (og) og.addEventListener("click", function(){ var o = t === "drive" ? "civic" : "drive"; S.prof = S.prof || {}; S.prof.goals = [o]; setTrack(o); setView("home"); toast(o === "drive" ? "Now on driving theory." : "Now on inburgering. Switch back in your profile."); });
+  var og = $('[data-act="other-goal"]', v); if (og) og.addEventListener("click", function(){ var o = t === "drive" ? "civic" : "drive"; if (!confirmLeave()) return; S.prof = S.prof || {}; S.prof.goals = [o]; setTrack(o); setView("home"); toast(o === "drive" ? "Now on driving theory." : "Now on inburgering. Switch back in your profile."); });
   $$("[data-topic]", v).forEach(function(b){ b.addEventListener("click", function(){ practiseTopic(t, b.getAttribute("data-topic")); }); });
   $$("[data-topic-les]", v).forEach(function(b){ b.addEventListener("click", function(){ practiseTopic(t, b.getAttribute("data-topic-les"), true); }); });
   var gl = $('[data-act="glossary"]', v); if (gl) gl.addEventListener("click", function(){ setView("glossary"); });
@@ -1918,6 +1918,7 @@ function renderLearn(){
   function hide(){ clearTimeout(tipT); $("#ms-tip").classList.remove("on"); }
   function go(){
     hide();
+    if (!confirmLeave()) return;
     var o = other(), w = $("#ms-wipe");
     function flip(){ S.prof = S.prof || {}; S.prof.goals = [o]; setTrack(o); setView("home"); }
     if (reduced()){ flip(); setTimeout(function(){ tip(1600); }, 50); return; }
@@ -1973,7 +1974,12 @@ function smooth(fn){
   run();
   var sec = $("#v-" + view); if (sec && !reduced()){ sec.classList.remove("v-in"); void sec.offsetWidth; sec.classList.add("v-in"); }
 }
-function confirmLeave(){ return true; }
+/* leaving a mock with answers in it throws them away, so ask; true means go ahead */
+function confirmLeave(){
+  if (!run || run.done || openCount() >= run.qs.length) return true;
+  if (!confirm("Stop this mock exam? Your answers will be lost.")) return false;
+  stopTimer(); run = null; return true;
+}
 function setView(v){
   if (v === "progress") v = "home";
   var ORDER = ["home", "learn", "feed", "exams"], changed = v !== view, dir = ORDER.indexOf(v) >= ORDER.indexOf(view) ? 1 : -1;
