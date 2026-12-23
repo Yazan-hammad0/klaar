@@ -87,6 +87,7 @@ class Browser:
         self.proc = subprocess.Popen(
             [CHROME, "--headless=new", "--remote-debugging-port=0", "--no-first-run",
              "--no-default-browser-check", "--disable-background-networking",
+             *os.environ.get("CHROME_FLAGS", "").split(),
              f"--user-data-dir={self.profile}", "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         port_file = Path(self.profile) / "DevToolsActivePort"

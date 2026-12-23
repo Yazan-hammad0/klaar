@@ -236,6 +236,8 @@ function nice(e){
   return "Something went wrong. Try again in a moment.";
 }
 var afterSheet = null;
+/* the passwords tried first by anyone guessing. The server's own rules are what really count: see docs/SECURITY.md */
+function weak(pw){ return /^(.)\1+$/.test(pw) || /^(12345678|123456789|1234567890|password|password1|password123|qwertyui|qwerty123|iloveyou|welcome1|welkom01|wachtwoord|abc12345|11223344|klaar123|klaarklaar)$/i.test(pw); }
 function openForm(mode, done){
   afterSheet = done || null;
   var signup = mode !== "in";
@@ -266,6 +268,7 @@ function openForm(mode, done){
     var email = root.querySelector("#acct-email").value.trim(), pw = root.querySelector("#acct-pw").value;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.textContent = "Check the email address."; return; }
     if (pw.length < 8){ err.textContent = "Use a password of at least 8 characters."; return; }
+    if (signup && weak(pw)){ err.textContent = "That password is too easy to guess. Pick another one."; return; }
     err.textContent = ""; go.disabled = true; go.textContent = signup ? "Creating your account" : "Signing in";
     var here = location.origin + location.pathname;
     var p = signup ? Backend.signUp(email, pw, here).catch(function(e){ if (/user_already_exists/i.test(String(e && e.code))) return Backend.signIn(email, pw); throw e; }) : Backend.signIn(email, pw);
@@ -407,6 +410,7 @@ function openRecovery(got){
       e.preventDefault();
       var pw = box.querySelector("#acct-pw").value;
       if (pw.length < 8){ err.textContent = "Use a password of at least 8 characters."; return; }
+      if (weak(pw)){ err.textContent = "That password is too easy to guess. Pick another one."; return; }
       err.textContent = ""; go.disabled = true; go.textContent = "Saving";
       Backend.setPassword(sn, pw).then(function(){
         try{ sessionStorage.removeItem(RECOVER); }catch(e){}

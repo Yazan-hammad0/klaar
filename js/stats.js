@@ -30,6 +30,13 @@ window.KLAAR_STATS = {
   lesson: function(track, topic){ send("lesson/" + track + "/" + slug(topic), "Lesson finished: " + topic); },
   mock: function(track, id, s, n, ok){ send("mock/" + track + "/" + slug(id) + "/" + (ok ? "pass" : "fail"), "Mock " + id + ": " + (ok ? "pass" : "fail") + " (" + s + "/" + n + ")"); }
 };
+/* a crash is counted as file, line and app version, never the message (it could hold something typed), and only when counts are on */
+var crashes = 0;
+window.addEventListener("error", function(e){
+  var file = String(e.filename || "").split("?")[0].split("/").pop();
+  if (!/^[\w-]+\.js$/.test(file) || crashes++ >= 3) return;
+  send("error/" + file + "/" + (e.lineno || 0) + "/" + (window.KLAAR_VERSION || ""), "Error in " + file);
+});
 var lang = ""; try{ lang = localStorage.getItem("klaarLang") || "en"; }catch(e){}
 var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
 send("open/" + (standalone ? "app" : "browser") + "/" + slug(lang || "en"), "App opened (" + (standalone ? "home-screen app" : "browser") + ", " + (lang || "en") + ")");
