@@ -6,94 +6,31 @@
 window.UNTAUGHT = {
   drive: {
     /* Priority */
-    "x-d-1srv5k": "Roundabouts: shark teeth mean give way to traffic on the roundabout",
     "x-d-b8cz2c": "Roundabouts: without signs, traffic from the right goes first",
-    "x-d-bi92gc": "Roundabouts: cycle track crossing inside a built-up area",
-    "x-d-8wa5t9": "Roundabouts: cycle track crossing outside a built-up area",
-    "d16": "Leaving an exit: give way to all traffic",
-    "d17": "Unpaved onto paved road: give way to all traffic",
-    "d25": "Leaving an erf: give way to all traffic",
-    "x-d-x6yg6y": "Exit construction (uitritconstructie): give way to all traffic",
-    "d27": "Flashing amber: lights are out, signs and normal rules apply",
-    "x-d-16ssi6w": "Bus pulling away from a stop inside a built-up area",
-    "x-d-166xi10": "Bus pulling away from a stop outside a built-up area",
-    "x-d-pwqyyh": "Priority vehicles: blue lights plus two-tone horn",
     "x-d-67f7z8": "Two special manoeuvres: no fixed order",
-    "x-d-d9ge3j": "Don't block a junction, even on green",
-    "d23": "Joining from an on-ramp: give way to traffic on the motorway",
-    "x-d-bxcsyi": "Moving into an exit lane is a special manoeuvre",
     /* Lane use */
-    "x-d-1ts7qx1": "Combinations over 7 m: two right-hand lanes only",
-    "x-d-7skt4n": "Cyclists may ride two abreast",
-    "x-d-v2zwtx": "When to indicate",
-    "x-d-o2az2h": "Changing lanes is a special manoeuvre: give way",
     /* Signs */
     "x-d-19296pn": "B1 placement: after the junction outside built-up areas",
-    "x-d-1524duv": "Cycle path signs: G11 mandatory vs G13 optional vs fietsstraat",
-    "x-d-u3pkh5": "Cycle path signs: G11 mandatory vs G13 optional vs fietsstraat",
     "x-d-xvx5u8": "Cycle path signs: fietsstraat L51",
-    "x-d-p9mx7v": "Traffic lights beat priority signs and markings",
-    "x-d-1hwl0nf": "Flashing amber: danger, normal rules apply",
     "x-d-1upjunt": "F5/F6: who waits at a narrow passage",
     "x-d-1p8cfyy": "F5/F6: who waits at a narrow passage",
     /* Motorway */
-    "x-d-1ly9xi3": "Lorries: 80 km/h",
     "d54": "Tunnel fire: leave the car with the key in it, walk to an exit",
-    "x-d-16c3ivk": "No driving on striped areas",
     /* Railway crossings */
-    "x-d-g5cra6": "Flashing white light: no train coming",
-    "x-d-1d63vht": "Crossings without barriers: rail vehicles go first",
-    "x-d-1584gey": "Crossing signs J10 to J13",
-    "x-d-d77o3h": "Crossing signs J10 to J13",
-    "x-d-13te0rp": "Crossing signs J10 to J13",
-    "x-d-1hbfpyp": "Crossing signs J10 to J13",
     "x-d-koe4rl": "A train can come 21 seconds after the signals start",
     "x-d-mmr13d": "Stalled on the tracks: get out, move away, call 112",
     "x-d-a9qw39": "Barriers down while on the crossing: drive through",
     "x-d-1sx8to6": "Vehicle height limit at crossings",
     /* Lights & visibility */
-    "x-d-jnob1x": "Bicycle lights",
-    "x-d-1ksbouo": "Bicycle lights",
-    "x-d-v6dia3": "Bicycle lights",
-    "x-d-o5mj33": "Bicycle lights",
-    "x-d-1l8yrb0": "Rear lights come on with headlights",
-    "x-d-1bx157h": "Standing still at night outside town: rear and parking lights",
-    "x-d-kzq2so": "Trailer lights",
-    "x-d-15gvcc": "Front fog lights may replace dipped headlights",
     /* Seatbelts */
-    "x-d-13gfbyd": "Child 3+ on the back seat when two child seats fill it",
-    "x-d-1anxm3o": "R44 child seats still allowed while approved",
-    "x-d-1bf0doy": "City bus: no seat belt needed",
-    "x-d-nfrq3h": "Taxi: children under 3 without a child seat",
     /* Safety */
     "x-d-1l1sem": "Breakdown on the motorway: get out right, wait behind the guardrail",
     "x-d-1m40p7n": "Breakdown in a tunnel: passengers 50 m past the car",
-    "x-d-jrwqv9": "Novice licence: second serious offence means a CBR investigation",
-    "x-d-1uy19fv": "Coach for a 17-year-old: 27+ and licensed 5+ years",
-    "x-d-1k76wyo": "No unnecessary noise",
     /* Speed limits */
-    "x-d-ygn9ax": "A bicycle rack does not change the limit (trailer: 90)",
-    "d29": "Motorway 100 km/h from 06:00 to 19:00",
-    "x-d-xznmq": "Motorway 130 km/h after 19:00",
-    "x-d-1cfqfv": "Zone signs",
-    "x-d-1pyw3dt": "Microcar: 45 km/h",
-    "x-d-3easpa": "Matrix speed beats the roadside sign",
-    "x-d-moyiz6": "Stop within the distance you can see",
     /* Stopping & parking */
-    "x-d-3isjio": "Bus stop without block marking: no stopping within 12 m",
-    "x-d-gx72qd": "Disabled parking card: only when the holder travels",
-    "d44": "Blue zone: parking disc",
-    "x-d-15shjur": "Parking disc: round up to the next half hour",
     /* Distances */
-    "x-d-1jdcpjk": "Towing: at most 5 m",
-    "x-d-u7h3tm": "Warning triangle: about 30 m",
     /* Alcohol limit */
-    "x-d-1eqg6sy": "Drug saliva test, then a blood test",
     "x-d-wrtbfg": "Breath test, then a breath analysis at the station",
-    "x-d-12rw7ls": "Moped licence first: 0.2 limit for 7 years",
-    /* Mobile phones */
-    /* Vehicle condition */
-    "d58": "Het Nieuwe Rijden"
   },
   civic: {
     "c1": "no Government lesson yet: Where are the Dutch government and parliament based? The Hague",
