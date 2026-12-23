@@ -1421,3 +1421,8 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .chips{padding-inline-end:24px}
 /* closing a news card: a 44px target without making the card taller */
 .news-x{min-width:44px;min-height:44px;margin-block:-10px;margin-inline-end:-12px}
+
+/* tunnel walls in top-down question pictures */
+.mp-wall{fill:#5B6372}.mp-walledge{stroke:#2F3644;stroke-width:4;fill:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mp-wall{fill:#252C3A}:root:not([data-theme="light"]) .mp-walledge{stroke:#6B7385}}
+:root[data-theme="dark"] .mp-wall{fill:#252C3A}:root[data-theme="dark"] .mp-walledge{stroke:#6B7385}

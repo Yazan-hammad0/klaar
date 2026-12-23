@@ -818,6 +818,28 @@ EXTRA.drive = EXTRA.drive.concat([
    e:"The white lights show the parked car is about to reverse into the road. Ease off and be ready to stop.", source:RP(16)}
 ]);
 })();
+
+/* Breakdown and crash questions, added 24 December 2026. */
+var RWSM = "https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-op-de-spitsstrook",
+    RWST = "https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-file-ongeval-of-brand-in-een-tunnel",
+    C112 = "https://www.rijksoverheid.nl/onderwerpen/alarmnummer-112/vraag-en-antwoord/wanneer-112-bellen";
+EXTRA.drive = EXTRA.drive.concat([
+  {t:"Safety", map:{g:"lanes", shoulder:1, guard:1, note:"Motorway", items:[{you:1, x:155, y:110, r:0, hazard:1}, {x:120, y:175, r:0}]}, q:"You have a breakdown and stop at the side of the motorway, next to a guardrail. Which way do you turn your front wheels?", o:["Straight along the road", "Towards the guardrail", "Out towards the traffic", "Whichever way they were"], c:1,
+   e:"Park as close to the guardrail as you can and turn the front wheels towards it.", source:RWSM},
+  {t:"Safety", map:{g:"lanes", shoulder:1, guard:1, note:"Motorway", items:[{you:1, x:155, y:110, r:0, hazard:1}, {x:120, y:175, r:0}]}, q:"Your car breaks down on the motorway and you cannot get out on the right side. What do you do?", o:["Stay in your seat with the belt on until help comes", "Check the mirrors and use the left door when it is safe", "Open the left door at once and run across the lanes", "Climb into the back seat and wait there for help"], c:1,
+   e:"Watch the traffic in your mirrors, open the left door only when it is safe, then walk around the car quickly.", source:RWSM},
+  {t:"Safety", map:{g:"peak", note:"Peak-hour lane open", items:[{you:1, x:162, y:110, r:0, hazard:1}, {x:118, y:175, r:0}]}, q:"Your car stops on an open peak-hour lane (spitsstrook) and will not move. You are out and safe. Which number do you call for the danger?", o:["0800-8002", "0900-8844", "112", "0900-0904"], c:2,
+   e:"On an open peak-hour lane there is acute danger, so call 112.", source:RWSM},
+  {t:"Safety", map:{g:"lanes", shoulder:1, guard:1, note:"Motorway", items:[{you:1, x:155, y:110, r:0, hazard:1}, {x:120, y:175, r:0}]}, q:"You have broken down on the motorway. What do you read to tell the helper exactly where you are?", o:["The number on the last exit sign you passed", "The hectometre post nearest to where you are", "The speed limit sign you most recently passed", "The name of the next petrol station ahead"], c:1,
+   e:"The hectometre post shows the road number, the distance and whether you are on the left (Li) or right (Re) side.", source:RWSM},
+  {t:"Safety", map:{g:"road", tunnel:1, note:"In a tunnel", items:[{you:1, x:130, y:120, r:0, hazard:1, lblSide:1}]}, q:"Your car breaks down in a tunnel. Your passengers are safe. How do you reach the traffic controller?", o:["Walk with the traffic along the wall to a help point", "Cross the road to reach the help point on the other side", "Stay in the car and wait until the controller calls you", "Walk against the traffic and wave at the drivers for help"], c:0,
+   e:"Walk along the tunnel wall in the direction of the traffic to the nearest help point and use its emergency phone. Never cross the road.", source:RWST},
+  {t:"Safety", map:{g:"road", items:[{you:1, x:130, y:128, r:0, hazard:1, lblSide:1}, {x:130, y:90, r:14, hazard:1}]}, q:"Two cars are damaged in a crash and nobody is hurt. You want the police to come. Which number do you call?", o:["112", "0800-8002", "0900-8844", "0900-0904"], c:2,
+   e:"With only damage to cars, call 0900-8844. Keep 112 for emergencies such as someone being hurt.", source:C112},
+  {t:"Safety", map:{g:"road", note:"Someone is hurt", items:[{you:1, x:130, y:140, r:0, hazard:1, lblSide:1}, {x:130, y:90, r:24, hazard:1}]}, q:"You call 112 after a crash in which someone is hurt. What do you tell the operator?", o:["Your insurance company and your policy number", "What happened, where, and which help is needed", "Only your name, so that they can call you back", "Who you think is to blame and how it happened"], c:1,
+   e:"Say what is going on, where help is needed and which service you think is needed: police, fire brigade or ambulance.", source:C112}
+]);
+
 var DRIVE = (function(){
 function svg(inner, vb){ return '<svg viewBox="'+(vb||"0 0 100 100")+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'; }
 

@@ -121,6 +121,7 @@ var GROUND = {
   /* a straight two-way road going up: your lane x=120, oncoming x=80 */
   road: function(o){
     var s = '<rect class="sc-road" x="60" y="0" width="80" height="200"/>';
+    if (o.tunnel) s = '<path class="mp-wall" d="M0 0H60V200H0ZM140 0H200V200H140Z"/><path class="mp-walledge" d="M58 0V200M142 0V200"/>' + s;
     if (o.park) s += '<rect class="sc-drive" x="140" y="0" width="24" height="200"/>' + (o.park === "both" ? '<rect class="sc-drive" x="36" y="0" width="24" height="200"/>' : "");
     if (o.stop) s += '<path class="sc-road" d="M140 50L156 62V120L140 132Z"/><text class="sc-mark" x="174" y="150" style="text-anchor:middle">Bus stop</text>';
     if (o.rails) s += '<path class="sc-rail" d="M96 0V200M104 0V200"/>'; else s += o.centre === "mixed" ? '<path class="sc-solid" d="M98 0V200"/><path class="sc-dash" d="M102.5 0V200"/>' : o.centre === "mixed2" ? '<path class="sc-dash" d="M97.5 0V200"/><path class="sc-solid" d="M102 0V200"/>' : o.centre === "solid" ? '<path class="sc-solid" d="M100 0V200"/>' : '<path class="sc-dash" d="M100 0V200"/>';
