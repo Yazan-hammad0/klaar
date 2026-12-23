@@ -251,8 +251,8 @@ EXTRA.drive = EXTRA.drive.concat([
    e:"It is also forbidden to let someone drive when you know, or should know, that they are over the limit or unfit to drive.", source:G(21)},
   {t:"Alcohol limit", q:"Before a night out, your group agrees who drives and drinks no alcohol. What is that person called?", o:["The Rob", "The Bob", "The Tom", "The Jan"], c:1,
    e:"The person who stays sober and drives the others home is the Bob, after the Dutch government's campaign.", source:ROA},
-  {t:"Alcohol limit", map:{"g":"road","park":"right","note":"Police check","items":[{"k":"police","x":152,"y":50,"r":0},{"k":"officer","x":138,"y":96},{"you":1,"x":120,"y":122,"r":0}]}, q:"The police give you a breath test at the roadside and it shows you may be over the limit. What happens next?", o:["A fine on the spot, then you drive on", "You are asked to blow again until it is lower", "A further test at the police station", "A warning, then you drive on"], c:2,
-   e:"The result decides whether you must come to the police station for a further test that measures exactly how much alcohol you have.", source:ROA},
+  {t:"Alcohol limit", map:{"g":"road","park":"right","note":"Police check","items":[{"k":"police","x":152,"y":50,"r":0},{"k":"officer","x":138,"y":96},{"you":1,"x":120,"y":122,"r":0}]}, q:"The police give you a breath test at the roadside and it shows you may be over the limit. What happens next?", o:["A fine on the spot, then you drive on", "You are asked to blow again until it is lower", "A breath analysis at the police station", "A warning, then you drive on"], c:2,
+   e:"If the roadside test points that way, you go to the station, where a breath analysis device measures your level. A blood test is used when that is not possible.", source:ROA},
 
   /* mobile phones */
   {t:"Mobile phones", map:{"g":"road","cycle":1,"items":[{"k":"bike","you":1,"x":147,"y":100,"r":0,"lblUp":1}]}, q:"You cycle and take a call with a headset. Is that allowed?", o:["Yes, if it is not dangerous", "No, never on a bicycle", "Only on a cycle path", "Only on quiet roads outside built-up areas"], c:0,

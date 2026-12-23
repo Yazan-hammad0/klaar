@@ -90,7 +90,7 @@ window.UNTAUGHT = {
     "x-d-u7h3tm": "Warning triangle: about 30 m",
     /* Alcohol limit */
     "x-d-1eqg6sy": "Drug saliva test, then a blood test",
-    "x-d-wrtbfg": "Breath test, then a test at the station",
+    "x-d-wrtbfg": "Breath test, then a breath analysis at the station",
     "x-d-12rw7ls": "Moped licence first: 0.2 limit for 7 years",
     /* Mobile phones */
     /* Vehicle condition */
