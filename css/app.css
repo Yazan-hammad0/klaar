@@ -1395,7 +1395,7 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 /* every control at least 44px tall (measured at 390px wide, Dec 2026), and result chips that read in light and dark */
 .btn,.onb-link,.rep .link,.rep-row .chip,.lp-route .rd-btn{min-height:44px}
 .lp-link{display:flex;align-items:center;min-height:44px}
-.src a{padding:13px 0}
+.src a{padding:14px 0}
 .src{margin-block:0}
 .acct-small a{position:relative}
 .acct-small a::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
@@ -1420,3 +1420,6 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .rc-what{align-self:flex-start;min-height:44px;margin-block:-10px;font-size:13.5px;text-align:start}
 .rws p{margin:8px 0}
 .rw{margin:0;padding-inline-start:20px;line-height:1.7}
+/* unit finished: both buttons full width. Streak and exam chips: the edge fade only covers chips that scroll past */
+.unit-done .fb-actions .btn{width:100%;align-self:stretch}
+.chips{padding-inline-end:24px}
