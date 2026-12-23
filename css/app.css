@@ -1392,3 +1392,34 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .xg[aria-current]{outline:2px solid var(--accent);outline-offset:1px}
 .xg.mk::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .x-again{display:block;width:100%;margin-top:10px}
+/* every control at least 44px tall (measured at 390px wide, Dec 2026), and result chips that read in light and dark */
+.btn,.onb-link,.rep .link,.rep-row .chip,.lp-route .rd-btn{min-height:44px}
+.lp-link{display:flex;align-items:center;min-height:44px}
+.src a{padding:14px 0}
+.src{margin-block:0}
+.acct-small a{position:relative}
+.acct-small a::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+.hist span{background:var(--tw-bg);color:var(--tw-fg)}
+.hist span.ok{background:var(--tst-bg);color:var(--tst-fg)}
+.row.done .badge{background:#1F7A48;color:#fff}
+/* the steps to a licence, for someone new here (setup and licence plan), and what the readiness number is */
+.su-new{display:block;margin:6px auto 0}
+.guide{list-style:none;counter-reset:g;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.guide li{counter-increment:g;position:relative;padding-inline-start:36px}
+.guide li::before{content:counter(g);position:absolute;inset-inline-start:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-size:13px;font-weight:600}
+.guide b{font-weight:600;font-size:15.5px}
+.guide p,.guide-note{margin:2px 0 0;font-size:14.5px;line-height:1.45}
+.guide-note{margin-top:14px}
+.guide-src{display:flex;flex-wrap:wrap;column-gap:16px}
+.guide-src a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:13.5px;font-weight:600;color:var(--link)}
+.lp-steps summary{min-height:44px;margin-block:-10px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-family:var(--font-display);font-weight:650;font-size:17px;list-style:none}
+.lp-steps summary::-webkit-details-marker{display:none}
+.lp-steps summary::after{content:"+";font-size:22px;color:var(--muted)}
+.lp-steps[open] summary::after{content:"\2212"}
+.lp-steps[open] summary{margin-bottom:4px}
+.rc-what{align-self:flex-start;min-height:44px;margin-block:-10px;font-size:13.5px;text-align:start}
+.rws p{margin:8px 0}
+.rw{margin:0;padding-inline-start:20px;line-height:1.7}
+/* unit finished: both buttons full width. Streak and exam chips: the edge fade only covers chips that scroll past */
+.unit-done .fb-actions .btn{width:100%;align-self:stretch}
+.chips{padding-inline-end:24px}

@@ -21,7 +21,7 @@ Rules for these drafts: the brand is "Klaar" with no tagline; no promise of pass
 - Hazard questions are still drawings, not video.
 - Works offline once opened online. Backup to a file and restore.
 
-The counts are from this branch. The landing page at `welcome/` and `../messaging.md` still say 407; a question without an official source was removed.
+The counts are from this branch. The landing page at `welcome/` now says "more than 400" so it does not go stale.
 
 ## Check again before publishing
 - CBR exam format and price on cbr.nl.
