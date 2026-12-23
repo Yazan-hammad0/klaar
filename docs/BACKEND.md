@@ -71,6 +71,7 @@ create table public.progress (
 );
 
 alter table public.progress enable row level security;
+revoke all on public.progress from anon;  -- visitors need nothing here
 
 -- each signed-in person can read and write only their own row
 create policy "read own progress" on public.progress for select to authenticated

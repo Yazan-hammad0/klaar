@@ -1,22 +1,33 @@
-# Status, 23 December 2026
+# Status, 24 December 2026
 
 ## What Klaar is now
 A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optional account to keep progress. Driving only.
 
-- Live: https://yazan-hammad0.github.io/klaar/ until `domain/useklaar` is merged, then https://useklaar.nl/ (once DNS is set up).
-- Domains useklaar.nl and benklaar.nl are bought. Google Workspace, Cloudflare and social handles are not set up. Steps: [DOMAIN.md](DOMAIN.md).
+- Live: https://yazan-hammad0.github.io/klaar/
 - Users: a few friends, who know it is unfinished.
 - Four tabs: Today, Learn, Practice, Exams.
 - Mock exam follows the CBR format: 50 questions, 30 minutes, pass with 44.
 
 ## Branches
-- `main` is what is live.
-- `domain/useklaar` moves the site to useklaar.nl. **Not merged.** Merging it moves the live site at once.
-- `domain/move-notice` adds the news card that must go out before that. **Not merged.**
-- `privacy/google-smtp` names Google as the sender of account emails (Gmail version). **Not merged.** `domain/useklaar` replaces it.
+| Branch | What it is | State |
+|---|---|---|
+| `main` | What is live, version `edcaaa57a9` | Includes the fact check and the overnight work (`night/2026-12-23`) |
+| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text | **Not merged.** Merging moves the live site at once |
+| `domain/move-notice` | One news card warning users before the move | **Not merged** |
+| `privacy/google-smtp` | Privacy text for sending with Gmail | **Not merged.** Replaced by the text on `domain/useklaar` if you move to Workspace |
+
+## Added overnight, now live
+- 161 lesson steps (was 109), 428 questions (was 406), 14 held back from practice (was 75). See [CONTENT.md](CONTENT.md).
+- Mock exam: mark and jump between questions, practise what you missed. Readiness fades with age. See [LEARNING.md](LEARNING.md).
+- Licence steps for newcomers, what the readiness number means, 44px tap targets.
+- Sign out clears phone copies and other tabs; restore survives the next sync. See [SECURITY.md](SECURITY.md) and [PRIVACY-DATA-MAP.md](PRIVACY-DATA-MAP.md).
+- The app starts from its own cache; an update can no longer leave it half old, half new.
+
+## Domain
+Cloudflare zones, records and the benklaar redirect are reported set up. The nameserver switch at Porkbun is pending. See [DOMAIN.md](DOMAIN.md).
 
 ## Works, and tested in headless Chrome at iPhone size
-Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row.
+Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row (`tests/rls_live.py`, `tests/security.py`).
 
 ## Not tested
 A real iPhone or Safari, VoiceOver, updating an installed app, delivery of a real email and tapping its link.

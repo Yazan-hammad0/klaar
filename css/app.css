@@ -7,9 +7,9 @@
   --ok:#21804B; --ok-soft:#DDF1E5; --bad:#C0392B; --bad-soft:#FBE3E0;
   --bg:var(--d-bg); --surface:var(--d-surface); --raise:var(--d-raise); --fg:var(--d-fg); --muted:var(--d-muted); --line:var(--d-line);
   --accent:var(--d-accent); --on:var(--d-on); --accent-soft:var(--d-accent-soft); --pop:var(--d-pop);
-  --font-display:'Overpass','Arial Narrow',system-ui,sans-serif;
-  --font-body:'Overpass',system-ui,-apple-system,sans-serif;
-  --font-mono:'Overpass Mono',ui-monospace,Menlo,monospace;
+  --font-display:system-ui,-apple-system,sans-serif;
+  --font-body:system-ui,-apple-system,sans-serif;
+  --font-mono:ui-monospace,Menlo,monospace;
   --tabbar:64px;
 }
 @media (prefers-color-scheme: dark){
@@ -870,13 +870,9 @@ input,textarea{caret-color:var(--accent)}
 .plan-fig b,.tp-sub,.m-big{font-variant-numeric:tabular-nums}
 
 /* ================= The look: Dutch road signs (Nov 2026) =================
-   Letters: Overpass, an open font drawn from the highway-sign alphabet, served from fonts/ (no outside font service).
    Sign blue is for signs (the header and the plan panel), plate yellow is for the one main action on a screen.
    Section headings are plain sentence case. No small capitals, no monospace. */
-@font-face{font-family:'Overpass';src:url(../fonts/overpass-latin.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-:root{--font-display:'Overpass',-apple-system,BlinkMacSystemFont,system-ui,'Segoe UI',Roboto,sans-serif;
-  --font-body:'Overpass',-apple-system,BlinkMacSystemFont,system-ui,'Segoe UI',Roboto,sans-serif;
-  --font-mono:var(--font-body);--asphalt:#1B2433;--plate-ink:#1A1405}
+:root{--font-mono:var(--font-body);--asphalt:#1B2433;--plate-ink:#1A1405}
 .timer,.count,.row-score,.badge,.src,.sync,.opt .k,.pr-count{font-variant-numeric:tabular-nums}
 body{font-weight:500;letter-spacing:.005em}
 .top{padding-block:14px 12px}
@@ -1381,3 +1377,47 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .rc-date,.rc-route .link,#inst-how,[aria-label="Dismiss"],.prof-links a,a[href="privacy/"]{position:relative}
 .rc-date::after,.rc-route .link::after,#inst-how::after,[aria-label="Dismiss"]::after,.prof-links a::after,a[href="privacy/"]::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
 .run-top h1{font:inherit;font-weight:700;letter-spacing:0;margin:0}
+/* mock exam: mark a question, the list of all questions, and practising what was missed */
+.x-tools{display:flex;gap:10px;margin-top:10px}
+.x-tools .btn{flex:1;min-height:44px}
+.x-tools [aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:12px}
+.xgrid[hidden]{display:none}
+.xg{position:relative;min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.xg.done{background:var(--line);font-weight:600}
+.xg[aria-current]{outline:2px solid var(--accent);outline-offset:1px}
+.xg.mk::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.x-again{display:block;width:100%;margin-top:10px}
+/* every control at least 44px tall (measured at 390px wide, Dec 2026), and result chips that read in light and dark */
+.btn,.onb-link,.rep .link,.rep-row .chip,.lp-route .rd-btn{min-height:44px}
+.lp-link{display:flex;align-items:center;min-height:44px}
+.src a{padding:14px 0}
+.src{margin-block:0}
+.acct-small a{position:relative}
+.acct-small a::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+.hist span{background:var(--tw-bg);color:var(--tw-fg)}
+.hist span.ok{background:var(--tst-bg);color:var(--tst-fg)}
+.row.done .badge{background:#1F7A48;color:#fff}
+/* the steps to a licence, for someone new here (setup and licence plan), and what the readiness number is */
+.su-new{display:block;margin:6px auto 0}
+.guide{list-style:none;counter-reset:g;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.guide li{counter-increment:g;position:relative;padding-inline-start:36px}
+.guide li::before{content:counter(g);position:absolute;inset-inline-start:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-size:13px;font-weight:600}
+.guide b{font-weight:600;font-size:15.5px}
+.guide p,.guide-note{margin:2px 0 0;font-size:14.5px;line-height:1.45}
+.guide-note{margin-top:14px}
+.guide-src{display:flex;flex-wrap:wrap;column-gap:16px}
+.guide-src a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:13.5px;font-weight:600;color:var(--link)}
+.lp-steps summary{min-height:44px;margin-block:-10px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-family:var(--font-display);font-weight:650;font-size:17px;list-style:none}
+.lp-steps summary::-webkit-details-marker{display:none}
+.lp-steps summary::after{content:"+";font-size:22px;color:var(--muted)}
+.lp-steps[open] summary::after{content:"\2212"}
+.lp-steps[open] summary{margin-bottom:4px}
+.rc-what{align-self:flex-start;min-height:44px;margin-block:-10px;font-size:13.5px;text-align:start}
+.rws p{margin:8px 0}
+.rw{margin:0;padding-inline-start:20px;line-height:1.7}
+/* unit finished: both buttons full width. Streak and exam chips: the edge fade only covers chips that scroll past */
+.unit-done .fb-actions .btn{width:100%;align-self:stretch}
+.chips{padding-inline-end:24px}
+/* closing a news card: a 44px target without making the card taller */
+.news-x{min-width:44px;min-height:44px;margin-block:-10px;margin-inline-end:-12px}

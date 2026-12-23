@@ -2,11 +2,13 @@
 
 Run it now and then, and before a release. Official pages move without notice.
 Needs only Python and curl. A 200 does not prove the page still says what we cite.
+wetten.overheid.nl is never fetched: open those links by hand in a browser. Not run in CI.
 """
 import concurrent.futures, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+BY_HAND = "wetten.overheid.nl"  # never fetched by this script
 FILES = ["js/content.js", "js/lessons.js", "js/app.js", "welcome/index.html", "privacy/index.html", "terms/index.html"]
 SKIP = ("w3.org", "yazan-hammad0.github.io", "useklaar.nl", "fonts.g", "supabase.co", "goatcounter.com", "gc.zgo.at")
 
@@ -29,6 +31,10 @@ def status(u):
 
 def main():
     all_urls = urls()
+    skipped = [u for u in all_urls if BY_HAND in u]
+    all_urls = [u for u in all_urls if BY_HAND not in u]
+    if skipped:
+        print(f"Skipped {len(skipped)} links on {BY_HAND}: not fetched by scripts, open them by hand.")
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         bad = [(u, s) for u, s in pool.map(status, all_urls) if s != "200"]
     for u, s in bad:

@@ -1,0 +1,138 @@
+"""Learning logic: python3 tests/learning.py
+
+Readiness, what to do next, retries and mock recording, driven through the real app
+(docs/LEARNING.md). Also checks that progress saved by an earlier version loads whole.
+"""
+import json, sys, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from browser import Browser
+
+DAY = 86400000
+failures = []
+
+
+def check(ok, what):
+    if not ok:
+        failures.append(what)
+
+
+def state(track):
+    return json.dumps({"v": 1, "onboarded": True, "track": "drive", "prof": {"v": 2, "at": 1},
+                       "t": {"drive": track}})
+
+
+def answered(ids, days_old, right=1, last=True):
+    at = int(time.time() * 1000) - days_old * DAY
+    t = {"seen": {i: at for i in ids}, "ans": len(ids), "ok": len(ids) if right else 0}
+    if last:
+        t["last"] = {i: right for i in ids}
+    return t
+
+
+def load(p, track):
+    p.js("window.KLAAR.replace(%s)" % state(track))
+
+
+def ready(p):
+    return p.js("window.KLAAR.plan('drive').ready")
+
+
+def main():
+    with Browser() as b:
+        p = b.page(storage={"klaarStateV1": state({})})
+        p.open()
+        p.wait("!!window.KLAAR && !document.getElementById('setup')")
+        ids = p.js("window.KLAAR.poolIds('drive')")
+        n = len(ids)
+
+        load(p, {})
+        check(ready(p) == 0, "empty progress is not 0% ready")
+        load(p, answered(ids[:10], 0))
+        check(ready(p) <= 100 * 10 // n, f"10 right answers out of {n} give {ready(p)}% ready")
+
+        # old answers fade, to half at most, and nothing is removed
+        for days, want in ((0, 100), (14, 100), (37, 75), (60, 50), (400, 50)):
+            load(p, answered(ids, days))
+            got = ready(p)
+            check(abs(got - want) <= 1, f"all right {days} days ago: {got}% ready, want {want}%")
+        check(p.js("Object.keys(window.KLAAR.state().t.drive.seen).length") == n, "fading removed answers")
+        check(p.js("window.KLAAR.plan('drive').next.title") == "Refresh older answers", "old answers are not offered again")
+
+        # never rounds up to the pass mark
+        most = int(n * 0.88)
+        if most / n < 0.88:
+            share = answered(ids, 0)
+            share["last"] = {i: (1 if k < most else 0) for k, i in enumerate(ids)}
+            load(p, share)
+            check(ready(p) == int(100 * most / n) and ready(p) < 88, f"{most}/{n} right shows as {ready(p)}%")
+
+        # progress from before per-question results (no last, drill, right), loaded from the phone at start
+        signs = p.js("window.KLAAR.poolIds('drive').filter(id => id[0] === 'd' && DRIVE.QUESTIONS[+id.slice(1)].t === 'Signs')")
+        old = {"xp": 120, "ans": 40, "ok": 30, "level": 2, "seen": {i: int(time.time() * 1000) for i in signs},
+               "topics": {"Signs": {"a": 40, "ok": 30}}, "wrong": [{"id": ids[0], "due": 3}],
+               "mocks": {"full": [{"s": 40, "n": 50, "p": False, "at": 5}]}}
+        q = b.page(storage={"klaarStateV1": state(old)})
+        q.open()
+        q.wait("!!window.KLAAR")
+        q.js("document.querySelector('.tab[data-view=exams]').click()")  # saves
+        kept = q.js("JSON.parse(localStorage.klaarStateV1).t.drive")
+        check(len(kept["seen"]) == len(signs) and kept["xp"] == 120 and kept["mocks"]["full"][0]["s"] == 40
+              and kept["wrong"] == old["wrong"], "old saved progress did not load whole")
+        got = q.js("window.KLAAR.plan('drive').ready")
+        check(abs(got - 75 * len(signs) / n) <= 1, f"old saved progress: {got}% ready")
+        check(not q.errors, f"old state: page errors {q.errors[:3]}")
+
+        # the same through account sync (adopt), with ids this version does not know
+        ghost = answered(["x-d-gone", "d9999"], 0)
+        ghost.update(topics={"A removed topic": {"a": 9, "ok": 0}}, wrong=[{"id": "d9999", "due": 0}, {"id": "x-d-gone", "due": 0}])
+        p.js("window.KLAAR.adopt(%s)" % state(ghost))
+        check(ready(p) == 0, "unknown ids change readiness")
+
+        # a topic is judged on the latest answers, not on every mistake ever made
+        topic_ids = signs
+        check(len(topic_ids) >= 3, "not enough sign questions for the test")
+        got_right = answered(topic_ids, 0)
+        got_right["topics"] = {"Signs": {"a": 100, "ok": 20}}
+        load(p, got_right)
+        x = p.js("window.KLAAR.plan('drive').topics.find(t => t.name === 'Signs')")
+        check(x["state"] != "weak", f"topic stays weak after getting it right: {x}")
+        got_wrong = answered(topic_ids, 0, right=0)
+        got_wrong["topics"] = {"Signs": {"a": 100, "ok": 80}}
+        load(p, got_wrong)
+        x = p.js("window.KLAAR.plan('drive').topics.find(t => t.name === 'Signs')")
+        check(x["state"] == "weak", f"topic with only wrong latest answers is not weak: {x}")
+
+        # a retry that cannot be asked stays on the list
+        load(p, {"wrong": [{"id": "d9999", "due": 0}], "ans": 5})
+        p.js("document.querySelector('.tab[data-view=feed]').click()")
+        p.js("document.querySelector('#v-feed [data-pk=mix]').click()")
+        check("d9999" in p.js("window.KLAAR.state().t.drive.wrong.map(w => w.id)"), "unknown retry was thrown away")
+
+        # an empty mock scores 0 and records nothing as studied; marking and jumping work
+        load(p, {})
+        p.js("document.querySelector('.tab[data-view=exams]').click()")
+        p.js("document.querySelector('#v-exams .row[data-m=quick]').click()")
+        p.js("document.querySelector('#v-exams [data-act=mark]').click()")
+        p.js("document.querySelector('#v-exams [data-act=grid]').click()")
+        check(p.js("document.querySelectorAll('#v-exams .xg').length") == 20, "question list is not 20 long")
+        p.js("document.querySelector('#v-exams .xg[data-go=\"19\"]').click()")
+        check("1 marked" in p.js("document.querySelector('#v-exams .hint').textContent"), "marked question not counted")
+        p.js("document.querySelector('#v-exams [data-act=fwd]').click()")
+        t = p.js("window.KLAAR.state().t.drive")
+        check(t["ans"] == 0 and not t["seen"] and not t["wrong"], f"empty answers recorded as studied: {t['ans']}")
+        check(t["mocks"]["quick"][-1]["s"] == 0, "empty mock not scored 0")
+        check(p.js("!!document.querySelector('#v-exams [data-act=missed]')"), "no button to practise what was missed")
+        p.js("document.querySelector('#v-exams [data-act=missed]').click()")
+        check(p.js("!!document.querySelector('#v-feed #qcard')"), "practising missed questions shows nothing")
+        check(not p.errors, f"page errors {p.errors[:5]}")
+
+    for f in failures:
+        print("FAIL", f)
+    print("OK" if not failures else f"{len(failures)} failure(s)")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

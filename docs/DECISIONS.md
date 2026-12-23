@@ -23,6 +23,9 @@ Newest first.
 
 Until all of this exists, do not advertise it, hint at it or put it in the app, the site or posts.
 
+## Readiness fades (December 2026)
+A right answer counts in full for 14 days and fades to half at 60. Nothing is deleted. Details and open choices: [LEARNING.md](LEARNING.md).
+
 ## Earlier
 - No frameworks, no build tools, small changes (see `CLAUDE.md`).
 - Audience: expats and international students in the Netherlands.

@@ -2,7 +2,18 @@
 
 Primary address: `useklaar.nl`. `benklaar.nl` sends people to it. Contact address: `hello@useklaar.nl`.
 
-**Nothing here is set up yet.** The domains are bought. Google Workspace, Cloudflare and social handles are not. On 23 December 2026 both domains used Porkbun's nameservers, showed Porkbun's parking addresses and had no mail records. Dashboard menu names can change; if one is missing, search the linked help page.
+## Where things stand (24 December 2026)
+
+| Item | State |
+|---|---|
+| Cloudflare zones for both domains | Reported set up by the owner |
+| DNS records for `useklaar.nl` | Reported set up. Cloudflare's nameservers answer with the four GitHub `A` addresses and the `www` CNAME. No `AAAA` records seen |
+| `benklaar.nl` redirect | Reported set up. The rule cannot be tested until the nameservers switch. No record seen for `www.benklaar.nl` |
+| Nameservers at Porkbun | **Pending.** Public DNS still shows Porkbun. Switch to `kim.ns.cloudflare.com` and `norman.ns.cloudflare.com` |
+| GitHub domain verification | Not done. It belongs in the same sitting as the switch |
+| Google Workspace, mail records, social handles | Not set up |
+
+This copy of the guide is the current one. The `CNAME` file and the new privacy and terms text are still only on the branch `domain/useklaar`. If Git reports a conflict on this file when that branch is merged, keep this version.
 
 > **WARNING: merging the branch `domain/useklaar` moves the live site at once.** It adds the file `CNAME`. From that moment GitHub Pages serves Klaar on `useklaar.nl` and redirects the old address there. Do not merge until every step under "Before the merge" is done.
 
@@ -36,31 +47,24 @@ Branch `domain/move-notice` adds one item to `news.json`. It needs no `release.p
 
 Each of them should end with "Last saved" in their profile, or a backup file.
 
-### 2. Put both domains on Cloudflare
+### 2. Switch the nameservers and verify with GitHub, in one sitting
 
-For `useklaar.nl`, then again for `benklaar.nl` ([Cloudflare help](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/)):
+Cloudflare already points `useklaar.nl` at GitHub Pages. From the moment the switch takes effect, the name leads to GitHub, and until you have verified it, someone else could claim it for their own GitHub Pages site. So do not start this unless you can finish it. Keep Porkbun, Cloudflare and GitHub open.
 
-1. Sign in at https://dash.cloudflare.com, open **Domains**, choose **Onboard a domain**, type the domain, pick the Free plan.
-2. In the record list, **delete** the imported parking records (every `A`, `AAAA`, `ALIAS` or `CNAME` record for `@`, `www` and `*`). GitHub cannot issue a certificate while extra records exist.
-3. At Porkbun, check that DNSSEC is off for the domain. Then replace Porkbun's nameservers with the two Cloudflare shows you.
-4. Wait until Cloudflare marks the domain active.
+1. GitHub, your profile picture, **Settings** (your account, not the repository), **Pages**, **Add a domain**: `useklaar.nl`. Copy the `TXT` record GitHub shows. Its name starts with `_github-pages-challenge-` ([GitHub help](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages)).
+2. In Cloudflare, `useklaar.nl`, **DNS**, add that `TXT` record **before** touching Porkbun.
+3. Check the other records (table below).
+4. At Porkbun, check that DNSSEC is off for both domains. Replace the nameservers of **both** domains with `kim.ns.cloudflare.com` and `norman.ns.cloudflare.com`, and no others.
+5. Wait until `dig +short useklaar.nl NS` shows the two Cloudflare names, then click **Verify** on GitHub straight away. Keep the TXT record for good. If it does not verify yet, try again every few minutes and do not leave it for another day.
+6. Wait until Cloudflare marks both domains active.
 
-### 3. Verify the domain with GitHub
+Do **not** type the domain in the repository's Pages settings yet: saving there commits `CNAME` to `main` and moves the site immediately. Until the merge, `useklaar.nl` shows a GitHub "not found" page. That is expected.
 
-This stops anyone else putting a GitHub Pages site on your domain ([GitHub help](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages)).
+`benklaar.nl` only redirects and never points at GitHub, so it needs no GitHub verification.
 
-1. GitHub, your profile picture, **Settings** (your account, not the repository), **Pages**, **Add a domain**: `useklaar.nl`.
-2. In Cloudflare, **DNS**, add the `TXT` record GitHub shows. Its name starts with `_github-pages-challenge-`.
-3. Back on GitHub, click **Verify**. Keep the TXT record for good.
-4. Do the same for `benklaar.nl`.
+### 3. Records to have in Cloudflare
 
-Do **not** type the domain in the repository's Pages settings yet: saving there commits `CNAME` to `main` and moves the site immediately.
-
-### 4. Point useklaar.nl at GitHub Pages
-
-GitHub's own advice is to add the domain to the repository before the DNS records, so nobody else can claim it. Step 3 gives that protection, so the records can go in first and the site is down for less time. Until the merge, `useklaar.nl` shows a GitHub "not found" page. That is expected.
-
-In Cloudflare, `useklaar.nl`, **DNS**, **Records**. Set every one to **DNS only** (grey cloud), so the name resolves to GitHub itself and GitHub can issue the certificate. Values from [GitHub's help page](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site), checked 23 December 2026:
+`useklaar.nl`, **DNS**, **Records**, every one **DNS only** (grey cloud), so GitHub can issue the certificate. Values from [GitHub's help page](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site), checked 23 December 2026:
 
 | Type | Name | Content |
 |---|---|---|
@@ -74,9 +78,9 @@ In Cloudflare, `useklaar.nl`, **DNS**, **Records**. Set every one to **DNS only*
 | AAAA | `@` | `2606:50c0:8003::153` |
 | CNAME | `www` | `yazan-hammad0.github.io` |
 
-No wildcard (`*`) record. No repository name in the CNAME.
+The `AAAA` lines were not seen on 24 December. They add IPv6 and are worth adding; the site works without them. No wildcard (`*`) record. No repository name in the CNAME.
 
-### 5. Google Workspace: hello@useklaar.nl
+### 4. Google Workspace: hello@useklaar.nl
 
 The privacy page on this branch names `hello@useklaar.nl`, so it must receive mail before the merge.
 
@@ -89,7 +93,7 @@ The privacy page on this branch names `hello@useklaar.nl`, so it must receive ma
 7. **Data agreement** ([help](https://support.google.com/a/answer/2888485)): Admin console, **Account**, **Account settings**, **Legal and compliance**, **Cloud Data Processing Addendum**, **Review and Accept**.
 8. Test: send a mail to `hello@useklaar.nl` from another address, reply to it, and check the reply shows SPF and DKIM passed.
 
-### 6. Supabase: account emails and allowed addresses
+### 5. Supabase: account emails and allowed addresses
 
 1. In the Google account that will send, make an **app password** ([help](https://support.google.com/accounts/answer/185833)). Google does not always offer this for work accounts. If it is missing, check 2-Step Verification is allowed and on; if it is still missing, stop and choose another sender.
 2. Supabase, **Authentication**, **Emails**, **SMTP Settings**, turn on custom SMTP:
@@ -102,9 +106,9 @@ The privacy page on this branch names `hello@useklaar.nl`, so it must receive ma
 
 Changing the Google password removes app passwords. Make a new one and paste it into Supabase if you do. Never put it in this repo or a chat.
 
-### 7. Finish the branch
+### 6. Finish the branch
 
-1. In `privacy/index.html` and `terms/index.html`, fill or remove the highlighted `[...]` texts. The Google processor sentence may stay only if step 5.7 is done.
+1. In `privacy/index.html` and `terms/index.html`, fill or remove the highlighted `[...]` texts. The Google processor sentence may stay only if step 4.7 is done.
 2. Bring the branch up to date with `main`, run `python3 release.py "Klaar has a new address: useklaar.nl"` and `python3 tests/smoke.py`, commit and push.
 3. GitHub, repository **Settings**, **Pages**: check the source is **Deploy from a branch**, `main`, `/ (root)`. With a GitHub Actions source the `CNAME` file is ignored.
 
@@ -119,7 +123,7 @@ Changing the Google password removes app passwords. Make a new one and paste it 
 
 ## benklaar.nl redirect
 
-Do this after `useklaar.nl` works ([Cloudflare help](https://developers.cloudflare.com/fundamentals/manage-domains/redirect-domain/)).
+Reported set up. Check it matches, and add the `www` record if it is missing. It only works once the nameservers have switched ([Cloudflare help](https://developers.cloudflare.com/fundamentals/manage-domains/redirect-domain/)).
 
 1. Cloudflare, `benklaar.nl`, **DNS**: add two records, both **Proxied** (orange cloud): `A` `@` `192.0.2.1` and `A` `www` `192.0.2.1`. That address is a placeholder; Cloudflare answers itself.
 2. **Rules**, **Create rule**, **Redirect Rule**, name `benklaar to useklaar`.
@@ -129,7 +133,8 @@ Do this after `useklaar.nl` works ([Cloudflare help](https://developers.cloudfla
 ## Check it
 
 ```bash
-dig +short useklaar.nl NS          # two Cloudflare nameservers
+dig +short useklaar.nl NS          # kim and norman.ns.cloudflare.com
+dig +short benklaar.nl NS          # the same two
 dig +short useklaar.nl A           # the four 185.199.x.153 addresses
 dig +short useklaar.nl AAAA        # the four 2606:50c0 addresses
 dig +short www.useklaar.nl CNAME   # yazan-hammad0.github.io.

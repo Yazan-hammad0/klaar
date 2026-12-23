@@ -1,5 +1,5 @@
 /* Screen-tall layout for the home-screen app, update notice, service worker. */
-var KLAAR_VERSION = "dbefd512dc", KLAAR_NEWS = "Checked the driving questions against their sources and removed one that had none.";
+var KLAAR_VERSION = "edcaaa57a9", KLAAR_NEWS = "More lessons and questions, and you can mark questions in mock exams";
 (function(){
   /* iOS home-screen apps sometimes get a layout viewport shorter than the screen, which leaves a strip under the tab bar.
      Measure it and push the bottom chrome down into that strip. */
@@ -39,11 +39,13 @@ var KLAAR_VERSION = "dbefd512dc", KLAAR_NEWS = "Checked the driving questions ag
      is put in straight away; later on, a one-tap card offers it so nothing reloads under your thumb. */
   var touched = false;
   document.addEventListener("pointerdown", function(){ touched = true; }, {capture:true, once:true});
+  function reload(){ try{ sessionStorage.setItem("klaarUpdated", "1"); }catch(e){} location.reload(); }
   function updateBar(done){
     if (document.getElementById("upd")) return;
     var u = document.createElement("div"); u.id = "upd"; u.className = "upd"; u.setAttribute("role", "status");
-    u.innerHTML = '<span><b>' + (done ? "Klaar just updated" : "New version of Klaar") + '</b>' + KLAAR_NEWS + '</span><button class="btn pop">' + (done ? "OK" : "Update") + '</button>';
-    u.querySelector("button").addEventListener("click", function(){ if (done) u.remove(); else location.reload(); });
+    /* KLAAR_NEWS belongs to the version that is running, so it is only news once the new one is in */
+    u.innerHTML = '<span><b>' + (done ? "Klaar just updated" : "New version of Klaar") + '</b>' + (done ? KLAAR_NEWS : "Your progress stays.") + '</span><button class="btn pop">' + (done ? "OK" : "Update") + '</button>';
+    u.querySelector("button").addEventListener("click", function(){ if (done) u.remove(); else reload(); });
     document.body.appendChild(u);
     if (done) setTimeout(function(){ u.remove(); }, 6000);
   }
@@ -52,7 +54,7 @@ var KLAAR_VERSION = "dbefd512dc", KLAAR_NEWS = "Checked the driving questions ag
     var hadController = !!navigator.serviceWorker.controller, reg = null;
     navigator.serviceWorker.addEventListener("controllerchange", function(){
       if (hadController){
-        if (!touched){ try{ sessionStorage.setItem("klaarUpdated", "1"); }catch(e){} location.reload(); }
+        if (!touched) reload();
         else updateBar(false);
       }
       hadController = true;
@@ -62,7 +64,8 @@ var KLAAR_VERSION = "dbefd512dc", KLAAR_NEWS = "Checked the driving questions ag
     setInterval(function(){ if (reg && !document.hidden) reg.update().catch(function(){}); }, 30 * 60 * 1000);
   }
   var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  /* a newer iPad calls itself a Mac */
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var dismissed = false; try{ dismissed = localStorage.getItem("klaarInstallHint") === "no"; }catch(e){}
   if (!standalone && (ios || /android/i.test(navigator.userAgent)) && !dismissed){
     var main = document.querySelector("main") || document.body;
@@ -70,6 +73,7 @@ var KLAAR_VERSION = "dbefd512dc", KLAAR_NEWS = "Checked the driving questions ag
     d.innerHTML = '<span><b>Put Klaar on your home screen</b>It opens full screen and works without internet. <a href="#" id="inst-how">Show me how</a></span><button aria-label="Dismiss">&times;</button>';
     d.querySelector("button").addEventListener("click", function(){ d.remove(); try{ localStorage.setItem("klaarInstallHint", "no"); }catch(e){} });
     d.querySelector("#inst-how").addEventListener("click", function(e){ e.preventDefault(); if (window.KLAAR_GUIDE) window.KLAAR_GUIDE(); });
+    window.addEventListener("appinstalled", function(){ d.remove(); });
     main.insertBefore(d, main.firstChild);
   }
 })();

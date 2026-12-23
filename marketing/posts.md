@@ -18,7 +18,7 @@ I live in the Netherlands and [your reason: e.g. went through the CBR theory exa
 So I built Klaar ("ready" in Dutch). It is a web app, free while in beta, and you do not need an account:
 
 - You enter your exam date and it works out a daily pace and what to do next
-- A readiness ring goes from red to amber to green, so you know when you are ready
+- A readiness ring goes from red to amber to green, so you can see how far you are
 - Junction questions are drawn from above, so you can see who is going where
 - Every answer explains the rule, and most link to the page in the government's English traffic rules booklet
 - Mock exams use the real format: 50 questions, 30 minutes, 44 to pass
@@ -35,7 +35,7 @@ What I would love to know: which questions feel wrong or unclear, and what is mi
 
 Hi all. If you are preparing for the Dutch driving theory exam (CBR) in English: I made a free practice app for it.
 
-You put in your exam date and it tells you what to practise each day. Junctions are drawn out, answers explain the rule, and there are mock exams in the real format (50 questions, 44 to pass). When your light turns green, you are ready.
+You put in your exam date and it tells you what to practise each day. Junctions are drawn out, answers explain the rule, and there are mock exams in the real format (50 questions, 44 to pass).
 
 Free in beta, no account needed, works offline: https://useklaar.nl/
 
@@ -56,7 +56,7 @@ What it does:
 4. Every answer gives the rule and the reason, with a link to the government's English rulebook.
 5. Mock exams follow the real format: 50 questions, 30 minutes, 44 to pass.
 
-It is free while in beta and needs no account. When the light is green, you are klaar.
+It is free while in beta and needs no account.
 
 If you work with international students or relocating employees, I would like to hear what they struggle with most: https://useklaar.nl/welcome/
 
@@ -68,9 +68,9 @@ If you work with international students or relocating employees, I would like to
 
 Dutch driving theory exam coming up? Practise in English.
 
-Klaar plans back from your exam date, draws every junction, and explains the rule behind each answer. Mock exams follow the real CBR format. Your readiness ring turns green when you are ready.
+Klaar plans back from your exam date, draws every junction, and explains the rule behind each answer. Mock exams follow the real CBR format. A readiness ring shows how far you are.
 
-When the light is green, you are klaar. Free in beta, no account needed. Link in bio.
+Free in beta, no account needed. Link in bio.
 
 #rijbewijs #cbr #theorieexamen #expatsinthenetherlands #studyinholland #internationalstudents #drivinginthenetherlands #dutchdrivinglicence
 
@@ -78,7 +78,7 @@ When the light is green, you are klaar. Free in beta, no account needed. Link in
 
 ## 5. Instagram story (social/story.png)
 
-Sticker text: "Green light for your exam"
+Sticker text: "Dutch driving theory, in English"
 Link sticker: https://useklaar.nl/
 
 ---
@@ -90,7 +90,7 @@ Link sticker: https://useklaar.nl/
 | 0 to 3 | The junction question | "Who goes first here? Lots of people get this wrong on the Dutch theory exam." |
 | 3 to 8 | Tap the wrong answer, the explanation appears | "The cyclist does. If you turn, you give way to cyclists going straight on." |
 | 8 to 14 | Home screen with days left and the readiness ring | "This is Klaar. It is in English, it counts down to your exam date and tells you what to practise today." |
-| 14 to 20 | The ring turning green, then the mock exam screen | "When the light is green, you are ready. It is free in beta. Link in bio." |
+| 14 to 20 | The ring turning green, then the mock exam screen | "The ring shows how far you are. It is free in beta. Link in bio." |
 
 Make 5 of these, one per tricky question. The hook is always the question itself.
 

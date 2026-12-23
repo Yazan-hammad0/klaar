@@ -327,6 +327,7 @@ function record(q, ok, fromExam){
   var dk = dayKey(); S.days[dk] = (S.days[dk] || 0) + 1;
   tr.days[dk] = (tr.days[dk] || 0) + 1; if (ok) tr.right[dk] = (tr.right[dk] || 0) + 1;
   var leveled = false;
+  if (!ok) tr.wrong = tr.wrong.filter(function(w){ return w.id !== q.id; });   /* one retry per question */
   if (!fromExam){
     tr.combo = ok ? tr.combo + 1 : 0;
     tr.xp += ok ? 10 + Math.min(tr.combo, 10) : 2;
@@ -398,7 +399,7 @@ document.addEventListener("click", function(e){
   e.stopPropagation(); e.preventDefault();
   var g = LIBS[S.track].GLOSSARY[t.getAttribute("data-term")];
   if (!g) return;
-  openSheet('<div class="sheet-head">' + (g.icon || "") + '<h2>' + esc(g.label) + '</h2></div><p>' + esc(g.def) + '</p>');
+  openSheet('<div class="sheet-head">' + (g.icon || "").replace("<svg ", '<svg aria-hidden="true" ') + '<h2>' + esc(g.label) + '</h2></div><p>' + esc(g.def) + '</p>');
 }, true);
 
 /* ---------------- toast ---------------- */
@@ -441,7 +442,7 @@ var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 L13 8 L4
 function visualFor(q){
   if (q.map && window.KLAAR_MAP) return '<div class="visual mpv">' + KLAAR_MAP(q.map) + '</div>';
   if (q.view && window.KLAAR_VIEW) return '<div class="visual dv">' + KLAAR_VIEW(q.view) + '</div>';
-  if (q.sign && DRIVE.signSvg) return '<div class="visual">' + DRIVE.signSvg(q.sign) + '</div>';
+  if (q.sign && DRIVE.signSvg) return '<div class="visual" role="img" aria-label="Picture for this question">' + DRIVE.signSvg(q.sign).replace("<svg ", '<svg aria-hidden="true" ') + '</div>';
   if (q.icon && CIVIC.topicIcon) return '<div class="visual">' + CIVIC.topicIcon(q.icon) + '</div>';
   return "";
 }
@@ -590,12 +591,13 @@ function startLesson(first){
 function pickNext(t){
   var tr = S.t[t];
   var inUnit = focus && focus.track === t && focus.asked < focus.n;
+  /* a retry that cannot be asked now (just asked, not taught yet, unknown on this version, or outside this unit) stays on the list */
   for (var i = 0; i < tr.wrong.length; i++){
-    if (tr.wrong[i].due <= tr.ans && !(inUnit && INDEX[tr.wrong[i].id] && !inFocus(INDEX[tr.wrong[i].id]))){   /* other topics' retries wait until the unit is done */
-      var w = tr.wrong.splice(i, 1)[0];
-      if (INDEX[w.id] && w.id !== lastId && !held(INDEX[w.id])){ if (inUnit && focus.ids) focus.ids[w.id] = 1; return INDEX[w.id]; }
-      i--;
-    }
+    var w = tr.wrong[i], wq = INDEX[w.id];
+    if (w.due > tr.ans || !wq || w.id === lastId || held(wq) || (inUnit && !inFocus(wq))) continue;
+    tr.wrong.splice(i, 1);
+    if (inUnit && focus.ids) focus.ids[w.id] = 1;
+    return wq;
   }
   var cap = levelCap(t);
   var p = pool(t).filter(function(q){ return (q.lvl || 1) <= cap; }), all = p;
@@ -983,7 +985,8 @@ function explain(){
 var DRIVE_MODES = [
   {id:"full", badge:"50", title:"Full mock exam", sub:"50 questions, 30 minutes. Pass with 44.", n:50, mins:30, pass:44},
   {id:"quick", badge:"20", title:"Quick mock", sub:"20 questions, 12 minutes. Pass with 18.", n:20, mins:12, pass:18},
-  {id:"hazard", badge:"!", title:"Spot the danger", sub:"Tap the danger, say what happens next or what you do. 6 minutes.", n:20, mins:6, filter:function(q){ return q.topic === "Hazard perception"; }}
+  /* our own drill: since 7 April 2025 the real exam has no separate hazard part */
+  {id:"hazard", badge:"!", title:"Spot the danger", sub:"A hazard drill, not a separate exam part. 6 minutes.", n:20, mins:6, filter:function(q){ return q.topic === "Hazard perception"; }}
 ];
 var CIVIC_MODES = [
   /* times are the real DUO exam times (inburgeren.nl, checked 17 Nov 2026); question counts are ours */
@@ -1009,7 +1012,8 @@ function renderExams(){
   stopTimer(); run = null;
   var t = S.track, v = $("#v-exams"), html;
   if (t === "drive"){
-    html = '<h2 class="h2">CBR mock exams</h2><p class="lead">Same rules as the real theory exam since April 2025: one mixed test, timed, no feedback until you hand in. You need <b>44 of 50</b>.</p>';
+    /* cbr.nl, checked 23 Dec 2026: 50 questions plus 2 unscored test questions, 30 minutes, 44 right to pass, one result, you can browse and mark (docs/LEARNING.md) */
+    html = '<h2 class="h2">CBR mock exams</h2><p class="lead">Set up like the CBR car theory exam: one mixed test of 50 questions, 30 minutes, <b>44 of 50</b> to pass. You can go back and mark questions. The real exam adds 2 test questions that do not count. Our questions are our own.</p>';
   } else {
     html = '<h2 class="h2">Integration exams</h2><p class="lead">In Dutch, timed like the real exam and scored at the end. You pass a mock with 75%. Score 85% or more and you are ready to book that part. B1 to C1 unlock once all four exam parts are passed.</p>';
   }
@@ -1025,7 +1029,7 @@ function renderExams(){
       (h.length ? '<span class="hist">' + h.slice(-6).map(function(x){ return '<span class="' + (x.p ? "ok" : "") + '">' + x.s + '/' + x.n + '</span>'; }).join("") + '</span>' : "") +
       '</span><span class="row-score">' + (best != null ? Math.round(best * 100) + "%" : "") + '</span></button>';
   });
-  html += '<p class="note">' + (t === "drive" ? "Book the real exam when you pass the full mock 3 times in a row. Hazard questions here use drawn pictures of the road ahead." : "Original questions in the style of the real exam, not official DUO material. Also do the free practice exams on inburgeren.nl.") + ' New questions arrive with app updates.</p>';
+  html += '<p class="note">' + (t === "drive" ? "Passing the full mock 3 times in a row is a good sign before you book, not a guarantee. Hazard questions here use drawn pictures of the road ahead." : "Original questions in the style of the real exam, not official DUO material. Also do the free practice exams on inburgeren.nl.") + ' New questions arrive with app updates.</p>';
   v.innerHTML = html;
   $$(".row", v).forEach(function(b){ b.addEventListener("click", function(){ startExam(b.getAttribute("data-m")); }); });
 }
@@ -1038,7 +1042,7 @@ function startExam(id){
   if (m.sec && m.sec !== "knm") qs.sort(function(a, b){ return (a.p || a.audio || "").localeCompare(b.p || b.audio || ""); });
   /* the real KNM exam asks its questions theme by theme, like wonen or werk en inkomen */
   if (m.sec === "knm") qs.sort(function(a, b){ return String(a.topic).localeCompare(String(b.topic)); });
-  run = {t:t, m:m, qs:qs, i:0, ans:qs.map(function(){ return null; }),
+  run = {t:t, m:m, qs:qs, i:0, ans:qs.map(function(){ return null; }), mark:qs.map(function(){ return false; }), grid:false,
     order:qs.map(function(q){ return q.kind === "mc" || q.kind === "multi" ? shuffle(q.o.map(function(_, k){ return k; })) : (q.o ? q.o.map(function(_, k){ return k; }) : null); }),
     end:m.mins ? Date.now() + m.mins * 60000 : 0};
   stopTimer();
@@ -1056,8 +1060,22 @@ function updTimer(){
 }
 function answered(k){ var a = run.ans[k]; if (Array.isArray(a)) return run.qs[k].kind === "multi" ? a.length > 0 : a.length === orderItems(run.qs[k]).length; return a !== null && a !== ""; }
 function openCount(){ return run.ans.filter(function(_, k){ return !answered(k); }).length; }
-function refreshHint(){ var h = $("#v-exams .qcard .hint"); if (h) updHint(h); }
-function updHint(el){ var open = openCount(); el.textContent = open ? open + " unanswered. They count as wrong." : ""; }
+function refreshHint(){ var h = $("#v-exams .qcard .hint"); if (h) updHint(h); paintGrid(); }
+function markCount(){ return run.mark.filter(Boolean).length; }
+function hintText(){ var open = openCount(), m = markCount(); return (open ? open + " unanswered. They count as wrong." : "") + (m ? (open ? " " : "") + m + " marked to check." : ""); }
+function updHint(el){ el.textContent = hintText(); }
+/* like the real exam: mark a question, and jump to any question while there is time */
+function gridHtml(){
+  return run.qs.map(function(_, k){
+    var done = answered(k), m = run.mark[k];
+    return '<button class="xg' + (done ? " done" : "") + (m ? " mk" : "") + '" data-go="' + k + '"' + (k === run.i ? ' aria-current="step"' : "") + ' aria-label="Question ' + (k + 1) + (done ? ", answered" : ", not answered") + (m ? ", marked" : "") + '">' + (k + 1) + '</button>';
+  }).join("");
+}
+function paintGrid(){
+  var g = $("#v-exams .xgrid"); if (!g || g.hidden) return;
+  g.innerHTML = gridHtml();
+  $$("[data-go]", g).forEach(function(b){ b.addEventListener("click", function(){ run.i = +b.getAttribute("data-go"); run.grid = false; renderRun(); scrollTop0(); focusQuestion(); }); });
+}
 /* after Back or Next, put a screen reader on the new question */
 function focusQuestion(){ var el = $("#v-exams .qcard .scenario, #v-exams .qcard .qtext"); if (el){ el.setAttribute("tabindex", "-1"); el.focus({preventScroll:true}); } }
 function renderRun(){
@@ -1082,7 +1100,10 @@ function renderRun(){
     html += '</div>';
   }
   html += '<div class="nav"><button class="btn ghost" data-act="prev"' + (run.i === 0 ? " disabled" : "") + '>Back</button><button class="btn" data-act="fwd">' + (last ? "Hand in" : "Next") + '</button></div>';
-  if (last){ var open = openCount(); if (open) html += '<p class="hint">' + open + ' unanswered. They count as wrong.</p>'; }
+  if (last){ var hint = hintText(); if (hint) html += '<p class="hint">' + hint + '</p>'; }
+  html += '<div class="x-tools"><button class="btn ghost" data-act="mark" aria-pressed="' + run.mark[run.i] + '">' + (run.mark[run.i] ? "Marked" : "Mark for later") + '</button>' +
+    '<button class="btn ghost" data-act="grid" aria-expanded="' + run.grid + '">All questions</button></div>' +
+    '<div class="xgrid" role="group" aria-label="All questions"' + (run.grid ? "" : " hidden") + '></div>';
   html += '</article>';
   v.innerHTML = html;
   $('[data-act="quit"]', v).addEventListener("click", function(){
@@ -1094,7 +1115,7 @@ function renderRun(){
   $$(".opt[data-o]", v).forEach(function(b){ b.addEventListener("click", function(){
     run.ans[run.i] = +b.getAttribute("data-o");
     $$(".opt[data-o]", v).forEach(function(x){ x.classList.toggle("sel", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-    var hint = $(".hint", v); if (hint) updHint(hint);
+    refreshHint();
   }); });
   if (q.kind === "multi") wireMulti(v, run.ans[run.i], refreshHint);
   if (q.kind === "spot"){
@@ -1107,14 +1128,25 @@ function renderRun(){
   if (q.kind === "order"){
     var pk = Array.isArray(run.ans[run.i]) ? run.ans[run.i] : (run.ans[run.i] = []), oc = $(".qcard", v);
     paintOrder(oc, q, pk, false); wireOrder(oc, q, pk, refreshHint);
-    $('[data-act="ord-clear"]', v).addEventListener("click", function(){ pk.length = 0; paintOrder(oc, q, pk, false); });
+    $('[data-act="ord-clear"]', v).addEventListener("click", function(){ pk.length = 0; paintOrder(oc, q, pk, false); refreshHint(); });
   }
+  $('[data-act="mark"]', v).addEventListener("click", function(){
+    var on = run.mark[run.i] = !run.mark[run.i];
+    this.setAttribute("aria-pressed", String(on)); this.textContent = on ? "Marked" : "Mark for later";
+    refreshHint();
+  });
+  $('[data-act="grid"]', v).addEventListener("click", function(){
+    run.grid = !run.grid; this.setAttribute("aria-expanded", String(run.grid));
+    $(".xgrid", v).hidden = !run.grid; paintGrid();
+  });
+  paintGrid();
   wireAudio(v, q);
 }
 function finishExam(timedOut){
   stopTimer(); if (run) run.done = true;
-  var r = run, t = r.t, n = r.qs.length, s = 0, wrongBy = {};
-  r.qs.forEach(function(q, k){ var ok = isRight(q, r.ans[k]); if (ok) s++; else wrongBy[q.topic] = (wrongBy[q.topic] || 0) + 1; record(q, ok, true); });
+  var r = run, t = r.t, n = r.qs.length, s = 0, wrongBy = {}, missed = [];
+  /* a question left empty scores as wrong, but it was not studied, so it is not recorded as seen or answered */
+  r.qs.forEach(function(q, k){ var ok = isRight(q, r.ans[k]); if (ok) s++; else { wrongBy[q.topic] = (wrongBy[q.topic] || 0) + 1; missed.push(q); } if (answered(k)) record(q, ok, true); });
   var need = passMark(r.m, n), ok = s >= need;
   if (window.KLAAR_STATS) KLAAR_STATS.mock(t, r.m.id, s, n, ok);
   var list = S.t[t].mocks[r.m.id] || (S.t[t].mocks[r.m.id] = []);
@@ -1124,15 +1156,19 @@ function finishExam(timedOut){
       ["knm", "a2-lezen", "a2-luisteren", "a2-schrijven"].every(function(id){ return mockPassed("civic", id); })) { S.t.civic.level = 2; toast("All four exam parts cleared. B1 questions now join your practice."); }
   save();
   var verdict;
-  if (t === "drive") verdict = (timedOut ? "Time's up. " : "") + (ok ? "Passed. Keep going until you pass the full mock 3 times in a row." : "On the real exam this is a fail: " + (n - s) + " wrong, max " + (n - need) + ".");
+  if (t === "drive") verdict = (timedOut ? "Time's up. " : "") + (r.m.id !== "full" ? (ok ? "Passed. Now try the full mock." : "Not yet: " + (n - s) + " wrong, max " + (n - need) + ".") :
+    (ok ? "Passed. Keep going until you pass the full mock 3 times in a row." : "On the real exam this is a fail: " + (n - s) + " wrong, max " + (n - need) + "."));
   else if (r.m.exam) verdict = s / n >= 0.85 ? "Ready. You can book this part of the real exam." : (ok ? "Passed, but close. Do it once more before booking." : "Not yet. Review below, practise the weak topics, try again.");
   else verdict = ok ? "Passed. Next level unlocked." : "Not yet. Review below and try again.";
   var topics = Object.keys(wrongBy).sort(function(a, b){ return wrongBy[b] - wrongBy[a]; });
   var v = $("#v-exams");
+  var again = missed.filter(function(q){ return !held(q); });   /* practice only asks what a lesson taught */
   var html = '<div class="run-top"><button class="link" data-act="back">&larr; All tests</button><h1>' + esc(r.m.title) + '</h1><span></span></div>';
   html += '<article class="qcard"><div class="score"><b class="' + (ok ? "ok" : "no") + '">' + s + '/' + n + '</b><span>pass mark ' + need + '/' + n + '</span></div>' +
     '<p style="font-weight:700;text-align:center;margin:14px 0 6px">' + esc(verdict) + '</p>' +
-    (topics.length ? '<p class="note" style="text-align:center">Weakest: ' + topics.slice(0, 3).map(function(x){ return esc(x) + " (" + wrongBy[x] + ")"; }).join(", ") + '. These now come up more often in practice.</p>' : "") +
+    (topics.length ? '<p class="note" style="text-align:center">Missed by topic: ' + topics.map(function(x){ return esc(x) + " (" + wrongBy[x] + ")"; }).join(", ") + '.</p>' : "") +
+    (again.length ? '<button class="btn pop x-again" data-act="missed">Practise what you missed</button>' : "") +
+    topics.filter(function(x){ return again.some(function(q){ return q.topic === x; }); }).slice(0, 3).map(function(x){ return '<button class="btn ghost x-again" data-topic="' + esc(x) + '">Practise ' + esc(x) + '</button>'; }).join("") +
     '<div class="nav"><button class="btn ghost" data-act="again">New attempt</button><button class="btn" data-act="back2">All tests</button></div></article>';
   html += '<div class="label">Mistakes first</div>';
   r.qs.map(function(q, k){ return k; }).sort(function(a, b){ return (isRight(r.qs[a], r.ans[a]) ? 1 : 0) - (isRight(r.qs[b], r.ans[b]) ? 1 : 0); }).forEach(function(k){
@@ -1146,6 +1182,8 @@ function finishExam(timedOut){
   $('[data-act="back"]', v).addEventListener("click", renderExams);
   $('[data-act="back2"]', v).addEventListener("click", renderExams);
   $('[data-act="again"]', v).addEventListener("click", function(){ startExam(id); });
+  var mb = $('[data-act="missed"]', v); if (mb) mb.addEventListener("click", function(){ practiseSet(t, "Missed in the mock", again); });
+  $$("[data-topic]", v).forEach(function(b){ b.addEventListener("click", function(){ practiseTopic(t, b.getAttribute("data-topic")); }); });
   scrollTop0();
   var sc = $(".score", v); if (sc){ sc.setAttribute("tabindex", "-1"); sc.focus({preventScroll:true}); }
 }
@@ -1257,7 +1295,7 @@ function backupLoad(f){
     var from = d.at ? " from " + new Date(d.at).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"}) : "";
     if (!window.confirm("Replace the progress on this phone with the backup" + from + "?")) return;
     var before = S;
-    try{ S = mergeState(d.state); S.updated = Date.now(); applyTrack(); renderAll(); lsSet("klaarStateBeforeRestore", before); lsSet(LS, S); toast("Backup restored."); }
+    try{ S = mergeState(d.state); S.updated = Date.now(); if (before.wiped) S.wiped = S.updated;  /* or an earlier "Start again" undoes the restore at the next sync */ applyTrack(); renderAll(); lsSet("klaarStateBeforeRestore", before); lsSet(LS, S); toast("Backup restored."); }
     catch(e){ S = before; applyTrack(); renderAll(); toast("That backup could not be read. Your progress is unchanged."); }
   };
   r.readAsText(f);
@@ -1273,26 +1311,40 @@ function examDays(t){
   var left = span - Math.floor((Date.now() - (prof().at || Date.now())) / 86400000);
   return left > 0 ? {n:left, exact:false} : null;
 }
+/* A right answer counts in full for FRESH_DAYS, then fades to FRESH_FLOOR at STALE_DAYS (docs/LEARNING.md).
+   Nothing is deleted: answering again brings it back. An entry without a real time does not fade. */
+var FRESH_DAYS = 14, STALE_DAYS = 60, FRESH_FLOOR = 0.5;
+function freshness(at){
+  if (!(at > 1e12)) return 1;
+  var days = (Date.now() - at) / 86400000;
+  return days <= FRESH_DAYS ? 1 : Math.max(FRESH_FLOOR, 1 - (1 - FRESH_FLOOR) * (days - FRESH_DAYS) / (STALE_DAYS - FRESH_DAYS));
+}
 /* per topic: how much of it you have seen and how often you get it right */
 function topicStats(t){
   var tr = S.t[t], by = {}, order = [], cap = levelCap(t), last = tr.last || {};
   pool(t).forEach(function(q){
     if ((q.lvl || 1) > cap) return;
-    var x = by[q.topic]; if (!x){ x = by[q.topic] = {name:q.topic, total:0, seen:0, right:0, old:0}; order.push(q.topic); }
-    x.total++; if (tr.seen[q.id]){ x.seen++; if (last[q.id] === 1) x.right++; else if (last[q.id] == null) x.old++; }
+    var x = by[q.topic]; if (!x){ x = by[q.topic] = {name:q.topic, total:0, seen:0, known:0, right:0, fresh:0, old:0, stale:0}; order.push(q.topic); }
+    x.total++;
+    var at = tr.seen[q.id]; if (!at) return;
+    var f = freshness(at); x.seen++;
+    if (last[q.id] == null){ x.old += f; return; }
+    x.known++; if (last[q.id] === 1){ x.right++; x.fresh += f; if (f < 1) x.stale++; }
   });
   return order.map(function(k){
     var x = by[k], a = tr.topics[k] || {a:0, ok:0};
-    x.a = a.a; x.acc = a.a ? a.ok / a.a : null;
-    x.state = !x.seen ? "new" : (a.a >= 3 && x.acc < 0.7 ? "weak" : (x.seen >= x.total && x.acc >= PASS_PCT[t] / 100 ? "strong" : "going"));
-    x.score = (x.right + x.old * (x.acc == null ? 0 : x.acc)) / x.total;   /* answers from before results were kept per question count at the topic's average */
+    var ever = a.a ? a.ok / a.a : null;
+    /* where you stand now: your latest answer to each question. With too few of those (older saved progress), all answers ever. */
+    x.a = x.known >= 3 ? x.known : a.a; x.acc = x.known >= 3 ? x.right / x.known : ever;
+    x.score = (x.fresh + x.old * (ever == null ? 0 : ever)) / x.total;   /* answers from before results were kept per question count at the topic's average */
+    x.state = !x.seen ? "new" : (x.a >= 3 && x.acc < 0.7 ? "weak" : (x.seen >= x.total && x.score >= PASS_PCT[t] / 100 ? "strong" : "going"));
     return x;
   });
 }
 function mistakes(t){ var tr = S.t[t], last = tr.last || {}, cap = levelCap(t); return pool(t).filter(function(q){ return last[q.id] === 0 && (q.lvl || 1) <= cap; }); }
 function plan(t){
-  var tr = S.t[t], ts = topicStats(t), total = 0, seen = 0, score = 0;
-  ts.forEach(function(x){ total += x.total; seen += x.seen; score += x.score * x.total; });
+  var tr = S.t[t], ts = topicStats(t), total = 0, seen = 0, score = 0, stale = 0;
+  ts.forEach(function(x){ total += x.total; seen += x.seen; score += x.score * x.total; stale += x.stale; });
   var left = total - seen, ex = examDays(t), mockDays = ex ? (ex.n > 14 ? 5 : (ex.n > 5 ? 2 : 0)) : 0;
   var pace = ex && left ? Math.ceil(left / Math.max(1, ex.n - mockDays)) : 0;
   var today = dayKey(), drilled = tr.drill || {};
@@ -1308,13 +1360,14 @@ function plan(t){
   else if (weak[0]) next = fix(weak[0]);
   else if (miss) next = redo;
   else if (left) next = {kind:"mix", title:"Practise new questions", why:left + " questions you have not seen yet."};
-  else next = {kind:"mock", title:"Take a mock exam", why:"You have seen every question. A mock exam shows if you are ready."};
+  else if (stale >= 10) next = {kind:"mix", title:"Refresh older answers", why:stale + " right answers are more than " + FRESH_DAYS + " days old, so they count for less."};
+  else next = {kind:"mock", title:"Take a mock exam", why:"You have seen every question. A mock exam is a good check."};
   var status, raise = 0;
   if (!left) status = ex ? "Every question seen. Use the days left for mock exams and your weak topics." : "Every question seen. Mock exams are the real check now.";
   else if (!ex) status = "At " + S.goal + " a day you see every question in " + (Math.ceil(left / S.goal) === 1 ? "1 day" : Math.ceil(left / S.goal) + " days") + ". Add your exam date and the plan works back from it.";
   else if (pace <= S.goal) status = "On pace. " + pace + " new questions a day covers everything" + (mockDays ? " and leaves " + mockDays + " days for mock exams." : " before the exam.");
   else { raise = Math.min(80, Math.ceil(pace / 5) * 5); status = "Behind. You need about " + pace + " questions a day to see everything before the exam. Your daily goal is " + S.goal + "."; }
-  return {topics:ts, total:total, seen:seen, left:left, ready:total ? Math.round(score / total * 100) : 0, exam:ex, pace:pace, status:status, raise:raise > S.goal ? raise : 0, next:next};
+  return {topics:ts, total:total, seen:seen, left:left, ready:total ? Math.floor(score / total * 100 + 1e-9) : 0,   /* rounded down, so 87.5% never shows as the 88% pass mark */ exam:ex, pace:pace, status:status, raise:raise > S.goal ? raise : 0, next:next};
 }
 /* practise one topic: its lesson first if you have not had it, else a drill of up to 10 (missed and new ones first) */
 function practiseTopic(t, topic, lessonOnly){
@@ -1346,9 +1399,12 @@ function practisePart(k){
 }
 function practiseMistakes(t){
   var ms = mistakes(t); if (!ms.length){ toast("No mistakes to fix right now."); return; }
-  var set = {}; ms.forEach(function(q){ set[q.id] = 1; });
+  practiseSet(t, MISTAKES, ms);
+}
+function practiseSet(t, name, qs){
+  var set = {}; qs.forEach(function(q){ set[q.id] = 1; });
   cur = null; lastId = null; lesson = null;
-  focus = {track:t, topic:MISTAKES, n:Math.min(UNIT_MAX, ms.length), asked:0, ok:0, drill:true, ids:{}, set:set};
+  focus = {track:t, topic:name, n:Math.min(UNIT_MAX, qs.length), asked:0, ok:0, drill:true, ids:{}, set:set};
   setView("feed");
 }
 function startNext(t, n){
@@ -1442,6 +1498,7 @@ function driveHomeHtml(t, P){
       '<div><span class="rc-cap">No theory exam date yet</span></div>') +
     '<span class="rc-today">' + today + ' of ' + S.goal + ' today' + (sk > 1 ? ", " + sk + "-day streak" : "") + '</span>' +
     '<button class="link rc-date" data-act="plan-date-edit">' + (ex && ex.exact ? "Change date" : "Add exam date") + '</button></div></div>' +
+    '<button class="link rc-what" data-act="ready-what">What does ' + P.ready + '% ready mean?</button>' +
     '<div class="plan-date" hidden id="plan-date"><label for="plan-date-in">Theory exam date</label><div class="hero-row"><input type="date" class="inp" id="plan-date-in" value="' + esc((((prof().exam || {})[t]) || {}).date || "") + '"><button class="btn" data-act="plan-date-ok">Save</button></div></div>' +
     (P.raise ? '<button class="rc-raise" data-act="plan-raise" data-n="' + P.raise + '">You need about ' + P.pace + ' a day to be ready. <b>Make my goal ' + P.raise + '</b></button>' : "") +
     '<div class="rc-route"><div class="rc-route-h"><span>' + (lic().from === "eu" ? "You can usually swap your licence" : (R.licence ? (R.by ? "Licence by " : "Licence around ") + monthName(R.licence, true) : "Your route to a licence")) + '</span><button class="link" data-act="your-plan">Your plan ›</button></div>' +
@@ -1471,6 +1528,19 @@ function topicSheet(t, name){
     (les && seenLes ? '<button class="btn ghost" data-act="tsh-les">Read the lesson again</button>' : "") + '</div>', true);
   var go = $('[data-act="tsh-go"]'); if (go) go.addEventListener("click", function(){ closeSheet(); practiseTopic(t, name); });
   var le = $('[data-act="tsh-les"]'); if (le) le.addEventListener("click", function(){ closeSheet(); practiseTopic(t, name, true); });
+}
+/* what the ring is made of (docs/LEARNING.md), in plain words */
+function readySheet(t){
+  var P = plan(t), right = 0;
+  P.topics.forEach(function(x){ right += x.right; });
+  openSheet('<div class="rws"><h2>What ' + P.ready + '% ready means</h2>' +
+    '<p>It is about how many of the ' + P.total + ' practice questions you got right the last time you answered them.</p>' +
+    '<ul class="rw"><li><b class="tabular">' + right + '</b> right on your latest answer</li>' +
+    '<li><b class="tabular">' + P.seen + '</b> answered so far</li>' +
+    '<li><b class="tabular">' + P.left + '</b> not seen yet. They count as zero.</li></ul>' +
+    '<p>A right answer counts in full for ' + FRESH_DAYS + ' days, then slowly counts for less, down to half after 60 days. Answer it again to bring it back.</p>' +
+    '<p>The line to aim for is ' + PASS_PCT[t] + '%, the same share as the real pass mark. Mock exams are not part of this number.</p>' +
+    '<p><b>It is a study figure.</b> It does not predict or promise that you will pass.</p></div>');
 }
 /* the ring fills and the number counts up, only when the number changed since you last saw it */
 function animateRing(v, t){
@@ -1507,6 +1577,7 @@ function renderLicencePlan(){
   var v = $("#v-home"), t = "drive", L = lic(), D = licDates(), P = plan(t), ex = P.exam;
   function opt(key, val, label){ var on = String(L[key]) === String(val); return '<button class="lp-opt' + (on ? " on" : "") + '" data-lic="' + key + '" data-val="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; }
   var html = '<div class="run-top"><button class="link" data-act="lp-back">&larr; Home</button><h1>Your licence plan</h1><span></span></div>';
+  if (window.KLAAR_STEPS) html += '<details class="lp-card lp-steps"><summary>New here? The steps to a Dutch licence</summary>' + KLAAR_STEPS() + '</details>';
   html += '<section class="lp-card"><h3>Do you have a driving licence from another country?</h3><div class="lp-opts">' +
     opt("from", "none", "No") + opt("from", "eu", "Yes, from the EU, EEA or Switzerland") + opt("from", "other", "Yes, from another country") + '</div>';
   if (L.from === "eu") html += '<p class="lp-say ts-strong">You can usually swap it for a Dutch licence at your town hall. No exams. Check the rules for your licence first.</p><a class="lp-link" href="https://www.rdw.nl/en" target="_blank" rel="noopener">Swapping a licence on rdw.nl ›</a>';
@@ -1779,8 +1850,8 @@ function journey(t){
     {name:"Learn the rules", done:tr.ok >= 100, p:Math.min(1, tr.ok / 100), msg:tr.ok + " of 100 questions answered right. " + Math.max(0, 100 - tr.ok) + " more to finish this step."},
     {name:"Score 85% in practice", done:tr.level >= 2 || (rec.length >= 20 && recAcc >= 0.85), p:Math.min(1, recAcc / 0.85), msg:rec.length < 10 ? "Answer " + (10 - rec.length) + " more to see your score." : "Your last " + rec.length + " answers: " + Math.round(recAcc * 100) + "% right. Aim for 85%."},
     {name:"Pass the quick mock", done:mockPassed(t, "quick"), p:0, msg:"20 questions in 12 minutes. You need 18 right.", go:true},
-    {name:"Pass the full mock 3 in a row", done:inRow >= 3 || !!P["d-mock3"], p:inRow / 3, msg:"Full mocks passed in a row: " + Math.min(inRow, 3) + " of 3. Three in a row means you're ready.", go:true},
-    real("d-book", "Book the CBR theory exam", "You're ready. Book the theory exam on cbr.nl with your DigiD, then tap Done."),
+    {name:"Pass the full mock 3 in a row", done:inRow >= 3 || !!P["d-mock3"], p:inRow / 3, msg:"Full mocks passed in a row: " + Math.min(inRow, 3) + " of 3. Three in a row is a good sign, not a guarantee.", go:true},
+    real("d-book", "Book the CBR theory exam", "Book the theory exam on cbr.nl with your DigiD when you feel ready, then tap Done."),
     real("d-theory", "Pass the theory exam", "Good luck. Tap Done when you have passed."),
     real("d-lessons", "Take driving lessons", "Find a driving school near you. Tap Done when your instructor says you're ready for the exam."),
     real("d-practical", "Pass the practical exam", "The last step. Tap Done when you pass.")
@@ -1883,6 +1954,7 @@ function renderHome(){
   var gl = $('[data-act="glossary"]', v); if (gl) gl.addEventListener("click", function(){ setView("glossary"); });
   $$("details[data-fold]", v).forEach(function(d){ d.addEventListener("toggle", function(){ homeOpen[d.getAttribute("data-fold")] = d.open; }); });
   $$("[data-tile]", v).forEach(function(b){ b.addEventListener("click", function(){ topicSheet(t, b.getAttribute("data-tile")); }); });
+  var rw = $('[data-act="ready-what"]', v); if (rw) rw.addEventListener("click", function(){ readySheet(t); });
   var yp = $('[data-act="your-plan"]', v); if (yp) yp.addEventListener("click", function(){ homeSub = "plan"; renderLicencePlan(); scrollTop0(); });
   animateRing(v, t);
   if (t === "civic") wireCivic(v);
@@ -2122,7 +2194,7 @@ function adoptState(m){
   if (view === "home" && !homeSub) renderHome();
   else if (view === "learn") renderLearn();
 }
-window.KLAAR = {replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
+window.KLAAR = {plan:plan, poolIds:function(t){ return pool(t).map(function(q){ return q.id; }); }, replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
   isProfiled:function(){ return !!(S.prof && S.prof.at); }, hasProgress:function(){ return S.t.drive.ans + S.t.civic.ans; }, profile:function(){ return S.prof || null; }, applyProfile:applyProfile, isOnboarded:function(){ return !!S.onboarded; }, goal:function(){ return S.goal; }, finish:function(t, g){ if (t === 'drive' || t === 'civic') setTrack(t); if (g) S.goal = g; S.onboarded = true; save(); renderAll(); }};
 applyTrack();
 renderSync();

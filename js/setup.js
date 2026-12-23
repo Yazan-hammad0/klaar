@@ -69,8 +69,10 @@ function examScreen(t, cur){
   var key = t === "drive" ? "examDrive" : "examCivic", v = a[key] || {};
   return {html:(quick && t === "drive" ? '<p class="su-kicker">Two questions, then your plan</p>' : "") + '<h1>' + (t === "drive" ? "When is your driving theory exam?" : "When is your inburgering exam?") + '</h1><p class="sub">Your plan and daily pace follow from this. A guess is fine.</p><div class="su-opts">' +
       EXAM.map(function(o, i){ return '<button class="su-opt" data-i="' + i + '" aria-pressed="' + (v.when === o[2]) + '"><span><b>' + o[0] + '</b></span></button>'; }).join("") +
-      '</div><div class="su-date"><label for="su-date">I know the date</label><input type="date" class="inp" id="su-date" value="' + esc(v.date || "") + '"><button class="btn" id="su-date-ok"' + (v.date ? "" : " disabled") + '>Continue</button></div>',
+      '</div><div class="su-date"><label for="su-date">I know the date</label><input type="date" class="inp" id="su-date" value="' + esc(v.date || "") + '"><button class="btn" id="su-date-ok"' + (v.date ? "" : " disabled") + '>Continue</button></div>' +
+      (quick && t === "drive" ? '<button class="onb-link su-new" id="su-new">New to Dutch driving exams? See the steps first</button>' : ""),
     wire:function(el){
+      var nw = $("#su-new", el); if (nw) nw.addEventListener("click", function(){ go("about"); });
       $$(".su-opt", el).forEach(function(b){ b.addEventListener("click", function(){ a[key] = {when:EXAM[+b.getAttribute("data-i")][2]}; $$(".su-opt", el).forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); setTimeout(function(){ next(cur); }, reduce ? 0 : 180); }); });
       var d = $("#su-date", el), okb = $("#su-date-ok", el);
       d.addEventListener("input", function(){ okb.disabled = !/^\d{4}-\d{2}-\d{2}$/.test(d.value); });
@@ -123,7 +125,7 @@ function runPlacement(t, cur){
     var total = t === "drive" ? qs.length : 8;
     el.querySelector(".onb-in").innerHTML = '<div class="su-top"><span></span><div class="su-bar"><i style="width:' + Math.round(res.length / total * 100) + '%"></i></div><span class="su-count tabular">' + (res.length + 1) + '</span></div>' +
       '<div class="su-body' + (reduce ? "" : " su-in") + '"><p class="su-kicker">' + (t === "drive" ? "Quick check" : "Dutch check") + '</p>' +
-      (q.sign && window.DRIVE && DRIVE.signSvg ? '<div class="visual">' + DRIVE.signSvg(q.sign) + '</div>' : "") +
+      (q.sign && window.DRIVE && DRIVE.signSvg ? '<div class="visual" role="img" aria-label="Picture for this question">' + DRIVE.signSvg(q.sign).replace("<svg ", '<svg aria-hidden="true" ') + '</div>' : "") +
       (q.p ? '<div class="passage" translate="no">' + esc(q.p) + '</div>' : "") +
       '<p class="qtext" translate="no">' + esc(q.q) + '</p><div class="opts">' + order.map(function(k, n){ return '<button class="opt" data-o="' + k + '"><span class="k">' + String.fromCharCode(65 + n) + '</span><span translate="no">' + esc(q.o[k]) + '</span></button>'; }).join("") + '</div>' +
       '<button class="onb-link su-idk" id="su-idk">I don\'t know</button></div>';
@@ -172,7 +174,29 @@ function planLines(){
   return L;
 }
 
+/* The road to a licence for someone new here, checked on cbr.nl and rdw.nl on 23 Dec 2026. Also shown on the licence plan page. */
+function src(u, label){ return '<a href="' + u + '" target="_blank" rel="noopener">' + label + '</a>'; }
+function stepsGuide(){
+  var CBR = "https://www.cbr.nl/nl/", RDW = "https://www.rdw.nl/en/driving-licence/foreign-driving-licence/";
+  var L = [
+    ["Pick a driving school", "Ask if they teach in English.", src(CBR + "rijbewijs-halen/auto/je-autorijbewijs-halen/stappenplan", "The CBR's steps (Dutch)")],
+    ["Send in your health declaration", "A form about your health, the Gezondheidsverklaring. Do it when you start lessons, so it does not hold you up later.", src(CBR + "rijbewijs-halen/auto/gezondheidsverklaring-autorijbewijs", "Health declaration")],
+    ["Pass the theory exam", "On a computer: 50 questions, 30 minutes, 44 right to pass. You can take it from age 16. Book it in Mijn CBR with your DigiD and choose the English exam (Theorie-examen Engels auto). A pass is valid for 1.5 years.", src(CBR + "rijbewijs-halen/auto/theorie-examen-auto/je-theorie-examen-auto-aanvragen", "Booking") + src(CBR + "veelgestelde-vragen/kan-ik-het-theorie-examen-in-een-andere-taal-doen", "English exam") + src(CBR + "veelgestelde-vragen/hoe-lang-is-het-positieve-resultaat-van-mijn-theorie-examen-geldig", "How long a pass lasts")],
+    ["Take lessons, then the practical exam", "You drive with an examiner. Your driving school books it. You can take it from age 17, and drive on your own from 18.", src(CBR + "rijbewijs-halen/auto/praktijkexamen-auto", "Practical exam") + src(CBR + "rijbewijs-halen/auto/je-autorijbewijs-halen/stappenplan-rijden-voor-je-18e", "Ages")],
+    ["Get your licence", "After you pass, apply for it at your town hall (gemeente).", src(CBR + "rijbewijs-halen/auto/rijbewijs-aanvragen", "Applying")]
+  ];
+  return '<ol class="guide">' + L.map(function(x){ return '<li><b>' + x[0] + '</b><p>' + x[1] + '</p><div class="guide-src">' + x[2] + '</div></li>'; }).join("") + '</ol>' +
+    '<p class="guide-note"><b>Already have a licence from another country?</b> You may not need all of this. From outside the EU or EFTA you can usually drive on it for 185 days after you move here, and some licences can be exchanged.</p>' +
+    '<div class="guide-src">' + src(RDW + "driving-with-a-foreign-driving-licence", "Driving on a foreign licence (rdw.nl)") + src(RDW + "exchanging-a-foreign-driving-licence", "Exchanging it (rdw.nl)") + '</div>';
+}
+window.KLAAR_STEPS = stepsGuide;
+
 var SCREENS = {
+  about:function(){
+    return {html:'<h1>How you get a Dutch car licence</h1><p class="sub">The CBR runs the exams. There are two: theory and practical. Klaar is a practice app for the theory exam and is not part of the CBR.</p>' + stepsGuide() +
+        '<div class="su-foot"><button class="btn su-main" id="su-next">Back to the questions</button></div>',
+      wire:function(el){ $("#su-next", el).addEventListener("click", function(){ hist.pop(); go(hist[hist.length - 1], true); }); }};
+  },
   lang:function(){
     var ls = window.I18N ? I18N.langs : {en:{label:"English"}}, cur = window.I18N ? I18N.get() : "en";
     return {html:(existing ? '<p class="su-kicker">New setup</p>' : "") + '<h1 translate="no">Language · اللغة</h1><p class="sub" translate="no">English · العربية</p><div class="su-opts">' +

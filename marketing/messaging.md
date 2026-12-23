@@ -3,13 +3,9 @@
 Everything in posts, pictures and the landing page comes from this page. Change it here first.
 
 ## The idea
-Klaar is Dutch for ready. A traffic light turning green is the moment you are ready for your exam. In the app, your readiness ring goes from red to amber to green.
+Klaar is Dutch for ready. In the app, your readiness ring goes from red to amber to green.
 
-- Tagline: **When the light is green, you are klaar.**
-- Short line: **Green light for your exam.**
-- Promise: **Pass the Dutch driving theory exam. In English.**
-
-Use the promise where people do not know Klaar yet (headlines, link previews, the first line of a post). Use the tagline to close. Use the short line where space is tight.
+The brand is "Klaar" only. There is no tagline or slogan (the owner's decision, 23 Dec 2026; "expat life made easy" was rejected as too generic). Where a headline is needed, say what it is: **Practise the Dutch driving theory exam. In English.** Never promise a pass.
 
 ## Who it is for
 Expats and international students in the Netherlands who need a Dutch car licence and want to prepare for the CBR theory exam in English.
@@ -24,7 +20,7 @@ Expats and international students in the Netherlands who need a Dutch car licenc
 |---|---|
 | A plan that follows your exam date | Today shows the readiness ring, days left, today's count, the route to a licence and one next step |
 | Your road to a licence | "Your plan" asks when you want your licence, says if that is very tight, realistic or comfortable, dates every step and links to mijn.cbr.nl, cbr.nl, government.nl and rdw.nl. It checks first if a foreign licence can be swapped |
-| You know when you are ready | The readiness ring goes red, amber, green |
+| You can see how far you are | The readiness ring goes red, amber, green |
 | Teach before you test | Every topic starts with a short lesson (21 lessons). Practice only asks about lessons you have done |
 | You see the situation | Junctions drawn from above, hazards from the driver's seat |
 | You learn the rule and the reason | Every answer explains why. Most link to the page of the English RVV booklet on government.nl |
@@ -48,7 +44,7 @@ Not part of Klaar today (archived, see `../archive/inburgering/`). Do not mentio
 - "Stores nothing" or "no data". Say what the privacy page says.
 
 ## Numbers to recheck before each campaign
-- Question count in the app (407 driving questions, 275 with a picture, on 23 Dec 2026). The landing page shows both numbers.
+- Question count in the app (406 driving questions on 23 Dec 2026). The landing page says "more than 400" and "most with a picture": check both still hold.
 - CBR exam format and price: read them on cbr.nl, do not copy them from another site.
 - "Free": Klaar is free during the beta and there is no paid plan or date. Change every picture and post before one starts.
 

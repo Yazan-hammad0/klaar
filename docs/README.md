@@ -5,10 +5,16 @@ Start here. This folder is the written side of the project: what is true now, wh
 | Read this | For |
 |---|---|
 | [STATUS.md](STATUS.md) | Where the project stands today |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the app is put together, and the rules that protect saved progress |
+| [RUNBOOK.md](RUNBOOK.md) | Domain, mail, database, company and payment setup, in order |
 | [DECISIONS.md](DECISIONS.md) | What was decided, and the long-term ambition |
+| [CONTENT.md](CONTENT.md) | Coverage per topic, what is still held back, and which answers are judgement |
 | [LAUNCH.md](LAUNCH.md) | The checklist before strangers use Klaar |
 | [SECURITY.md](SECURITY.md) | How data is protected, and the dashboard steps still to do |
+| [PRIVACY-DATA-MAP.md](PRIVACY-DATA-MAP.md) | What personal data there is, why, how long, how to delete or export it |
 | [INCIDENT.md](INCIDENT.md) | What to do when something breaks or leaks, rollback and backups |
+| [LEARNING.md](LEARNING.md) | Readiness, repeats, the mock exam against the CBR, known limits |
+| [DOMAIN.md](DOMAIN.md) | Moving to useklaar.nl: state today, steps, checks, rollback |
 | [BACKEND.md](BACKEND.md) | Accounts: how Supabase is set up, password reset |
 | [DOMAIN.md](DOMAIN.md) | Moving to useklaar.nl: DNS, mail, order of steps, rollback |
 | [../marketing/README.md](../marketing/README.md) | Messaging, posts and pictures |
@@ -25,7 +31,7 @@ This repo is public. No personal details and no secrets in any of these files.
 | `news.json` | In-app news | Goes live on push |
 | `CNAME` | The web address GitHub Pages serves | Adding or removing it moves the live site |
 | `release.py` | Stamps a new version | Without it installed apps never update |
-| `tests/` | Smoke test and link checker | |
+| `tests/` | Smoke, learning, security, offline, question bank and accessibility tests (CI), live access-rule test, link checker | |
 | `marketing/` | Copy and pictures | |
 | `docs/` | These documents | |
 | `archive/inburgering/` | The integration exam, kept for later | Do not delete |

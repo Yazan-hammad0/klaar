@@ -1031,7 +1031,7 @@ window.LESSONS = {
        t:"Missed your exit? Drive on to the next one. Stop on the hard shoulder only in an emergency.",
        why:"On a road this fast, anything standing still or going backwards is very dangerous.", src:SRC.gov(34)},
       {scene:"speedSigns", h:"130 by law, often 100 by day",
-       t:"The maximum is 130 km/h, but on many motorways signs set 100 km/h from 06:00 to 19:00. A speed on a matrix sign above your lane always wins.",
+       t:"The maximum is 130 km/h, but on many motorways signs set 100 km/h from 06:00 to 19:00. If a matrix sign above your lane shows a lower speed than the sign beside the road, the lower one counts.",
        why:"Signs and matrix signs adjust the limit to the road, the time of day and the traffic.", src:SRC.speedRules},
       {scene:"matrixLanes", h:"Signs above your lane: red cross, white arrow, green arrow",
        t:"A red cross above a lane closes it: don't drive in it. A white arrow is the first warning that a red cross is coming, so move over the way it points. A green arrow, or a speed, means the lane is open.",
@@ -1046,6 +1046,204 @@ window.LESSONS = {
   },
   /* the €385 eigen risico applies to 2026 and 2027: recheck every year */
 };
+/* Steps added 23 Dec 2026: they teach the facts that held-back practice questions ask (js/untaught.js) and the
+   thin CBR subjects (documents, load, mirrors). Each was checked in the text of its source. See docs/CONTENT.md. */
+(function(){
+var L = LESSONS.drive, RO = "https://www.rijksoverheid.nl/", RDW = "https://www.rdw.nl/";
+function CBRP(page){ return "https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=" + page; }
+/* a top-down picture (js/map.js) or a row of signs as a lesson scene */
+function pic(id, spec){ SCENES[id] = function(){ return window.KLAAR_MAP ? KLAAR_MAP(spec) : ""; }; return id; }
+function card(id, inner){ SCENES[id] = function(){ return civ(id, inner()); }; return id; }
+function lines(rows){ return function(){ var s = "", y = 100 - (rows.length - 1) * 15; rows.forEach(function(r, i){ s += ctext(100, y + i * 30, r, i ? "cv-t" : "cv-s"); }); return '<rect class="cv-card" x="12" y="30" width="176" height="140" rx="14"/>' + s; }; }
+function signRow(id, list){ SCENES[id] = function(){ var n = list.length, s = ""; list.forEach(function(x, i){ var cx = 100 + (i - (n - 1) / 2) * (n > 2 ? 62 : 92); s += roadSign(x[0], cx, 88, n > 2 ? 50 : 70) + label(cx, 140, x[1]); }); return svg(id, "", s, []); }; return id; }
+function add(topic, scene, h, t, why, src){ L[topic].push({scene:scene, h:h, t:t, why:why, src:src}); }
+
+add("Priority", pic("nRoundTeeth", {g:"round", teeth:["S"], items:[{you:1, x:115, y:178, r:0}, {x:66, y:100, r:180}]}),
+  "Roundabouts: shark teeth say who waits",
+  "Give-way markings (haaientanden) mean you give way to vehicles crossing in front of you. Painted on your road, you wait for the roundabout or the cycle track. Painted on the cycle track, the cyclist waits for you.",
+  "A roundabout gives nobody priority by itself: look at the paint and the signs.", SRC.gov(46));
+add("Priority", pic("nRoundLeave", {g:"round", cycle:1, items:[{you:1, x:128, y:118, r:135}, {k:"bike", x:147, y:142, r:30}]}),
+  "Leaving a roundabout: let through traffic go",
+  "When you leave a roundabout, let the traffic that carries on round go first. Watch the cycle track too. Signs and shark teeth at the crossing still decide where they are there.",
+  "You are the one turning off, across the path of people who keep going.", CBRP(53));
+add("Priority", pic("nExit", {g:"tee", from:"exit", where:"Exit", items:[{you:1, x:118, y:170, r:0}, {k:"bike", x:42, y:118, r:90}]}),
+  "Anything that looks like an exit is an exit",
+  "A petrol station, a car park, a side street that leaves over a raised pavement: if it looks like an exit (uitrit), treat it as one and let all other traffic go first, people walking and cycling included. The way out of a woonerf is usually built like this too.",
+  "You are joining the road from a place that is not part of through traffic.", CBRP(45));
+add("Priority", pic("nUnpaved", {g:"tee", from:"unpaved", where:"Unpaved", items:[{you:1, x:118, y:172, r:0}, {x:40, y:115, r:90}]}),
+  "From an unpaved road, you wait",
+  "Coming from an unpaved road onto a paved road, you give way to the traffic on the paved road, from the left as well as from the right.",
+  "This is one of the two exceptions to the right-first rule. Trams are the other.", SRC.gov(25));
+add("Priority", pic("nAmber", {g:"cross", lights:[["S","blink"],["W","blink"]], items:[{at:"S", you:1}, {at:"E"}]}),
+  "Lights beat signs. Flashing amber does not direct you",
+  "Working traffic lights go before signs and markings about priority. A flashing amber light means danger, take care: then the signs, the markings and the normal rules apply.",
+  "Signs and shark teeth are there for when the lights are off.", SRC.gov(43));
+add("Priority", pic("nPolice", {g:"road", items:[{you:1, x:120, y:80, r:0}, {k:"police", x:120, y:160, r:0}]}),
+  "Blue lights and a two-tone horn: let them through",
+  "Police, fire and ambulance on urgent duty use blue flashing lights together with a two-tone horn. Everyone must give way to them.",
+  "Both signals together mark an urgent trip.", SRC.gov(30));
+add("Priority", pic("nBlock", {g:"cross", lights:[["S","green"]], items:[{at:"S", you:1}, {x:115, y:62, r:0}, {x:115, y:32, r:0}]}),
+  "Never block a junction, even on green",
+  "If the traffic ahead would leave you standing on the junction, wait before it, even when your light is green.",
+  "A car stuck in the middle stops everyone coming from the sides.", SRC.gov(25));
+add("Priority", pic("nSlip", {g:"exit", items:[{you:1, x:130, y:175, r:0}, {x:164, y:110, r:0}]}),
+  "Changing lanes, joining and leaving: you wait",
+  "Moving from the slip lane onto the motorway, from the motorway into the exit lane, or from one lane to another are special manoeuvres. Give way to the vehicles already there. Indicating gives you no right to move.",
+  "They are holding their line. You are the one changing it.", SRC.gov(36));
+
+add("Lane use", pic("nIndicate", {g:"lanes", items:[{you:1, x:120, y:140, r:0, blink:"left"}, {x:80, y:175, r:0}]}),
+  "Indicate every sideways move, then still give way",
+  "Use your indicator when you pull away, overtake, join or leave the main carriageway, change lanes or move sideways in any other way. When you change lanes, the traffic already there goes first.",
+  "The indicator tells others what you plan. It does not clear the way.", SRC.gov(36));
+add("Lane use", pic("nAbreast", {g:"road", items:[{you:1, x:120, y:170, r:0}, {k:"bike", x:112, y:80, r:0}, {k:"bike", x:132, y:80, r:0}]}),
+  "Cyclists may ride two side by side",
+  "Cyclists may ride two abreast. Riders of motor-assisted bicycles may not. Wait until you can pass them with room.",
+  "Two riders next to each other is normal here, so expect it.", SRC.gov(23));
+add("Lane use", pic("nCombo", {g:"lanes3", items:[{you:1, x:120, y:110, r:0, tow:1, lblSide:1}]}),
+  "Longer than 7 m? Two right-hand lanes",
+  "On a motorway with three or more lanes, a car with a trailer or caravan that is longer than 7 m together may only use the two right-hand lanes, except while moving into another lane.",
+  "The left lane is kept free for faster traffic.", SRC.gov(35));
+
+add("Signs", signRow("nCycle", [["cycle-path", "Must use"], ["optional-cycle", "May use"]]),
+  "Cycle paths: round blue is compulsory",
+  "A round blue sign with a bicycle (G11) marks a cycle path that cyclists must use. The rectangular sign (G13) marks an optional one: cyclists may use it, but need not.",
+  "It tells you where to expect cyclists: beside the road, or possibly on it.", SRC.gov(23));
+add("Signs", "amberLight", "Traffic lights go before priority signs",
+  "When the lights work, they go before priority signs and shark teeth. A flashing amber light only warns: danger, take care. Then signs, markings and the normal rules apply.",
+  "You can have green and shark teeth at once: the green wins.", SRC.gov(43));
+
+add("Speed limits", "speedSigns", "Motorway: by day usually 100",
+  "From 06:00 to 19:00 the maximum on almost all motorways is 100 km/h. Some stretches allow 130 or only 80. From 19:00 to 06:00 many allow 100, 120 or 130. The signs tell you which; with no other limit it is 130.",
+  "The limit changes with the clock, so read the sign, not your memory of the road.", RO + "vraag-en-antwoord/verkeersveiligheid/wat-is-de-maximumsnelheid-voor-auto-s-op-de-snelweg");
+add("Speed limits", pic("nMatrix", {g:"lanes", matrix:[[80, 70], [120, 70]], items:[{you:1, x:120, y:140, r:0}]}),
+  "A lower matrix speed wins. A bike rack changes nothing",
+  "If the matrix sign above the road shows a lower speed than the sign beside it, keep to the matrix speed. A car with a bicycle rack has the same limits as without it.",
+  "The matrix sign knows about the queue, crash or weather right now.", RO + "vraag-en-antwoord/verkeersveiligheid/wat-is-de-maximumsnelheid-voor-auto-s-op-de-snelweg");
+add("Speed limits", "fog", "The real limit: what you can see",
+  "You must always be able to stop within the distance you can see to be clear, whatever the sign says.",
+  "The sign is a maximum for good conditions.", SRC.gov(26));
+add("Speed limits", signRow("nZone", [["zone-30", "Zone 30"]]), "A zone sign covers the whole area",
+  "A sign with the word ZONE applies in the whole area, not only in that street, until the sign that ends the zone.",
+  "It saves repeating the sign after every junction.", SRC.gov(43));
+add("Speed limits", card("nMicro", lines(["On an 80 road you may meet", "Microcar: 45 km/h"])), "Microcars do 45 at most",
+  "A microcar (brommobiel) may drive 45 km/h at most, also outside town.",
+  "On a rural road you close in on it very quickly, so look far ahead.", SRC.gov(28));
+
+add("Motorway", pic("nStripes", {g:"exit", items:[{you:1, x:130, y:130, r:0}]}), "Never drive on diagonal stripes",
+  "You may not drive on diagonally striped areas, for example between the motorway and the exit lane. Almost missed your exit? Carry on to the next one.",
+  "Other drivers expect nobody to come across the stripes.", SRC.gov(46));
+add("Motorway", pic("nLorry", {g:"lanes3", items:[{k:"truck", x:160, y:80, r:0}, {you:1, x:120, y:165, r:0}]}), "Lorries do 80",
+  "A lorry may drive 80 km/h at most, on the motorway too.",
+  "Expect to catch up with lorries fast, and to see them pull out slowly to overtake.", SRC.gov(28));
+
+add("Railway crossings", pic("nRailWhite", {g:"rail", sig:"white", items:[{you:1, x:120, y:168, r:0}]}),
+  "White flashing: no train. Trains always go first",
+  "A flashing white light means no train is coming, a flashing red light means stop. At every crossing, also one without barriers or lights, you let rail vehicles go first.",
+  "A train cannot swerve and needs a long way to stop.", CBRP(48));
+add("Railway crossings", signRow("nRailWarn", [["crossing-barrier", "Barriers"], ["crossing-open", "No barriers"]]),
+  "Warning signs: with or without barriers",
+  "A triangle with a fence (J10) warns of a level crossing with barriers. A triangle with a train (J11) warns of one without barriers.",
+  "The sign gives you time to slow down and see what kind of crossing is coming.", SRC.gov(11));
+add("Railway crossings", signRow("nRailCross", [["crossing-single", "One track"], ["crossing-double", "Two or more"]]),
+  "Count the crosses at the crossing",
+  "One cross means the road crosses one track. A double cross means two or more tracks.",
+  "With more tracks, a second train can come while the first one hides it.", SRC.gov(12));
+add("Railway crossings", "railStop", "Look both ways, and again after a train",
+  "Before you drive onto a crossing, look left and right for a train. After one has passed, check that no other is coming from the other side. A low sun can make a red light impossible to see, and lights can break down.",
+  "The light is a help, not a guarantee.", CBRP(48));
+add("Railway crossings", "railRoom", "Stripes count down to the crossing",
+  "Some crossings have marker boards before them: each diagonal stripe stands for about 80 m. Approach at a speed that fits the crossing and your view. Try not to have to pull away close to the tracks, because an engine that stalls there is dangerous.",
+  "Three stripes, about 240 m: time to slow down calmly.", CBRP(48));
+
+add("Lights & visibility", "dipped", "Rear lights go with every front light",
+  "Rear lights and the number plate light must be on with dipped headlights, high beam, side lights and fog lights.",
+  "Others must see you from behind too.", SRC.gov(32));
+add("Lights & visibility", "fog", "Fog lights may replace dipped headlights",
+  "In fog, snow or heavy rain that seriously limits your view, you may use front fog lights. Then dipped headlights do not need to be on as well. Rear lights stay on.",
+  "Low, wide fog lamps light the road with less glare back from the fog.", SRC.gov(32));
+add("Lights & visibility", pic("nTrailer", {g:"road", items:[{you:1, x:120, y:100, r:0, tow:1, lblSide:1}]}), "Trailers need their own lights",
+  "In dull daytime conditions a towed trailer must be lit. At night it shows rear lights, a number plate light and side lights.",
+  "The trailer hides the lights of your car.", SRC.gov(32));
+add("Lights & visibility", pic("nStanding", {g:"lanes", shoulder:1, items:[{you:1, x:154, y:110, r:0}]}), "Stopped outside town in the dark: stay lit",
+  "If you have to stop on a hard shoulder, slip road or parking area outside a built-up area, keep rear and parking lights on at night and in dull daytime conditions.",
+  "Traffic there is fast, and an unlit car appears too late.", SRC.gov(33));
+add("Lights & visibility", pic("nBikeLights", {g:"road", items:[{k:"bike", x:120, y:90, r:0}, {you:1, x:120, y:170, r:0}]}), "What a bicycle must show at night",
+  "A white or yellow light at the front and a red one at the back. A light on the rider's chest or back may replace them. The lights may not flash or dazzle. A cycle with two front wheels needs two front lights, left and right.",
+  "You will meet cyclists in the dark every day: know what to look for.", SRC.gov(32));
+
+add("Stopping & parking", pic("nBusStop", {g:"road", stop:1, items:[{you:1, x:120, y:170, r:0}]}), "At a bus stop without markings: 12 m",
+  "Do not stop inside the block markings of a bus stop. Where there are none, do not stop within 12 m of the stop, except to let passengers in or out.",
+  "The bus needs that room to pull in and out.", SRC.gov(29));
+add("Stopping & parking", "blueZone", "Blue zone: set your parking disc",
+  "In a parking disc zone, park only in marked spaces or along a blue line. Put the disc behind the windscreen with your arrival time. You may round it up to the next half or whole hour: arrive 10:10, set 10:30.",
+  "The disc shows when you must be gone.", SRC.gov(30));
+add("Stopping & parking", card("nDisabled", lines(["Disabled parking card", "Only when the holder", "travels with the car"])), "A disabled parking space follows the person",
+  "With a disabled person's parking card you may use a disabled space only if the parking is directly linked to transporting the card holder.",
+  "The card belongs to the person, not to the car.", SRC.gov(30));
+
+add("Distances", pic("nTow", {g:"road", items:[{you:1, x:120, y:50, r:0, lblSide:1}, {x:120, y:130, r:0}]}), "Towing: at most 5 m apart",
+  "When you tow another car, the back of your car and the front of the towed car may be at most 5 m apart.",
+  "A longer line is hard to see, and others may try to drive between you.", SRC.gov(36));
+add("Distances", pic("nTriangle", {g:"road", items:[{you:1, x:120, y:50, r:0}, {k:"triangle", x:120, y:160}]}), "Warning triangle: about 30 m",
+  "Place the triangle about 30 m from your stopped car, facing the traffic that is in danger. Flashing hazard lights make it unnecessary.",
+  "Drivers need warning before they can see the car itself.", SRC.gov(37));
+
+add("Alcohol limit", card("nSpit", lines(["Roadside check for drugs", "Saliva test", "Positive: blood test"])), "Positive saliva test: a blood test follows",
+  "A saliva test shows quickly whether drugs were used. If it is positive, the police ask for blood, and a laboratory tests it.",
+  "The blood test shows whether you were over the legal limit.", RO + "themas/familie-zorg-en-gezondheid/drugs/vraag-en-antwoord/verkeersveiligheid/drugs-in-het-verkeer");
+add("Alcohol limit", card("nMoped", lines(["First licence: moped, under 18", "0.2 for 7 years"])), "Moped licence first, before 18: 7 years",
+  "If your first licence was a moped licence issued before you were 18, the 0.2 limit applies when you drive a car for 7 years from that date.",
+  "The beginner period is counted from a young age, so it runs longer.", SRC.gov(21));
+
+add("Seatbelts", pic("nThird", {g:"cabin", items:[{k:"cseat", x:72, y:139}, {k:"cseat", x:128, y:139}, {k:"kid", x:100, y:139}]}), "No room for a third child seat",
+  "If two child seats are in use in the back and a third cannot fit, a third child of 3 or older may sit there with the normal belt, not in the front passenger seat.",
+  "A belt in the back is the next best thing to a seat.", SRC.gov(39));
+add("Seatbelts", "beltChild", "Older approved child seats",
+  "A new child seat should be approved to UN R129 (i-Size). A seat you already have with a valid ECE R44/03 or R44/04 approval may still be used.",
+  "Check the approval label on the seat.", RO + "onderwerpen/verkeersveiligheid/vraag-en-antwoord/moet-ik-mijn-kind-in-de-auto-in-een-kinderzitje-vervoeren");
+add("Seatbelts", card("nBusBelt", lines(["City bus inside town", "No belt needed", "Coach with belts: wear it"])), "City buses are the exception",
+  "On a scheduled bus inside a built-up area you do not have to wear a belt. In other buses and coaches that have belts, you must.",
+  "People get on and off all the time, and many city buses have no belts.", RO + "onderwerpen/verkeersveiligheid/vraag-en-antwoord/wanneer-moet-ik-de-autogordel-gebruiken");
+add("Seatbelts", card("nTaxi", lines(["Child under 3", "Taxi or bus: no seat needed", "Your own car: always"])), "Taxi: no child seat needed under 3",
+  "In a taxi or bus, children under 3 do not have to sit in a child seat. In your own car or a friend's car they always do.",
+  "You cannot expect every taxi to carry every size of seat.", RO + "onderwerpen/verkeersveiligheid/vraag-en-antwoord/moet-ik-mijn-kind-in-de-auto-in-een-kinderzitje-vervoeren");
+
+add("Safety", card("nNovice", lines(["Beginner licence", "2 serious offences", "CBR investigates"])), "New drivers: two serious offences",
+  "Your first licence is a beginner's licence. Serious offences such as speeding, tailgating or causing a crash can give a point. After the second point the Public Prosecution Service reports you to the CBR, which investigates your driving.",
+  "New drivers have more crashes, so the check comes sooner.", RO + "onderwerpen/rijbewijs/puntenrijbewijs-beginnersrijbewijs");
+add("Safety", card("nCoach", lines(["Coach for a 17-year-old", "27 or older", "Licence for 5 years"])), "Driving at 17 needs a registered coach",
+  "Until 18 you may only drive with a coach who is registered with the RDW. The coach is at least 27 and has had a car licence for at least 5 years.",
+  "The coach brings the experience you do not have yet.", RO + "vraag-en-antwoord/rijbewijs/hoe-word-ik-begeleider-van-een-17-jarige-bestuurder");
+add("Safety", card("nNoise", lines(["Your car", "No needless noise"])), "No unnecessary noise",
+  "Drivers must make sure their vehicle does not make unnecessary noise, so no revving at the lights.",
+  "Noise annoys and distracts people around you.", SRC.gov(37));
+add("Safety", pic("nHazardLights", {g:"motor", items:[{you:1, x:130, y:170, r:0, hazard:1, lblSide:1}, {x:130, y:80, r:0, hazard:1}, {x:90, y:66, r:0, hazard:1}]}), "Sudden queue: warn with hazard lights",
+  "If traffic or weather makes you slow down or stop suddenly, switch on your hazard lights to warn the drivers behind, for example at the back of a queue.",
+  "The driver behind may only see your brake lights late.", CBRP(18));
+
+add("Vehicle condition", card("nPapers", lines(["In the car when you drive", "Registration card", "(kentekencard)"])), "Carry the registration card",
+  "When you drive, have the car's registration card (kentekencard) with you. With an old paper registration from before 2014, carry both the vehicle part and the name part. Just had the car put in your name? You may drive up to 14 days while the card is on its way.",
+  "It shows which car this is and whose name it is in.", RO + "documenten/vraag-en-antwoord/auto/moet-ik-het-kentekenbewijs-bij-me-hebben-in-de-auto");
+add("Vehicle condition", card("nWam", lines(["Car in your name", "WA insurance", "Required"])), "In your name means insured",
+  "If a car is registered in your name, it must have at least third-party insurance (WA). Without it you can be fined.",
+  "It pays the damage you cause to others.", RDW + "paginas/boetebedragen");
+add("Vehicle condition", card("nLoad", lines(["Load on a car", "Behind: at most 1 m"])), "Loads: how far they may stick out",
+  "A load may stick out at most 1 m behind the car.",
+  "What others do not expect, they hit.", RO + "documenten/vraag-en-antwoord/rijbewijs/met-welk-rijbewijs-mag-ik-een-motorvoertuig-met-aanhangwagen-besturen");
+add("Vehicle condition", pic("nTrailerB", {g:"road", items:[{you:1, x:120, y:100, r:0, tow:1, lblSide:1}]}), "What licence B may tow",
+  "With licence B you may tow a trailer of up to 750 kg maximum mass. A heavier one is allowed if car and trailer together stay at or under 3,500 kg. Above that you need B+ (code 96) or BE.",
+  "These are the maximum masses on the papers, not what you happen to load.", RO + "documenten/vraag-en-antwoord/rijbewijs/met-welk-rijbewijs-mag-ik-een-motorvoertuig-met-aanhangwagen-besturen");
+add("Vehicle condition", pic("nMirrors", {g:"road", park:1, items:[{you:1, x:152, y:130, r:0, blink:"left"}, {k:"bike", x:132, y:184, r:0}]}), "Pulling away: mirrors, then your shoulder",
+  "Pulling away from the right side of the road, look in this order: inside mirror, ahead, left mirror, over your left shoulder. Then indicate and let all other traffic go first.",
+  "Mirrors leave a blind spot that only a look over the shoulder covers.", CBRP(20));
+
+add("Hazard perception", pic("nDoor", {g:"road", park:1, items:[{x:152, y:80, r:0}, {you:1, x:120, y:165, r:0}]}), "Changes that should not surprise you",
+  "A door can open on a car that has just stopped. A car whose driver has just got in can pull away: look for exhaust smoke or reversing lights. A driver may swerve for something on the road.",
+  "Expect these and you never have to brake or steer hard.", CBRP(16));
+add("Hazard perception", "hzRelease", "People you cannot predict",
+  "Children often behave unpredictably. Older and disabled people may react and move more slowly. Blind people rely on hearing. Young riders may be playful.",
+  "Give them more time and room than you think they need.", CBRP(19));
+})();
 /* the order lessons come in: basics first, motorway and hazards later */
 window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Convoys and processions", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"]};
 /* the inburgering lessons plug in here (archive/inburgering): drawings, order and aliases */
