@@ -180,6 +180,8 @@ function dirty(){ if (on && sess && !busy) later(20000); else if (busy) again = 
 function nice(e){
   var c = String((e && (e.code || e.message)) || "");
   if (e instanceof TypeError || /Failed to fetch|NetworkError|Load failed/i.test(c)) return "No connection. Try again when you are online.";
+  if (/email_address_not_authorized/i.test(c)) return "Klaar cannot send email to this address yet. Your progress is safe on this phone.";
+  if (/same_password/i.test(c)) return "That is your old password. Pick a new one, or go back and sign in with it.";
   if (/user_already_exists|already registered/i.test(c)) return "That email already has an account. Sign in instead.";
   if (/invalid_credentials|invalid login/i.test(c)) return "Wrong email or password.";
   if (/weak_password|at least/i.test(c)) return "Use a password of at least 8 characters.";
@@ -198,7 +200,7 @@ function openForm(mode, done){
     '<form class="acct-form" novalidate>' +
       '<label class="acct-l" for="acct-email">Email</label><input class="inp" id="acct-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required>' +
       '<label class="acct-l" for="acct-pw">Password</label><input class="inp" id="acct-pw" type="password" autocomplete="' + (signup ? "new-password" : "current-password") + '" minlength="8" required>' +
-      (signup ? '<p class="acct-hint">At least 8 characters. There is no password reset yet, so pick one you will remember.</p>' : "") +
+      (signup ? '<p class="acct-hint">At least 8 characters.</p>' : '<button type="button" class="link acct-forgot" data-act="acct-forgot">Forgot your password?</button>') +
       '<p class="acct-err" id="acct-err" role="alert"></p>' +
       '<button class="btn pop" type="submit" id="acct-go">' + (signup ? "Create account" : "Sign in") + '</button>' +
     '</form>' +
@@ -213,6 +215,7 @@ function openForm(mode, done){
   document.addEventListener("keydown", esc1);
   root.querySelector('[data-act="acct-swap"]').addEventListener("click", function(){ openForm(signup ? "in" : "up", afterSheet); });
   root.querySelector('[data-act="acct-later"]').addEventListener("click", function(){ var d = afterSheet; afterSheet = null; K.closeSheet(); if (d) d(false); });
+  var fg = root.querySelector('[data-act="acct-forgot"]'); if (fg) fg.addEventListener("click", function(){ openForgot(root.querySelector("#acct-email").value.trim()); });
   f.addEventListener("submit", function(e){
     e.preventDefault();
     var email = root.querySelector("#acct-email").value.trim(), pw = root.querySelector("#acct-pw").value;
@@ -235,6 +238,106 @@ function openForm(mode, done){
       err.textContent = nice(e); go.disabled = false; go.textContent = signup ? "Create account" : "Sign in";
       if (signup && /user_already_exists|invalid_credentials/i.test(String(e && e.code))) err.textContent = "That email already has an account with another password. Sign in instead.";
     });
+  });
+}
+/* ---------------- forgotten password ---------------- */
+/* ask for the email, send the link */
+function openForgot(email){
+  K.sheet('<div class="acct">' +
+    '<h2>Reset your password</h2>' +
+    '<p>Type the email of your account. We send a link to choose a new password.</p>' +
+    '<form class="acct-form" novalidate>' +
+      '<label class="acct-l" for="acct-email">Email</label><input class="inp" id="acct-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required>' +
+      '<p class="acct-err" id="acct-err" role="alert"></p>' +
+      '<button class="btn pop" type="submit" id="acct-go">Send the link</button>' +
+    '</form>' +
+    '<p class="acct-small" id="acct-done" role="status"></p>' +
+    '<button class="link acct-swap" data-act="acct-back">Back to sign in</button>' +
+  '</div>', true);
+  var root = document.getElementById("overlay-root"), f = root.querySelector(".acct-form"), inp = root.querySelector("#acct-email"), err = root.querySelector("#acct-err"), go = root.querySelector("#acct-go");
+  inp.value = email || "";
+  var cancel = function(){ var d = afterSheet; afterSheet = null; if (d) setTimeout(function(){ d(false); }, 260); };
+  root.querySelector("#ov").addEventListener("click", function(e){ if (e.target.id === "ov") cancel(); });
+  root.querySelector('[data-act="acct-back"]').addEventListener("click", function(){ openForm("in", afterSheet); });
+  f.addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = inp.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ err.textContent = "Check the email address."; return; }
+    err.textContent = ""; go.disabled = true; go.textContent = "Sending";
+    Backend.recover(v, location.origin + location.pathname).then(function(){
+      go.textContent = "Sent";
+      root.querySelector("#acct-done").textContent = "If that email has an account, a link is on its way. It works once, for one hour. Check your spam folder too.";
+    }).catch(function(e){ err.textContent = nice(e); go.disabled = false; go.textContent = "Send the link"; });
+  });
+}
+/* back from the link in the email. The token is kept for this tab only, and nothing is signed in until a new password
+   is chosen on a screen that names the account, so a link from someone else cannot quietly sign this phone into theirs. */
+var RECOVER = "klaarRecover";
+function readRecovery(){
+  var h = String(location.hash || "").slice(1), q = {};
+  if (/(^|&)(type=recovery|error_code=)/.test(h)){
+    h.split("&").forEach(function(p){ var i = p.indexOf("="); if (i > 0) try{ q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, " ")); }catch(e){} });
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    var got = q.access_token && q.refresh_token ? {access_token: q.access_token, refresh_token: q.refresh_token, expires_in: q.expires_in} : {bad: true};
+    try{ sessionStorage.setItem(RECOVER, JSON.stringify(got)); }catch(e){}
+    return got;
+  }
+  try{ return JSON.parse(sessionStorage.getItem(RECOVER) || "null"); }catch(e){ return null; }
+}
+/* setup waits while the reset screen is up; it opens afterwards if this phone and the account have none */
+function recoveryDone(){
+  try{ sessionStorage.removeItem(RECOVER); sessionStorage.removeItem("klaarSetupLater"); }catch(e){}
+  setTimeout(function(){ if (window.KLAAR_SETUP && KLAAR_SETUP.needed()) KLAAR_SETUP.open(false); }, 260);
+}
+function openRecovery(got){
+  K.sheet('<div class="acct" id="acct-rec"><h2>Choose a new password</h2><p id="acct-who" role="status">Checking your link.</p></div>', true);
+  var root = document.getElementById("overlay-root");
+  var closeBtn = function(label){
+    var b = document.createElement("button"); b.className = "link acct-later"; b.textContent = label;
+    b.addEventListener("click", function(){ K.closeSheet(); recoveryDone(); });
+    root.querySelector("#acct-rec").appendChild(b);
+  };
+  root.querySelector("#ov").addEventListener("click", function(e){ if (e.target.id === "ov") recoveryDone(); });
+  var onEsc = function(e){ if (e.key === "Escape"){ document.removeEventListener("keydown", onEsc); recoveryDone(); } };
+  document.addEventListener("keydown", onEsc);
+  var expired = function(){
+    var w = root.querySelector("#acct-who"); if (!w) return;
+    w.textContent = "This link has expired or was already used. Ask for a new one from your profile: I already have an account, then Forgot your password.";
+    closeBtn("Close");
+  };
+  if (got.bad){ expired(); return; }
+  Backend.whoIs(got.access_token).then(function(u){
+    var box = root.querySelector("#acct-rec"); if (!box) return;
+    box.innerHTML = '<h2>Choose a new password</h2><p>For the account <b translate="no">' + esc(u.email) + '</b>.</p>' +
+      '<form class="acct-form" novalidate>' +
+        '<input type="email" autocomplete="username" value="' + esc(u.email) + '" hidden>' +
+        '<label class="acct-l" for="acct-pw">New password</label><input class="inp" id="acct-pw" type="password" autocomplete="new-password" minlength="8" required>' +
+        '<p class="acct-hint">At least 8 characters.</p>' +
+        '<p class="acct-err" id="acct-err" role="alert"></p>' +
+        '<button class="btn pop" type="submit" id="acct-go">Save new password</button>' +
+      '</form>';
+    closeBtn("Not now");
+    var f = box.querySelector("form"), err = box.querySelector("#acct-err"), go = box.querySelector("#acct-go");
+    var sn = {access: got.access_token, refresh: got.refresh_token, uid: u.id, email: u.email, exp: Date.now() + (Number(got.expires_in) || 3600) * 1000};
+    f.addEventListener("submit", function(e){
+      e.preventDefault();
+      var pw = box.querySelector("#acct-pw").value;
+      if (pw.length < 8){ err.textContent = "Use a password of at least 8 characters."; return; }
+      err.textContent = ""; go.disabled = true; go.textContent = "Saving";
+      Backend.setPassword(sn, pw).then(function(){
+        setSess(sn); meta = {}; put(META, null);
+        var st = K.state(); if (st.wiped){ delete st.wiped; try{ localStorage.setItem("klaarStateV1", JSON.stringify(st)); }catch(e){} }
+        return sync();
+      }).then(function(){
+        refresh();
+        box.innerHTML = '<h2 tabindex="-1">New password saved</h2><p>You are signed in here. If Klaar is on your home screen, open it there and sign in with the new password.</p>';
+        closeBtn("Done");
+      }).catch(function(e){ err.textContent = nice(e); go.disabled = false; go.textContent = "Save new password"; });
+    });
+  }, function(e){
+    if (e && (e.status === 401 || e.status === 403)) return expired();
+    var w = root.querySelector("#acct-who"); if (w) w.textContent = nice(e) + " Then reload this page.";
+    closeBtn("Close");
   });
 }
 function when(t){
@@ -285,6 +388,12 @@ function signInFirst(done){ openForm("in", done); }
 
 window.KLAAR_SYNC = {on: function(){ return on; }, signedIn: function(){ return !!sess; }, dirty: dirty, sync: sync, profileHtml: profileHtml, wire: wire, nudgeHtml: nudgeHtml, wireNudge: wireNudge, signInFirst: signInFirst, open: openForm};
 if (!on) return;
+
+var got = readRecovery();
+if (got){
+  try{ sessionStorage.setItem("klaarSetupLater", "1"); }catch(e){}
+  openRecovery(got);
+}
 
 window.addEventListener("online", function(){ if (sess) later(2000); });
 document.addEventListener("visibilitychange", function(){

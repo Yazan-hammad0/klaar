@@ -28,6 +28,11 @@ var Backend = (function(){
     });
   }
   function signIn(email, password){ return call("/auth/v1/token?grant_type=password", {email: email, password: password}).then(toSession); }
+  /* Forgotten password. Supabase mails a link that comes back to redirect with a one-hour sign-in in the address
+     (#access_token=...&type=recovery). It only delivers to real users once SMTP is set up: see docs/BACKEND.md. */
+  function recover(email, redirect){ return call("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirect), {email: email}); }
+  function whoIs(token){ return call("/auth/v1/user", undefined, token); }
+  function setPassword(session, password){ return call("/auth/v1/user", {password: password}, session.access, null, "PUT"); }
   /* a fresh access token when the old one is about to run out; onSession lets the caller save it */
   function fresh(session, onSession){
     if (session.exp - Date.now() > 60000) return Promise.resolve(session);
@@ -43,5 +48,5 @@ var Backend = (function(){
   function deleteMe(session){ return call("/rest/v1/rpc/delete_me", {}, session.access); }
   function signOut(session){ return call("/auth/v1/logout", {}, session.access).catch(function(){}); }
 
-  return {on: on, signUp: signUp, signIn: signIn, fresh: fresh, saveProgress: saveProgress, loadProgress: loadProgress, deleteMe: deleteMe, signOut: signOut};
+  return {on: on, signUp: signUp, signIn: signIn, recover: recover, whoIs: whoIs, setPassword: setPassword, fresh: fresh, saveProgress: saveProgress, loadProgress: loadProgress, deleteMe: deleteMe, signOut: signOut};
 })();

@@ -1339,6 +1339,7 @@ body[data-track="civic"] .ms-house{opacity:1;transform:none}
 .acct-form .btn.pop{width:100%;margin-top:6px}
 .acct-swap,.acct-later{display:block;margin:10px auto 0;text-align:center}
 .acct-later{margin-top:2px;color:var(--muted)}
+.acct-forgot{align-self:flex-start;font-size:14px;min-height:44px}
 .acct-st{margin:0 0 10px}
 #acct-box .acct-swap{margin-top:8px}
 .acct-nudge{display:block;margin:14px auto 0;font-size:14px;line-height:1.4;text-align:center;max-width:30ch}
