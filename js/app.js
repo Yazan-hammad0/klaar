@@ -321,6 +321,30 @@ function closeSheet(){
   ov.classList.add("out"); setTimeout(function(){ if (ov.parentNode) ov.parentNode.innerHTML = ""; }, 240);
 }
 document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeSheet(); });
+/* While a dialog is open (sheet, install guide or setup) the page behind it is inert, so a screen reader
+   stays inside. The dialog takes its name from its heading, focus moves there, and goes back on close. */
+var dlgHead = null, dlgBack = null, dlgTrigger = null;
+document.addEventListener("click", function(e){ if (!dlgHead) dlgTrigger = e.target.closest("button, a, [tabindex]"); }, true);
+function syncDialog(){
+  var top = $("#overlay-root .overlay:not(.out)") || $("#onb") || $("#setup");
+  [].forEach.call(document.body.children, function(el){
+    if (el.tagName === "SCRIPT" || el.classList.contains("toast")) return;
+    el.inert = !!top && el !== top && !el.contains(top);
+  });
+  if (!top){
+    if (dlgHead){ dlgHead = null; if (dlgBack && dlgBack.isConnected && (document.activeElement === document.body || !document.activeElement)) dlgBack.focus({preventScroll: true}); dlgBack = null; }
+    return;
+  }
+  var h = $("h1, h2", top);
+  if (!h || h === dlgHead) return;
+  if (!dlgHead) dlgBack = dlgTrigger;
+  dlgHead = h;
+  if (!h.id) h.id = "dlg-title";
+  h.tabIndex = -1;
+  top.setAttribute("aria-labelledby", h.id);
+  if (!top.contains(document.activeElement)) h.focus({preventScroll: true});
+}
+new MutationObserver(syncDialog).observe(document.body, {childList: true, subtree: true});
 document.addEventListener("click", function(e){
   var t = e.target.closest && e.target.closest(".term");
   if (!t) return;
@@ -1858,9 +1882,10 @@ function renderLearn(){
     var n = lessonQs(t, k);
     openSheet('<div class="tsh"><h2>' + esc(k) + '</h2><p>You have done this lesson.' + (n ? " Practise its questions, or read it again." : "") + '</p>' +
       (n ? '<button class="btn pop" data-act="ln-go">Practise ' + Math.min(UNIT_MAX, n) + ' questions</button>' : "") +
-      '<button class="btn ghost" data-act="ln-read">Read the lesson again</button></div>', true);
+      '<button class="btn ghost" data-act="ln-read">Read the lesson again</button><button class="link" data-act="ln-x">Close</button></div>', true);
     var g = $('[data-act="ln-go"]'); if (g) g.addEventListener("click", function(){ closeSheet(); practiseTopic(t, k); });
     $('[data-act="ln-read"]').addEventListener("click", function(){ closeSheet(); practiseTopic(t, k, true); });
+    $('[data-act="ln-x"]').addEventListener("click", closeSheet);
   }); });
   var gl = $('[data-act="glossary"]', v); if (gl) gl.addEventListener("click", function(){ setView("glossary"); });
 }
