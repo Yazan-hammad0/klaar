@@ -46,7 +46,7 @@ var Backend = (function(){
   function loadProgress(session){ return call("/rest/v1/progress?select=data&user_id=eq." + encodeURIComponent(session.uid), undefined, session.access).then(function(rows){ return rows && rows[0] ? rows[0].data : null; }); }
   /* removes the account and, through "on delete cascade", the saved progress. See delete_me() in docs/BACKEND.md */
   function deleteMe(session){ return call("/rest/v1/rpc/delete_me", {}, session.access); }
-  function signOut(session){ return call("/auth/v1/logout", {}, session.access).catch(function(){}); }
+  function signOut(session){ return call("/auth/v1/logout?scope=local", {}, session.access).catch(function(){}); }
 
   return {on: on, signUp: signUp, signIn: signIn, recover: recover, whoIs: whoIs, setPassword: setPassword, fresh: fresh, saveProgress: saveProgress, loadProgress: loadProgress, deleteMe: deleteMe, signOut: signOut};
 })();

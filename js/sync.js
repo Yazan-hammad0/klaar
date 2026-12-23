@@ -126,7 +126,7 @@ if (typeof module !== "undefined" && module.exports){ module.exports = {merge: m
 
 /* ---------------- account and sync ---------------- */
 var K = window.KLAAR, on = !!(window.Backend && Backend.on && K && K.state);
-var AUTH = "klaarAuthV1", META = "klaarSyncV1", NUDGE = "klaarNudgeV1";
+var OWNER = "klaarOwnerV1", STASH = "klaarStashV1", AUTH = "klaarAuthV1", META = "klaarSyncV1", NUDGE = "klaarNudgeV1";
 function get(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
 function put(k, v){ try{ if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -159,10 +159,10 @@ function sync(){
     /* an access token the server no longer accepts: get a new one once and try again */
     return round(sn).catch(function(e){ if (e && e.status === 401 && !e.auth) return auth(true).then(round); throw e; });
   }).then(function(){
-    fails = 0; meta.at = Date.now(); meta.err = 0; meta.base = meta.next; delete meta.next; put(META, meta); return true;
+    fails = 0; if (sess) put(OWNER, sess.uid); meta.at = Date.now(); meta.err = 0; meta.base = meta.next; delete meta.next; put(META, meta); return true;
   }, function(e){
     /* the sign-in itself ran out or was removed: sign out on this phone, keep the progress */
-    if (e && e.auth && (e.status === 400 || e.status === 401 || e.status === 403)){ setSess(null); meta = {}; put(META, null); refresh(); return false; }
+    if (e && e.auth && (e.status === 400 || e.status === 401 || e.status === 403)){ setSess(null); meta = {gone: 1}; put(META, meta); refresh(); K.toast("You were signed out. Your progress is safe on this phone."); return false; }
     fails++; meta.err = Date.now(); put(META, meta);
     later(Math.min(600000, 30000 * Math.pow(2, Math.min(fails, 5))));
     return false;
@@ -175,6 +175,51 @@ function sync(){
 }
 /* app.js calls this after every save: sync once things go quiet */
 function dirty(){ if (on && sess && !busy) later(20000); else if (busy) again = true; }
+
+/* ---------------- whose progress is on this phone ---------------- */
+/* Signing out leaves the progress on the phone. If someone else then signs in, it must not flow into their account
+   unless they say so. The other person's copy is put aside on this phone and comes back when they sign in again. */
+function claim(s){
+  var owner = get(OWNER), st = K.state(), mine = !owner || owner === s.uid;
+  var something = K.hasProgress() > 0 || !!(st.prof && (st.prof.name || st.prof.exam && st.prof.exam.drive));
+  if (mine) return Promise.resolve(true);
+  if (!something){
+    var back = get(STASH);
+    if (back && back.uid === s.uid){ K.replace(back.state); put(STASH, null); }
+    return Promise.resolve(true);
+  }
+  return new Promise(function(done){
+    K.sheet('<div class="acct" id="acct-claim"><h2>Progress from another account</h2>' +
+      '<p>This phone has progress from a different account than <b translate="no">' + esc(s.email) + '</b>. What should happen with it?</p>' +
+      '<button class="btn pop" data-claim="own" style="width:100%">Use only my account</button>' +
+      '<p class="acct-hint">The other progress is put aside and not added to your account.</p>' +
+      '<button class="btn ghost" data-claim="add" style="width:100%">Add it to my account</button>' +
+      '<p class="acct-hint">Choose this if it is your own.</p>' +
+      '<button class="link acct-later" data-claim="no">Cancel</button></div>', true);
+    var root = document.getElementById("overlay-root");
+    var answer = function(a){
+      document.removeEventListener("keydown", onEsc);
+      if (a === "own"){
+        var kept = get(STASH);
+        put(STASH, {uid: owner, state: K.state()});
+        K.replace(kept && kept.uid === s.uid ? kept.state : null);
+        put(OWNER, s.uid);
+      } else if (a === "add") put(OWNER, s.uid);
+      if (a === "no") K.closeSheet();
+      done(a !== "no");
+    };
+    var onEsc = function(e){ if (e.key === "Escape") answer("no"); };
+    document.addEventListener("keydown", onEsc);
+    root.querySelector("#ov").addEventListener("click", function(e){ if (e.target.id === "ov") answer("no"); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-claim]"), function(b){ b.addEventListener("click", function(){ answer(b.getAttribute("data-claim")); }); });
+  });
+}
+function signedIn(s){
+  setSess(s);
+  meta = {}; put(META, null);
+  var st = K.state(); if (st.wiped){ delete st.wiped; try{ localStorage.setItem("klaarStateV1", JSON.stringify(st)); }catch(e){} }
+  return sync();
+}
 
 /* ---------------- screens ---------------- */
 function nice(e){
@@ -224,11 +269,12 @@ function openForm(mode, done){
     err.textContent = ""; go.disabled = true; go.textContent = signup ? "Creating your account" : "Signing in";
     var p = signup ? Backend.signUp(email, pw).catch(function(e){ if (/user_already_exists/i.test(String(e && e.code))) return Backend.signIn(email, pw); throw e; }) : Backend.signIn(email, pw);
     p.then(function(s){
-      setSess(s);
-      meta = {}; put(META, null);
-      var st = K.state(); if (st.wiped){ delete st.wiped; try{ localStorage.setItem("klaarStateV1", JSON.stringify(st)); }catch(e){} }
-      return sync();
+      return claim(s).then(function(yes){
+        if (!yes){ Backend.signOut(s); var d = afterSheet; afterSheet = null; if (d) d(false); return "stop"; }
+        return signedIn(s);
+      });
     }).then(function(ok){
+      if (ok === "stop") return;
       var d = afterSheet; afterSheet = null;
       K.closeSheet();
       K.toast(ok ? (signup ? "Account made. Your progress is saved." : "Signed in. Your progress is back.") : "Signed in. Your progress will be saved when you are online.");
@@ -309,6 +355,7 @@ function openRecovery(got){
   Backend.whoIs(got.access_token).then(function(u){
     var box = root.querySelector("#acct-rec"); if (!box) return;
     box.innerHTML = '<h2>Choose a new password</h2><p>For the account <b translate="no">' + esc(u.email) + '</b>.</p>' +
+      (sess && sess.uid !== u.id ? '<p class="acct-err">This phone is signed in as <b translate="no">' + esc(sess.email) + '</b>. This link is for another account. If you did not ask for it, tap Not now.</p>' : "") +
       '<form class="acct-form" novalidate>' +
         '<input type="email" autocomplete="username" value="' + esc(u.email) + '" hidden>' +
         '<label class="acct-l" for="acct-pw">New password</label><input class="inp" id="acct-pw" type="password" autocomplete="new-password" minlength="8" required>' +
@@ -325,19 +372,28 @@ function openRecovery(got){
       if (pw.length < 8){ err.textContent = "Use a password of at least 8 characters."; return; }
       err.textContent = ""; go.disabled = true; go.textContent = "Saving";
       Backend.setPassword(sn, pw).then(function(){
-        setSess(sn); meta = {}; put(META, null);
-        var st = K.state(); if (st.wiped){ delete st.wiped; try{ localStorage.setItem("klaarStateV1", JSON.stringify(st)); }catch(e){} }
-        return sync();
+        try{ sessionStorage.removeItem(RECOVER); }catch(e){}
+        if (sess && sess.uid !== sn.uid) setSess(null);
+        return claim(sn).then(function(yes){
+          if (!yes){ Backend.signOut(sn); return; }
+          return signedIn(sn).then(function(){ refresh(); });
+        });
       }).then(function(){
-        refresh();
+        if (!sess || sess.uid !== sn.uid){ recoveryDone(); K.toast("New password saved. Sign in with it from your profile."); return; }
+        K.sheet('<div class="acct" id="acct-rec"></div>', true);
+        box = root.querySelector("#acct-rec");
+        root.querySelector("#ov").addEventListener("click", function(e){ if (e.target.id === "ov") recoveryDone(); });
         box.innerHTML = '<h2 tabindex="-1">New password saved</h2><p>You are signed in here. If Klaar is on your home screen, open it there and sign in with the new password.</p>';
         closeBtn("Done");
       }).catch(function(e){ err.textContent = nice(e); go.disabled = false; go.textContent = "Save new password"; });
     });
   }, function(e){
     if (e && (e.status === 401 || e.status === 403)) return expired();
-    var w = root.querySelector("#acct-who"); if (w) w.textContent = nice(e) + " Then reload this page.";
-    closeBtn("Close");
+    var w = root.querySelector("#acct-who"); if (!w) return;
+    w.textContent = nice(e);
+    var again = document.createElement("button"); again.className = "btn pop"; again.style.width = "100%"; again.textContent = "Try again";
+    again.addEventListener("click", function(){ openRecovery(got); });
+    w.parentNode.appendChild(again);
   });
 }
 function when(t){
@@ -348,7 +404,7 @@ function when(t){
 /* the "Your account" part of the profile */
 function profileHtml(){ return on ? '<div id="acct-wrap">' + accountInner() + '</div>' : ""; }
 function accountInner(){
-  if (!sess) return '<div class="label">Your account</div><div class="ai-box" id="acct-box"><p>Your progress is saved on this phone only. Make a free account to keep it safe and to use it on another phone.</p><button class="btn ghost" data-act="acct-open" style="width:100%">Save your progress</button><button class="link acct-swap" data-act="acct-in">I already have an account</button></div>';
+  if (!sess) return '<div class="label">Your account</div><div class="ai-box" id="acct-box">' + (meta.gone ? "<p><b>You were signed out.</b> Your progress is safe on this phone. Sign in again to keep saving it to your account.</p>" : "") + '<p>Your progress is saved on this phone only. Make a free account to keep it safe and to use it on another phone.</p><button class="btn ghost" data-act="acct-open" style="width:100%">Save your progress</button><button class="link acct-swap" data-act="acct-in">I already have an account</button></div>';
   var st = meta.err && meta.err > (meta.at || 0) ? "Not saved yet. Klaar tries again when you are online." : meta.at ? "Last saved " + when(meta.at) + "." : "Saving soon.";
   return '<div class="label">Your account</div><div class="ai-box" id="acct-box"><p>Signed in as <b>' + esc(sess.email || "your account") + '</b>. Your progress is saved to your account and joins up on every phone you sign in on.</p><p class="note acct-st" id="acct-st">' + esc(st) + '</p>' +
     '<div class="pair"><button class="btn ghost" data-act="acct-out">Sign out</button><button class="btn ghost danger" data-act="acct-del">Delete account</button></div></div>';
@@ -358,9 +414,7 @@ function wire(v){
   var b = v.querySelector('[data-act="acct-open"]'); if (b) b.addEventListener("click", function(){ openForm("up"); });
   var i = v.querySelector('[data-act="acct-in"]'); if (i) i.addEventListener("click", function(){ openForm("in"); });
   var o = v.querySelector('[data-act="acct-out"]'); if (o) o.addEventListener("click", function(){
-    o.disabled = true;
-    var s = sess;
-    (online() ? sync() : Promise.resolve()).then(function(){ if (s) Backend.signOut(s); setSess(null); meta = {}; put(META, null); K.toast("Signed out. Your progress stays on this phone."); refresh(); });
+    openSignOut();
   });
   var d = v.querySelector('[data-act="acct-del"]'); if (d) d.addEventListener("click", function(){
     if (!d.getAttribute("data-sure")){ d.setAttribute("data-sure", "1"); d.textContent = "Tap again to delete"; return; }
@@ -369,6 +423,30 @@ function wire(v){
       setSess(null); meta = {}; put(META, null); K.toast("Account deleted. Your progress stays on this phone."); refresh();
     }, function(e){ d.disabled = false; d.removeAttribute("data-sure"); d.textContent = "Delete account"; K.toast(nice(e)); });
   });
+}
+function openSignOut(){
+  K.sheet('<div class="acct" id="acct-out"><h2>Sign out</h2><p>Your account keeps your progress. Is this your own phone?</p>' +
+    '<button class="btn pop" data-out="keep" style="width:100%">Sign out, keep progress here</button>' +
+    '<button class="btn ghost" data-out="clear" style="width:100%;margin-top:10px">Sign out and remove it from this phone</button>' +
+    '<p class="acct-err" id="acct-err" role="alert"></p><button class="link acct-later" data-out="no">Cancel</button></div>', true);
+  var root = document.getElementById("overlay-root"), all = root.querySelectorAll("[data-out]");
+  Array.prototype.forEach.call(all, function(b){ b.addEventListener("click", function(){
+    var how = b.getAttribute("data-out");
+    if (how === "no") return K.closeSheet();
+    Array.prototype.forEach.call(all, function(x){ x.disabled = true; });
+    (online() ? sync() : Promise.resolve(false)).then(function(saved){
+      if (how === "clear" && !saved){
+        Array.prototype.forEach.call(all, function(x){ x.disabled = false; });
+        root.querySelector("#acct-err").textContent = "Your latest progress could not be saved to your account, so nothing was removed. Try again when you are online.";
+        return;
+      }
+      if (sess) Backend.signOut(sess);
+      setSess(null); meta = {}; put(META, null); K.closeSheet();
+      if (how === "clear"){ put(OWNER, null); put(STASH, null); K.replace(null); }
+      K.toast(how === "clear" ? "Signed out and removed from this phone." : "Signed out. Your progress stays on this phone.");
+      refresh();
+    });
+  }); });
 }
 function refresh(){
   var w = document.getElementById("acct-wrap");
