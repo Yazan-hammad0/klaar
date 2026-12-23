@@ -11,9 +11,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: No secret keys in the repo
         run: |
           ! git grep -nIE 'sb_secret_[A-Za-z0-9_]{10,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|BEGIN [A-Z ]*PRIVATE KEY' -- . ':!.github'
+      - name: Security behaviour
+        run: python3 tests/security.py
+        env:
+          CHROME: /usr/bin/google-chrome
+          CHROME_FLAGS: --no-sandbox
       - name: Smoke test
         run: python3 tests/smoke.py
         env:
