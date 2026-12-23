@@ -1381,3 +1381,14 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .rc-date,.rc-route .link,#inst-how,[aria-label="Dismiss"],.prof-links a,a[href="privacy/"]{position:relative}
 .rc-date::after,.rc-route .link::after,#inst-how::after,[aria-label="Dismiss"]::after,.prof-links a::after,a[href="privacy/"]::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
 .run-top h1{font:inherit;font-weight:700;letter-spacing:0;margin:0}
+/* mock exam: mark a question, the list of all questions, and practising what was missed */
+.x-tools{display:flex;gap:10px;margin-top:10px}
+.x-tools .btn{flex:1;min-height:44px}
+.x-tools [aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:12px}
+.xgrid[hidden]{display:none}
+.xg{position:relative;min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.xg.done{background:var(--line);font-weight:600}
+.xg[aria-current]{outline:2px solid var(--accent);outline-offset:1px}
+.xg.mk::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.x-again{display:block;width:100%;margin-top:10px}

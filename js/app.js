@@ -983,7 +983,8 @@ function explain(){
 var DRIVE_MODES = [
   {id:"full", badge:"50", title:"Full mock exam", sub:"50 questions, 30 minutes. Pass with 44.", n:50, mins:30, pass:44},
   {id:"quick", badge:"20", title:"Quick mock", sub:"20 questions, 12 minutes. Pass with 18.", n:20, mins:12, pass:18},
-  {id:"hazard", badge:"!", title:"Spot the danger", sub:"Tap the danger, say what happens next or what you do. 6 minutes.", n:20, mins:6, filter:function(q){ return q.topic === "Hazard perception"; }}
+  /* our own drill: since 7 April 2025 the real exam has no separate hazard part */
+  {id:"hazard", badge:"!", title:"Spot the danger", sub:"A hazard drill, not a separate exam part. 6 minutes.", n:20, mins:6, filter:function(q){ return q.topic === "Hazard perception"; }}
 ];
 var CIVIC_MODES = [
   /* times are the real DUO exam times (inburgeren.nl, checked 17 Nov 2026); question counts are ours */
@@ -1009,7 +1010,8 @@ function renderExams(){
   stopTimer(); run = null;
   var t = S.track, v = $("#v-exams"), html;
   if (t === "drive"){
-    html = '<h2 class="h2">CBR mock exams</h2><p class="lead">Same rules as the real theory exam since April 2025: one mixed test, timed, no feedback until you hand in. You need <b>44 of 50</b>.</p>';
+    /* cbr.nl, checked 23 Dec 2026: 50 questions plus 2 unscored test questions, 30 minutes, 44 right to pass, one result, you can browse and mark (docs/LEARNING.md) */
+    html = '<h2 class="h2">CBR mock exams</h2><p class="lead">Set up like the CBR car theory exam: one mixed test of 50 questions, 30 minutes, <b>44 of 50</b> to pass. You can go back and mark questions. The real exam adds 2 test questions that do not count. Our questions are our own.</p>';
   } else {
     html = '<h2 class="h2">Integration exams</h2><p class="lead">In Dutch, timed like the real exam and scored at the end. You pass a mock with 75%. Score 85% or more and you are ready to book that part. B1 to C1 unlock once all four exam parts are passed.</p>';
   }
@@ -1025,7 +1027,7 @@ function renderExams(){
       (h.length ? '<span class="hist">' + h.slice(-6).map(function(x){ return '<span class="' + (x.p ? "ok" : "") + '">' + x.s + '/' + x.n + '</span>'; }).join("") + '</span>' : "") +
       '</span><span class="row-score">' + (best != null ? Math.round(best * 100) + "%" : "") + '</span></button>';
   });
-  html += '<p class="note">' + (t === "drive" ? "Book the real exam when you pass the full mock 3 times in a row. Hazard questions here use drawn pictures of the road ahead." : "Original questions in the style of the real exam, not official DUO material. Also do the free practice exams on inburgeren.nl.") + ' New questions arrive with app updates.</p>';
+  html += '<p class="note">' + (t === "drive" ? "Passing the full mock 3 times in a row is a good sign before you book, not a guarantee. Hazard questions here use drawn pictures of the road ahead." : "Original questions in the style of the real exam, not official DUO material. Also do the free practice exams on inburgeren.nl.") + ' New questions arrive with app updates.</p>';
   v.innerHTML = html;
   $$(".row", v).forEach(function(b){ b.addEventListener("click", function(){ startExam(b.getAttribute("data-m")); }); });
 }
@@ -1038,7 +1040,7 @@ function startExam(id){
   if (m.sec && m.sec !== "knm") qs.sort(function(a, b){ return (a.p || a.audio || "").localeCompare(b.p || b.audio || ""); });
   /* the real KNM exam asks its questions theme by theme, like wonen or werk en inkomen */
   if (m.sec === "knm") qs.sort(function(a, b){ return String(a.topic).localeCompare(String(b.topic)); });
-  run = {t:t, m:m, qs:qs, i:0, ans:qs.map(function(){ return null; }),
+  run = {t:t, m:m, qs:qs, i:0, ans:qs.map(function(){ return null; }), mark:qs.map(function(){ return false; }), grid:false,
     order:qs.map(function(q){ return q.kind === "mc" || q.kind === "multi" ? shuffle(q.o.map(function(_, k){ return k; })) : (q.o ? q.o.map(function(_, k){ return k; }) : null); }),
     end:m.mins ? Date.now() + m.mins * 60000 : 0};
   stopTimer();
@@ -1056,8 +1058,22 @@ function updTimer(){
 }
 function answered(k){ var a = run.ans[k]; if (Array.isArray(a)) return run.qs[k].kind === "multi" ? a.length > 0 : a.length === orderItems(run.qs[k]).length; return a !== null && a !== ""; }
 function openCount(){ return run.ans.filter(function(_, k){ return !answered(k); }).length; }
-function refreshHint(){ var h = $("#v-exams .qcard .hint"); if (h) updHint(h); }
-function updHint(el){ var open = openCount(); el.textContent = open ? open + " unanswered. They count as wrong." : ""; }
+function refreshHint(){ var h = $("#v-exams .qcard .hint"); if (h) updHint(h); paintGrid(); }
+function markCount(){ return run.mark.filter(Boolean).length; }
+function hintText(){ var open = openCount(), m = markCount(); return (open ? open + " unanswered. They count as wrong." : "") + (m ? (open ? " " : "") + m + " marked to check." : ""); }
+function updHint(el){ el.textContent = hintText(); }
+/* like the real exam: mark a question, and jump to any question while there is time */
+function gridHtml(){
+  return run.qs.map(function(_, k){
+    var done = answered(k), m = run.mark[k];
+    return '<button class="xg' + (done ? " done" : "") + (m ? " mk" : "") + '" data-go="' + k + '"' + (k === run.i ? ' aria-current="step"' : "") + ' aria-label="Question ' + (k + 1) + (done ? ", answered" : ", not answered") + (m ? ", marked" : "") + '">' + (k + 1) + '</button>';
+  }).join("");
+}
+function paintGrid(){
+  var g = $("#v-exams .xgrid"); if (!g || g.hidden) return;
+  g.innerHTML = gridHtml();
+  $$("[data-go]", g).forEach(function(b){ b.addEventListener("click", function(){ run.i = +b.getAttribute("data-go"); run.grid = false; renderRun(); scrollTop0(); focusQuestion(); }); });
+}
 /* after Back or Next, put a screen reader on the new question */
 function focusQuestion(){ var el = $("#v-exams .qcard .scenario, #v-exams .qcard .qtext"); if (el){ el.setAttribute("tabindex", "-1"); el.focus({preventScroll:true}); } }
 function renderRun(){
@@ -1082,7 +1098,10 @@ function renderRun(){
     html += '</div>';
   }
   html += '<div class="nav"><button class="btn ghost" data-act="prev"' + (run.i === 0 ? " disabled" : "") + '>Back</button><button class="btn" data-act="fwd">' + (last ? "Hand in" : "Next") + '</button></div>';
-  if (last){ var open = openCount(); if (open) html += '<p class="hint">' + open + ' unanswered. They count as wrong.</p>'; }
+  if (last){ var hint = hintText(); if (hint) html += '<p class="hint">' + hint + '</p>'; }
+  html += '<div class="x-tools"><button class="btn ghost" data-act="mark" aria-pressed="' + run.mark[run.i] + '">' + (run.mark[run.i] ? "Marked" : "Mark for later") + '</button>' +
+    '<button class="btn ghost" data-act="grid" aria-expanded="' + run.grid + '">All questions</button></div>' +
+    '<div class="xgrid" role="group" aria-label="All questions"' + (run.grid ? "" : " hidden") + '></div>';
   html += '</article>';
   v.innerHTML = html;
   $('[data-act="quit"]', v).addEventListener("click", function(){
@@ -1094,7 +1113,7 @@ function renderRun(){
   $$(".opt[data-o]", v).forEach(function(b){ b.addEventListener("click", function(){
     run.ans[run.i] = +b.getAttribute("data-o");
     $$(".opt[data-o]", v).forEach(function(x){ x.classList.toggle("sel", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-    var hint = $(".hint", v); if (hint) updHint(hint);
+    refreshHint();
   }); });
   if (q.kind === "multi") wireMulti(v, run.ans[run.i], refreshHint);
   if (q.kind === "spot"){
@@ -1107,14 +1126,25 @@ function renderRun(){
   if (q.kind === "order"){
     var pk = Array.isArray(run.ans[run.i]) ? run.ans[run.i] : (run.ans[run.i] = []), oc = $(".qcard", v);
     paintOrder(oc, q, pk, false); wireOrder(oc, q, pk, refreshHint);
-    $('[data-act="ord-clear"]', v).addEventListener("click", function(){ pk.length = 0; paintOrder(oc, q, pk, false); });
+    $('[data-act="ord-clear"]', v).addEventListener("click", function(){ pk.length = 0; paintOrder(oc, q, pk, false); refreshHint(); });
   }
+  $('[data-act="mark"]', v).addEventListener("click", function(){
+    var on = run.mark[run.i] = !run.mark[run.i];
+    this.setAttribute("aria-pressed", String(on)); this.textContent = on ? "Marked" : "Mark for later";
+    refreshHint();
+  });
+  $('[data-act="grid"]', v).addEventListener("click", function(){
+    run.grid = !run.grid; this.setAttribute("aria-expanded", String(run.grid));
+    $(".xgrid", v).hidden = !run.grid; paintGrid();
+  });
+  paintGrid();
   wireAudio(v, q);
 }
 function finishExam(timedOut){
   stopTimer(); if (run) run.done = true;
-  var r = run, t = r.t, n = r.qs.length, s = 0, wrongBy = {};
-  r.qs.forEach(function(q, k){ var ok = isRight(q, r.ans[k]); if (ok) s++; else wrongBy[q.topic] = (wrongBy[q.topic] || 0) + 1; record(q, ok, true); });
+  var r = run, t = r.t, n = r.qs.length, s = 0, wrongBy = {}, missed = [];
+  /* a question left empty scores as wrong, but it was not studied, so it is not recorded as seen or answered */
+  r.qs.forEach(function(q, k){ var ok = isRight(q, r.ans[k]); if (ok) s++; else { wrongBy[q.topic] = (wrongBy[q.topic] || 0) + 1; missed.push(q); } if (answered(k)) record(q, ok, true); });
   var need = passMark(r.m, n), ok = s >= need;
   if (window.KLAAR_STATS) KLAAR_STATS.mock(t, r.m.id, s, n, ok);
   var list = S.t[t].mocks[r.m.id] || (S.t[t].mocks[r.m.id] = []);
@@ -1124,15 +1154,19 @@ function finishExam(timedOut){
       ["knm", "a2-lezen", "a2-luisteren", "a2-schrijven"].every(function(id){ return mockPassed("civic", id); })) { S.t.civic.level = 2; toast("All four exam parts cleared. B1 questions now join your practice."); }
   save();
   var verdict;
-  if (t === "drive") verdict = (timedOut ? "Time's up. " : "") + (ok ? "Passed. Keep going until you pass the full mock 3 times in a row." : "On the real exam this is a fail: " + (n - s) + " wrong, max " + (n - need) + ".");
+  if (t === "drive") verdict = (timedOut ? "Time's up. " : "") + (r.m.id !== "full" ? (ok ? "Passed. Now try the full mock." : "Not yet: " + (n - s) + " wrong, max " + (n - need) + ".") :
+    (ok ? "Passed. Keep going until you pass the full mock 3 times in a row." : "On the real exam this is a fail: " + (n - s) + " wrong, max " + (n - need) + "."));
   else if (r.m.exam) verdict = s / n >= 0.85 ? "Ready. You can book this part of the real exam." : (ok ? "Passed, but close. Do it once more before booking." : "Not yet. Review below, practise the weak topics, try again.");
   else verdict = ok ? "Passed. Next level unlocked." : "Not yet. Review below and try again.";
   var topics = Object.keys(wrongBy).sort(function(a, b){ return wrongBy[b] - wrongBy[a]; });
   var v = $("#v-exams");
+  var again = missed.filter(function(q){ return !held(q); });   /* practice only asks what a lesson taught */
   var html = '<div class="run-top"><button class="link" data-act="back">&larr; All tests</button><h1>' + esc(r.m.title) + '</h1><span></span></div>';
   html += '<article class="qcard"><div class="score"><b class="' + (ok ? "ok" : "no") + '">' + s + '/' + n + '</b><span>pass mark ' + need + '/' + n + '</span></div>' +
     '<p style="font-weight:700;text-align:center;margin:14px 0 6px">' + esc(verdict) + '</p>' +
-    (topics.length ? '<p class="note" style="text-align:center">Weakest: ' + topics.slice(0, 3).map(function(x){ return esc(x) + " (" + wrongBy[x] + ")"; }).join(", ") + '. These now come up more often in practice.</p>' : "") +
+    (topics.length ? '<p class="note" style="text-align:center">Missed by topic: ' + topics.map(function(x){ return esc(x) + " (" + wrongBy[x] + ")"; }).join(", ") + '.</p>' : "") +
+    (again.length ? '<button class="btn pop x-again" data-act="missed">Practise what you missed</button>' : "") +
+    topics.filter(function(x){ return again.some(function(q){ return q.topic === x; }); }).slice(0, 3).map(function(x){ return '<button class="btn ghost x-again" data-topic="' + esc(x) + '">Practise ' + esc(x) + '</button>'; }).join("") +
     '<div class="nav"><button class="btn ghost" data-act="again">New attempt</button><button class="btn" data-act="back2">All tests</button></div></article>';
   html += '<div class="label">Mistakes first</div>';
   r.qs.map(function(q, k){ return k; }).sort(function(a, b){ return (isRight(r.qs[a], r.ans[a]) ? 1 : 0) - (isRight(r.qs[b], r.ans[b]) ? 1 : 0); }).forEach(function(k){
@@ -1146,6 +1180,8 @@ function finishExam(timedOut){
   $('[data-act="back"]', v).addEventListener("click", renderExams);
   $('[data-act="back2"]', v).addEventListener("click", renderExams);
   $('[data-act="again"]', v).addEventListener("click", function(){ startExam(id); });
+  var mb = $('[data-act="missed"]', v); if (mb) mb.addEventListener("click", function(){ practiseSet(t, "Missed in the mock", again); });
+  $$("[data-topic]", v).forEach(function(b){ b.addEventListener("click", function(){ practiseTopic(t, b.getAttribute("data-topic")); }); });
   scrollTop0();
   var sc = $(".score", v); if (sc){ sc.setAttribute("tabindex", "-1"); sc.focus({preventScroll:true}); }
 }
@@ -1346,9 +1382,12 @@ function practisePart(k){
 }
 function practiseMistakes(t){
   var ms = mistakes(t); if (!ms.length){ toast("No mistakes to fix right now."); return; }
-  var set = {}; ms.forEach(function(q){ set[q.id] = 1; });
+  practiseSet(t, MISTAKES, ms);
+}
+function practiseSet(t, name, qs){
+  var set = {}; qs.forEach(function(q){ set[q.id] = 1; });
   cur = null; lastId = null; lesson = null;
-  focus = {track:t, topic:MISTAKES, n:Math.min(UNIT_MAX, ms.length), asked:0, ok:0, drill:true, ids:{}, set:set};
+  focus = {track:t, topic:name, n:Math.min(UNIT_MAX, qs.length), asked:0, ok:0, drill:true, ids:{}, set:set};
   setView("feed");
 }
 function startNext(t, n){
@@ -1779,8 +1818,8 @@ function journey(t){
     {name:"Learn the rules", done:tr.ok >= 100, p:Math.min(1, tr.ok / 100), msg:tr.ok + " of 100 questions answered right. " + Math.max(0, 100 - tr.ok) + " more to finish this step."},
     {name:"Score 85% in practice", done:tr.level >= 2 || (rec.length >= 20 && recAcc >= 0.85), p:Math.min(1, recAcc / 0.85), msg:rec.length < 10 ? "Answer " + (10 - rec.length) + " more to see your score." : "Your last " + rec.length + " answers: " + Math.round(recAcc * 100) + "% right. Aim for 85%."},
     {name:"Pass the quick mock", done:mockPassed(t, "quick"), p:0, msg:"20 questions in 12 minutes. You need 18 right.", go:true},
-    {name:"Pass the full mock 3 in a row", done:inRow >= 3 || !!P["d-mock3"], p:inRow / 3, msg:"Full mocks passed in a row: " + Math.min(inRow, 3) + " of 3. Three in a row means you're ready.", go:true},
-    real("d-book", "Book the CBR theory exam", "You're ready. Book the theory exam on cbr.nl with your DigiD, then tap Done."),
+    {name:"Pass the full mock 3 in a row", done:inRow >= 3 || !!P["d-mock3"], p:inRow / 3, msg:"Full mocks passed in a row: " + Math.min(inRow, 3) + " of 3. Three in a row is a good sign, not a guarantee.", go:true},
+    real("d-book", "Book the CBR theory exam", "Book the theory exam on cbr.nl with your DigiD when you feel ready, then tap Done."),
     real("d-theory", "Pass the theory exam", "Good luck. Tap Done when you have passed."),
     real("d-lessons", "Take driving lessons", "Find a driving school near you. Tap Done when your instructor says you're ready for the exam."),
     real("d-practical", "Pass the practical exam", "The last step. Tap Done when you pass.")
