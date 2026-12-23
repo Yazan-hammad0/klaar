@@ -38,7 +38,7 @@ var SRC = {
   /* eco driving: CBR driving procedure B (version 1 Jan 2024), page 13, and Milieu Centraal for the speed figures. Checked 16 Dec 2026 */
   cbrEco: "https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=13",
   /* dashboard warning lights: ANWB warning-light page; the start-up lamp test: CBR driving procedure B page 8. Checked 16 Dec 2026 */
-  anwbLights: "https://www.anwb.nl/auto/onderhoud-en-reparatie/autopech/waarschuwingslampjes",
+  anwbDash: "https://www.anwb.nl/auto/onderhoud-en-reparatie/autopech/waarschuwingslampjes",
   cbrStart: "https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie#page=8",
   mcEco: "https://www.milieucentraal.nl/duurzaam-vervoer/auto-op-diesel-benzine-of-gas/zuinig-rijden/",
   speedRules: "https://www.rijksoverheid.nl/vraag-en-antwoord/verkeersveiligheid/wat-is-de-maximumsnelheid-voor-auto-s-op-de-snelweg"
@@ -811,19 +811,19 @@ window.LESSONS = {
     "Dashboard lights": [
       {scene:"dashColours", h:"Red means stop, orange means take care",
        t:"A red warning light means stop: pull over somewhere safe straight away. A yellow or orange light means you can drive on carefully, but find out what is wrong and have it fixed soon. A light that blinks is more serious than one that stays on.",
-       why:"The colour tells you how urgent it is, even before you know what the symbol means.", src:SRC.anwbLights},
+       why:"The colour tells you how urgent it is, even before you know what the symbol means.", src:SRC.anwbDash},
       {scene:"dashStart", h:"The lights test themselves at the start",
        t:"Switch on the ignition before you start the engine: the warning lights come on for a moment, as a test. After starting, check the dashboard. A light that stays on tells you something is wrong.",
        why:"A warning light that never comes on could not warn you either.", src:SRC.cbrStart},
       {scene:"dashRed", h:"Red lights: oil, brakes, battery, coolant",
        t:"Oil can: the oil pressure is too low. Stop, check the oil, and do not drive on if the light stays on. Circle in brackets with an exclamation mark: low brake fluid or a brake fault, so driving on can be dangerous. Battery: the battery is not being charged (dynamo, cables or a belt). It may come on briefly when you start. Thermometer in water: the coolant is low or the engine is too hot.",
-       why:"Each of these can quickly damage the engine or make the car unsafe to drive.", src:SRC.anwbLights},
+       why:"Each of these can quickly damage the engine or make the car unsafe to drive.", src:SRC.anwbDash},
       {scene:"dashAirbag", h:"The airbag light: red, but no need to stop at once",
        t:"A seated person with a round airbag in front means a fault in the airbag or the seat belt tensioner. You do not have to stop at once, but go to a garage as soon as you can.",
-       why:"The car still drives normally. The risk is that the airbag may not work in a crash.", src:SRC.anwbLights},
+       why:"The car still drives normally. The risk is that the airbag may not work in a crash.", src:SRC.anwbDash},
       {scene:"dashOrange", h:"Orange lights: engine, tyres, steering, lights",
        t:"Engine outline: an engine fault, have it checked soon. If it blinks, stop somewhere safe and call for help. Tyre outline with an exclamation mark: a tyre has too little air, so stop safely and check. Steering wheel with an exclamation mark: the power steering may have failed and the steering feels heavy. Bulb with an exclamation mark: one of your lights is broken. Check them all, the brake lights too.",
-       why:"You can still drive, but the problem can grow or make you less visible and less in control.", src:SRC.anwbLights}
+       why:"You can still drive, but the problem can grow or make you less visible and less in control.", src:SRC.anwbDash}
     ],
     "Convoys and processions": [
       {scene:"convWhat", h:"What counts as a convoy or procession",
