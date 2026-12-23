@@ -44,19 +44,6 @@ function seed(){
   localStorage.setItem("klaarInstallSeen", "1"); localStorage.setItem("klaarInstallHint", "no"); localStorage.setItem("klaarStats", "off");
 }
 
-/* The same learner, also doing inburgering: moved here a little over 2 years ago for work, wants to become Dutch. */
-function seedCivic(){
-  var S = JSON.parse(localStorage.getItem("klaarStateV1")), day = 86400000, now = Date.now();
-  function pad(n){ return (n < 10 ? "0" : "") + n; }
-  var a = new Date(now - 800 * day); S.arrived = a.getFullYear() + "-" + pad(a.getMonth() + 1) + "-" + pad(a.getDate());
-  S.track = "civic"; S.prof.goals = ["civic"]; S.prof.civ = {why:"work", goal:"citizen"};
-  var tr = S.t.civic; tr.topics = {"KNM":{a:64, ok:52}, "A2 Lezen":{a:40, ok:33}, "A2 Luisteren":{a:24, ok:15}};
-  tr.ans = 128; tr.ok = 100; tr.xp = 980;
-  tr.mocks = {"knm":[{s:36, n:40, p:true, at:now - 20 * day}], "a2-lezen":[{s:22, n:25, p:true, at:now - 3 * day}], "a2-luisteren":[{s:15, n:25, p:false, at:now - day}]};
-  S.plan = Object.assign({}, S.plan, {"c-knm":true});
-  localStorage.setItem("klaarStateV1", JSON.stringify(S));
-}
-
 async function appShots(browser){
   const ctx = await browser.newContext({ viewport: {width:390, height:844}, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: UA, colorScheme: 'light', serviceWorkers: 'block' });
   /* home-screen layout, and no news card (news.json changes; the pictures should not) */
@@ -100,13 +87,6 @@ async function appShots(browser){
   await page.evaluate(() => { var r = document.querySelector('.lp-card:nth-of-type(2)'), m = document.querySelector('main'); if (r) m.scrollTop += r.getBoundingClientRect().top - 110; });
   await page.waitForTimeout(400); await shot('7-licence-plan');
 
-  await page.evaluate(seedCivic); await page.reload(); await page.waitForTimeout(2500);
-  await home(); await page.waitForTimeout(1500);
-  await page.evaluate(() => { var h = document.querySelector('#v-home .cv-hero'), m = document.querySelector('main'); if (h) m.scrollTop += h.getBoundingClientRect().top - 110; });
-  await page.waitForTimeout(400); await shot('8-inburgering');
-  await page.evaluate(() => { var h = document.querySelector('#v-home .stamps'), m = document.querySelector('main'); if (h) m.scrollTop += h.getBoundingClientRect().top - 200; });
-  await page.waitForTimeout(400); await shot('8b-stamps'); await scrollMain(0);
-  await page.click('#v-home [data-act="civic-route"]'); await page.waitForTimeout(800); await shot('9-route');
   await ctx.close();
 }
 
@@ -167,11 +147,11 @@ function carousel(){
     slide('ink', `${top(6, N)}<div style="display:flex;gap:56px;align-items:center;margin-top:84px"><div style="flex:none">${light(380)}</div><h1 style="font-size:100px;margin:0">When the light is green, you are <em>klaar.</em></h1></div><div class="list" style="margin-top:72px;gap:30px"><div><b>1</b>Open the link on your phone</div><div><b>2</b>Tell it your exam date</div><div><b>3</b>Practise until your light is green</div></div><div class="pill" style="margin-top:64px">${SITE}</div><div class="fine">Free, no account, works offline. Original practice questions, not CBR exam material.</div>`)
   ];
 }
-const story = () => slide('ink', `${top()}<h1 style="font-size:104px;margin-top:150px">Dutch driving theory exam? Practise <em>in English.</em></h1><p style="font-size:44px">A plan that follows your exam date. Free, no account.</p><div style="position:absolute;left:0;right:0;top:900px;display:flex;justify-content:center">${light(640)}</div><div style="position:absolute;left:84px;right:84px;bottom:110px;text-align:center;font-family:'Familjen Grotesk',sans-serif;font-weight:700;font-size:56px;letter-spacing:-.03em">When the light is green, you are klaar.</div>`);
+const story = () => slide('ink', `${top()}<h1 style="font-size:104px;margin-top:150px">Dutch driving theory exam? Practise <em>in English.</em></h1><p style="font-size:44px">A plan that follows your exam date. Free in beta, no account needed.</p><div style="position:absolute;left:0;right:0;top:900px;display:flex;justify-content:center">${light(640)}</div><div style="position:absolute;left:84px;right:84px;bottom:110px;text-align:center;font-family:'Familjen Grotesk',sans-serif;font-weight:700;font-size:56px;letter-spacing:-.03em">When the light is green, you are klaar.</div>`);
 const og = () => `<!doctype html><meta charset="utf-8"><style>${CSS}
 .s{padding:60px 0 0 72px}.top{width:760px}.wm{font-size:46px}h1{font-size:70px;margin-top:44px;max-width:760px}p{font-size:30px;max-width:700px;margin-top:22px}
 .lt{position:absolute;right:110px;top:50%;transform:translateY(-50%)}.url{position:absolute;left:72px;bottom:56px;font-size:26px;font-weight:600;opacity:.7}</style>
-<div class="s ink">${top()}<h1>Green light for your <em>Dutch driving theory exam.</em></h1><p>Practise the CBR theory exam in English. A plan that follows your exam date. Free, no account.</p><div class="lt">${light(470)}</div><div class="url">${SITE}</div></div>`;
+<div class="s ink">${top()}<h1>Green light for your <em>Dutch driving theory exam.</em></h1><p>Practise the CBR theory exam in English. A plan that follows your exam date. Free in beta, no account needed.</p><div class="lt">${light(470)}</div><div class="url">${SITE}</div></div>`;
 
 async function render(browser, html, w, h, file){
   const ctx = await browser.newContext({ viewport: {width:w, height:h}, deviceScaleFactor: 1 });
@@ -188,7 +168,7 @@ async function webCopies(browser){
   /* small JPGs for the landing page, 2x a 300px-wide phone */
   const ctx = await browser.newContext({ viewport: {width:600, height:1298}, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
-  for (const f of ['1-plan', '2-learn', '2b-lesson', '3-question', '4-explained', '5-hazard', '6-mock-exams', '7-licence-plan', '8-inburgering', '8b-stamps', '9-route']){
+  for (const f of ['1-plan', '2-learn', '2b-lesson', '3-question', '4-explained', '5-hazard', '6-mock-exams', '7-licence-plan']){
     await page.setContent(`<body style="margin:0"><img src="${b64(f)}" style="display:block;width:600px">`); await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(DIRS.web, f + '.jpg'), type: 'jpeg', quality: 82 });
   }

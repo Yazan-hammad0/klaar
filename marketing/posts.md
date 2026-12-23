@@ -3,7 +3,7 @@
 Link to use everywhere: https://yazan-hammad0.github.io/klaar/welcome/
 (On phone-only channels like WhatsApp and Instagram, use https://yazan-hammad0.github.io/klaar/ so people land straight in the app.)
 
-Before posting: fill in anything in [square brackets]. Only say things about yourself that are true. Klaar is free until the paid plan starts (planned for 15 Dec 2026); after that, update every "free" below.
+Before posting: fill in anything in [square brackets]. Only say things about yourself that are true. Klaar is free during the beta. There is no paid plan and no date for one: never promise a price or a refund.
 
 ---
 
@@ -15,7 +15,7 @@ Read each sub's rules on self-promotion first. Post as a person, answer every co
 **Body:**
 I live in the Netherlands and [your reason: e.g. went through the CBR theory exam myself / watched friends struggle with it]. Most practice material is in Dutch or is a rough translation, and none of it told me whether I was actually ready.
 
-So I built Klaar ("ready" in Dutch). It is a web app, free, no account:
+So I built Klaar ("ready" in Dutch). It is a web app, free while in beta, and you do not need an account:
 
 - You enter your exam date and it works out a daily pace and what to do next
 - A readiness ring goes from red to amber to green, so you know when you are ready
@@ -23,7 +23,7 @@ So I built Klaar ("ready" in Dutch). It is a web app, free, no account:
 - Every answer explains the rule, and most link to the page in the government's English traffic rules booklet
 - Mock exams use the real format: 50 questions, 30 minutes, 44 to pass
 
-It has 300+ questions right now and I add more every week. The questions are my own, not CBR exam questions.
+It has over 400 questions right now. The questions are my own, not CBR exam questions.
 
 Link: https://yazan-hammad0.github.io/klaar/welcome/
 
@@ -37,7 +37,7 @@ Hi all. If you are preparing for the Dutch driving theory exam (CBR) in English:
 
 You put in your exam date and it tells you what to practise each day. Junctions are drawn out, answers explain the rule, and there are mock exams in the real format (50 questions, 44 to pass). When your light turns green, you are ready.
 
-Free, no account, works offline: https://yazan-hammad0.github.io/klaar/
+Free in beta, no account needed, works offline: https://yazan-hammad0.github.io/klaar/
 
 It is new, so if something is unclear or wrong, tell me and I will fix it.
 
@@ -56,7 +56,7 @@ What it does:
 4. Every answer gives the rule and the reason, with a link to the government's English rulebook.
 5. Mock exams follow the real format: 50 questions, 30 minutes, 44 to pass.
 
-It is free and needs no account. When the light is green, you are klaar.
+It is free while in beta and needs no account. When the light is green, you are klaar.
 
 If you work with international students or relocating employees, I would like to hear what they struggle with most: https://yazan-hammad0.github.io/klaar/welcome/
 
@@ -70,7 +70,7 @@ Dutch driving theory exam coming up? Practise in English.
 
 Klaar plans back from your exam date, draws every junction, and explains the rule behind each answer. Mock exams follow the real CBR format. Your readiness ring turns green when you are ready.
 
-When the light is green, you are klaar. Free, no account. Link in bio.
+When the light is green, you are klaar. Free in beta, no account needed. Link in bio.
 
 #rijbewijs #cbr #theorieexamen #expatsinthenetherlands #studyinholland #internationalstudents #drivinginthenetherlands #dutchdrivinglicence
 
@@ -90,7 +90,7 @@ Link sticker: https://yazan-hammad0.github.io/klaar/
 | 0 to 3 | The junction question | "Who goes first here? Lots of people get this wrong on the Dutch theory exam." |
 | 3 to 8 | Tap the wrong answer, the explanation appears | "The cyclist does. If you turn, you give way to cyclists going straight on." |
 | 8 to 14 | Home screen with days left and the readiness ring | "This is Klaar. It is in English, it counts down to your exam date and tells you what to practise today." |
-| 14 to 20 | The ring turning green, then the mock exam screen | "When the light is green, you are ready. It is free. Link in bio." |
+| 14 to 20 | The ring turning green, then the mock exam screen | "When the light is green, you are ready. It is free in beta. Link in bio." |
 
 Make 5 of these, one per tricky question. The hook is always the question itself.
 
@@ -104,7 +104,7 @@ Hi [name],
 
 Many of your international students want a Dutch driving licence, and the theory exam is where a lot of them get stuck. The study material is mostly in Dutch.
 
-I built Klaar, a free practice app for the CBR car theory exam in English. It works on any phone, needs no account, and stores nothing about the student. It shows each student when they are ready to book: their light turns green.
+I built Klaar, a practice app for the CBR car theory exam in English, free while in beta. It works on any phone and needs no account: progress stays on the student's phone unless they choose to make one (privacy page: https://yazan-hammad0.github.io/klaar/privacy/). A readiness ring turns green as they improve.
 
 Would you be open to sharing it in your newsletter or welcome pack? I can send a short text and a picture in the right size.
 
@@ -121,9 +121,9 @@ Thanks,
 
 Hi [name],
 
-I saw that you teach in English. I built Klaar, a practice app for the CBR theory exam in English. Students who pass theory sooner start, and finish, their lessons with you sooner.
+I saw that you teach in English. I built Klaar, a practice app for the CBR theory exam in English. It may help your students arrive ready for the theory exam.
 
-It is free for your students. Could I send you a link to try, and hear what your students find hardest? I add questions every week and would like to cover exactly those.
+It is free for your students while in beta. Could I send you a link to try, and hear what your students find hardest? I would like to cover exactly those.
 
 Link: https://yazan-hammad0.github.io/klaar/welcome/
 

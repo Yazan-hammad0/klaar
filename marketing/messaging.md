@@ -29,12 +29,10 @@ Expats and international students in the Netherlands who need a Dutch car licenc
 | You see the situation | Junctions drawn from above, hazards from the driver's seat |
 | You learn the rule and the reason | Every answer explains why. Most link to the page of the English RVV booklet on government.nl |
 | Mock exams in the real format | 50 questions, 30 minutes, 44 to pass, no feedback until you hand in |
-| No friction | Free, no account, works offline, progress stays on the phone |
+| No friction | Free during the beta, no account needed, works offline. Progress stays on the phone unless you make the optional account |
 
 ## Inburgering
-An add-on, not the headline. Mention it once per page or post at most, near the end: "Also doing your inburgering? Add KNM and Dutch A2 practice from your profile." Marketing stays driving-first.
-
-What the inburgering side shows (for when you do mention it): a Delft blue countdown to the day you can apply to become Dutch or stay for good (or the days until you move), a stamp for each exam that lands when you pass its practice exam, a checklist for your situation, and "How to apply, step by step" with links to inburgeren.nl and ind.nl. Always add that Klaar is an independent practice app, not DUO or the IND. Pictures: `screenshots/8-inburgering.png`, `8b-stamps.png`, `9-route.png`.
+Not part of Klaar today (archived, see `../archive/inburgering/`). Do not mention it in any post, picture or page.
 
 ## Words we use
 - "driving theory exam", "CBR theory exam", "practice app", "mock exam", "your exam date", "ready", "green light"
@@ -42,19 +40,21 @@ What the inburgering side shows (for when you do mention it): a Delft blue count
 - "klaar" in lowercase in the logo. In a sentence, "Klaar" with a capital is fine.
 
 ## Words we do not use
-- "official" about Klaar (say "original questions in the style of the exam"). Klaar prepares you for the CBR theory exam and sends you to cbr.nl, duo.nl or ind.nl to book and apply.
+- "official" about Klaar (say "original questions in the style of the exam"). Klaar prepares you for the CBR theory exam and sends you to cbr.nl to book.
 - "guaranteed", "100% pass", "the real exam questions"
 - A pass rate for Klaar users. There is no data for that yet.
-- CBR, DUO or IND logos, anywhere.
+- CBR logos, anywhere.
+- Any promise about money: no prices, no "money back", no "pass or your money back". That is an ambition (`../docs/DECISIONS.md`), not an offer.
+- "Stores nothing" or "no data". Say what the privacy page says.
 
 ## Numbers to recheck before each campaign
 - Question count in the app (407 driving questions, 275 with a picture, on 23 Dec 2026). The landing page shows both numbers.
 - CBR exam format and price: read them on cbr.nl, do not copy them from another site.
-- "Free": change every picture and post on the day a paid plan starts (planned for 15 Dec 2026).
+- "Free": Klaar is free during the beta and there is no paid plan or date. Change every picture and post before one starts.
 
 ## Look ("Green light", approved 15 Nov 2026)
 - Logo: a dark rounded square with a green circle and a white check, next to "klaar" in lowercase, Familjen Grotesk 700, upright. No italics anywhere.
-- Colours: Ink #0E1726, Ground #F3F4F1, Green light #19B35C, Go (buttons, white text) #0B8A43, Amber #F2A51A, Red #E5533D. Inburgering: Delft blue #1F3A93 on warm paper #F4EFE4.
+- Colours: Ink #0E1726, Ground #F3F4F1, Green light #19B35C, Go (buttons, white text) #0B8A43, Amber #F2A51A, Red #E5533D.
 - Green #19B35C is for shapes and for text on Ink only. Green text on a light background uses #0A6B34.
 - Type: Familjen Grotesk for headings and big numbers, Atkinson Hyperlegible Next for everything else. Picked in Nov 2026 over Bricolage and Inter, which half the new apps use. Both are in `fonts/`.
 - Picture: the traffic light with the green lamp on, or the readiness ring going red, amber, green.
