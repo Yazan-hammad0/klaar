@@ -4,6 +4,7 @@
 |---|---|
 | `messaging.md` | The "Green light" idea, who Klaar is for, what we may and may not claim, colours and fonts. Start here |
 | `posts.md` | Copy-paste text for Reddit, WhatsApp, LinkedIn, Instagram, a story, a Reel script and two outreach emails |
+| `drafts/` | Drafts for useklaar.nl and @useklaar: landing copy, FAQ, pricing, comparison, posts. Not to be published yet |
 | `screenshots/` | Real app screens at iPhone size (1170 x 2532): Today, Learn (the lessons in order), a lesson step, a junction question and its explanation, hazard question, mock exams, and the licence plan |
 | `social/` | Instagram and LinkedIn carousel (1080 x 1350, six slides) and a story (1080 x 1920) |
 | `make_assets.py` | Remakes every picture with Python and Chrome, nothing to install: `python3 marketing/make_assets.py` |
