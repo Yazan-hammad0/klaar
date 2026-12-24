@@ -9,7 +9,10 @@ import tempfile, threading, time, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+# CHROME wins; otherwise the first of these that is there: a Mac, a cloud session, Linux
+CHROME = os.environ.get("CHROME") or next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/opt/pw-browsers/chromium",
+                                                      shutil.which("google-chrome"), shutil.which("chromium")) if c and os.path.exists(c)), "google-chrome")
+FLAGS = os.environ.get("CHROME_FLAGS", "").split() or (["--no-sandbox"] if getattr(os, "geteuid", lambda: 1)() == 0 else [])   # Chrome refuses its sandbox as root
 UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 "
       "(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
 
@@ -87,7 +90,7 @@ class Browser:
         self.proc = subprocess.Popen(
             [CHROME, "--headless=new", "--remote-debugging-port=0", "--no-first-run",
              "--no-default-browser-check", "--disable-background-networking",
-             *os.environ.get("CHROME_FLAGS", "").split(),
+             *FLAGS,
              f"--user-data-dir={self.profile}", "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         port_file = Path(self.profile) / "DevToolsActivePort"

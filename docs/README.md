@@ -29,7 +29,7 @@ This repo is public. No personal details and no secrets in any of these files.
 | `welcome/`, `privacy/`, `terms/` | Public pages | Claims must match the app |
 | `news.json` | In-app news | Goes live on push |
 | `release.py` | Stamps a new version | Without it installed apps never update |
-| `tests/` | Smoke, learning, security, offline, question bank and accessibility tests (CI), live access-rule test, link checker | |
+| `tests/` | Smoke, learning, security, offline, question bank and accessibility tests and a walk through the app with pictures (CI), all in one go with `all.py`, live access-rule test, link checker | |
 | `marketing/` | Copy and pictures | |
 | `docs/` | These documents | |
 | `archive/inburgering/` | The integration exam, kept for later | Do not delete |

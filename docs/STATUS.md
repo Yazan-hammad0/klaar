@@ -14,6 +14,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | Branch | What it is | State |
 |---|---|---|
 | `feature/where-did-you-drive` | The short setup asks where you have driven and whether your licence can usually be exchanged | Merged into `main` on 24 December |
+| `feature/check-all` | One command for every test and a picture of every screen: `python3 tests/all.py` | **Not merged** |
 | `main` | What is live, version `970b2c9daa` | Includes both nights, `fix/screenshots-2026-12-24`, `brand/klaar-drive`, `fix/small-2026-12-24` and `feature/where-did-you-drive` |
 | `fix/small-2026-12-24` | New address for the standard glass source; no language row on the install page while there is one language. alcoholinfo.nl now answers 401 to every script, so `tests/links.py` still reports that link: open it by hand | Merged into `main` on 24 December |
 | `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | Merged into `main` on 24 December |
@@ -66,6 +67,11 @@ The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` po
 
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row (`tests/rls_live.py`, `tests/security.py`).
+
+## One command for everything, on `feature/check-all`
+- `python3 tests/all.py` runs every test that is safe to run and walks through the app as three new people (India, Germany, never drove), light and dark. Pictures land in `screenshots/`, with an `index.html`. CI runs the walk too.
+- The walk answers questions without caring if they are right. It fails on a page error, a screen that scrolls sideways or a screen that does not come. It does not judge how a screen looks: that is what the pictures are for.
+- No app file changed, so there is no new version.
 
 ## Not tested
 A real iPhone or Safari, VoiceOver, updating an installed app, delivery of a real email and tapping its link.

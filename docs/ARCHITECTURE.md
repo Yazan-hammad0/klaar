@@ -30,7 +30,7 @@ Nothing else receives data from the app. The Content Security Policy in each pag
 
 ## Checks
 
-On every push: `security`, `smoke`, `learning`, `pwa`, `bank` and `a11y` in `tests/`, plus a scan for secret keys. By hand: `links.py` (source links) and `rls_live.py` (access rules on the live database, with throwaway accounts).
+On every push: `security`, `smoke`, `learning`, `exchange`, `pwa`, `bank`, `a11y` and `walk` in `tests/`, plus a scan for secret keys. By hand: `links.py` (source links) and `rls_live.py` (access rules on the live database, with throwaway accounts). On your own machine: `python3 tests/all.py` runs the first group in about two minutes and leaves pictures of every screen in `screenshots/`.
 
 ## Limits
 
