@@ -118,7 +118,7 @@ def balance(qs):
     shares = [sum(q["c"] == k for q in four) / len(four) for k in range(4)]
     print("answer position A to D: " + ", ".join(f"{s:.0%}" for s in shares) + f" of {len(four)} questions")
     check(all(0.10 <= s <= 0.40 for s in shares), f"answer position is lopsided: {shares}")
-    for name, pick, most in (("longest", max, 0.30), ("shortest", min, 0.40)):
+    for name, pick, most in (("longest", max, 0.30), ("shortest", min, 0.30)):
         hit = 0
         for q in one:
             lengths = [len(x) for x in q["o"]]
