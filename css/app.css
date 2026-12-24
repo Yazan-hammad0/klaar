@@ -1426,3 +1426,6 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .mp-wall{fill:#5B6372}.mp-walledge{stroke:#2F3644;stroke-width:4;fill:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mp-wall{fill:#252C3A}:root:not([data-theme="light"]) .mp-walledge{stroke:#6B7385}}
 :root[data-theme="dark"] .mp-wall{fill:#252C3A}:root[data-theme="dark"] .mp-walledge{stroke:#6B7385}
+
+/* rain streaks in driver's-eye pictures */
+.dv-rain{stroke:#64748B;stroke-width:1;stroke-linecap:round;opacity:.55;fill:none}

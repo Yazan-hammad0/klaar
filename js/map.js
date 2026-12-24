@@ -50,6 +50,7 @@ function item(it){
   if (it.path) out += arrow(it.path, cls);
   var body = SHAPE[kind] ? SHAPE[kind](you ? "c-you" : (it.c || "c-red")) : "";
   if (it.tow) body = '<rect x="-9" y="20" width="18" height="30" rx="3" class="sc-car c-parked"/><path class="sc-post" d="M0 14V20"/>' + body;
+  if (it.rope) body = '<path class="sc-post" d="M0 14V' + it.rope + '"/>' + body;
   if (it.hazard) body += '<rect class="sc-ind mp-blink" x="-9" y="-16" width="4" height="4" rx="1"/><rect class="sc-ind mp-blink" x="5" y="-16" width="4" height="4" rx="1"/><rect class="sc-ind mp-blink" x="-9" y="12" width="4" height="4" rx="1"/><rect class="sc-ind mp-blink" x="5" y="12" width="4" height="4" rx="1"/>';
   if (it.kid) body += SHAPE.kid();
   if (it.blink) body += '<rect class="sc-ind mp-blink" x="' + (it.blink === "left" ? -9 : 5) + '" y="' + (kind === "bus" ? -26 : -16) + '" width="4" height="4" rx="1"/>';
@@ -123,7 +124,8 @@ var GROUND = {
     var s = '<rect class="sc-road" x="60" y="0" width="80" height="200"/>';
     if (o.tunnel) s = '<path class="mp-wall" d="M0 0H60V200H0ZM140 0H200V200H140Z"/><path class="mp-walledge" d="M58 0V200M142 0V200"/>' + s;
     if (o.park) s += '<rect class="sc-drive" x="140" y="0" width="24" height="200"/>' + (o.park === "both" ? '<rect class="sc-drive" x="36" y="0" width="24" height="200"/>' : "");
-    if (o.stop) s += '<path class="sc-road" d="M140 50L156 62V120L140 132Z"/><text class="sc-mark" x="174" y="150" style="text-anchor:middle">Bus stop</text>';
+    if (o.stop === "marked") s += '<path class="sc-road" d="M140 50L156 62V120L140 132Z"/><path class="mp-kerb-yellowdash" fill="none" d="M141 50V132"/><text class="sc-mark" x="174" y="150" style="text-anchor:middle">Bus stop</text>';
+    else if (o.stop) s += '<path class="sc-road" d="M140 50L156 62V120L140 132Z"/><text class="sc-mark" x="174" y="150" style="text-anchor:middle">Bus stop</text>';
     if (o.rails) s += '<path class="sc-rail" d="M96 0V200M104 0V200"/>'; else s += o.centre === "mixed" ? '<path class="sc-solid" d="M98 0V200"/><path class="sc-dash" d="M102.5 0V200"/>' : o.centre === "mixed2" ? '<path class="sc-dash" d="M97.5 0V200"/><path class="sc-solid" d="M102 0V200"/>' : o.centre === "solid" ? '<path class="sc-solid" d="M100 0V200"/>' : '<path class="sc-dash" d="M100 0V200"/>';
     if (o.cycle) s += '<rect class="sc-cyclelane" x="140" y="0" width="14" height="200"/><path class="sc-solid" d="M140 0V200"/>';
     if (o.buslane) s += '<rect class="sc-road" x="140" y="0" width="26" height="200"/><path class="sc-solid" d="M140 0V200"/><text class="sc-mark" transform="translate(157 150) rotate(-90)">' + o.buslane + '</text><text class="sc-mark" transform="translate(157 50) rotate(-90)">' + o.buslane + '</text>';
@@ -141,6 +143,9 @@ var GROUND = {
     s += '<path class="sc-rail" d="M0 94H200M0 106H200"/>';
     if (o.sig === "none") return s;
     if (o.sig === "white") return s + '<rect class="mp-lbox" x="150" y="124" width="12" height="12" rx="2"/><circle class="mp-l-white mp-blink" cx="156" cy="130" r="3.4"/><rect class="mp-lbox" x="38" y="64" width="12" height="12" rx="2"/><circle class="mp-l-white mp-blink" cx="44" cy="70" r="3.4"/>';
+    /* barriers across the road, both sides of the crossing */
+    if (o.sig === "down") s += '<path class="mp-barrier" d="M54 72H146V77H54ZM54 123H146V128H54Z"/>';
+    else
     /* barriers standing up beside the road, lights flashing */
     s += '<rect class="mp-barrier" x="146" y="118" width="4" height="34" rx="2"/><rect class="mp-barrier" x="50" y="48" width="4" height="34" rx="2"/>';
     s += '<rect class="mp-lbox" x="152" y="126" width="16" height="9" rx="2"/><circle class="mp-l-red mp-blink" cx="156" cy="130.5" r="3"/><circle class="mp-l-red mp-blink2" cx="164" cy="130.5" r="3"/>';
@@ -183,7 +188,7 @@ var GROUND = {
   /* motorway going up (lanes x=90 and x=130) with an on-ramp joining from the right */
   motor: function(){ return '<rect class="sc-road" x="70" y="0" width="80" height="200"/><path class="sc-road" d="M150 200V95L150 50L178 95V200Z"/><path class="sc-dash" d="M110 0V200M150 100V200"/><path class="sc-solid" d="M70 0V200"/>'; },
   /* motorway with an exit lane leaving to the right */
-  exit: function(){ return '<rect class="sc-road" x="70" y="0" width="80" height="200"/><path class="sc-road" d="M150 165L178 120V78Q178 48 200 34V2Q160 22 150 70Z"/><path class="sc-dash" d="M110 0V200M150 72V140"/><path class="sc-solid" d="M70 0V200"/><path class="mp-hatch" d="M151 66L158 54M151 54L156 45M151 42L154 36"/>'; },
+  exit: function(){ return '<rect class="sc-road" x="70" y="0" width="80" height="200"/><path class="sc-road" d="M150 0H200V2Q160 22 150 70Z"/><path class="sc-road" d="M150 165L178 120V78Q178 48 200 34V2Q160 22 150 70Z"/><path class="sc-dash" d="M110 0V200M150 72V140"/><path class="sc-solid" d="M70 0V200"/><path class="mp-hatch" d="M152 19L182 12M152 29L171 22M152 39L163 32M152 49L158 42"/><path class="sc-solid" d="M150 0V70Q160 22 200 2"/>'; },
   /* your lane (left) ends; merge into the right lane */
   zip: function(){ return '<rect class="sc-road" x="100" y="0" width="40" height="200"/><path class="sc-road" d="M60 200V95L100 55V200Z"/><path class="sc-dash" d="M100 98V200"/>'; }
 };

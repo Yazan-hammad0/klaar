@@ -1156,7 +1156,7 @@ add("Railway crossings", "railRoom", "Stripes count down to the crossing",
   "Three stripes, about 240 m: time to slow down calmly.", CBRP(48));
 
 /* Added 24 December 2026 from ProRail's pages. */
-add("Railway crossings", pic("nRailStuck", {g:"rail", items:[{you:1, x:120, y:100, r:0, hazard:1, lblSide:1}]}), "Stuck on the crossing: get off the track",
+add("Railway crossings", pic("nRailStuck", {g:"rail", sig:"down", items:[{you:1, x:120, y:100, r:0, hazard:1, lblSide:1}]}), "Stuck on the crossing: get off the track",
   "If you can still drive off, do it, even if you damage a barrier. If the car will not start, get out at once, move well away from the track, call 112 and follow the instructions of the emergency services.",
   "A damaged barrier matters far less than being hit by a train.", "https://www.prorail.nl/campagnes/schat-de-situatie-niet-verkeerd-in");
 add("Railway crossings", pic("nRailSoon", {g:"rail", items:[{you:1, x:120, y:168, r:0}]}), "A train can be there in 21 seconds",

@@ -150,12 +150,18 @@ function tunnelMouth(d){
   return '<path class="dv-tunwall" d="M' + pt(-30, d) + "L" + pt(-30, d, 9) + "L" + pt(30, d, 9) + "L" + pt(30, d) + 'Z"/>' +
     '<path class="dv-tunhole" d="M' + pt(-5.6, d) + "L" + pt(-5.6, d, 4.2) + "Q" + pt(-1.6, d, 6.2) + " " + pt(2.4, d, 4.2) + "L" + pt(2.4, d) + 'Z"/>';
 }
+/* rain: short slanted streaks over the whole view, always the same */
+function rainLayer(){
+  var d = "";
+  for (var i = 0; i < 90; i++) d += "M" + ((i * 71) % 332) + " " + ((i * 43) % 186) + "l-4 11";
+  return '<path class="dv-rain" d="' + d + '"/>';
+}
 /* fog: clear up to about vis metres, then white */
 function fogLayer(vis){
   var y0 = n(sy(vis * 0.5)), y1 = n(sy(vis));
-  return '<defs><linearGradient id="dvfog" gradientUnits="userSpaceOnUse" x1="0" y1="' + y0 + '" x2="0" y2="' + (HOR - 4) + '"><stop offset="0" class="dv-fogc" stop-opacity="0"/>' +
+  return '<defs><linearGradient id="dvfog' + vis + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + y0 + '" x2="0" y2="' + (HOR - 4) + '"><stop offset="0" class="dv-fogc" stop-opacity="0"/>' +
     '<stop offset="' + n((y0 - y1) / (y0 - HOR + 4)) + '" class="dv-fogc" stop-opacity=".88"/><stop offset="1" class="dv-fogc" stop-opacity="1"/></linearGradient></defs>' +
-    '<rect fill="url(#dvfog)" width="320" height="' + y0 + '"/>';
+    '<rect fill="url(#dvfog' + vis + ')" width="320" height="' + y0 + '"/>';
 }
 /* night: your dipped beam lights the road just ahead */
 function beam(high){
@@ -178,6 +184,7 @@ window.KLAAR_VIEW = function(s){
   if (s.tunnel) flats += tunnelMouth(s.tunnel);
   if (s.night) flats += beam(s.night === "high");
   if (s.fog) things += fogLayer(s.fog);
+  if (s.rain) things += rainLayer();
   return '<svg class="dview' + (s.night ? " dv-night" : "") + '" viewBox="0 0 320 190" role="img" aria-hidden="true"><defs><clipPath id="dvc"><rect width="320" height="190" rx="14"/></clipPath></defs><g clip-path="url(#dvc)">' +
     g + flats + things + hood() + "</g>" + (s.spots || []).map(spotMark).join("") + "</svg>";
 };
