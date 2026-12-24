@@ -55,7 +55,7 @@ where coalesce(u.last_sign_in_at, u.created_at) < now() - interval '2 years'
 
 ### 6. GitHub
 - **Settings**, **Rules**, **Rulesets**, **New branch ruleset**, target `main`: tick **Block force pushes**, **Restrict deletions** and **Require status checks to pass**, and add the check `smoke`. With this on, changes reach `main` through a pull request.
-- **Settings**, **Advanced Security**: turn on **Secret scanning** and **Push protection** (free for public repos).
+- **Secret scanning** and **Push protection** are on (checked 24 December 2026). `main` was not protected yet that day.
 
 ## Checking it
 - `python3 tests/security.py` (runs in CI): a policy on every page, sign out leaves no hidden copies, a second tab follows a sign-out, a restore is not undone by sync.

@@ -13,7 +13,7 @@ Primary address: `useklaar.nl`. `benklaar.nl` sends people to it. Contact addres
 | GitHub domain verification | **Done.** `useklaar.nl` and `benklaar.nl` are both verified in GitHub account settings since 24 December (reported by the owner). Keep the `TXT` records |
 | Google Workspace, mail records, social handles | Not set up |
 
-This copy of the guide is the current one. The `CNAME` file and the new privacy and terms text are still only on the branch `domain/useklaar`. If Git reports a conflict on this file when that branch is merged, keep this version.
+This copy of the guide is the current one, also for what the branch still needs: see [What the branch still needs](#what-the-branch-still-needs). The `CNAME` file and the new privacy and terms text are still only on the branch `domain/useklaar`. If Git reports a conflict on this file when that branch is merged, keep this version.
 
 > **WARNING: merging the branch `domain/useklaar` moves the live site at once.** It adds the file `CNAME`. From that moment GitHub Pages serves Klaar on `useklaar.nl` and redirects the old address there. Do not merge until every step under "Before the merge" is done.
 
@@ -28,9 +28,35 @@ A new domain is a new "origin" to the browser. Nothing stored for `yazan-hammad0
 | Home-screen app | Still points at the old address | Delete it, open `useklaar.nl`, add it again |
 | Offline cache | Not shared | Downloaded again on first visit |
 | Language, anonymous stats choice, install hints, closed news | Reset | Choose again |
+| The country of your licence (`klaarLicenceCountry`) | Gone, and not in the account or a backup, on purpose | Open **Your plan** on Today, then **Check my licence** |
 | Progress set aside for a second account on a shared phone (`klaarStashV1`) | Gone, and not in any backup | Sign in as that person on the old address first |
 
 What I tested in headless Chrome with two local addresses: after the old address starts redirecting, an app that was opened there before **keeps running its saved copy, with its progress**. So learners can still make an account or save a backup afterwards. But that old copy can no longer get updates or news, because the redirect blocks both. So the notice must reach phones **before** the merge. **Not tested on an iPhone or in Safari**, and phones can clear saved site data on their own, so do not rely on the old copy staying.
+
+## What the branch still needs
+
+Checked on 24 December 2026 with a trial merge of `main` (`5e15fd7`) into `domain/useklaar` (`79e8a7b`) in a throwaway folder. Nothing was committed or pushed. With the conflicts below resolved, `tests/smoke.py` and `tests/security.py` passed.
+
+**On the branch (Claude Code, when the founder says go):**
+
+1. Merge `main` in. Three files conflict:
+   - `privacy/index.html` and `terms/index.html`, the share tags: keep the title with "Klaar Drive" from `main` and the `useklaar.nl` addresses from the branch.
+   - The same two files, "Contact": keep `hello@useklaar.nl` from the branch and set "Last updated" to the day of the merge.
+   - `tests/links.py`: keep `js/exchange.js` from `main` and `useklaar.nl` in the skip list from the branch.
+2. After `launch/prep` is on `main`, `docs/LAUNCH.md` conflicts too: keep the version from `main`.
+3. Fix what Git merges without complaint but is wrong: `docs/README.md` lists DOMAIN.md twice, and `CLAUDE.md` (the live address for the walk) and `docs/STATUS.md` (Live, and the branch table) still name the old address.
+4. Handle the highlighted `[...]` texts: 8 in the privacy page and 8 in the terms. The questions are in [LAUNCH-QUESTIONS.md](LAUNCH-QUESTIONS.md). The privacy page on the branch also says that `hello@useklaar.nl` runs on Google Workspace. That is not true until step 4 below is done.
+5. Remove the moving notice from `news.json` in the same merge. It has no end date, so people on the new address would still read that Klaar "will soon move". It could be replaced by "Klaar has moved: sign in or load your backup".
+6. Run `release.py`, then `tests/all.py`.
+7. Ship the move on its own, not together with a new look. If something breaks you then know why, and going back is one step.
+
+**Already right on the branch:** `CNAME`, the addresses in `index.html` and `welcome/`, the address on the share picture, `LIVE` in `js/stats.js`, and the privacy text on Cloudflare. The app itself uses relative paths, so the manifest and the service worker need no change. Password and confirm links go to whatever address the app is opened on, so Supabase must allow it (step 5 below).
+
+**Outside the branch (founder):** the notice and the wait (step 1), mail (step 4), Supabase (step 5), and the answers above.
+
+**Counts around the move:** `js/stats.js` counts on one address only. Before the merge that is the old one, after it `useklaar.nl`. A saved old copy of the app keeps counting as the old address, because it carries the old setting. Everyone starts with counts off again on the new address, so expect the numbers to drop.
+
+**Not checked this time:** the DNS records and both domains. The place this was checked from may not open them. The table above is from an earlier check the same day.
 
 ## Before the merge
 
@@ -42,8 +68,9 @@ Branch `domain/move-notice` adds one item to `news.json`. It needs no `release.p
 
 1. Open a pull request from `domain/move-notice` into `main` and merge it.
 2. Open the old address on a phone and check the News card on Today.
-3. Tell the friends who use Klaar directly too: the card can be closed, and only people who open the app online will see it.
-4. Wait long enough for them to act (suggested: two weeks).
+3. Check that people can really make an account that day. If "Confirm email" is on but mail does not arrive, nobody can finish signing up; a backup file (profile, **More**, **Save backup**) still works.
+4. Tell the friends who use Klaar directly too: the card can be closed, and only people who open the app online will see it.
+5. Wait long enough for them to act (suggested: two weeks).
 
 Each of them should end with "Last saved" in their profile, or a backup file.
 
@@ -108,8 +135,8 @@ Changing the Google password removes app passwords. Make a new one and paste it 
 
 ### 6. Finish the branch
 
-1. In `privacy/index.html` and `terms/index.html`, fill or remove the highlighted `[...]` texts. The Google processor sentence may stay only if step 4.7 is done.
-2. Bring the branch up to date with `main`, run `python3 release.py "Klaar has a new address: useklaar.nl"` and `python3 tests/smoke.py`, commit and push.
+1. Do everything in [What the branch still needs](#what-the-branch-still-needs).
+2. Run `python3 release.py "Klaar has a new address: useklaar.nl"` and `python3 tests/smoke.py`, commit and push.
 3. GitHub, repository **Settings**, **Pages**: check the source is **Deploy from a branch**, `main`, `/ (root)`. With a GitHub Actions source the `CNAME` file is ignored.
 
 ## The merge
