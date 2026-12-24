@@ -27,7 +27,7 @@ These questions still copy their lesson or its picture word for word, so they te
 
 Close, but the answer is put in other words: `x-d-iomdcm` (parking on a priority road), `x-d-1aj47ok` (procession on foot on the road), `x-d-r3jfr0` (crossing a solid line).
 
-## Bikes, plates and bridges (24 December, on `feature/whats-different`)
+## Bikes, plates and bridges (24 December, live)
 Five steps and nine questions, each rule read that day:
 
 | Rule | Source |
