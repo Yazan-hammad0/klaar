@@ -158,6 +158,34 @@ def after_answer(b):
             print("checked Next at", tag)
 
 
+def topic_ends(b):
+    """After the last question of a set comes one result card, not the "right today" card first. Practice then opens on its picker."""
+    qid = "x-d-p9mx7v"
+    p = b.page(storage={"klaarStateV1": json.dumps({"v": 1, "onboarded": True, "track": "drive", "prof": {"v": 2, "at": 1}, "view": "home",
+                                                    "t": {"drive": {"primers": DONE, "seen": {qid: 1}, "last": {qid: 0}}}})})
+    p.open()
+    p.wait("!!window.KLAAR && !document.getElementById('setup')")
+    for i in range(4):  # any of the four answers can be the right one: the card for every 10th answer is due either way
+        click(p, ".tab[data-view=feed]")
+        if not p.js("!!document.querySelector('#v-feed [data-pk=mistakes]')"):
+            break
+        click(p, "#v-feed [data-pk=mistakes]")
+        p.js("var o = [...document.querySelectorAll('#v-feed .opt[data-o]')].sort((a, b) => a.dataset.o - b.dataset.o)[%d], s = KLAAR.state().t.drive, d = new Date();"
+             "s.days[[d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')] = 9; o.click()" % i)
+        time.sleep(0.3)
+        right = p.js("document.querySelector('#v-feed .verdict').innerText.startsWith('Correct')")
+        click(p, "#v-feed [data-act=next]")
+        time.sleep(0.4)
+        check(p.js("!!document.querySelector('#v-feed .unit-done')"), f"end of a set, {'right' if right else 'wrong'}: no result card: " + p.js("document.querySelector('#v-feed').innerText.slice(0,120)"))
+        click(p, ".tab[data-view=home]")
+        click(p, ".tab[data-view=feed]")
+        check(p.js("!!document.querySelector('#v-feed .pk')"), "after a finished set, Practice does not open on the picker")
+        if right:
+            break
+    check(not p.errors, f"end of a set: page errors: {p.errors[:3]}")
+    print("checked the end of a set")
+
+
 def chip_fade(b):
     """The streak and level chips fade at their end only when some are hidden past it, in both directions."""
     saved = {"klaarStateV1": json.dumps({"v": 1, "onboarded": True, "track": "drive",
@@ -204,6 +232,7 @@ def main():
     with Browser() as b:
         hostile_state(b)
         after_answer(b)
+        topic_ends(b)
         chip_fade(b)
         for dark in (False, True):
             for standalone in (False, True):

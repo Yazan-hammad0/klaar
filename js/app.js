@@ -638,9 +638,10 @@ function pickNext(t){
   return cand[cand.length - 1];
 }
 function nextQuestion(){
-  if (milestoneDue){ milestoneDue = false; renderMilestone(); return; }
+  var unitOver = focus && focus.track === S.track && focus.asked >= focus.n;
+  if (milestoneDue){ milestoneDue = false; if (!unitOver){ renderMilestone(); return; } }   /* the topic's own result card says it all: not two cards in a row */
   if (lesson && lesson.track === S.track){ renderFeed(); return; }
-  if (focus && focus.track === S.track && focus.asked >= focus.n){ renderUnitDone(); return; }
+  if (unitOver){ renderUnitDone(); return; }
   var q = pickNext(S.track);
   if (!q && focus && focus.track === S.track && focus.asked >= focus.n){ renderUnitDone(); return; }
   if (!q){ cur = null; waitingForQuestions = true; renderFeed(); return; }
@@ -664,7 +665,9 @@ function renderUnitDone(){
   v.innerHTML = feedHead() + '<article class="qcard enter milestone unit-done"><div class="eyebrow"><span>' + esc(F.topic) + '</span></div><div class="m-big tabular">' + F.ok + '<small>/' + F.n + '</small></div><div class="m-cap">' + (F.set ? "Mistakes done" : (F.drill ? "Drill done" : "Topic done")) + '</div>' +
     '<p class="m-cheer">' + esc(cheer) + '</p><p class="unit-next">' + esc(pace) + '</p>' +
     '<div class="unit-plan"><b>Next: ' + esc(P.next.title) + '</b><span>' + esc(P.next.why) + '</span></div>' +
-    '<div class="fb-actions"><button class="btn ghost" data-act="u-pick">Choose something else</button><button class="btn pop" data-act="u-next">' + (P.next.kind === "mock" ? "Go to exams" : "Start") + '</button></div></article>';
+    '<div class="fb-actions"><button class="btn ghost" data-act="u-pick">Choose something else</button><button class="btn pop" data-act="u-next">' + (P.next.kind === "mock" ? "Go to exams" : "Start") + '</button></div>' + (window.KLAAR_SYNC ? KLAAR_SYNC.nudgeHtml() : "") + '</article>';
+  F.over = true;
+  if (window.KLAAR_SYNC) KLAAR_SYNC.wireNudge(v);
   $('[data-act="u-next"]', v).addEventListener("click", function(){ focus = null; startNext(t, P.next); });
   $('[data-act="u-pick"]', v).addEventListener("click", function(){ focus = null; cur = null; practiceMode = null; showPractice(); scrollTop0(); });
   scrollTop0();
@@ -1985,6 +1988,7 @@ function renderHome(){
 /* ---------------- Practice: choose what to practise, then questions ---------------- */
 function showPractice(){
   if (lesson && lesson.track === S.track){ renderFeed(); return; }
+  if (focus && focus.over){ focus = null; cur = null; practiceMode = null; }   /* that topic is done and its result was shown: pick again */
   if (focus && focus.track === S.track){ if (cur && cur.q.track === S.track) renderFeed(); else nextQuestion(); return; }
   if (practiceMode === "mix"){ if (!cur || cur.q.track !== S.track) nextQuestion(); else renderFeed(); return; }
   renderPicker();

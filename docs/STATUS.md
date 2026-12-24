@@ -14,6 +14,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | Branch | What it is | State |
 |---|---|---|
 | `feature/where-did-you-drive` | The short setup asks where you have driven and whether your licence can usually be exchanged | Merged into `main` on 24 December |
+| `fix/first-testers` | Small fixes from walking through as three new people | **Not merged** |
 | `main` | What is live, version `970b2c9daa` | Includes both nights, `fix/screenshots-2026-12-24`, `brand/klaar-drive`, `fix/small-2026-12-24` and `feature/where-did-you-drive` |
 | `fix/small-2026-12-24` | New address for the standard glass source; no language row on the install page while there is one language. alcoholinfo.nl now answers 401 to every script, so `tests/links.py` still reports that link: open it by hand | Merged into `main` on 24 December |
 | `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | Merged into `main` on 24 December |
@@ -66,6 +67,11 @@ The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` po
 
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row (`tests/rls_live.py`, `tests/security.py`).
+
+## Small fixes for the first testers, on `fix/first-testers`
+- After the last question of a topic there is one result card. Before, the "right today" card came first and said nearly the same.
+- After a finished topic, Practice opens on its picker. Before, it reopened the last question, already answered.
+- `tests/smoke.py` checks both, and fails on the old version.
 
 ## Not tested
 A real iPhone or Safari, VoiceOver, updating an installed app, delivery of a real email and tapping its link.
