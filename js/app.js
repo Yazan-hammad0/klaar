@@ -685,6 +685,17 @@ function feedHead(){
     '</div></div>' +
     '<div class="xpbar" title="Progress to next level"><i style="width:' + (tr.level >= MAXLV[S.track] ? 100 : lvlPct) + '%"></i></div>';
 }
+/* the chip row beside the ring: fade its end only when there is more to scroll to (right to left scrolls negative) */
+function fadeRow(row){ row.classList.toggle("more", row.scrollWidth - row.clientWidth - Math.abs(row.scrollLeft) > 1); }
+if (window.ResizeObserver && window.MutationObserver){
+  var rowSize = new ResizeObserver(function(list){ list.forEach(function(e){ var row = e.target.closest(".chips"); if (row) fadeRow(row); }); });
+  new MutationObserver(function(){
+    var row = $("#v-feed .chips"); if (!row || row.getAttribute("data-fade")) return;
+    row.setAttribute("data-fade", "1"); rowSize.disconnect(); rowSize.observe(row);
+    $$(".chip", row).forEach(function(c){ rowSize.observe(c); });   /* a font arriving changes the chips, not the row */
+    row.addEventListener("scroll", function(){ fadeRow(row); }, {passive:true});
+  }).observe($("#v-feed"), {childList:true, subtree:true});
+}
 /* the topic lesson: a few steps with an animated scene, shown once before the first questions on a topic */
 function renderPrimer(v, entering){
   var L = lesson, P = L.primer, st = P.steps[P.i], last = P.i === P.steps.length - 1;
@@ -776,10 +787,13 @@ function renderFeed(entering){
     if (q.src) html2 += srcLink(q.src);
     html2 += '<div class="rep" id="rep">' + (cur.reported ? '<span class="note">Reported. Thank you.</span>' : '<button class="link" data-act="report">Report a problem with this question</button>') + '</div>';
     if (cur.explain) html2 += '<div class="ai-out" id="ai-out">' + esc(cur.explain) + '</div>';
-    html2 += '<div class="fb-actions">' + (!ok && topicLesson(q.track, q.topic) ? '<button class="btn ghost" data-act="review">Review the lesson</button>' : "") + (aiAvailable() && !cur.explaining && !cur.explain ? '<button class="btn ghost" data-act="explain">Explain it simpler</button>' : "") + '<button class="btn" data-act="next">Next</button></div></div>';
+    var more = (!ok && topicLesson(q.track, q.topic) ? '<button class="btn ghost" data-act="review">Review the lesson</button>' : "") + (aiAvailable() && !cur.explaining && !cur.explain ? '<button class="btn ghost" data-act="explain">Explain it simpler</button>' : "");
+    html2 += (more ? '<div class="fb-actions">' + more + '</div>' : "") + '</div>';
     html2 += '<p class="hint">Swipe up for the next question</p>';
   }
   html2 += '</article>';
+  /* Next lives under the card and sticks above the tab bar, so it is there without scrolling */
+  if (cur.done) html2 += '<div class="nextbar"><button class="btn" data-act="next">Next</button></div>';
   /* re-rendering the same question (after answering) keeps its picture, so it doesn't flash or restart */
   var old = entering ? null : $("#qcard", v), keep = old && old.getAttribute("data-qid") === String(q.id) ? $(".visual", old) : null;
   if (keep && keep.querySelector("button,audio,input")) keep = null;
@@ -824,9 +838,13 @@ function answer(a, btnRect){
   var card = $("#qcard");
   if (card){ card.classList.add(ok ? "hit" : "miss"); }
   if (ok) burst($(".opt.right") || $(".spot-b.right") || $(".inp"));
-  var fbx = $("#v-feed .fb");
-  if (fbx){ var r = fbx.getBoundingClientRect(), tbh = ($(".tabbar") || {offsetHeight:0}).offsetHeight, want = r.top + 150 - ($(".tabbar") ? $(".tabbar").getBoundingClientRect().top : window.innerHeight - tbh);
-    if (want > 0) scroller().scrollBy({top: want, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
+  /* bring the explanation up above the Next bar, but never push the verdict off the top */
+  var fbx = $("#v-feed .fb"), bar = $("#v-feed .nextbar");
+  if (fbx && bar){
+    var ex = $(".ex", fbx) || fbx, over = ex.getBoundingClientRect().bottom + 12 - bar.getBoundingClientRect().top;
+    var room = fbx.getBoundingClientRect().top - $(".top").getBoundingClientRect().bottom - 8;
+    if (Math.min(over, room) > 0) scroller().scrollBy({top: Math.min(over, room), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  }
   var dn = T().days[dayKey()] || 0; if (dn > 0 && dn % 10 === 0) milestoneDue = true;
   if (leveled) toast("Level up: " + levelName(q.track) + ". Questions get harder now.");
   else if (ok && T().combo > 0 && T().combo % 10 === 0) toast(T().combo + " in a row");

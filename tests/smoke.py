@@ -129,6 +129,62 @@ def today_help(p, tag):
     click(p, "#v-home [data-act=lp-back]")
 
 
+def after_answer(b):
+    """Right after answering, Next is on screen without scrolling, with the verdict and explanation above it.
+    Two iPhone sizes, in the browser and as a home-screen app, on a question with a picture and four answers."""
+    qid = "x-d-p9mx7v"
+    saved = {"klaarStateV1": json.dumps({"v": 1, "onboarded": True, "track": "drive", "prof": {"v": 2, "at": 1},
+                                         "t": {"drive": {"primers": DONE, "seen": {qid: 1}, "last": {qid: 0}}}})}
+    for w, h in ((390, 844), (375, 667)):
+        for standalone in (False, True):
+            tag = f"{w}x{h}{', home screen' if standalone else ''}"
+            p = b.page(standalone=standalone, storage=saved)
+            p.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=2, mobile=True)
+            p.open()
+            p.wait("!!window.KLAAR && !document.getElementById('setup')")
+            click(p, ".tab[data-view=feed]")
+            click(p, "#v-feed [data-pk=mistakes]")
+            click(p, "#v-feed .opt[data-o]")
+            time.sleep(1.2)  # the scroll to the explanation is animated
+            at = p.js("""(function(){ function r(s){ return document.querySelector(s).getBoundingClientRect(); }
+              return {head: r('.top').bottom, tabs: r('.tabbar').top, next: r('#v-feed [data-act=next]').top, nextEnd: r('#v-feed [data-act=next]').bottom,
+                      bar: r('#v-feed .nextbar').top, verdict: r('#v-feed .verdict').top, why: r('#v-feed .fb .ex').bottom}; })()""")
+            check(at["next"] >= at["head"] and at["nextEnd"] <= at["tabs"], f"{tag}: Next is not fully on screen: {at}")
+            check(at["verdict"] >= at["head"] and at["why"] <= at["bar"], f"{tag}: verdict or explanation hidden: {at}")
+            click(p, "#v-feed [data-act=next]")
+            time.sleep(0.4)
+            check(not p.js("!!document.querySelector('#v-feed .nextbar')"), f"{tag}: the Next bar stays after moving on")
+            check(not p.errors, f"{tag}: page errors: {p.errors[:3]}")
+            print("checked Next at", tag)
+
+
+def chip_fade(b):
+    """The streak and level chips fade at their end only when some are hidden past it, in both directions."""
+    saved = {"klaarStateV1": json.dumps({"v": 1, "onboarded": True, "track": "drive",
+                                         "prof": {"v": 2, "at": int(time.time() * 1000), "exam": {"drive": {"when": "3m"}}},
+                                         "t": {"drive": {"primers": DONE, "combo": 4}}})}
+    faded = """(function(){var r=document.querySelector('#v-feed .chips');
+      return {over: r.scrollWidth - r.clientWidth > 1, fade: getComputedStyle(r).maskImage !== 'none'}})()"""
+    for rtl in (False, True):
+        for w, over in ((430, False), (300, True)):
+            tag = f"chips at {w}px{', right to left' if rtl else ''}"
+            p = b.page(storage=saved)
+            p.call("Emulation.setDeviceMetricsOverride", width=w, height=844, deviceScaleFactor=2, mobile=True)
+            p.open()
+            p.wait("!!window.KLAAR && !document.getElementById('setup')")
+            if rtl:
+                p.js("document.documentElement.dir = 'rtl'")
+            click(p, ".tab[data-view=feed]")
+            time.sleep(0.4)
+            got = p.js(faded)
+            check(got == {"over": over, "fade": over}, f"{tag}: {got}")
+            if over:  # scrolled to the end, nothing is hidden past it any more
+                p.js("var r=document.querySelector('#v-feed .chips'); r.scrollLeft = %d" % (-999 if rtl else 999))
+                time.sleep(0.3)
+                check(not p.js(faded)["fade"], f"{tag}: still faded at the end of the row")
+    print("checked chip fade")
+
+
 def hostile_state(b):
     """A backup file or account record full of markup must never become part of the page."""
     x = '"><img src=x onerror="window.PWN=1">'
@@ -147,6 +203,8 @@ def hostile_state(b):
 def main():
     with Browser() as b:
         hostile_state(b)
+        after_answer(b)
+        chip_fade(b)
         for dark in (False, True):
             for standalone in (False, True):
                 tag = f"{'dark' if dark else 'light'}{', home screen' if standalone else ''}"

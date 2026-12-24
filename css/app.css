@@ -298,7 +298,9 @@ body{padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 18px)
 .ring,.ring svg{width:52px;height:52px}
 .ring b{flex-direction:column;line-height:1;font-family:var(--font-body);font-weight:650;font-size:15px;font-variant-numeric:tabular-nums}
 .ring b small{font-size:9.5px;font-weight:600;opacity:.8;margin-top:2px}
-.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+/* the end fades only while chips wait past it (js/app.js sets .more) */
+.chips.more{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .chips::-webkit-scrollbar{display:none}
 .chip{font-size:12.5px;padding:6px 11px;border:0;background:color-mix(in srgb, var(--fg) 7%, transparent)}
 .xpbar{height:4px;margin:-2px 0 12px}
@@ -574,7 +576,7 @@ html[dir="rtl"] .install button{margin-left:0;margin-right:auto}
 html[dir="rtl"] .row,html[dir="rtl"] .next-up,html[dir="rtl"] .cz,html[dir="rtl"] .choice button,html[dir="rtl"] .milestone .journey{text-align:right}
 html[dir="rtl"] .chip-a,html[dir="rtl"] .weak .pct{text-align:left}
 html[dir="rtl"] .nu-go{transform:scaleX(-1)}
-html[dir="rtl"] .chips{-webkit-mask-image:linear-gradient(270deg,#000 88%,transparent);mask-image:linear-gradient(270deg,#000 88%,transparent)}
+html[dir="rtl"] .chips.more{-webkit-mask-image:linear-gradient(270deg,#000 88%,transparent);mask-image:linear-gradient(270deg,#000 88%,transparent)}
 html[dir="rtl"] .msg.bot{border-bottom-left-radius:20px;border-bottom-right-radius:6px}
 html[dir="rtl"] .msg.me{border-bottom-right-radius:20px;border-bottom-left-radius:6px}
 html[dir="rtl"] .msg ul{padding-left:0;padding-right:18px}
@@ -1416,9 +1418,12 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .rc-what{align-self:flex-start;min-height:44px;margin-block:-10px;font-size:13.5px;text-align:start}
 .rws p{margin:8px 0}
 .rw{margin:0;padding-inline-start:20px;line-height:1.7}
-/* unit finished: both buttons full width. Streak and exam chips: the edge fade only covers chips that scroll past */
+/* unit finished: both buttons full width */
 .unit-done .fb-actions .btn{width:100%;align-self:stretch}
-.chips{padding-inline-end:24px}
+/* Next after an answer: stays above the tab bar while the explanation scrolls under it */
+.nextbar{position:sticky;z-index:15;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + var(--vpad,0px));padding:10px 0;background:var(--bg)}
+.nextbar .btn{width:100%;min-height:50px}
+html.shell .nextbar{bottom:-24px}   /* main has 24px of bottom padding, which sticky would otherwise keep clear */
 /* closing a news card: a 44px target without making the card taller */
 .news-x{min-width:44px;min-height:44px;margin-block:-10px;margin-inline-end:-12px}
 
