@@ -106,8 +106,16 @@ function cleanTrack(raw){
   Object.keys(tr.mocks).forEach(function(k){
     tr.mocks[k] = (Array.isArray(tr.mocks[k]) ? tr.mocks[k] : []).filter(isMap).map(function(m){ return {s: Number(m.s) || 0, n: Number(m.n) || 0, p: !!m.p, at: Number(m.at) || 0}; });
   });
+  splitLesson(tr);
   tr.wrong = tr.wrong.filter(function(w){ return isMap(w) && typeof w.id === "string"; });
   return tr;
+}
+/* The Priority lesson was one of 18 steps until December 2026. Whoever finished it then has read all its parts.
+   PARTED marks progress saved since the split, where reading the first part says nothing about the others. */
+var PRIO_PARTS = ["Priority: roundabouts and lights", "Priority: special manoeuvres", "Priority: crossings and buses"], PARTED = "Priority in parts";
+function splitLesson(tr){
+  var p = tr.primers; if (!p.Priority || p[PARTED]) return;
+  PRIO_PARTS.forEach(function(k){ p[k] = p[k] || p.Priority; }); p[PARTED] = p.Priority;
 }
 function mergeState(raw){
   var s = freshState();
@@ -212,7 +220,7 @@ function weakTopics(t, n){
 function stems(t){
   return pool(t).slice(-70).map(function(q){ return "- " + String(q.q).slice(0, 90).replace(/\s+/g, " "); }).join("\n");
 }
-var DRIVE_TOPICS = ["Priority","Traffic controllers","Convoys and processions","Hazard perception","Speed limits","Distances","Signs","Ban and order signs","Warning and road signs","Bikes, plates and bridges","Road markings","Stopping & parking","Lane use","Motorway","Lights & visibility","Railway crossings","Mobile phones","Alcohol limit","Vehicle condition","Driver-assist systems","Eco driving","Dashboard lights","Safety","Seatbelts"];
+var DRIVE_TOPICS = ["Priority","Priority: roundabouts and lights","Priority: special manoeuvres","Priority: crossings and buses","Traffic controllers","Convoys and processions","Hazard perception","Speed limits","Distances","Signs","Ban and order signs","Warning and road signs","Bikes, plates and bridges","Road markings","Stopping & parking","Lane use","Motorway","Lights & visibility","Railway crossings","Mobile phones","Alcohol limit","Vehicle condition","Driver-assist systems","Eco driving","Dashboard lights","Safety","Seatbelts"];
 function promptFor(t, n){
   var lv = S.t[t].level, weak = weakTopics(t);
   if (t === "drive"){
@@ -420,7 +428,7 @@ function whereNow(){
 var CONFUSING = [["words", "I don't understand the words"], ["next", "I don't know what to do next"], ["rule", "I don't get the rule"], ["picture", "The picture is unclear"], ["wrong", "I think this is wrong"], ["broken", "Something doesn't work"]];
 function confusing(){
   var at = whereNow();
-  openSheet('<div class="tsh cf"><h2>What is confusing here?</h2><p>One tap is enough. It sends the name of this screen and your reason. Nothing about you.</p>' +
+  openSheet('<div class="tsh cf"><h2>What is confusing here?</h2><p>One tap is enough. It sends the name of this screen and your reason, also when you have anonymous counts switched off. Nothing about you.</p>' +
     CONFUSING.map(function(r, i){ return '<button class="btn ghost" data-cf="' + i + '">' + r[1] + '</button>'; }).join("") + '<button class="link" data-act="cf-x">Close</button></div>', true);
   $("#ov").classList.add("front");
   $('[data-act="cf-x"]').addEventListener("click", closeSheet);
@@ -589,7 +597,7 @@ function prof(){ return S.prof || {}; }
 /* one goal at a time: the app only talks about the goal you are on. You switch in your profile; progress on the other one is kept. */
 function goals(){ return [S.track]; }
 function helpEN(q){ var nl = prof().nl; return q.track === "civic" && !!q.en && (nl === "none" || nl === "a1"); }
-var DUTCH_SPECIFIC = {"Priority":1, "Signs":1, "Ban and order signs":1, "Warning and road signs":1, "Bikes, plates and bridges":1, "Road markings":1, "Lane use":1, "Railway crossings":1};
+var DUTCH_SPECIFIC = {"Priority":1, "Priority: roundabouts and lights":1, "Priority: special manoeuvres":1, "Priority: crossings and buses":1, "Signs":1, "Ban and order signs":1, "Warning and road signs":1, "Bikes, plates and bridges":1, "Road markings":1, "Lane use":1, "Railway crossings":1};
 function fitsProfile(q){
   var pr = prof();
   if (q.track === "civic"){
@@ -623,6 +631,12 @@ function partName(k){ for (var i = 0; i < PARTS.length; i++) if (PARTS[i][0] ===
 function lessonPath(t){ return window.LESSON_PATHS && LESSON_PATHS[t]; }
 function pathFor(t){ return prof().drive === "abroad" ? lessonPath(t) : null; }
 function pathDue(t){ var x = pathFor(t); return !!x && teachFirst() && !(S.t[t].primers || {})[x.name]; }
+function pathQs(x){ return x.ids.map(function(id){ return INDEX[id]; }).filter(function(q){ return q && !held(q); }); }
+function askPath(t, x){
+  var set = {}, qs = pathQs(x); qs.forEach(function(q){ set[q.id] = 1; });
+  cur = null; lesson = null; lastId = null;
+  focus = {track:t, topic:x.name, n:qs.length, asked:0, ok:0, drill:true, ids:{}, set:set, path:true};
+}
 function startPath(t){
   var x = lessonPath(t); cur = null; lastId = null; focus = null;
   lesson = {track:t, topic:x.name, path:x, primer:{steps:x.steps(), i:0}};
@@ -779,13 +793,11 @@ function renderPrimer(v, entering){
   }, {passive:true});
   $('[data-act="pr-next"]', v).addEventListener("click", function(){
     if (!last){ P.i++; renderFeed(); scrollTop0(); return; }
-    var tr = S.t[L.track]; tr.primers = tr.primers || {}; tr.primers[L.topic] = Date.now();
+    var tr = S.t[L.track]; tr.primers = tr.primers || {}; tr.primers[L.topic] = Date.now(); if (L.topic === "Priority") tr.primers[PARTED] = tr.primers[PARTED] || Date.now();
     if (window.KLAAR_STATS) KLAAR_STATS.lesson(L.track, L.topic);
     if (L.path){
       L.path.covers.forEach(function(k){ tr.primers[k] = tr.primers[k] || Date.now(); });   /* lessons the path showed in full */
-      var set = {}, ids = L.path.ids.filter(function(id){ return INDEX[id] && !held(INDEX[id]); }); ids.forEach(function(id){ set[id] = 1; });
-      focus = {track:L.track, topic:L.topic, n:ids.length, asked:0, ok:0, drill:true, ids:{}, set:set, path:true};
-      lesson = null; save(); nextQuestion(); return;
+      askPath(L.track, L.path); save(); nextQuestion(); return;
     }
     var unseen = pool(L.track).filter(function(x){ return lessonKey(L.track, x.topic) === L.topic && !tr.seen[x.id] && (x.lvl || 1) <= levelCap(L.track); }).length;
     focus = L.keep ? L.keep : (unseen ? {track:L.track, topic:L.topic, n:Math.min(UNIT_MAX, unseen), asked:0, ok:0} : null); lesson = null; save(); nextQuestion();   /* a part run carries on after its lesson */
@@ -1392,6 +1404,7 @@ var PASS_PCT = {drive: 88, civic: 75};
 /* days until the exam: exact when you gave a date, a rough count when you picked "within 4 weeks" or "1 to 3 months" */
 function examDays(t){
   var ex = (prof().exam || {})[t]; if (!ex) return null;
+  if (t === "drive" && canSwap() && (swapFirst() || !ex.date)) return null;   /* no exam needed: only a date you typed yourself counts */
   if (ex.date){ var p = ex.date.split("-"), d = Math.ceil((new Date(+p[0], +p[1] - 1, +p[2]) - new Date()) / 86400000); return d >= 0 ? {n:d, exact:true} : null; }
   var span = {"4w":28, "3m":60}[ex.when]; if (!span) return null;
   var left = span - Math.floor((Date.now() - (prof().at || Date.now())) / 86400000);
@@ -1550,7 +1563,7 @@ function topicsHtml(t){
 }
 
 /* ---------------- driving Home: a readiness ring, the route to a licence, one next step, topics as colour tiles ---------------- */
-var SHORT = {"Hazard perception":"Hazards", "Bikes, plates and bridges":"Bikes", "Lights & visibility":"Lights", "Railway crossings":"Railway", "Vehicle condition":"Vehicle", "Road markings":"Markings",
+var SHORT = {"Priority: roundabouts and lights":"Roundabouts", "Priority: special manoeuvres":"Manoeuvres", "Priority: crossings and buses":"Crossings", "Hazard perception":"Hazards", "Bikes, plates and bridges":"Bikes", "Lights & visibility":"Lights", "Railway crossings":"Railway", "Vehicle condition":"Vehicle", "Road markings":"Markings",
   "Alcohol limit":"Alcohol", "Stopping & parking":"Parking", "Mobile phones":"Phones", "Speed limits":"Speed", "Lane use":"Lanes", "Driver-assist systems":"Assist", "Eco driving":"Eco", "Dashboard lights":"Dashboard", "Traffic controllers":"Controllers", "Convoys and processions":"Convoys"};
 var TILE_WORD = {weak:"Fix", going:"Going", strong:"Solid", "new":"New"};
 var ringShown = {};
@@ -1589,9 +1602,9 @@ function driveHomeHtml(t, P){
     '<button class="link rc-what" data-act="ready-what">What does ' + P.ready + '% ready mean?</button>' +
     '<div class="plan-date" hidden id="plan-date"><label for="plan-date-in">Theory exam date</label><div class="hero-row"><input type="date" class="inp" id="plan-date-in" value="' + esc((((prof().exam || {})[t]) || {}).date || "") + '"><button class="btn" data-act="plan-date-ok">Save</button></div></div>' +
     (P.raise ? '<button class="rc-raise" data-act="plan-raise" data-n="' + P.raise + '">You need about ' + P.pace + ' a day to be ready. <b>Make my goal ' + P.raise + '</b></button>' : "") +
-    '<div class="rc-route"><div class="rc-route-h"><span>' + (canSwap() ? "You can usually swap your licence" : (R.licence ? (R.by ? "Licence by " : "Licence around ") + monthName(R.licence, true) : "Your route to a licence")) + '</span><button class="link" data-act="your-plan">Your plan ›</button></div>' +
+    '<div class="rc-route"><div class="rc-route-h"><span>' + (canSwap() ? "You can usually swap your licence" : (R.licence ? (R.by ? "Licence by " : "Licence around ") + monthName(R.licence, true) : "Your route to a licence")) + '</span><button class="link" data-act="your-plan">' + (canSwap() ? "The steps" : "Your plan") + ' ›</button></div>' + (canSwap() ? "" :
     '<div class="rc-road"><i style="width:' + Math.round(R.done * 100) + '%"></i></div><ol class="rc-stops">' +
-    R.stops.map(function(s, i){ return '<li class="' + (i < R.at ? "done" : (i === R.at ? "now" : "")) + '"><b>' + s.name + '</b><span>' + esc(s.when) + '</span></li>'; }).join("") + '</ol></div></section>';
+    R.stops.map(function(s, i){ return '<li class="' + (i < R.at ? "done" : (i === R.at ? "now" : "")) + '"><b>' + s.name + '</b><span>' + esc(s.when) + '</span></li>'; }).join("") + '</ol>') + '</div></section>';
   return nextHtml(P) + html;
 }
 function tilesHtml(t, ts){
@@ -1652,15 +1665,26 @@ var LIC_PLANS = {
 function lic(){ return prof().lic || {}; }
 /* the country from setup, kept on this phone (js/exchange.js). Without it, "eu" from the question this page used to ask still counts. */
 function licCountry(){ var X = window.KLAAR_EXCHANGE; return X && prof().drive === "abroad" ? X.saved() : null; }
-function canSwap(){ var c = licCountry(); return c ? KLAAR_EXCHANGE.summary(c).can === "yes" : lic().from === "eu"; }
+function canSwap(){ return licCountry() ? !!KLAAR_EXCHANGE.route() : lic().from === "eu"; }
+/* Today shows the exchange steps until the person says "I want to practise anyway". Someone who was already practising before this existed is not sent back. */
+function swapFirst(){ return S.track === "drive" && !!licCountry() && canSwap() && !KLAAR_EXCHANGE.anyway() && !S.t.drive.ans; }
+function swapSteps(L){ return '<ol class="guide sw-steps">' + L.map(function(x){ return '<li><p>' + esc(x) + '</p></li>'; }).join("") + '</ol>'; }
+function swapHomeHtml(){
+  var c = licCountry(), r = KLAAR_EXCHANGE.summary(c, KLAAR_EXCHANGE.route());
+  return '<section class="sw" aria-label="Exchange your licence"><h1>You can usually exchange your licence</h1><p>' + esc(r.text) + ' You would not need the theory exam.</p>' +
+    swapSteps(r.steps) + r.notes.map(function(x){ return '<p class="lp-note">' + esc(x) + '</p>'; }).join("") +
+    r.links.map(function(l){ return '<a class="lp-link" href="' + l[0] + '" target="_blank" rel="noopener">' + esc(l[1]) + ' ›</a>'; }).join("") +
+    '<p class="lp-note">Rules read on ' + esc(KLAAR_EXCHANGE.checked) + '. The RDW and your town hall decide.</p>' +
+    '<button class="btn pop" data-act="sw-anyway">I want to practise anyway</button></section>';
+}
 function licenceCard(){
   var d = prof().drive, X = window.KLAAR_EXCHANGE, c = licCountry();
   if (!X || d === "new" || d === "lessons") return "";   /* answered in setup: no licence from abroad */
   if (!c) return '<section class="lp-card"><h3>Do you have a licence from another country?</h3><p class="lp-note">A few questions tell you if you can usually exchange it.</p>' +
     '<button class="btn ghost" data-act="lp-country">Check my licence</button></section>';
-  var r = X.summary(c), cls = {yes:"strong", maybe:"going", no:"weak"}[r.can];
+  var r = X.summary(c, X.route()), cls = {yes:"strong", maybe:"going", no:"weak"}[r.can];
   return '<section class="lp-card"><h3>' + (c === X.NONE ? "You have no licence from another country" : (c === X.UNLISTED ? "Your country is not in our list" : 'Your licence: <span translate="no">' + esc(c) + '</span>')) + '</h3>' +
-    '<p class="lp-say ts-' + cls + '">' + esc(r.text) + '</p>' + r.notes.map(function(x){ return '<p class="lp-note">' + esc(x) + '</p>'; }).join("") +
+    '<p class="lp-say ts-' + cls + '">' + esc(r.text) + '</p>' + (r.steps ? swapSteps(r.steps) : "") + r.notes.map(function(x){ return '<p class="lp-note">' + esc(x) + '</p>'; }).join("") +
     r.links.map(function(l){ return '<a class="lp-link" href="' + l[0] + '" target="_blank" rel="noopener">' + esc(l[1]) + ' ›</a>'; }).join("") +
     '<button class="btn ghost" data-act="lp-country">Change country or check your case</button></section>';
 }
@@ -2039,6 +2063,11 @@ function renderHome(){
   if (homeSub === "plan" && S.track === "drive") return renderLicencePlan();
   if (homeSub === "route" && S.track === "civic") return renderCivicRoute();
   var v = $("#v-home"), today = rightToday(), st = streak(), hr = new Date().getHours();
+  if (swapFirst()){
+    renderProgress(swapHomeHtml() + newsHtml()); wireNews(v);
+    $('[data-act="sw-anyway"]', v).addEventListener("click", function(){ KLAAR_EXCHANGE.anyway(true); renderHome(); scrollTop0(); });
+    return;
+  }
   var hi = hr < 12 ? "Good morning" : (hr < 18 ? "Good afternoon" : "Good evening");
   var nm = String(prof().name || "").trim();
   var line = today === 0 ? "Nothing yet today. Your goal is " + S.goal + " right answers." : (today < S.goal ? today + " of " + S.goal + " right today." : "Daily goal done. Anything now is bonus.");
@@ -2097,6 +2126,18 @@ function renderPicker(){
   $$("[data-part]", v).forEach(function(b){ b.addEventListener("click", function(){ practisePart(b.getAttribute("data-part")); }); });
 }
 
+/* A lesson is "done" when you got at least 8 of your last 10 questions on it right (all of them, if it has fewer), else "read".
+   It looks at saved answers, so it also holds for progress from before this rule. */
+function lessonState(t, k, qs){
+  var tr = S.t[t]; if (!(tr.primers || {})[k]) return "";
+  qs = qs || pool(t).filter(function(q){ return lessonKey(t, q.topic) === k && (q.lvl || 1) <= levelCap(t); });
+  var need = Math.min(UNIT_MAX, qs.length), at = qs.filter(function(q){ return tr.last[q.id] != null; })
+    .sort(function(a, b){ return (tr.seen[b.id] || 0) - (tr.seen[a.id] || 0); }).slice(0, need);
+  if (at.length >= need && at.filter(function(q){ return tr.last[q.id] === 1; }).length >= Math.ceil(need * 0.8)) return "done";
+  return tr.primers[k] === -1 ? "skipped" : "read";
+}
+var LES_WORD = {done:"Done", read:"Read", skipped:"Skipped"};
+var LES_TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>';
 /* ---------------- Learn: the lessons in order, each followed by questions on only what it taught ---------------- */
 function renderLearn(){
   var t = S.track, tr = S.t[t], done = tr.primers || {}, v = $("#v-learn");
@@ -2104,10 +2145,10 @@ function renderLearn(){
   var way = pathFor(t), due = pathDue(t);
   var nextK = null; if (!due) order.some(function(k){ if (!done[k]){ nextK = k; return true; } return false; });
   function row(k, i){
-    var st = done[k] ? "done" : (k === nextK ? "now" : ""), n = lessonQs(t, k), steps = topicLesson(t, k).length;
-    return '<li><button class="ln ' + st + '" data-ln="' + esc(k) + '"><span class="ln-dot">' + (done[k] ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>' : (i + 1)) + '</span>' +
+    var ls = lessonState(t, k), st = ls || (k === nextK ? "now" : ""), n = lessonQs(t, k), steps = topicLesson(t, k).length;
+    return '<li><button class="ln ' + st + '" data-ln="' + esc(k) + '"><span class="ln-dot">' + (ls === "done" ? LES_TICK : (i + 1)) + '</span>' +
       '<span class="ln-main"><b>' + esc(k) + '</b><small>' + steps + (steps === 1 ? " step" : " steps") + (n ? ", " + n + (n === 1 ? " question" : " questions") : "") + '</small></span>' +
-      '<span class="ln-st">' + (done[k] ? "Done" : (st === "now" ? "Next" : "")) + '</span></button></li>';
+      '<span class="ln-st">' + (LES_WORD[ls] || (st === "now" ? "Next" : "")) + '</span></button></li>';
   }
   var html = '<h1 class="td-h">Learn</h1><p class="pk-sub">The lessons in order. Each one ends with questions on only what it taught.</p>';
   if (t === "civic"){
@@ -2118,25 +2159,33 @@ function renderLearn(){
       html += '<h2 class="pk-h">' + esc(x[1]) + '</h2><ol class="ln-path">' + ks.map(function(k){ return row(k, i++); }).join("") + '</ol>';
     });
   } else {
-    if (way) html += '<div class="ln-path"><button class="ln ' + (due ? "now" : "done") + '" data-act="ln-way"><span class="ln-dot">' + (due ? "★" : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>') + '</span>' +
-      '<span class="ln-main"><b>' + esc(way.name) + '</b><small>' + way.steps().length + ' steps, for people who have driven abroad</small></span><span class="ln-st">' + (due ? "Next" : "Done") + '</span></button></div>';
+    var ws = way && !due ? lessonState(t, way.name, pathQs(way)) : "";
+    if (way) html += '<div class="ln-path"><button class="ln ' + (due ? "now" : ws) + '" data-act="ln-way"><span class="ln-dot">' + (ws === "done" ? LES_TICK : "★") + '</span>' +
+      '<span class="ln-main"><b>' + esc(way.name) + '</b><small>' + way.steps().length + ' steps, for people who have driven abroad</small></span><span class="ln-st">' + (due ? "Next" : LES_WORD[ws]) + '</span></button></div>';
     html += '<ol class="ln-path">' + order.map(row).join("") + '</ol>';
   }
   if (window.KLAAR_GLOSSARY) html += '<button class="row gl-open" data-act="glossary"><span class="badge">Aa</span><span class="row-main"><span class="row-title">Words to know</span><span class="row-sub">' + KLAAR_GLOSSARY.count(t) + ' terms, with the logic behind them</span></span><span class="nu-go">›</span></button>';
   v.innerHTML = html;
-  var wy = $('[data-act="ln-way"]', v); if (wy) wy.addEventListener("click", function(){ startPath(t); });
+  var wy = $('[data-act="ln-way"]', v); if (wy) wy.addEventListener("click", function(){
+    if (!ws) return startPath(t);
+    lessonSheet(way.name, ws, way.ids.length, function(){ askPath(t, way); nextQuestion(); setView("feed"); }, function(){ startPath(t); });
+  });
   $$("[data-ln]", v).forEach(function(b){ b.addEventListener("click", function(){
     var k = b.getAttribute("data-ln");
     if (!done[k]){ practiseTopic(t, k); return; }
-    var n = lessonQs(t, k);
-    openSheet('<div class="tsh"><h2>' + esc(k) + '</h2><p>You have done this lesson.' + (n ? " Practise its questions, or read it again." : "") + '</p>' +
-      (n ? '<button class="btn pop" data-act="ln-go">Practise ' + Math.min(UNIT_MAX, n) + ' questions</button>' : "") +
-      '<button class="btn ghost" data-act="ln-read">Read the lesson again</button><button class="link" data-act="ln-x">Close</button></div>', true);
-    var g = $('[data-act="ln-go"]'); if (g) g.addEventListener("click", function(){ closeSheet(); practiseTopic(t, k); });
-    $('[data-act="ln-read"]').addEventListener("click", function(){ closeSheet(); practiseTopic(t, k, true); });
-    $('[data-act="ln-x"]').addEventListener("click", closeSheet);
+    lessonSheet(k, lessonState(t, k), Math.min(UNIT_MAX, lessonQs(t, k)), function(){ practiseTopic(t, k); }, function(){ practiseTopic(t, k, true); });
   }); });
   var gl = $('[data-act="glossary"]', v); if (gl) gl.addEventListener("click", function(){ setView("glossary"); });
+}
+
+function lessonSheet(name, st, n, ask, read){
+  openSheet('<div class="tsh"><h2>' + esc(name) + '</h2><p>' + (st === "done" ? "Done. You can practise it again, or read it again." :
+      (st === "skipped" ? "You got this right in the quick check, so we skipped the lesson." : "You have read this lesson.") + (n ? " Get at least " + Math.ceil(n * 0.8) + " of " + n + " questions right to finish it." : "")) + '</p>' +
+    (n ? '<button class="btn pop" data-act="ln-go">Practise ' + n + ' questions</button>' : "") +
+    '<button class="btn ghost" data-act="ln-read">' + (st === "skipped" ? "Read the lesson" : "Read the lesson again") + '</button><button class="link" data-act="ln-x">Close</button></div>', true);
+  var g = $('[data-act="ln-go"]'); if (g) g.addEventListener("click", function(){ closeSheet(); ask(); });
+  $('[data-act="ln-read"]').addEventListener("click", function(){ closeSheet(); read(); });
+  $('[data-act="ln-x"]').addEventListener("click", closeSheet);
 }
 
 /* ---------------- the mode switch: hold to see your mode, double-tap to switch ---------------- */
@@ -2280,7 +2329,7 @@ function placementSave(t, results){
   results.forEach(function(r){ var q = INDEX[r.id]; if (q) record(q, r.ok, true); });
   if (t === "drive"){
     var tr = S.t.drive; tr.primers = tr.primers || {};
-    results.forEach(function(r){ var q = INDEX[r.id]; if (q && r.ok) tr.primers[q.topic] = tr.primers[q.topic] || -1; });  /* known: skip that lesson, still on Home */
+    results.forEach(function(r){ var q = INDEX[r.id]; if (q && r.ok){ tr.primers[q.topic] = tr.primers[q.topic] || -1; if (q.topic === "Priority") tr.primers[PARTED] = tr.primers[PARTED] || -1; } });  /* known: skip that lesson, still on Home */
   }
   save();
 }
@@ -2303,7 +2352,7 @@ function adoptState(m){
   if (view === "home" && !homeSub) renderHome();
   else if (view === "learn") renderLearn();
 }
-window.KLAAR = {plan:plan, poolIds:function(t){ return pool(t).map(function(q){ return q.id; }); }, replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
+window.KLAAR = {plan:plan, topicOf:function(id){ return (INDEX[id] || {}).topic; }, poolIds:function(t){ return pool(t).map(function(q){ return q.id; }); }, replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
   isProfiled:function(){ return !!(S.prof && S.prof.at); }, hasProgress:function(){ return S.t.drive.ans + S.t.civic.ans; }, profile:function(){ return S.prof || null; }, applyProfile:applyProfile, isOnboarded:function(){ return !!S.onboarded; }, goal:function(){ return S.goal; }, finish:function(t, g){ if (t === 'drive' || t === 'civic') setTrack(t); if (g) S.goal = g; S.onboarded = true; save(); renderAll(); }};
 applyTrack();
 renderSync();

@@ -39,7 +39,7 @@ Five steps and nine questions, each rule read that day:
 | J15, and red or flashing red at a bridge | booklet pages 12 and 45, article 72 |
 
 - Three older Priority steps on the path (right first, cyclists count too, special manoeuvres) now cite the booklet (pages 25 and 36) instead of ANWB.
-- **Not taught: bicycle streets (fietsstraat).** The booklet has no such sign or rule, and wetten.overheid.nl and cbr.nl refuse automated visitors. The question on the sign (`x-d-xvx5u8`) stays held back. Words to know still says cars are guests there, without a source.
+- **Not taught: bicycle streets (fietsstraat).** The booklet has no such sign or rule, and wetten.overheid.nl and cbr.nl refuse automated visitors. The question on the sign (`x-d-xvx5u8`) stays held back. The entry in Words to know had no source, so it was removed on 24 December. Lead still to read: Tweede Kamer document 2026D64318 (tweedekamer.nl is not reachable from the cloud session).
 - **Recheck:** the government plans a helmet rule and a minimum age for fatbikes (same rijksoverheid.nl page). Klaar says nothing about either.
 
 ## 24 December round

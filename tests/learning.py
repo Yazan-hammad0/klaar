@@ -77,6 +77,42 @@ def path(b):
     check(not p.errors, f"path: page errors {p.errors[:3]}")
 
 
+def lessons(b):
+    """Priority comes in parts, and Learn says Done only after 8 of 10 right."""
+    p = b.page(storage={"klaarStateV1": state({})})
+    p.open()
+    p.wait("!!window.KLAAR && !document.getElementById('setup')")
+    parts = p.js("LESSON_ORDER.drive.filter(k => k.indexOf('Priority') === 0)")
+    steps = p.js("LESSON_ORDER.drive.filter(k => k.indexOf('Priority') === 0).map(k => LESSONS.drive[k].length)")
+    check(len(parts) == 4 and p.js("LESSON_ORDER.drive.slice(0, 4)") == parts and sum(steps) == 18 and max(steps) <= 6, f"Priority parts: {dict(zip(parts, steps))}")
+    primers = lambda: p.js("window.KLAAR.state().t.drive.primers")
+    load(p, {"primers": {"Priority": 1700000000000}})
+    check(all(k in primers() for k in parts), "someone who finished the old 18-step lesson gets its parts again")
+    load(p, {"primers": {"Priority": 1800000000000, "Priority in parts": 1800000000000}})
+    check(not [k for k in parts[1:] if k in primers()], "reading the first part marks the others as read")
+
+    ids = p.js("window.KLAAR.poolIds('drive').filter(id => window.KLAAR.topicOf(id) === 'Priority')")
+    def word(right, wrong, older_wrong=0):
+        now = int(time.time() * 1000)
+        t = {"primers": {"Priority": now, "Priority in parts": now}, "seen": {}, "last": {}, "ans": right + wrong + older_wrong}
+        for k, i in enumerate(ids[:right + wrong + older_wrong]):
+            t["seen"][i] = now - k * 1000
+            t["last"][i] = 1 if k < right else 0
+        load(p, t)
+        p.js("document.querySelector('.tab[data-view=learn]').click()")
+        return p.js("document.querySelector('#v-learn [data-ln=Priority] .ln-st').textContent")
+    for args, want in (((8, 2), "Done"), ((7, 3), "Read"), ((8, 0), "Read"), ((0, 0), "Read"), ((10, 0, 5), "Done")):
+        got = word(*args)
+        check(got == want, f"{args} right, wrong, older wrong: Learn says {got!r}, want {want!r}")
+    word(2, 8)
+    p.js("document.querySelector('#v-learn [data-ln=Priority]').click()")
+    check("8 of 10" in p.js("document.querySelector('.tsh').innerText"), "a read lesson does not say what finishes it")
+    p.js("document.querySelector('[data-act=ln-go]').click()")
+    time.sleep(0.3)
+    check(p.js("document.querySelector('#v-feed .pr-count').textContent") == "1 / 10", "a read lesson does not offer its questions again")
+    check(not p.errors, f"lessons: page errors {p.errors[:3]}")
+
+
 def main():
     with Browser() as b:
         p = b.page(storage={"klaarStateV1": state({})})
@@ -167,6 +203,7 @@ def main():
         check(not p.errors, f"page errors {p.errors[:5]}")
 
         path(b)
+        lessons(b)
 
     for f in failures:
         print("FAIL", f)

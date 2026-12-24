@@ -13,6 +13,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
+| `fix/walkthrough` | The problems from walking through as new people: exchange steps before an exam plan, Priority in four parts, Done only after 8 of 10 | **Not merged** |
 | `feature/tester-feedback` | A "Confusing?" button on every screen, for testers without an account | Merged into `main` on 24 December |
 | `feature/where-did-you-drive` | The short setup asks where you have driven and whether your licence can usually be exchanged | Merged into `main` on 24 December |
 | `feature/check-all` | One command for every test and a picture of every screen: `python3 tests/all.py` | Merged into `main` on 24 December |
@@ -90,6 +91,12 @@ Lessons, practice, mock exams, offline start, light and dark, home-screen layout
 - After the last question of a topic there is one result card. Before, the "right today" card came first and said nearly the same.
 - After a finished topic, Practice opens on its picker. Before, it reopened the last question, already answered.
 - `tests/smoke.py` checks both, and fails on the old version.
+
+## Walkthrough problems, on `fix/walkthrough`
+- A licence that can usually be exchanged gets no exam date, countdown or plan in setup or on Today. Today shows the exchange steps and one choice, "I want to practise anyway". After that, practice works as for everyone and only an exam date the person types counts down.
+- The Priority lesson (18 steps) is now four: Priority (6), roundabouts and lights (4), special manoeuvres (4), crossings and buses (4). Each is followed by its own questions. Question ids did not change. Whoever finished the old lesson has all four marked as read.
+- Learn says Done only when at least 8 of the last 10 answers in a lesson are right, else Read, with its questions offered again. It is worked out from saved answers, so older progress can go from Done to Read.
+- "Confusing?" sends with anonymous counts off. The sheet and the privacy page now say so.
 
 ## Not tested
 A real iPhone or Safari, VoiceOver, updating an installed app, delivery of a real email and tapping its link.

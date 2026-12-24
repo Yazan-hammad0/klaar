@@ -35,7 +35,11 @@ The app says whether a licence can **usually** be exchanged and never promises i
 
 ## What's different here (24 December 2026)
 People who drove abroad start with a path of at most 12 steps, picked from the lessons, not a separate set of texts: one rule lives in one place. It never compares with another country, because we cannot check those rules. A lesson counts as done after the path only if the path shows all of it.
-## Tester feedback without an account (24 December 2026, proposed)
+## Exchange first, and what Done means (24 December 2026)
+Someone who can usually exchange a licence does not need the exam, so the app says that first and offers practice as a choice. To show the right steps it keeps why the licence can be exchanged, on the phone only, next to the country.
+A lesson is Done at 8 of the last 10 answers right. That is below the exam's 88%, because one topic is about 10 questions; readiness still aims at 88%.
+
+## Tester feedback without an account (24 December 2026)
 "Confusing?" sends a screen name and a picked reason, nothing typed. Free text could hold personal data and needs a store, a retention period and a reader, so it goes through the person's own messages.
 
 ## Earlier

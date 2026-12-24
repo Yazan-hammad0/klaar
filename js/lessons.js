@@ -694,16 +694,21 @@ window.LESSONS = {
        why:"You are the one leaving your line, so you cut across people who simply keep going.", src:SRC.rvv18},
       {scene:"leftWaits", h:"Turning left? Wait for an oncoming car turning right",
        t:"If you turn left and an oncoming driver turns right at the same junction, they go first. Your left turn crosses their path, their right turn doesn't cross yours.",
-       why:"You both head for the same street, so one fixed rule stops you both waiting for each other.", src:SRC.gov(26)},
+       why:"You both head for the same street, so one fixed rule stops you both waiting for each other.", src:SRC.gov(26)}
+    ],
+    "Priority: roundabouts and lights": [],
+    "Priority: special manoeuvres": [
+      {scene:"driveway", h:"Special manoeuvres: you give way to everyone",
+       t:"Coming out of a driveway or parking place, reversing, a U-turn or changing lanes is a special manoeuvre (bijzondere manoeuvre). You let all other traffic go first, from every direction.",
+       why:"You are joining or crossing traffic that is already moving, so it goes first.", src:SRC.gov(36)}
+    ],
+    "Priority: crossings and buses": [
       {scene:"zebraWait", h:"Zebra crossing: stop for people waiting, not only crossing",
        t:"At a zebra crossing, let people cross who are on it or clearly waiting to cross. Always let a blind person with a white cane (with red rings) cross, and anyone who has trouble walking, zebra or not. Tram drivers must stop at a zebra too.",
        why:"Someone at the kerb can't step out until a driver stops, so you have to stop first.", src:SRC.gov(35)},
       {scene:"tramStop", h:"Red pedestrian light, and passengers getting off",
        t:"When the pedestrian light at a zebra is red, people on foot have no priority and you may drive on. When you pass a tram or bus that has stopped, on the side where people get on and off, let them get on and off first.",
        why:"The light decides who goes, and passengers have to cross your path to reach the pavement.", src:SRC.gov(36)},
-      {scene:"driveway", h:"Special manoeuvres: you give way to everyone",
-       t:"Coming out of a driveway or parking place, reversing, a U-turn or changing lanes is a special manoeuvre (bijzondere manoeuvre). You let all other traffic go first, from every direction.",
-       why:"You are joining or crossing traffic that is already moving, so it goes first.", src:SRC.gov(36)},
       {scene:"busPull", h:"In town, let a bus leave its stop",
        t:"Inside a built-up area (bebouwde kom), give a bus room to pull away from a stop when its driver signals. Outside built-up areas pulling away is a normal special manoeuvre, so the bus waits for you.",
        why:"Buses stop often in town and could wait a long time if nobody let them back in.", src:SRC.gov(37)}
@@ -1060,35 +1065,35 @@ function signRow(id, list){ SCENES[id] = function(){ var n = list.length, s = ""
 function signGrid(id, list){ SCENES[id] = function(){ var s = ""; list.forEach(function(x, i){ var cx = i % 2 ? 145 : 55, y = i < 2 ? 52 : 132; s += roadSign(x[0], cx, y, 58) + label(cx, y + 42, x[1]); }); return svg(id, "", s, []); }; return id; }
 function add(topic, scene, h, t, why, src){ L[topic].push({scene:scene, h:h, t:t, why:why, src:src}); }
 
-add("Priority", pic("nRoundTeeth", {g:"round", teeth:["S"], items:[{you:1, x:115, y:178, r:0}, {x:66, y:100, r:180}]}),
+add("Priority: roundabouts and lights", pic("nRoundTeeth", {g:"round", teeth:["S"], items:[{you:1, x:115, y:178, r:0}, {x:66, y:100, r:180}]}),
   "Roundabouts: shark teeth say who waits",
   "Give-way markings (haaientanden) mean you give way to vehicles crossing in front of you. Painted on your road, you wait for the roundabout or the cycle track. Painted on the cycle track, the cyclist waits for you.",
   "A roundabout gives nobody priority by itself: look at the paint and the signs.", SRC.gov(46));
-add("Priority", pic("nRoundLeave", {g:"round", cycle:1, items:[{you:1, x:128, y:118, r:135}, {k:"bike", x:147, y:142, r:30}]}),
+add("Priority: roundabouts and lights", pic("nRoundLeave", {g:"round", cycle:1, items:[{you:1, x:128, y:118, r:135}, {k:"bike", x:147, y:142, r:30}]}),
   "Leaving a roundabout: let through traffic go",
   "When you leave a roundabout, let the traffic that carries on round go first. Watch the cycle track too. Signs and shark teeth at the crossing still decide where they are there.",
   "You are the one turning off, across the path of people who keep going.", CBRP(53));
-add("Priority", pic("nExit", {g:"tee", from:"exit", where:"Exit", items:[{you:1, x:118, y:170, r:0}, {k:"bike", x:42, y:118, r:90}]}),
+add("Priority: special manoeuvres", pic("nExit", {g:"tee", from:"exit", where:"Exit", items:[{you:1, x:118, y:170, r:0}, {k:"bike", x:42, y:118, r:90}]}),
   "Anything that looks like an exit is an exit",
   "A petrol station, a car park, a side street that leaves over a raised pavement: if it looks like an exit (uitrit), treat it as one and let all other traffic go first, people walking and cycling included. The way out of a woonerf is usually built like this too.",
   "You are joining the road from a place that is not part of through traffic.", CBRP(45));
-add("Priority", pic("nUnpaved", {g:"tee", from:"unpaved", where:"Unpaved", items:[{you:1, x:118, y:172, r:0}, {x:40, y:115, r:90}]}),
+add("Priority: special manoeuvres", pic("nUnpaved", {g:"tee", from:"unpaved", where:"Unpaved", items:[{you:1, x:118, y:172, r:0}, {x:40, y:115, r:90}]}),
   "From an unpaved road, you wait",
   "Coming from an unpaved road onto a paved road, you give way to the traffic on the paved road, from the left as well as from the right.",
   "This is one of the two exceptions to the right-first rule. Trams are the other.", SRC.gov(25));
-add("Priority", pic("nAmber", {g:"cross", lights:[["S","blink"],["W","blink"]], items:[{at:"S", you:1}, {at:"E"}]}),
+add("Priority: roundabouts and lights", pic("nAmber", {g:"cross", lights:[["S","blink"],["W","blink"]], items:[{at:"S", you:1}, {at:"E"}]}),
   "Lights beat signs. Flashing amber does not direct you",
   "Working traffic lights go before signs and markings about priority. A flashing amber light means danger, take care: then the signs, the markings and the normal rules apply.",
   "Signs and shark teeth are there for when the lights are off.", SRC.gov(43));
-add("Priority", pic("nPolice", {g:"road", items:[{you:1, x:120, y:80, r:0}, {k:"police", x:120, y:160, r:0}]}),
+add("Priority: crossings and buses", pic("nPolice", {g:"road", items:[{you:1, x:120, y:80, r:0}, {k:"police", x:120, y:160, r:0}]}),
   "Blue lights and a two-tone horn: let them through",
   "Police, fire and ambulance on urgent duty use blue flashing lights together with a two-tone horn. Everyone must give way to them.",
   "Both signals together mark an urgent trip.", SRC.gov(30));
-add("Priority", pic("nBlock", {g:"cross", lights:[["S","green"]], items:[{at:"S", you:1}, {x:115, y:62, r:0}, {x:115, y:32, r:0}]}),
+add("Priority: roundabouts and lights", pic("nBlock", {g:"cross", lights:[["S","green"]], items:[{at:"S", you:1}, {x:115, y:62, r:0}, {x:115, y:32, r:0}]}),
   "Never block a junction, even on green",
   "If the traffic ahead would leave you standing on the junction, wait before it, even when your light is green.",
   "A car stuck in the middle stops everyone coming from the sides.", SRC.gov(25));
-add("Priority", pic("nSlip", {g:"exit", items:[{you:1, x:130, y:175, r:0}, {x:164, y:110, r:0}]}),
+add("Priority: special manoeuvres", pic("nSlip", {g:"exit", items:[{you:1, x:130, y:175, r:0}, {x:164, y:110, r:0}]}),
   "Changing lanes, joining and leaving: you wait",
   "Moving from the slip lane onto the motorway, from the motorway into the exit lane, or from one lane to another are special manoeuvres. Give way to the vehicles already there. Indicating gives you no right to move.",
   "They are holding their line. You are the one changing it.", SRC.gov(36));
@@ -1347,11 +1352,11 @@ add("Bikes, plates and bridges", pic("bBridge", {g:"road", bridge:1, items:[{you
   "The bridge has to be empty before it can open.", SRC.gov(45));
 })();
 /* the order lessons come in: basics first, motorway and hazards later */
-window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Convoys and processions", "Signs", "Ban and order signs", "Warning and road signs", "Bikes, plates and bridges", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"]};
+window.LESSON_ORDER = {drive:["Priority", "Priority: roundabouts and lights", "Priority: special manoeuvres", "Priority: crossings and buses", "Traffic controllers", "Convoys and processions", "Signs", "Ban and order signs", "Warning and road signs", "Bikes, plates and bridges", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"]};
 /* paths: steps picked from the lessons above, in one short run. pick: [topic, scene]. covers: lessons shown in full, marked done after it.
    ids: the questions that follow, each on something the path teaches. It states Dutch rules only and says nothing about any other country. */
 window.LESSON_PATHS = {drive:{name:"What's different here",
-  pick:[["Priority", "rightFirst"], ["Priority", "bikeFirst"], ["Priority", "tramFirst"], ["Priority", "turnStraight"], ["Priority", "nRoundTeeth"], ["Priority", "driveway"], ["Speed limits", "erf"],
+  pick:[["Priority", "rightFirst"], ["Priority", "bikeFirst"], ["Priority", "tramFirst"], ["Priority", "turnStraight"], ["Priority: roundabouts and lights", "nRoundTeeth"], ["Priority: special manoeuvres", "driveway"], ["Speed limits", "erf"],
         ["Bikes, plates and bridges", "bEbike"], ["Bikes, plates and bridges", "bCargo"], ["Bikes, plates and bridges", "bPedelec"], ["Bikes, plates and bridges", "bPlates"], ["Bikes, plates and bridges", "bBridge"]],
   covers:["Bikes, plates and bridges"],
   ids:["d15", "d21", "d31", "x-d-106cz6d", "x-d-1rj8u5n", "x-d-12zkryf", "x-d-11hhrwl", "x-d-7ifhor", "x-d-ptr5lx", "x-d-40l351"],

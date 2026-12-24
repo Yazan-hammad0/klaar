@@ -14,7 +14,7 @@ from browser import ROOT, Browser
 # name: what they tap in setup, by the text on the button. A tuple is typed in the search first.
 PEOPLE = {
     "india": ["Yes, in another country", ("indi", "India"), "None of these", "Continue", "In 1 to 3 months", "About 10 minutes", "Start"],
-    "germany": ["Yes, in another country", ("germ", "Germany"), "Continue", "Within 4 weeks", "20 minutes or more", "Start"],
+    "germany": ["Yes, in another country", ("germ", "Germany"), "Keep these steps on Today"],
     "never": ["Never", "Not booked yet", "About 5 minutes", "Start"],
 }
 failures = []
@@ -70,7 +70,10 @@ class Walk:
                 self.shot("country-search")
                 step = step[1]
             self.tap_text(step)
-        self.p.wait("!document.querySelector('#setup') && !!document.querySelector('#v-home [data-act=plan-go]')")
+        self.p.wait("!document.querySelector('#setup') && !!document.querySelector('#v-home .btn.pop')")
+        if self.p.js("!!document.querySelector('#v-home .sw')"):   # a licence that can usually be exchanged
+            self.shot("today-exchange")
+            self.tap("#v-home [data-act=sw-anyway]")
 
     def first_unit(self):
         """What the plan says to do first: every lesson step, then its questions."""

@@ -1468,3 +1468,9 @@ html.shell .nextbar{bottom:-24px}   /* main has 24px of bottom padding, which st
 .onb:has(.cf-strip) .onb-in{min-height:calc(100% - 52px)}
 @media (max-width:460px){.top .brand small{display:none}}   /* room for the button; the app is driving only */
 .cf-strip{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px)*-1 - 24px);max-width:460px;margin:0 auto calc(env(safe-area-inset-bottom,0px)*-1 - 24px);padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 24px);background:var(--bg);text-align:center}
+/* the licence can usually be exchanged: Today shows the steps, not an exam plan */
+.sw{display:flex;flex-direction:column;gap:14px}
+.sw h1{margin:4px 0 0;font-size:28px;line-height:1.15}
+.sw > p{margin:0;font-size:16px;line-height:1.5}
+.sw .btn{margin-top:6px;width:100%;max-width:none}
+.sw-steps p{margin:0}
