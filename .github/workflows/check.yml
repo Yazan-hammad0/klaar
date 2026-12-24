@@ -33,5 +33,7 @@ jobs:
         run: python3 tests/bank.py
       - name: Accessibility
         run: python3 tests/a11y.py
+      - name: Look C, the tile wall in look/
+        run: python3 tests/look.py
       - name: Walk through as three new people
         run: python3 tests/walk.py

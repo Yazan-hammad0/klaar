@@ -1,0 +1,161 @@
+"""Look C, the tile wall in look/: python3 tests/look.py
+
+Taps through all seven screens and the finished wall, in light, dark and with reduced motion. Checks the wrong
+and the right answer, that nothing is asked of another server, tap targets, sideways scroll at 375 px and at
+200% text, and the traffic: in every moment of every scene the car keeps to its lane, the cyclist and the car
+never touch, and whoever goes straight on is past before the car crosses the cycle path (or brakes, if you were wrong).
+"""
+import json, sys, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from browser import Browser
+
+failures = []
+
+
+def check(ok, what):
+    if not ok:
+        failures.append(what)
+
+
+def media(p, dark, calm):
+    p.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"},
+                                                   {"name": "prefers-reduced-motion", "value": "reduce" if calm else "no-preference"}])
+
+
+def tap(p, selector):
+    p.wait(f"!!document.querySelector({json.dumps(selector)})")
+    p.js(f"document.querySelector({json.dumps(selector)}).scrollIntoView({{block:'center'}})")
+    x, y, hit = p.js(f"(function(){{var e=document.querySelector({json.dumps(selector)}),r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);return [x,y,!!h&&(e===h||e.contains(h))]}})()")
+    check(hit, f"{selector} is covered by something else")
+    for kind in ("touchStart", "touchEnd"):
+        p.call("Input.dispatchTouchEvent", type=kind, touchPoints=[{"x": x, "y": y}] if kind == "touchStart" else [])
+
+
+SMALL = "Array.from(document.querySelectorAll('button,a')).filter(function(e){var r=e.getBoundingClientRect();return r.width&&(r.height<43.9||r.width<43.9)}).map(function(e){return e.textContent})"
+
+
+def screen(p, name, where):
+    p.wait(f"LOOK.state.screen === {json.dumps(name)}")
+    check(p.js("document.documentElement.scrollWidth <= innerWidth"), f"{where} {name}: scrolls sideways")
+    small = p.js(SMALL)
+    check(not small, f"{where} {name}: tap targets under 44 px: {small}")
+    check(p.js("!!document.querySelector('h1') && document.title.length > 5"), f"{where} {name}: no heading or title")
+
+
+def start(b, dark=False, calm=False, width=390, height=844):
+    p = b.page()
+    media(p, dark, calm)
+    p.call("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=2, mobile=True)
+    p.open("look/index.html")
+    p.wait("document.documentElement.dataset.ready === '1'")
+    return p
+
+
+def done(p, where):
+    out = p.js("performance.getEntriesByType('resource').map(function(e){return e.name}).filter(function(n){return n.indexOf(location.origin) !== 0 && n.indexOf('data:') !== 0})")
+    check(not out, f"{where}: asked another server for {out}")
+    check(p.js("navigator.serviceWorker.getRegistrations().then(function(r){return r.length})") == 0, f"{where}: registered a service worker")
+    check(p.js("localStorage.length") == 0, f"{where}: wrote to storage")
+    check(not p.errors, f"{where}: page errors {p.errors}")
+
+
+def right(b):
+    where = "right answer"
+    p = start(b, width=375, height=667)
+    screen(p, "today", where)
+    check("23 days to your exam" in p.js("document.body.innerText"), "today: no days to the exam")
+    tap(p, "[data-go=learn]"); screen(p, "learn", where)
+    names = p.js("Array.from(document.querySelectorAll('[data-lesson]')).map(function(e){return e.dataset.lesson})")
+    check(names == p.js("LESSON_ORDER.drive"), "learn: the lessons are not in the app's order")
+    text = p.js("document.querySelector('main').innerText")
+    check(all(w in text for w in ("Done, 9 of 10 right", "Read, 7 of 9 right", "Next lesson", "Not started")), "learn: a state is not said in words")
+    tap(p, "[data-lesson=Priority]"); screen(p, "lesson", where)
+    step = p.js("(function(){var s=LESSONS.drive.Priority.filter(function(s){return s.scene==='turnStraight'})[0];return [s.h,s.t,s.why,s.src]})()")
+    text = p.js("document.querySelector('main').textContent")
+    check(all(s in text for s in step[:3]) and p.js("document.querySelector('.src').href") == step[3], "lesson: not the app's own text and source")
+    tap(p, "[data-act=go-question]"); screen(p, "question", where)
+    q = p.js("(function(){var q=DRIVE.QUESTIONS.filter(function(q){return q&&/^You turn right. A cyclist on the separate/.test(q.q)})[0];return [q.q,q.o,q.c,q.e,q.source]})()")
+    check(p.js("document.getElementById('q').textContent") == q[0], "question: text differs from the app")
+    check(p.js("Array.from(document.querySelectorAll('.ans')).map(function(e){return e.textContent})") == q[1], "question: answers differ from the app")
+    check(p.js("document.querySelectorAll('.crack').length") == 0 and "goes first." not in p.js("document.getElementById('scene').getAttribute('aria-label')"), "question: the picture gives the answer away")
+    p.wait("LOOK.stage().last && LOOK.stage().last.car > -4.3")
+    tap(p, f"[data-ans='{q[2]}']")
+    p.wait("!!document.getElementById('verdict')", 8)
+    text = p.js("document.getElementById('panel').textContent")
+    check("Right." in text and q[3] in text and p.js("document.querySelector('.src').href") == q[4], "right answer: no reason or source")
+    p.wait("document.getElementById('live').textContent.indexOf('Right.') === 0")
+    p.wait("Array.from(document.querySelectorAll('.veil')).every(function(e){return e.style.opacity === '0'})", 5)
+    screen(p, "question", where + " shown")
+    tap(p, "[data-act=go-result]"); screen(p, "result", where)
+    check("8 out of 10" in p.js("document.querySelector('h1').textContent"), "result: score is not 8 out of 10")
+    tap(p, "[data-act=go-learn]"); screen(p, "learn", where + " after")
+    check("4 of 27" in p.js("document.querySelector('main').innerText"), "learn: the new tile is not counted")
+    tap(p, "[data-act=go-finished]"); screen(p, "finished", where)
+    check(p.js("document.querySelectorAll('.mini').length") == 28, "finished wall: not 28 tiles")
+    p.wait("document.getElementById('greenlight').style.opacity === '1'", 6)
+    done(p, where)
+
+
+def wrong(b):
+    where = "wrong answer, dark, reduced motion"
+    p = start(b, dark=True, calm=True)
+    screen(p, "today", where)
+    tap(p, "[data-act=go-lesson]"); screen(p, "lesson", where)
+    tap(p, "[data-act=go-question]"); screen(p, "question", where)
+    tap(p, "[data-ans='0']")
+    p.wait("!!document.getElementById('verdict')", 3)
+    check(p.js("LOOK.clock.list.length") == 0, "reduced motion: something still moves")
+    check(p.js("LOOK.stage().last.brake === true && document.querySelectorAll('.crack').length === 1"), "wrong answer: no braking cyclist or no crack")
+    check("Wrong. The cyclist had to brake." in p.js("document.getElementById('live').textContent"), "wrong answer: not announced")
+    tap(p, "[data-act=retry]"); tap(p, "[data-ans='1']")
+    p.wait("(document.getElementById('verdict')||{}).textContent.indexOf('Right.') === 0", 3)
+    check("first answer" in p.js("document.getElementById('panel').textContent"), "second try: does not say that the first answer counts")
+    tap(p, "[data-act=go-result]"); screen(p, "result", where)
+    check("7 out of 10" in p.js("document.querySelector('h1').textContent"), "result: a second try changed the score")
+    done(p, where)
+
+
+def traffic(b):
+    p = start(b)
+    bad = p.js("""(function(){
+      var out = [], CAR = 2.35, HALF = 1.01, BIKE = 2.2, X = 5.05;           /* half length and half width of the car, half a bike */
+      function corners(c){ var a = c.h * Math.PI / 180, s = Math.sin(a), k = Math.cos(a), o = [], i, j; for (i = -8; i <= 8; i++) for (j = -4; j <= 4; j++){ var v = CAR * i / 8, u = HALF * j / 4; o.push([c.x + u * k + v * s, c.y - u * s + v * k]); } return o; }
+      ["arrive", "right", "wrong", "lesson"].forEach(function(n){ var P = LOOK.plays[n];
+        for (var t = 0; t <= P.ms / 1000 + .001; t += .02){ var o = P.at(t), c = LOOK.onPath(o.car), k = corners(c), at = n + " " + t.toFixed(2) + ": ";
+          if (k.some(function(q){ return Math.abs(q[0] - X) < .35 && Math.abs(q[1] - o.bike) < BIKE; })) out.push(at + "car and cyclist touch");
+          if (k.some(function(q){ return q[0] < 0; })) out.push(at + "car over the centre line");
+          if (k.some(function(q){ return q[0] > 7.3 && (q[1] < 0 || q[1] > 2.75); })) out.push(at + "car outside the near lane of the side street");
+          if (k.some(function(q){ return q[0] > 3.1 && q[0] < 6 && q[1] < 0 && Math.hypot(q[0] - 6, q[1] + 3) < 2.95; })) out.push(at + "car over the kerb");
+          var on = k.some(function(q){ return q[0] > 3.8 && q[0] < 5.8; });
+          if (on && n !== "wrong" && o.bike < 2) out.push(at + "car on the cycle path before the cyclist is past");
+          if (o.walk != null && k.some(function(q){ return Math.abs(q[0] - 6.6) < .6 && Math.abs(q[1] - o.walk) < .6; })) out.push(at + "car and walker touch");
+          if (o.other != null && k.some(function(q){ return q[0] < -.4 && Math.abs(q[1] - o.other) < 2.4; })) out.push(at + "cars touch"); } });
+      var w = LOOK.plays.wrong.at(2.3); if (!w.brake || w.skid !== 1) out.push("wrong: the cyclist does not end up braked");
+      return out.slice(0, 6); })()""")
+    check(not bad, f"traffic: {bad}")
+    p.js("document.documentElement.style.fontSize = '200%'")
+    for s in ("today", "learn", "lesson", "question", "finished"):
+        p.js(f"LOOK.go('{s}', true)")
+        check(p.js("document.documentElement.scrollWidth <= innerWidth"), f"200% text, {s}: scrolls sideways")
+    done(p, "traffic")
+
+
+def main():
+    began = time.time()
+    with Browser() as b:
+        for part in (right, wrong, traffic):
+            try:
+                part(b)
+            except Exception as e:
+                failures.append(f"{part.__name__}: {e}")
+            b.close_pages()
+    for f in failures:
+        print("FAIL", f)
+    print(f"look: {'ok' if not failures else 'failed'} in {time.time() - began:.0f} s")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

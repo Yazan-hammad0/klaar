@@ -25,9 +25,10 @@ button{background:none;border:0;padding:0;text-align:start;cursor:pointer;touch-
 h1,h2,h3,.say{font-family:'Grenze Gotisch','Atkinson Hyperlegible Next',serif;font-weight:700;color:var(--ink);line-height:1;text-wrap:balance}
 canvas{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[tabindex="-1"]{outline:none!important}
 :focus-visible{outline:3px solid var(--red);outline-offset:-5px}
 
-.app{width:var(--wide);margin:0 auto;padding-top:env(safe-area-inset-top);padding-bottom:calc(3.5rem + env(safe-area-inset-bottom));background:var(--grout)}
+.app{width:var(--wide);margin:0 auto;padding-top:env(safe-area-inset-top);padding-bottom:calc(3.5rem + env(safe-area-inset-bottom));background:var(--grout);overflow-x:clip}
 .app.nonav{padding-bottom:env(safe-area-inset-bottom)}
 /* the wall */
 .app{min-height:100vh;min-height:100dvh}
@@ -36,7 +37,7 @@ canvas{display:block}
 .wall{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g);padding-bottom:var(--g)}
 .tile,.slab{position:relative;min-width:0;background:var(--glaze);box-shadow:inset 0 0 0 1px var(--edge),inset 0 -3px 5px -3px var(--edge)}
 .v2{background:var(--glaze2)}.v3{background:var(--glaze3)}.v4{background:var(--glaze4)}
-.w2{grid-column:span 2}.w4{grid-column:span 4}
+.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}
 .paint{position:absolute;left:0;top:0;pointer-events:none}
 .tile::after,.slab::after,.act::after{content:"";position:absolute;inset:0;background:#FFD9A0;opacity:var(--lamp);pointer-events:none}
 
@@ -54,22 +55,21 @@ canvas{display:block}
 .big p{position:relative;padding:0 1.3rem;margin-top:1.6rem}
 /* the button is a glazed cobalt tile, lettered in slip */
 .act{position:relative;grid-column:span 4;min-height:4.25rem;background:var(--cobalt);color:var(--oncobalt);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem 1.25rem;font:700 1.85rem/1 'Grenze Gotisch',serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -4px 0 -1px rgba(0,0,30,.28)}
-.act svg{flex:none;width:3.1rem;height:1.5rem;overflow:visible}
+.act .off{flex:none;margin:-.5rem -.35rem -.5rem 0;pointer-events:none}
 .act:active,.ans:active,.tile.lesson:active{transform:translateY(1px)}
 .act.plain{background:var(--glaze);color:var(--ink);font-weight:500;font-size:1.5rem;min-height:3.25rem}
-.act.half{grid-column:span 2;padding:.6rem .9rem;font-size:1.5rem}
-.act.half svg{width:2rem}
+.act.half{gap:.3rem;white-space:nowrap;grid-column:span 2;padding:.6rem .9rem;font-size:1.5rem}
 /* pictures over many tiles */
 .tableau{position:relative;grid-column:span 4;overflow:hidden;background:var(--glaze);contain:strict}
 .actor{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
 .veil,.ember{position:absolute;pointer-events:none;will-change:opacity}
-.veil{background:#D9D5C8;opacity:.24}
+.veil{background:#D9D5C8;opacity:.17}
 .ember{background:#F2762E;opacity:0}
 .shine{position:absolute;inset:-10% auto -10% 0;width:26%;background:rgba(255,255,255,.5);transform:translateX(-160%) skewX(-18deg);pointer-events:none;will-change:transform}
 .crack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .you{position:absolute;left:0;top:0;will-change:transform;background:var(--glaze);color:var(--ink);font:700 1.125rem/1 'Grenze Gotisch',serif;padding:.12rem .45rem .2rem;border:1.5px solid var(--ink);pointer-events:none}
 .shout{position:absolute;left:0;top:0;font:700 2.1rem/1 'Grenze Gotisch',serif;color:var(--ink);-webkit-text-stroke:5px var(--glaze);paint-order:stroke fill;pointer-events:none;opacity:0}
-@media (prefers-color-scheme:dark){.veil{background:#2A3156;opacity:.26}.shine{background:rgba(255,226,170,.28)}}
+@media (prefers-color-scheme:dark){.veil{background:#2A3156;opacity:.2}.shine{background:rgba(255,226,170,.28)}}
 .caption{padding:.7rem 1.1rem .8rem}
 .caption b,.slab b{font-weight:600;color:var(--ink)}
 .ten,#panel{background:var(--grout)}
@@ -87,7 +87,9 @@ canvas{display:block}
 .lesson.clay{color:var(--clayink)}.lesson.clay .say{color:var(--clayink);font-weight:500}
 .lesson.slip{background:var(--slip)}.lesson.slip .say,.lesson.slip .state{color:var(--slipink)}
 .lesson.next .state{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
-.num{position:absolute;top:calc(var(--t)*.36);left:0;right:0;font:500 3.6rem/1 'Grenze Gotisch',serif;color:var(--clayink);opacity:.34}
+.lesson.wide{min-height:calc(var(--t)*1.8);padding:1rem 1.2rem 1rem calc(var(--t)*1.95);align-items:flex-start;text-align:start;justify-content:center}
+.lesson.wide .say{font-size:2.1rem}
+.whytext{padding:.8rem 1rem;display:flex;align-items:center}.why{min-height:var(--t)}
 
 /* lesson and question text sit on their own long tiles */
 .text{padding:1rem 1.15rem 1.05rem}
@@ -103,7 +105,7 @@ canvas{display:block}
 .verdict.no .word{color:var(--red)}.verdict.yes .word{color:var(--green)}
 /* result */
 .score{padding:1rem 1.2rem .9rem;align-content:start;display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:start;min-height:calc(var(--t)*2)}
-.score>div{position:relative}.score .n{font:700 11.5rem/.72 'Grenze Gotisch',serif;color:var(--ink);padding:.02em 0 .1em}
+.score>div{position:relative}.score .n{font:700 11.5rem/.72 'Grenze Gotisch',serif;color:var(--ink);padding:.02em 0 .1em;margin-top:-1.3rem}
 .score h1{font-size:2.35rem;line-height:.95}
 .score .n+div small{display:block;font:500 1.75rem/1 'Grenze Gotisch',serif;color:var(--ink);margin-bottom:.5rem}
 .mini{position:relative;aspect-ratio:1;overflow:hidden}
@@ -127,3 +129,10 @@ canvas{display:block}
 .setting{position:fixed;left:50%;top:0;transform:translateX(-50%);width:var(--wide);height:100%;pointer-events:none;z-index:4;overflow:hidden}
 .setting i{position:absolute;background:var(--glaze);box-shadow:0 0 0 1px var(--grout);will-change:opacity}
 .setting i:nth-child(5n+2){background:var(--glaze2)}.setting i:nth-child(7n+3){background:var(--clay)}
+
+/* very large text (200%) */
+.large .lesson,.large .ans,.large .act.half{grid-column:span 4;white-space:normal}
+.large .lesson.wide{padding:calc(var(--t)*2) 1rem 1.2rem;align-items:center;text-align:center}.large .lesson.wide .paint{display:none}.large .lesson.wide{padding-top:1rem}
+.large .off,.large .score .paint,.large .why,.large .big .paint{display:none}.large .whytext{grid-column:span 4}
+.large .mark{flex-wrap:wrap}.large .score{display:block}.large .score .n{font-size:9rem;margin:0 0 .5rem}.large .big h1{max-width:none;font-size:3.4rem}
+.large .you{font-size:.62rem}.large .shout{font-size:1.1rem}.large .lesson:not(.wide){padding-top:calc(var(--t)*1.2)}.large .text h1,.large .verdict h1{font-size:2rem}.large .skirting button{font-size:1.2rem}

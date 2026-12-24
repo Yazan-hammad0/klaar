@@ -167,5 +167,12 @@ Pounce.prototype.line = function(d, w, o){ if (o && (o.tone != null && o.tone < 
 Pounce.prototype.wash = Pounce.prototype.hatch = Pounce.prototype.grain = function(){ return this; };
 Pounce.prototype.body = function(d, t, w){ if (w){ var c = this.c, s = this.subs(d); c.save(); c.globalCompositeOperation = "destination-out"; this.trace(s); c.fill(); c.restore(); this.dots(d, 3.6, .8, {color:this.color}); } return this; };
 
-window.PAINT = {Brush:Brush, Pounce:Pounce, MODES:MODES, el:el, poly:poly, rng:rng};
+/* pressed into raw clay: outlines only, dark in the groove, light on its lower edge */
+function Press(canvas, w, h, mode, seed, color){ Brush.call(this, canvas, w, h, mode, seed); this.color = color; }
+Press.prototype = Object.create(Brush.prototype);
+Press.prototype.line = function(d, w, o){ if (o && o.tone != null && o.tone < .5) return this; var me = this, t = this.t, k = Math.min(1.5, Math.max(1, (w || 1) * .8)); this.t = t.slice(0, 5).concat(t[5] + 1.1); Brush.prototype.line.call(this, d, k, {color:this.mode === "day" ? "#FFF3E2" : "#0B0605", a:.6, wob:0, px:1}); this.t = t; Brush.prototype.line.call(this, d, k, {color:this.color, a:.5, wob:0, px:1}); return me; };
+Press.prototype.wash = Press.prototype.hatch = Press.prototype.grain = function(){ return this; };
+Press.prototype.body = function(d, t, w){ if (w){ var c = this.c; c.save(); c.globalCompositeOperation = "destination-out"; this.trace(this.subs(d)); c.fill(); c.restore(); this.line(d, w); } return this; };
+
+window.PAINT = {Press:Press, Brush:Brush, Pounce:Pounce, MODES:MODES, el:el, poly:poly, rng:rng};
 })();

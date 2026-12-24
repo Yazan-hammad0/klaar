@@ -38,10 +38,10 @@ function fired(){ return S.first != null && score() >= 8; }
 function state(t){ if (t === "Priority") return fired() ? "done" : "read"; if (DONE[t]) return "done"; return t === "Traffic controllers" ? "next" : "clay"; }
 
 var LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0E1726"/><circle cx="16" cy="16" r="9.5" fill="#19B35C"/><path d="M11.6 16.3l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-/* a brushed arrow, not an icon */
-var ARROW = '<svg viewBox="0 0 50 24" aria-hidden="true"><path fill="currentColor" d="M1 13.4C12 10.6 26 10.2 38 11.2L30 4.6C29 3.2 30.6 1.6 32.2 2.6C38 6 43.6 9.4 48.4 12.2C49.6 13 49.4 14.2 48.2 14.8C42.6 17 37.6 19.8 33 23C31.4 23.8 30.2 22 31.4 20.8L38 14.8C26 14 13 14.4 2 15.8C.4 15.8 -.2 14 1 13.4Z"/></svg>';
+/* where a button would get an arrow, someone is already on the way */
+var OFF = '<canvas class="off" data-paint="off"></canvas>';
 function mark(right){ return '<header class="slab w4 mark"><span class="brand">' + LOGO + '<span translate="no">klaar</span></span>' + (right || "") + '</header>'; }
-function act(id, text, cls){ return '<button class="act ' + (cls || "") + '" data-act="' + id + '"><span>' + text + '</span>' + (cls && /plain/.test(cls) ? "" : ARROW) + '</button>'; }
+function act(id, text, cls){ return '<button class="act ' + (cls || "") + '" data-act="' + id + '"><span>' + text + '</span>' + (cls && /plain/.test(cls) ? "" : OFF) + '</button>'; }
 function v(i){ return " v" + (1 + (i * 7 + (i >> 1) * 3) % 4); }
 function leave(text){ return '<button class="back" data-go="' + (text === "Your wall" ? "learn" : "today") + '">' + text + '</button>'; }
 
@@ -61,13 +61,13 @@ var SCREENS = {
     return '<main class="wall">' + mark() + '<section class="slab w4 lead"><h1>Your wall</h1><p><b>' + done + ' of 27 tiles fired.</b> Raw clay is not started. Paint without shine still needs 8 of 10 right.</p></section>' +
       ORDER.map(function(t, i){ var s = state(t), sc = t === "Priority" ? (S.first == null ? "7 of 9 right" : score() + " of 10 right") : DONE[t] + " of 10 right";
         var words = s === "done" ? "Done, " + sc : s === "read" ? "Read, " + sc : s === "next" ? "Next lesson" : "Not started";
-        return '<button class="tile w2 lesson ' + (s === "clay" ? "clay" : s === "read" ? "slip" : s === "next" ? "slip next" : "") + v(i) + '" data-lesson="' + esc(t) + '">' + (s === "clay" ? '<span class="num" aria-hidden="true">' + (i + 1) + '</span>' : '<canvas class="paint" data-paint="lesson" data-t="' + esc(t) + '" data-s="' + s + '"></canvas>') +
+        return '<button class="tile ' + (s === "next" ? "w4 wide" : "w2") + ' lesson ' + (s === "clay" ? "clay" : s === "read" ? "slip" : s === "next" ? "slip next" : "") + v(i) + '" data-lesson="' + esc(t) + '">' + '<canvas class="paint" data-paint="lesson" data-t="' + esc(t) + '" data-s="' + s + '"></canvas>' +
           '<span class="say">' + esc(t) + '</span><span class="state">' + words + '</span></button>'; }).join("") +
-      '<button class="tile w2 lesson clay' + v(27) + '" data-act="go-finished"><canvas class="paint" data-paint="lesson" data-t="light" data-s="ghost"></canvas><span class="say">The last tile</span><span class="state">Goes in when you are ready. Peek?</span></button></main>';
+      '<button class="tile w4 wide lesson clay' + v(27) + '" data-act="go-finished"><canvas class="paint" data-paint="lesson" data-t="light" data-s="clay"></canvas><span class="say">The last tile</span><span class="state">Goes in when you are ready. Peek?</span></button></main>';
   },
   lesson:function(){
     return '<main class="wall">' + mark('<span class="where">' + STEPNO + ' of ' + STEPS + '</span>' + leave("Your wall")) + '<div class="tableau" id="scene" data-rows="3" role="img" aria-label="A car signals right at a junction. First the cyclist beside it and a woman on foot go straight on. Then the car turns."></div>' +
-      '<section class="slab w4 text"><h1>' + esc(STEP.h) + '</h1><p>' + esc(STEP.t) + '</p><p><b>Why?</b> ' + esc(STEP.why) + '</p><p><a class="src" href="' + esc(STEP.src) + '" target="_blank" rel="noopener">The law itself: RVV 1990, article 18</a></p></section>' + act("replay", "Show me again", "plain w4") + act("go-question", "Now ask me") + '</main>';
+      '<section class="slab w4 text"><h1>' + esc(STEP.h) + '</h1><p>' + esc(STEP.t) + '</p><p><a class="src" href="' + esc(STEP.src) + '" target="_blank" rel="noopener">The law itself: RVV 1990, article 18 (in Dutch)</a></p></section><div class="tile why"><canvas class="paint" data-paint="asker"></canvas></div><p class="slab w3 whytext v2"><span><b>Why?</b> ' + esc(STEP.why) + '</span></p>' + act("replay", "Show again", "plain half") + act("go-question", "Ask me", "half") + '</main>';
   },
   question:function(){
     return '<main class="wall">' + mark('<span class="where">Question 10 of 10</span>' + leave("Stop")) + '<div class="tableau" id="scene" data-rows="5" role="img" aria-label="' + esc("Your car, signalling right, before a side street on the right. A cyclist rides on the red cycle path to the right of your car, in the same direction.") + '"></div><div class="wall w4" id="panel" style="padding:0">' + ask() + '</div></main>';
@@ -76,7 +76,7 @@ var SCREENS = {
     var ok = fired(), n = score();
     return '<main class="wall">' + mark('<span class="where">Priority</span>') + '<section class="slab w4 score"><canvas class="paint" data-paint="score"></canvas><div class="n" aria-hidden="true">' + n + '</div><div><small aria-hidden="true">out of 10</small><h1><span class="sr">' + n + ' out of 10. </span>' + (ok ? "Fired. It is yours." : "Not fired yet.") + '</h1></div></section>' + strip(false) +
       '<p class="slab w4 caption">' + (ok ? "Cracked tiles are the ones you missed. <b>Priority</b> goes on your wall." : "Cracked tiles are the ones you missed. A tile needs <b>8 of 10</b> before it goes in the kiln.") + '</p>' +
-      ORDER.slice(0, 12).map(function(t, i){ var s = state(t); return '<div class="tile mini ' + (i === 0 ? "hole" : s === "clay" ? "clay" : s === "next" ? "slip" : "") + v(i) + '" role="img" aria-label="' + esc(t + ": " + (s === "done" ? "done" : s === "read" ? "read, not done" : s === "next" ? "next" : "not started")) + '">' + (i === 0 ? '<div class="drop ' + (ok ? "" : "slip") + '" id="drop"><canvas class="paint" data-paint="mini" data-t="Priority" data-s="' + s + '"></canvas>' + (ok ? '<div class="shine" id="dropshine"></div>' : "") + '</div>' : s === "clay" ? "" : '<canvas class="paint" data-paint="mini" data-t="' + esc(t) + '" data-s="' + s + '"></canvas>') + '</div>'; }).join("") +
+      ORDER.slice(0, 12).map(function(t, i){ var s = state(t); return '<div class="tile mini ' + (i === 0 ? "hole" : s === "clay" ? "clay" : s === "next" ? "slip" : "") + v(i) + '" role="img" aria-label="' + esc(t + ": " + (s === "done" ? "done" : s === "read" ? "read, not done" : s === "next" ? "next" : "not started")) + '">' + (i === 0 ? '<div class="drop ' + (ok ? "" : "slip") + '" id="drop"><canvas class="paint" data-paint="mini" data-t="Priority" data-s="' + s + '"></canvas>' + (ok ? '<div class="shine" id="dropshine"></div>' : "") + '</div>' : '<canvas class="paint" data-paint="mini" data-t="' + esc(t) + '" data-s="' + s + '"></canvas>') + '</div>'; }).join("") +
       '<p class="slab w4 caption">' + (ok ? "Next tile: <b>Traffic controllers</b>. " + SAY["Traffic controllers"] : "Read the tile once more. Then ten questions, and you know the last one.") + '</p>' +
       (ok ? act("go-learn", "Back to your wall") : act("go-lesson", "Read the tile again")) + '</main>';
   },
@@ -93,8 +93,8 @@ function strip(today){
 function ask(){ return '<section class="slab w4 ask"><h1 id="q">' + esc(Q.q) + '</h1></section>' + Q.o.map(function(o, i){ return '<button class="slab ans' + v(i + 1) + '" data-ans="' + i + '"><canvas class="paint" data-paint="corners"></canvas><span>' + esc(o) + '</span></button>'; }).join(""); }
 function verdict(ok){
   var pg = /page=(\d+)/.exec(Q.source), more = S.first === S.pick ? "" : " Your first answer is the one that counts.";
-  return '<section class="slab w4 verdict ' + (ok ? "yes" : "no") + '"><h1 tabindex="-1" id="verdict"><span class="word">' + (ok ? "Right." : "Wrong.") + '</span> ' + (ok ? SAY.Priority : "He had to brake.") + '</h1><p>' + (ok ? "" : "<b>" + BLUNT[S.pick] + "</b> ") + esc(Q.e) + (ok ? more : "") + '</p><p><a class="src" href="' + esc(Q.source) + '" target="_blank" rel="noopener">Dutch traffic rules in English, page ' + pg[1] + '</a></p></section>' +
-    (ok ? act("go-result", "See your score") : act("retry", "Try it again", "plain half") + act("go-result", "Your score", "half"));
+  return '<section class="slab w4 verdict ' + (ok ? "yes" : "no") + '"><h1 tabindex="-1" id="verdict"><span class="word">' + (ok ? "Right." : "Wrong.") + '</span>' + (ok ? " " : "<br>") + (ok ? SAY.Priority : "He had to brake.") + '</h1><p>' + (ok ? "" : "<b>" + BLUNT[S.pick] + "</b> ") + esc(Q.e) + (ok ? more : "") + '</p><p><a class="src" href="' + esc(Q.source) + '" target="_blank" rel="noopener">Dutch traffic rules in English, page ' + pg[1] + '</a></p></section>' +
+    (ok ? act("go-result", "See your score") : act("retry", "Try it again", "plain half") + act("go-result", "Score", "half"));
 }
 
 /* ---- painting the canvases a screen asked for ---- */
@@ -102,18 +102,20 @@ function sized(c, fn, seed){ var p = c.parentNode, w = p.clientWidth, h = p.clie
 /* tiles in one of their states: dotted, painted, fired */
 function motif(c, w, h, cx, cy, s, t, st, r){
   var b, col = getComputedStyle(document.documentElement).getPropertyValue("--slipink").trim();
-  if (st === "next" || st === "ghost"){ b = new P.Pounce(c, w, h, mode(), 9, st === "ghost" ? getComputedStyle(document.documentElement).getPropertyValue("--clayink").trim() : col); b.at(cx, cy, s, function(){ T.T[t](b, {}); }); return; }
+  if (st === "next" || st === "clay"){ b = st === "next" ? new P.Pounce(c, w, h, mode(), 9, col) : new P.Press(c, w, h, mode(), 9, getComputedStyle(document.documentElement).getPropertyValue("--clayink").trim()); b.at(cx, cy, s, function(){ T.T[t](b, {}); }); return; }
   b = new P.Brush(c, w, h, mode(), 9 + t.length); T.corners(b, w, h, r); b.at(cx, cy, s, function(){ T.T[t](b, {on:st === "green" ? "green" : "red"}); }); b.grain(); if (st !== "read") gloss(b, w, h, r);
   c.style.opacity = st === "green" ? 0 : st === "read" ? (mode() === "day" ? .62 : .6) : 1;
 }
 /* what the kiln adds: the window of the room, caught in the glaze */
 function gloss(b, w, h, r){ var x = r * 1.1, y = r * 1.25, k = w > 130 ? 1 : .62, a = mode() === "day" ? 1 : .3; [[0, 0, 0, 24], [6, -3, 6, 11]].forEach(function(l){ b.line("M" + (x + l[0] * k) + " " + (y + (l[1] + 18) * k) + "Q" + (x + (l[0] - 2) * k) + " " + (y + (l[1] + 4) * k) + " " + (x + (l[0] + 9) * k) + " " + (y + (l[1] - 9) * k), 3.4 * k, {color:"#fff", a:a}); }); }
 var PAINTERS = {
+  off:function(c){ var b = new P.Brush(c, 84, 66, mode() === "day" ? "night" : "day", 11), y = 54; b.at(50, y - 8.4, .27, function(){ T.burgher(b, {}); }); b.line("M2 " + (y - 1) + "Q40 " + (y - 3) + " 83 " + y, 1, {tone:b.mode === "night" ? .1 : .7}); },
+  asker:function(c){ sized(c, function(b, w, h){ T.corners(b, w, h, 16); J.heron(b, w * .47, h * .5 + 38 * w / 97, 1.62 * w / 97); }, 6); },
   score:function(c){ sized(c, function(b, w, h){ var ok = fired(), k = w / 390; if (ok) b.at(w * .74, h - 22 * k, .45 * k, function(){ T.burgher(b, {heron:1}); }); else J.heron(b, w * .82, h - 12 * k, 1.7 * k, true); ground(b, w, h - 6 * k, k); }, 6); },
   corners:function(c){ sized(c, function(b, w, h){ T.corners(b, w, h, 19); }, 3); },
   wheel:function(c){ sized(c, function(b, w){ var k = w / 2; b.at(k, k, w / 40, function(){ b.line(P.el(0, 0, 12, 12), 2.2); for (var i = 0; i < 8; i++){ var a = i / 8 * 6.283 + .2; b.line("M0 0L" + Math.cos(a) * 11 + " " + Math.sin(a) * 11, .8, {tone:mode() === "night" ? .1 : .6}); } b.wash(P.el(0, 0, 2.4, 2.4), .9, {flat:1}); }); }, 3 + +c.dataset.i); },
   cracked:function(c){ sized(c, function(b, w){ b.at(w / 2, w / 2, w / 40, function(){ b.line(P.el(0, 0, 12, 12), 2, {tone:mode() === "night" ? .4 : .3}); b.line("M-9 -20L-3 -8L-6 -1L3 5L1 12L8 20M-6 -1L-20 5M3 5L20 0", 1.5); }); }, 4); },
-  lesson:function(c){ var w = c.parentNode.clientWidth, h = c.parentNode.clientHeight, k = innerWidthT(); motif(c, w, h, w / 2, k * .58, k / 100 * (c.dataset.t === "Priority" ? 1 : .84), c.dataset.t, c.dataset.s, 22); },
+  lesson:function(c){ var w = c.parentNode.clientWidth, h = c.parentNode.clientHeight, k = innerWidthT(); if (c.parentNode.classList.contains("wide")) return motif(c, w, h, k * .98, h / 2, k / 100 * 1.6, c.dataset.t, c.dataset.s, 26); motif(c, w, h, w / 2, k * .58, k / 100 * (c.dataset.t === "Priority" ? 1 : .84), c.dataset.t, c.dataset.s, 22); },
   mini:function(c){ var w = c.parentNode.clientWidth; motif(c, w, w, w / 2, w / 2 + (c.dataset.t === "light" ? 0 : 0), w / 100 * (c.dataset.t === "light" ? .78 : .74), c.dataset.t, c.dataset.s, 15); },
   bigbike:function(c){ sized(c, function(b, w, h){ var k = w / 390; T.corners(b, w, h, 34); var foot = $(".big p").offsetTop - 12; b.at(w * .665, foot - 45 * k, 1.36 * k, function(){ T.burgher(b, {heron:1}); }); ground(b, w, foot, k); }, 12); },
   bigcop:function(c){ sized(c, function(b, w, h){ var k = w / 390; T.corners(b, w, h, 34); var foot = $(".big p").offsetTop - 12; b.at(w * .7, foot - 108 * k, 2.2 * k, function(){ T.T["Traffic controllers"](b); }); ground(b, w, foot, k); }, 12); }
@@ -148,8 +150,8 @@ function overlay(box, w, cols, rows){ /* one veil and one ember per tile: unfire
 
 var scene = null;
 /* the path the turning car follows: straight up its lane, then a tight right turn into the near lane */
-var R = 4.5, Y1 = -3.1, ARC = R * Math.PI / 2;
-function onPath(s){ /* s = 0 where the turn starts */ if (s < 0) return {x:1.5, y:Y1 + s, h:0}; if (s < ARC){ var a = s / R; return {x:1.5 + R - R * Math.cos(a), y:Y1 + R * Math.sin(a), h:a * 180 / Math.PI}; } return {x:1.5 + R + s - ARC, y:Y1 + R, h:90}; }
+var LANE = 1.7, R = 4.3, Y1 = -3.1, ARC = R * Math.PI / 2;
+function onPath(s){ /* s = 0 where the turn starts */ if (s < 0) return {x:LANE, y:Y1 + s, h:0}; if (s < ARC){ var a = s / R; return {x:LANE + R - R * Math.cos(a), y:Y1 + R * Math.sin(a), h:a * 180 / Math.PI}; } return {x:LANE + R + s - ARC, y:Y1 + R, h:90}; }
 var WAIT = 1.35, HOLD = -4.2, BIKE0 = -9.2;
 function mix(a, b, u){ return a + (b - a) * Math.max(0, Math.min(1, u)); }
 /* where everything is at second t. Pure, so a frame can be checked on its own. */
@@ -157,7 +159,7 @@ var PLAYS = {
   arrive:{ms:1500, at:function(t){ var u = out(Math.min(1, t / 1.5)); return {car:mix(-13, HOLD, u), bike:mix(-19, BIKE0, u), ped:u < 1 ? t * 1.1 : 0, blink:1}; }},
   right:{ms:3700, at:function(t){ var u = soft(Math.min(1, t / 2.5)); return {car:t < 1.62 ? mix(HOLD, WAIT, soft(Math.min(1, t / 1.1))) : mix(WAIT, 10.7, soft(Math.min(1, (t - 1.62) / 1.9))), bike:mix(BIKE0, 9, u), ped:u * 3.6, blink:t < 3.1 ? 1 : 0, other:t > .3 ? 17 - (t - .3) * 7.6 : null}; }},
   wrong:{ms:2300, at:function(t){ var u = Math.min(1, t / 1.35), b = t / 1.25; return {car:mix(HOLD, 5.5, u < .82 ? u * 1.08 : .8856 + .1144 * out((u - .82) / .18)), bike:mix(BIKE0, -5.3, b < .55 ? b * 1.36 : .748 + .252 * out((Math.min(1, b) - .55) / .45)), ped:Math.min(b, .5) * 1.4, brake:b >= .55, skid:Math.max(0, Math.min(1, (b - .55) / .45)), shout:t > .95 ? Math.min(1, (t - .95) / .12) : 0, blink:1, look:t > .9}; }},
-  lesson:{ms:6200, at:function(t){ var w = mix(-7.6, 7.5, (t - .2) / 4.4), go = 3.75; return {car:t < go ? mix(HOLD - 1, WAIT, soft(Math.min(1, t / 1.4))) : mix(WAIT, 11.2, soft(Math.min(1, (t - go) / 2.2))), bike:mix(-10.5, 11, soft(Math.min(1, t / 3.1))), ped:t * 1.3, walk:w, blink:t < 5.5 ? 1 : 0, nums:1}; }}
+  lesson:{ms:6200, at:function(t){ var w = mix(-7.6, 7.5, (t - .2) / 4.4), go = 3.75; return {car:t < go ? mix(HOLD - 1, WAIT, soft(Math.min(1, t / 1.4))) : mix(WAIT, 11.2, soft(Math.min(1, (t - go) / 2.2))), bike:mix(-10.5, 8.4, soft(Math.min(1, t / 2.8))), ped:t * 1.3, walk:w, blink:t < 5.5 ? 1 : 0, nums:1}; }}
 };
 /* calm version: no travel, one clear still per moment */
 var STILL = {arrive:1.5, right:3.7, wrong:2.3, lesson:1.9};
@@ -173,14 +175,14 @@ function stage(box, kind){
   }
   var lights = {}, m = mode();
   var skid = document.createElement("canvas"); skid.className = "actor"; box.appendChild(skid);
-  (function(){ var a = J.pr(4.8, -9.4), z = J.pr(4.8, -6.9), sw = z[0] - a[0] + 8, sh = a[1] - z[1] + 6, b = new P.Brush(skid, sw * k, sh * k, m, 4); b.at(0, 0, k, function(){ b.line("M4 " + (sh - 3) + "L" + (sw - 4) + " 3", 3.4, {color:m === "day" ? "#3a1512" : "#1c0a14", a:.75}); }); skid.style.transform = "translate(" + (a[0] - 4) * k + "px," + (z[1] - 3 - up) * k + "px)"; skid.style.opacity = 0; })();
+  (function(){ var a = J.pr(5.05, -9.4), z = J.pr(5.05, -6.9), sw = z[0] - a[0] + 8, sh = a[1] - z[1] + 6, b = new P.Brush(skid, sw * k, sh * k, m, 4); b.at(0, 0, k, function(){ b.line("M4 " + (sh - 3) + "L" + (sw - 4) + " 3", 3.4, {color:m === "day" ? "#3a1512" : "#1c0a14", a:.75}); }); skid.style.transform = "translate(" + (a[0] - 4) * k + "px," + (z[1] - 3 - up) * k + "px)"; skid.style.opacity = 0; })();
   var other = sprite(120, 110, function(b){ J.car(b, 60, 68, 180, {tone:.2}); }, 1), heron = sprite(60, 70, function(b, n){ J.heron(b, 30, 43, 1.1, n === "look"); }, 1), walker = kind === "lesson" ? sprite(50, 80, function(b, n){ J.walker(b, 22, 49.6, n); }, 1) : null;
   var bike = sprite(80, 120, function(b, n){ J.bike(b, 40, 74.4, n * Math.PI / 4, {brake:n === "brake"}); }, 3), car = sprite(130, 120, function(b, n){ lights[n] = J.car(b, 65, 74.4, n * 7.5, {tone:.76, hat:1}); }, 2);
   var hp = J.pr(9.2, -6.2); heron.show("rest"); heron.to(hp[0], hp[1]); other.show(0);
   for (var i = 0; i <= 12; i++) car.get(i); for (i = 0; i < 8; i++) bike.get(i); bike.get("brake"); heron.get("look");
   function star(){ var c = document.createElement("canvas"); c.className = "actor"; c.style.zIndex = 4; var b = new P.Brush(c, 22 * k, 22 * k, m, 2); b.at(11 * k, 11 * k, k, function(){ b.wash(P.el(0, 0, 3.6, 3.6), 0, {color:"#F7A51C", streak:0, pool:0}); for (var i = 0; i < 8; i++){ var a = i / 8 * 6.283 + .2; b.line("M" + Math.cos(a) * 5.4 + " " + Math.sin(a) * 5.4 + "L" + Math.cos(a) * 9 + " " + Math.sin(a) * 9, 1.8, {color:m === "day" ? "#D9780A" : "#FFC04A"}); } }); box.appendChild(c); return c; }
   var s1 = star(), s2 = star();
-  function tag(html, cls){ var e = document.createElement("div"); e.className = cls; e.innerHTML = html; e.style.zIndex = 5; box.appendChild(e); return e; }
+  function tag(html, cls){ var e = document.createElement("div"); e.className = cls; e.innerHTML = html; e.style.zIndex = 8; box.appendChild(e); return e; }
   var you = tag(kind === "lesson" ? "2, you" : "You", "you"), one = kind === "lesson" ? tag("1", "you") : null, two = kind === "lesson" ? tag("1", "you") : null, shout = tag("Tring!", "shout");
   var groutBox = document.createElement("div"); groutBox.className = "paint"; groutBox.style.zIndex = 6; box.appendChild(groutBox); grout(groutBox, w, h, 4, rows);
   var veilBox = document.createElement("div"); veilBox.className = "paint"; veilBox.style.zIndex = 7; box.appendChild(veilBox); var veils = kind === "lesson" ? [] : overlay(veilBox, w, 4, rows);
@@ -188,12 +190,12 @@ function stage(box, kind){
     api.last = o; var c = onPath(o.car), f = Math.round(c.h / 7.5), p = J.pr(c.x, c.y), l;
     car.show(f); car.to(p[0], p[1]); l = lights[f]; var on = o.blink && (calm() || sec == null || (sec * 1.6) % 1 < .55);
     [[s1, l.rear], [s2, l.front]].forEach(function(q){ q[0].style.opacity = on ? 1 : 0; q[0].style.transform = "translate(" + ((p[0] - 65 + q[1][0] - 11) * k) + "px," + ((p[1] - up - 74.4 + q[1][1] - 11) * k) + "px)"; });
-    you.style.transform = "translate(" + ((p[0] - (kind === "lesson" ? 30 : 17)) * k) + "px," + ((p[1] - up + (kind === "lesson" ? 34 : 34 - 96 * soft(Math.max(0, Math.min(1, (c.h - 25) / 45))))) * k) + "px)";
-    var bp = J.pr(4.8, o.bike), n = o.brake ? "brake" : ((Math.round((o.ped || 0) * 8) % 8) + 8) % 8; bike.show(n); bike.to(bp[0], bp[1], o.bike > -17); car.el.style.zIndex = c.y > o.bike ? 2 : 3; bike.el.style.zIndex = c.y > o.bike ? 3 : 2;
+    you.style.transform = "translate(" + ((p[0] - (kind === "lesson" ? 30 : 17)) * k) + "px," + ((p[1] - up - 70) * k) + "px)";
+    var bp = J.pr(5.05, o.bike), n = o.brake ? "brake" : ((Math.round((o.ped || 0) * 8) % 8) + 8) % 8; bike.show(n); bike.to(bp[0], bp[1], o.bike > -17); car.el.style.zIndex = c.y > o.bike ? 2 : 3; bike.el.style.zIndex = c.y > o.bike ? 3 : 2;
     skid.style.opacity = o.skid || 0; shout.style.opacity = o.shout ? 1 : 0; if (o.shout) shout.style.transform = "translate(" + (bp[0] + 24) * k + "px," + (bp[1] - up - 60) * k + "px) rotate(-7deg) scale(" + (.7 + .3 * o.shout) + ")";
     heron.show(o.look ? "look" : "rest");
-    if (o.other != null){ var op = J.pr(-1.5, o.other); other.to(op[0], op[1], o.other > -17 && o.other < 16); } else other.to(0, 0, false);
-    if (walker){ var wp = J.pr(6.6, o.walk); walker.show(Math.floor((o.ped || 0) * 1.6) % 2); walker.to(wp[0], wp[1], o.walk > -9); two.style.transform = "translate(" + (wp[0] + 12) * k + "px," + (wp[1] - up - 40) * k + "px)"; one.style.transform = "translate(" + (bp[0] + 18) * k + "px," + (bp[1] - up - 66) * k + "px)"; }
+    if (o.other != null){ var op = J.pr(-1.5, o.other); other.to(op[0], op[1], o.other > -17 && o.other < 16); other.el.style.opacity = Math.max(0, Math.min(1, (15 - o.other) / 2)); } else other.to(0, 0, false);
+    if (walker){ var wp = J.pr(6.6, o.walk); walker.show(Math.floor((o.ped || 0) * 1.6) % 2); walker.to(wp[0], wp[1], o.walk > -9); two.style.transform = "translate(" + (wp[0] + 12) * k + "px," + (wp[1] - up - 40) * k + "px)"; one.style.transform = "translate(" + (bp[0] + 18) * k + "px," + (bp[1] - up - 58) * k + "px)"; }
   }};
   return api;
 }
@@ -212,10 +214,10 @@ function fire(then){
 /* a hairline crack, out from the front wheel to the edges of the wall */
 function crack(then){
   var sc = scene, o = J.pr(2.4, 1.6), x = o[0] * sc.k, y = (o[1] - sc.up) * sc.k, r = P.rng(14), w = sc.w, h = sc.h;
-  function branch(x, y, a, n, st){ var d = "M" + x + " " + y; for (var i = 0; i < n; i++){ a += (r() - .5) * .9; x += Math.cos(a) * st * (.6 + r()); y += Math.sin(a) * st * (.6 + r()); d += "L" + x.toFixed(1) + " " + y.toFixed(1); } return d; }
-  var ds = [branch(x, y, -2.5, 17, 25), branch(x, y, -.32, 15, 24), branch(x + 8, y - 4, -1.2, 9, 17), branch(x - 4, y + 2, 2.5, 12, 19)], n = "http://www.w3.org/2000/svg", s = document.createElementNS(n, "svg"), night = mode() === "night";
+  function branch(x, y, a, n, st){ var d = "M" + x + " " + y; for (var i = 0; i < n; i++){ var q = a + (r() - .5) * 1.7, l = st * (.35 + r() * 1.1); a += (r() - .5) * .16; x += Math.cos(q) * l; y += Math.sin(q) * l; d += "L" + x.toFixed(1) + " " + y.toFixed(1); } return d; }
+  var ds = [branch(x, y, -2.4, 46, 11), branch(x, y, -.42, 44, 11), branch(x, y, -1.3, 20, 9), branch(x, y, 2.75, 30, 9)], n = "http://www.w3.org/2000/svg", s = document.createElementNS(n, "svg"), night = mode() === "night";
   s.setAttribute("class", "crack"); s.setAttribute("viewBox", "0 0 " + w + " " + h); s.style.zIndex = 9; s.setAttribute("aria-hidden", "true");
-  var ps = []; ds.forEach(function(d, i){ [[night ? "#7E97DB" : "#fff", 1.9, .8], [night ? "#050A22" : "#2A2433", 1.15, 1]].forEach(function(c, j){ var p = document.createElementNS(n, "path"); p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", c[0]); p.setAttribute("stroke-width", i > 1 ? c[1] * .65 : c[1]); p.setAttribute("stroke-linejoin", "bevel"); if (!j) p.setAttribute("transform", "translate(1.1 1.1)"); p.setAttribute("pathLength", 1); p.setAttribute("stroke-dasharray", "1 1"); p.setAttribute("stroke-dashoffset", 1); s.appendChild(p); ps.push([p, i > 1 ? 160 : 0]); }); });
+  var ps = []; ds.forEach(function(d, i){ [[night ? "#7E97DB" : "#fff", 1.6, .8], [night ? "#050A22" : "#2A2433", 1.05, 1]].forEach(function(c, j){ var p = document.createElementNS(n, "path"); p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", c[0]); p.setAttribute("stroke-width", i > 1 ? c[1] * .65 : c[1]); p.setAttribute("stroke-linejoin", "bevel"); if (!j){ p.setAttribute("transform", "translate(.9 .9)"); p.setAttribute("stroke-opacity", .55); } p.setAttribute("pathLength", 1); p.setAttribute("stroke-dasharray", "1 1"); p.setAttribute("stroke-dashoffset", 1); s.appendChild(p); ps.push([p, i > 1 ? 160 : 0]); }); });
   sc.box.appendChild(s); ps.forEach(function(q, i){ run(420, function(u){ q[0].setAttribute("stroke-dashoffset", 1 - u); }, {delay:q[1], ease:out, done:i === 0 ? then : null}); });
 }
 
@@ -249,6 +251,8 @@ function setTiles(){
 function go(name, quiet){
   stopAll(); scene = null; S.screen = name; S.seen[name] = 1; hush(); if (name === "question"){ S.pick = null; }
   var nav = name === "today" || name === "learn"; app.className = "app" + (nav ? "" : " nonav"); $("#skirting").hidden = !nav;
+  /* very large text: one column, so nothing is squeezed */
+  document.documentElement.classList.toggle("large", parseFloat(getComputedStyle(document.documentElement).fontSize) > 21);
   app.innerHTML = SCREENS[name](); $$("#skirting button").forEach(function(b){ if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   document.title = {today:"Today", learn:"Your wall", lesson:"Lesson", question:"Question", result:"Result", finished:"The finished wall"}[name] + ", Klaar Drive"; scrollTo(0, 0);
   if (!quiet){ setTiles(); var h = $("h1", app); if (h){ h.tabIndex = -1; h.style.outline = "none"; h.focus({preventScroll:true}); } }
@@ -275,12 +279,14 @@ function hush(){ clearTimeout(noteT); note.className = "note"; note.textContent 
 
 function answer(i){
   var ok = i === Q.c, sc = scene; if (S.pick != null) return; S.pick = i; if (S.first == null) S.first = i; stopAll(); haptic("tap");
-  $$(".ans").forEach(function(b){ b.disabled = true; if (+b.dataset.ans !== i) b.style.opacity = .5; });
-  play(ok ? "right" : "wrong", function(){
+  $$(".ans").forEach(function(b){ b.disabled = true; if (+b.dataset.ans !== i) b.lastChild.style.opacity = .4; });
+  /* the kiln lights up while you are still finishing the turn */
+  play(ok ? "right" : "wrong", ok && !calm() ? null : then); if (ok && !calm()) run(2900, function(){}, {done:then});
+  function then(){
     if (scene !== sc) return;
-    function show(){ if (scene !== sc) return; $("#panel").innerHTML = verdict(ok); lamps(); $("#verdict").focus({preventScroll:true}); var p = $("#panel"); if (p.getBoundingClientRect().bottom > innerHeight) p.scrollIntoView({block:"end"}); say((ok ? "Right. " : "Wrong. The cyclist had to brake. ") + Q.e); S.verdict = ok ? "right" : "wrong"; }
+    function show(){ if (scene !== sc) return; $("#panel").innerHTML = verdict(ok); paintAll($("#panel")); $("#verdict").focus({preventScroll:true}); var p = $("#panel"); if (p.getBoundingClientRect().bottom > innerHeight) p.scrollIntoView({block:"end"}); say((ok ? "Right. " : "Wrong. The cyclist had to brake. ") + Q.e); S.verdict = ok ? "right" : "wrong"; }
     if (ok){ haptic("right"); fire(); show(); } else { haptic("wrong"); crack(); show(); }
-  });
+  }
 }
 function retry(){ stopAll(); S.pick = null; S.verdict = null; $("#panel").innerHTML = ask(); paintAll($("#panel")); scene = stage($("#scene"), "question"); if (!calm()) scene.put(PLAYS.arrive.at(0)); play("arrive", idle); $("#q").tabIndex = -1; $("#q").focus({preventScroll:true}); scrollTo(0, 0); }
 
