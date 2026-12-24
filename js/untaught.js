@@ -15,22 +15,14 @@ window.UNTAUGHT = {
     "x-d-1upjunt": "F5/F6: who waits at a narrow passage",
     "x-d-1p8cfyy": "F5/F6: who waits at a narrow passage",
     /* Motorway */
-    "d54": "Tunnel fire: leave the car with the key in it, walk to an exit",
     /* Railway crossings */
-    "x-d-koe4rl": "A train can come 21 seconds after the signals start",
-    "x-d-mmr13d": "Stalled on the tracks: get out, move away, call 112",
-    "x-d-a9qw39": "Barriers down while on the crossing: drive through",
-    "x-d-1sx8to6": "Vehicle height limit at crossings",
     /* Lights & visibility */
     /* Seatbelts */
     /* Safety */
-    "x-d-1l1sem": "Breakdown on the motorway: get out right, wait behind the guardrail",
-    "x-d-1m40p7n": "Breakdown in a tunnel: passengers 50 m past the car",
     /* Speed limits */
     /* Stopping & parking */
     /* Distances */
     /* Alcohol limit */
-    "x-d-wrtbfg": "Breath test, then a breath analysis at the station",
   },
   civic: {
     "c1": "no Government lesson yet: Where are the Dutch government and parliament based? The Hague",

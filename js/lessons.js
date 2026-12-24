@@ -1155,6 +1155,17 @@ add("Railway crossings", "railRoom", "Stripes count down to the crossing",
   "Some crossings have marker boards before them: each diagonal stripe stands for about 80 m. Approach at a speed that fits the crossing and your view. Try not to have to pull away close to the tracks, because an engine that stalls there is dangerous.",
   "Three stripes, about 240 m: time to slow down calmly.", CBRP(48));
 
+/* Added 24 December 2026 from ProRail's pages. */
+add("Railway crossings", pic("nRailStuck", {g:"rail", items:[{you:1, x:120, y:100, r:0, hazard:1, lblSide:1}]}), "Stuck on the crossing: get off the track",
+  "If you can still drive off, do it, even if you damage a barrier. If the car will not start, get out at once, move well away from the track, call 112 and follow the instructions of the emergency services.",
+  "A damaged barrier matters far less than being hit by a train.", "https://www.prorail.nl/campagnes/schat-de-situatie-niet-verkeerd-in");
+add("Railway crossings", pic("nRailSoon", {g:"rail", items:[{you:1, x:120, y:168, r:0}]}), "A train can be there in 21 seconds",
+  "Once the bells and lights start, a train can pass after as little as 21 seconds. Just after the barriers open they can close again, because a train is coming from the other side.",
+  "That is too little time to try to beat the barriers.", "https://www.prorail.nl/veelgestelde-vragen/veiligheid/kan-ik-met-elk-voertuig-een-overweg-passeren");
+add("Railway crossings", card("nRailHigh", lines(["Up to 4 m: you may cross", "Higher: other route"])), "Higher than 4 metres: take another route",
+  "Vehicles up to 4 metres high can cross a level crossing normally. A higher vehicle must take another route, or needs an exemption and special measures.",
+  "A tall vehicle can hit the overhead wire of the railway.", "https://www.prorail.nl/veelgestelde-vragen/veiligheid/kan-ik-met-elk-voertuig-een-overweg-passeren");
+
 add("Lights & visibility", "dipped", "Rear lights go with every front light",
   "Rear lights and the number plate light must be on with dipped headlights, high beam, side lights and fog lights.",
   "Others must see you from behind too.", SRC.gov(32));
@@ -1194,6 +1205,9 @@ add("Alcohol limit", card("nSpit", lines(["Roadside check for drugs", "Saliva te
 add("Alcohol limit", card("nMoped", lines(["First licence: moped, under 18", "0.2 for 7 years"])), "Moped licence first, before 18: 7 years",
   "If your first licence was a moped licence issued before you were 18, the 0.2 limit applies when you drive a car for 7 years from that date.",
   "The beginner period is counted from a young age, so it runs longer.", SRC.gov(21));
+add("Alcohol limit", card("nBreath", lines(["Roadside breath test", "Wait 20 minutes", "Breath analysis", "If not possible: blood"])), "After the roadside test: a breath analysis",
+  "You must cooperate with an alcohol check. If the roadside test points to alcohol, you wait 20 minutes and blow again on a breath analysis device, with two valid attempts. If you cannot blow for medical reasons, or the analysis fails, a blood test is used.",
+  "The roadside test is only a first check. The analysis measures your level precisely.", "https://www.om.nl/onderwerpen/v/verkeer/handhaving/alcohol/alcoholcontrole");
 
 add("Seatbelts", pic("nThird", {g:"cabin", items:[{k:"cseat", x:72, y:139}, {k:"cseat", x:128, y:139}, {k:"kid", x:100, y:139}]}), "No room for a third child seat",
   "If two child seats are in use in the back and a third cannot fit, a third child of 3 or older may sit there with the normal belt, not in the front passenger seat.",
