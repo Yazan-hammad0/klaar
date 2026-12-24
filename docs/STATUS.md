@@ -11,8 +11,8 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
-| `main` | What is live, version `1b4180d59b` | Includes the work of both nights (`night/2026-12-23`, `night/2026-12-24`) |
-| `fix/screenshots-2026-12-24` | Signs taught before they are asked, Next button, chips, town sign picture, shorter Profile, one question rewritten (see below) | **Not merged.** Ready for your review |
+| `main` | What is live, version `862279c8e4` | Includes both nights and `fix/screenshots-2026-12-24` |
+| `fix/screenshots-2026-12-24` | Signs taught before they are asked, Next button, chips, town sign picture, shorter Profile | Merged into `main` on 24 December |
 | `night/2026-12-24` | Breakdown and crash lessons, more questions released, pictures fixed | Merged into `main` on 24 December |
 | `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged. On hold: the name may change.** Merging moves the live site at once |
 | `domain/move-notice` | One news card warning users before the move | **Not merged** |
@@ -33,7 +33,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - A second model reviewed the new content against the source pages; its findings are applied.
 - Tests run: security, smoke, learning, pwa, bank, a11y, links. `rls_live` was not run: it creates accounts on the live database, and nothing on this branch touches accounts or access rules.
 
-## On `fix/screenshots-2026-12-24`, not live yet
+## Screenshot fixes, live since 24 December
 - Signs is now three lessons: Signs, Ban and order signs, Warning and road signs. Every sign practice asks about is shown in its lesson, and `tests/bank.py` fails if one is not. 180 lesson steps, 435 questions, 6 held back.
 - After an answer, Next stays above the tab bar (checked at 390x844 and 375x667).
 - The streak and level chips fade only when they overflow. The town sign picture has its signs on the grass.
