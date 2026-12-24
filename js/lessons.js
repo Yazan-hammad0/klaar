@@ -1127,7 +1127,7 @@ add(BANS, "parkStop", "One stripe: no parking. A cross: no stopping",
 add(BANS, signRow("nDiscZone", [["e10", "Disc zone"]]),
   "A parking disc zone starts here",
   "A white sign with ZONE and a blue P (E10) starts a parking disc zone. Park only in marked spaces or along a blue line, with your parking disc set to your arrival time. The zone lasts until the end-of-zone sign.",
-  "The sign at the entrance covers every street in the zone, so it is not repeated at each space.", SRC.anwbSigns);
+  "The sign at the entrance covers every street in the zone, so it is not repeated at each space.", SRC.gov(30));
 add(BANS, signRow("nCycle", [["cycle-path", "Must use"], ["optional-cycle", "May use"]]),
   "Cycle paths: round blue is compulsory",
   "A round blue sign with a bicycle (G11) marks a cycle path that cyclists must use. The rectangular sign (G13) marks an optional one: cyclists may use it, but need not.",
@@ -1147,7 +1147,7 @@ add(WARNS, signRow("nRoadKinds", [["g1", "Motorway"], ["g2", "It ends"], ["g3", 
 add(WARNS, signRow("nOnFoot", [["g5", "Woonerf"], ["g7", "Footpath"]]),
   "Woonerf and footpath",
   "The blue sign with a house, people and a car (G5) starts a woonerf (erf): you drive at most 15 km/h, and people on foot may use the whole street. The round blue sign with an adult and a child (G7) marks a footpath, which is not for cars.",
-  "Both are places made for people on foot.", SRC.anwbSigns);
+  "Both are places made for people on foot.", SRC.gov(35));
 add(WARNS, signRow("nWayOut", [["l8", "No way through"], ["emergency-exit", "Exit"]]),
   "No through road, and the way out of a tunnel",
   "A white T with a red top on blue (L8) marks a road with no way through for vehicles. A green sign with a person running (L19) in a tunnel shows the direction and distance to the nearest emergency exit.",

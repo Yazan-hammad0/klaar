@@ -4,7 +4,7 @@ Updated on 24 December (merged and live); see the next section and "Still held b
 
 ## Sign lessons and copied questions (branch `fix/screenshots-2026-12-24`, not merged)
 - Signs is split in three. Lesson steps / questions / held: Signs 7 / 17 / 3, Ban and order signs 7 / 17 / 0, Warning and road signs 5 / 15 / 1. In all: 180 steps, 435 questions, 6 held. The table below does not include this split.
-- Sources for the sign steps: government.nl booklet pages 7 to 14 and 23, and the ANWB traffic sign page.
+- Sources for the sign steps: government.nl booklet pages 7 to 14, 23, 30 and 35. The overtaking step cites the ANWB traffic sign page, because the booklet only names that sign "No overtaking" and does not say cyclists may still be passed.
 - The procession lamps question was rewritten as a situation.
 
 These questions still copy their lesson or its picture word for word, so they test memory of a sentence more than the rule. Not changed yet:
