@@ -56,7 +56,7 @@ def click(p, selector):
 
 
 def pages():
-    for f in sorted(ROOT.rglob("*.html")):
+    for f in sorted(f for f in ROOT.rglob("*.html") if f.relative_to(ROOT).parts[0] != "screenshots"):  # made by walk.py, not part of the site
         if ".git" not in f.parts:
             check(re.search(r'http-equiv="Content-Security-Policy" content="default-src \'self\';', f.read_text()),
                   f"{f.relative_to(ROOT)}: no Content Security Policy")
