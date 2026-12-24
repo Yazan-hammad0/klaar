@@ -22,7 +22,6 @@ NO_SOURCE_OK = {}  # id: reason. Empty: every driving question has a source toda
 
 # Reads like a situation on the road but has no picture. id: why that is accepted for now.
 NO_PICTURE_OK = {
-    "x-d-1fdhk2c": "stopping on the motorway: the rule does not depend on a scene; a road picture would still be better",
     "x-d-1vvjvin": "what adaptive cruise control does: about the system, not who goes where",
     "x-d-1jyauji": "how to override lane keep assist: about the system, not the road",
 }

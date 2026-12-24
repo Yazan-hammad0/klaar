@@ -352,7 +352,7 @@ EXTRA.drive = EXTRA.drive.concat([
   {t:"Motorway", q:"A lorry drives on a motorway with three lanes. Which lanes may it use?", o:["All three lanes", "Only the two right-hand lanes", "Only the left lane, as it is the fastest", "Only the middle lane of the three"], c:1,
    e:"On a motorway with three or more lanes, goods vehicles and combinations longer than 7 m may only use the two right-hand lanes, except when changing lanes.", source:G(35),
    map:{g:"lanes3", note:"Motorway, 3 lanes", items:[{you:1, k:"truck", x:160, y:130, r:0}]}},
-  {t:"Motorway", q:"You want to stop for a moment on the motorway to check your phone. May you stop in the right lane?", o:["Yes, with your hazard lights on", "Yes, if the road is quiet", "No, never in a driving lane", "Yes, for less than a minute"], c:2,
+  {t:"Motorway", map:{g:"lanes", shoulder:1, note:"Motorway", items:[{you:1, x:122, y:125, r:0}, {x:82, y:60, r:0}]}, q:"You want to stop for a moment on the motorway to check your phone. May you stop in the right lane?", o:["Yes, with your hazard lights on", "Yes, if the road is quiet", "No, never in a driving lane", "Yes, for less than a minute"], c:2,
    e:"You may not stop on the carriageway of a motorway. The hard shoulder is for emergencies only.", source:G(35)},
 
   /* Batch 5, Nov 2026: lane use, road markings and safety, from Articles 3, 11, 14, 55, 57, 58a, 61b and 76 to 81 */
