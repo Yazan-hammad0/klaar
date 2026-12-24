@@ -212,7 +212,7 @@ function weakTopics(t, n){
 function stems(t){
   return pool(t).slice(-70).map(function(q){ return "- " + String(q.q).slice(0, 90).replace(/\s+/g, " "); }).join("\n");
 }
-var DRIVE_TOPICS = ["Priority","Traffic controllers","Convoys and processions","Hazard perception","Speed limits","Distances","Signs","Ban and order signs","Warning and road signs","Road markings","Stopping & parking","Lane use","Motorway","Lights & visibility","Railway crossings","Mobile phones","Alcohol limit","Vehicle condition","Driver-assist systems","Eco driving","Dashboard lights","Safety","Seatbelts"];
+var DRIVE_TOPICS = ["Priority","Traffic controllers","Convoys and processions","Hazard perception","Speed limits","Distances","Signs","Ban and order signs","Warning and road signs","Bikes, plates and bridges","Road markings","Stopping & parking","Lane use","Motorway","Lights & visibility","Railway crossings","Mobile phones","Alcohol limit","Vehicle condition","Driver-assist systems","Eco driving","Dashboard lights","Safety","Seatbelts"];
 function promptFor(t, n){
   var lv = S.t[t].level, weak = weakTopics(t);
   if (t === "drive"){
@@ -602,7 +602,7 @@ function pickNext(t){
   var tr = S.t[t];
   var inUnit = focus && focus.track === t && focus.asked < focus.n;
   /* a retry that cannot be asked now (just asked, not taught yet, unknown on this version, or outside this unit) stays on the list */
-  for (var i = 0; i < tr.wrong.length; i++){
+  for (var i = 0; i < tr.wrong.length && !(inUnit && focus.path); i++){   /* a path asks each of its questions once; misses come back later */
     var w = tr.wrong[i], wq = INDEX[w.id];
     if (w.due > tr.ans || !wq || w.id === lastId || held(wq) || (inUnit && !inFocus(wq))) continue;
     tr.wrong.splice(i, 1);
@@ -768,7 +768,7 @@ function renderFeed(entering){
   var q = cur.q, html2 = feedHead();
   html2 += '<article class="qcard' + (entering ? " enter" : "") + (q.kind === "hazard" ? " hz" : "") + '" id="qcard" data-qid="' + esc(String(q.id)) + '">';
   var inUnit = focus && focus.track === q.track && inFocus(q);
-  html2 += '<div class="eyebrow"><span>' + esc(q.topic) + '</span>' + (inUnit && focus.set ? '<span class="tag">Mistakes</span>' : "") + (inUnit ? '<span class="pr-count tabular">' + Math.min(focus.n, focus.asked + (cur.done ? 0 : 1)) + ' / ' + focus.n + '</span>' : "") + (q.sec && q.sec !== "basics" && SEC_NAME[q.sec] !== q.topic ? '<span class="tag">' + esc(SEC_NAME[q.sec] || q.sec) + '</span>' : "") + (q.gen ? '<span class="tag ai">New</span>' : "") + '</div>';
+  html2 += '<div class="eyebrow"><span>' + esc(q.topic) + '</span>' + (inUnit && focus.set && !focus.path ? '<span class="tag">Mistakes</span>' : "") + (inUnit ? '<span class="pr-count tabular">' + Math.min(focus.n, focus.asked + (cur.done ? 0 : 1)) + ' / ' + focus.n + '</span>' : "") + (q.sec && q.sec !== "basics" && SEC_NAME[q.sec] !== q.topic ? '<span class="tag">' + esc(SEC_NAME[q.sec] || q.sec) + '</span>' : "") + (q.gen ? '<span class="tag ai">New</span>' : "") + '</div>';
   html2 += bodyHtml(q);
   if (q.kind === "order"){
     html2 += orderHtml(q, cur.done);

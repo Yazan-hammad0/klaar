@@ -23,6 +23,12 @@ var SHAPE = {
   truck: function(c){ return '<rect x="-9" y="-22" width="18" height="44" rx="3" class="sc-car ' + (c || "c-truck") + '"/><rect x="-7" y="-19" width="14" height="7" rx="1.5" class="sc-glass"/>'; },
   tram: function(){ return '<rect x="-8" y="-34" width="16" height="68" rx="5" class="sc-car c-tram"/><rect x="-6" y="-29" width="12" height="6" rx="1.5" class="sc-glass"/>'; },
   bike: function(){ return '<g transform="scale(1.6)"><rect x="-1.4" y="-13" width="2.8" height="9" rx="1.4" class="sc-bike"/><rect x="-1.4" y="4" width="2.8" height="9" rx="1.4" class="sc-bike"/><rect x="-5" y="-8.5" width="10" height="1.8" rx=".9" class="sc-bike"/><ellipse cx="0" cy="1" rx="5.6" ry="3.4" class="sc-rider"/><circle cx="0" cy="0" r="2.6" class="sc-head"/></g>'; },
+  /* thick tyres */
+  fat: function(){ return '<g transform="scale(1.6)"><rect x="-2.6" y="-14" width="5.2" height="10" rx="2.4" class="sc-tyre"/><rect x="-2.6" y="4" width="5.2" height="10" rx="2.4" class="sc-tyre"/><rect x="-5" y="-8.5" width="10" height="1.8" rx=".9" class="sc-bike"/><ellipse cx="0" cy="1" rx="5.6" ry="3.4" class="sc-rider"/><circle cx="0" cy="0" r="2.6" class="sc-head"/></g>'; },
+  /* three wheels and a box in front, about 90 cm wide */
+  cargo: function(){ return '<g transform="scale(1.3)"><rect x="-1.4" y="8" width="2.8" height="10" rx="1.4" class="sc-tyre"/><rect x="-8" y="-13" width="2.6" height="9" rx="1.3" class="sc-tyre"/><rect x="5.4" y="-13" width="2.6" height="9" rx="1.3" class="sc-tyre"/><rect x="-5.6" y="-17" width="11.2" height="15" rx="1.5" class="sc-crate"/><ellipse cx="0" cy="5" rx="5.6" ry="3.4" class="sc-rider"/><circle cx="0" cy="4" r="2.6" class="sc-head"/></g>'; },
+  /* a speed pedelec: a bike with a yellow plate at the back and a rider in a helmet */
+  pedelec: function(){ return SHAPE.bike() + '<circle r="4.6" class="sc-helmet"/><rect x="-4.5" y="17" width="9" height="6" rx="1" class="sc-plate"/>'; },
   ped: function(c){ return '<g transform="scale(1.1)"><ellipse class="sc-kid ' + (c || "") + '" rx="8.5" ry="4.8"/><circle class="sc-head" r="3.8"/></g>'; },
   blind: function(){ return SHAPE.ped() + '<path class="sc-cane" d="M6 4L15 15"/>'; },
   officer: function(){ return '<circle r="6" class="sc-officer"/><path class="sc-arm" d="M-12 0H12"/>'; },
@@ -56,7 +62,7 @@ function item(it){
   if (it.blink) body += '<rect class="sc-ind mp-blink" x="' + (it.blink === "left" ? -9 : 5) + '" y="' + (kind === "bus" ? -26 : -16) + '" width="4" height="4" rx="1"/>';
   out += g("translate(" + n(p[0]) + " " + n(p[1]) + ") rotate(" + p[2] + ")", body);
   var lbl = you ? "You" : it.lbl;
-  if (lbl){ var below = kind === "bus" || kind === "truck" ? 34 : (kind === "tram" ? 46 : (kind === "car" || kind === "police" ? 27 : 17)), ly = p[1] + (Math.abs(p[2]) === 90 ? 18 : below);
+  if (lbl){ var below = kind === "bus" || kind === "truck" || kind === "cargo" || kind === "pedelec" ? 34 : (kind === "tram" ? 46 : (kind === "car" || kind === "police" ? 27 : 17)), ly = p[1] + (Math.abs(p[2]) === 90 ? 18 : below);
     if (it.lblUp) ly = p[1] - (Math.abs(p[2]) === 90 ? 12 : below - 6);
     /* no room below: put the label beside it */
     if (ly > 194 || it.lblSide) out += '<text class="sc-label" style="text-anchor:start" x="' + n(p[0] + 14) + '" y="' + n(p[1] + 4) + '">' + lbl + "</text>";
@@ -128,6 +134,11 @@ var GROUND = {
     else if (o.stop) s += '<path class="sc-road" d="M140 50L156 62V120L140 132Z"/><text class="sc-mark" x="174" y="150" style="text-anchor:middle">Bus stop</text>';
     if (o.rails) s += '<path class="sc-rail" d="M96 0V200M104 0V200"/>'; else s += o.centre === "mixed" ? '<path class="sc-solid" d="M98 0V200"/><path class="sc-dash" d="M102.5 0V200"/>' : o.centre === "mixed2" ? '<path class="sc-dash" d="M97.5 0V200"/><path class="sc-solid" d="M102 0V200"/>' : o.centre === "solid" ? '<path class="sc-solid" d="M100 0V200"/>' : '<path class="sc-dash" d="M100 0V200"/>';
     if (o.cycle) s += '<rect class="sc-cyclelane" x="140" y="0" width="14" height="200"/><path class="sc-solid" d="M140 0V200"/>';
+    /* a cycle path of its own, with grass between, and its sign */
+    if (o.path) s += '<rect class="sc-cyclelane" x="152" y="0" width="16" height="200"/>' + (window.DRIVE && DRIVE.signSvg ? '<path class="sc-post" d="M184 52V70"/>' + DRIVE.signSvg(o.path).replace("<svg ", '<svg x="171" y="26" width="26" height="26" ') : "");
+    /* a bridge that can open, closed now: water, the gap between the two halves, a red light and the warning sign before it */
+    if (o.bridge) s += '<rect class="mp-water" x="0" y="42" width="60" height="62"/><rect class="mp-water" x="140" y="42" width="60" height="62"/><path class="mp-walledge" d="M60 42V104M140 42V104"/><path class="mp-gap" d="M60 42H140M60 73H140M60 104H140"/>' +
+      '<rect class="mp-lbox" x="146" y="110" width="12" height="12" rx="2"/><circle class="mp-l-red mp-blink" cx="152" cy="116" r="3.8"/>' + (window.DRIVE && DRIVE.signSvg ? '<path class="sc-post" d="M160 164V182"/>' + DRIVE.signSvg("j15").replace("<svg ", '<svg x="146" y="138" width="28" height="28" ') : "");
     if (o.buslane) s += '<rect class="sc-road" x="140" y="0" width="26" height="200"/><path class="sc-solid" d="M140 0V200"/><text class="sc-mark" transform="translate(157 150) rotate(-90)">' + o.buslane + '</text><text class="sc-mark" transform="translate(157 50) rotate(-90)">' + o.buslane + '</text>';
     if (o.kerb) s += '<rect class="sc-drive" x="140" y="0" width="16" height="200"/><path class="mp-kerb-' + o.kerb + '" d="M137 0V200"/>';
     return s;

@@ -14,6 +14,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | Branch | What it is | State |
 |---|---|---|
 | `feature/where-did-you-drive` | The short setup asks where you have driven and whether your licence can usually be exchanged | Merged into `main` on 24 December |
+| `feature/whats-different` | "What's different here", a short first path for people who drove abroad; five new steps on bikes, plates and bridges; the licence plan page uses the country from setup | **Not merged** |
 | `main` | What is live, version `970b2c9daa` | Includes both nights, `fix/screenshots-2026-12-24`, `brand/klaar-drive`, `fix/small-2026-12-24` and `feature/where-did-you-drive` |
 | `fix/small-2026-12-24` | New address for the standard glass source; no language row on the install page while there is one language. alcoholinfo.nl now answers 401 to every script, so `tests/links.py` still reports that link: open it by hand | Merged into `main` on 24 December |
 | `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | Merged into `main` on 24 December |
@@ -43,7 +44,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - The answer says "usually", with the steps and the RDW links, or "You need the Dutch exams". Rules, countries, sources and the reading date (24 December) are in `js/exchange.js`. Recheck them before changing anything there.
 - The country is kept on the phone only. Old saved answers to "Have you driven before?" still count.
 - Family under the 30% ruling: the RDW pages do not mention it. It comes from the Dutch regulation (BWBR0008041, article 2), and the screen says so.
-- Not done: the licence plan page on Today still asks its own, rougher question. No rules for other countries.
+- The licence plan page on Today still asks its own, rougher question on `main`. Fixed on `feature/whats-different`. No rules for other countries.
 - `tests/exchange.py` timed out when the whole file ran. Clearing storage also removed the service worker; the next page installed a new one, every open tab reloaded for it, and an older tab saved its empty state over the next person's. The test now closes the earlier tabs first. The app was not at fault.
 
 ## The name Klaar Drive, live since 24 December
@@ -66,6 +67,14 @@ The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` po
 
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row (`tests/rls_live.py`, `tests/security.py`).
+
+## What's different here, on `feature/whats-different`
+- Someone who drove abroad gets one short path first: 12 steps, then 10 questions. Seven steps come from the Priority and Speed limits lessons; five are the new lesson "Bikes, plates and bridges", which everyone gets. After the path that lesson counts as done, Priority and Speed limits do not.
+- New: fatbikes and e-bikes, wide cargo bikes, speed pedelecs, plates under signs, opening bridges. 9 questions. In all: 185 steps, 444 questions, 6 held back. Sources in [CONTENT.md](CONTENT.md).
+- It states Dutch rules only and says nothing about any other country.
+- Left out: how to drive in a bicycle street (fietsstraat). No official page with the rule could be read.
+- The licence plan page answers from the country given in setup and no longer asks. An old answer there still counts.
+- The path is `LESSON_PATHS` in `js/lessons.js`. `tests/learning.py` walks it; `tests/bank.py` checks its steps and questions exist.
 
 ## Not tested
 A real iPhone or Safari, VoiceOver, updating an installed app, delivery of a real email and tapping its link.

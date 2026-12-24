@@ -33,6 +33,9 @@ Rijkswaterstaat, ProRail and the Public Prosecution Service are official bodies,
 ## Exchanging a licence (24 December 2026)
 The app says whether a licence can **usually** be exchanged and never promises it: the RDW and the town hall decide. Only Dutch rules, from the RDW's pages, its checklist and the exchange regulation. Where the RDW is silent (family under the 30% ruling) or stricter in one place than another (its checklist asks for 185 days on the 30% route too), the app follows the more careful reading and names the source. The licence's country stays on the phone.
 
+## What's different here (24 December 2026)
+People who drove abroad start with a path of at most 12 steps, picked from the lessons, not a separate set of texts: one rule lives in one place. It never compares with another country, because we cannot check those rules. A lesson counts as done after the path only if the path shows all of it.
+
 ## Earlier
 - No frameworks, no build tools, small changes (see `CLAUDE.md`).
 - Audience: expats and international students in the Netherlands.
