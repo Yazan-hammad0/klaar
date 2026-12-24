@@ -11,9 +11,9 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
-| `main` | What is live, version `edcaaa57a9` | Includes the fact check and the overnight work (`night/2026-12-23`) |
-| `night/2026-12-24` | Version `1b4180d59b`: breakdown and crash lessons, more questions released, pictures fixed | **Not merged, not live** |
-| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged.** Merging moves the live site at once |
+| `main` | What is live, version `1b4180d59b` | Includes the work of both nights (`night/2026-12-23`, `night/2026-12-24`) |
+| `night/2026-12-24` | Breakdown and crash lessons, more questions released, pictures fixed | Merged into `main` on 24 December |
+| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged. On hold: the name may change.** Merging moves the live site at once |
 | `domain/move-notice` | One news card warning users before the move | **Not merged** |
 | `privacy/google-smtp` | Privacy text for sending with Gmail | **Not merged.** Replaced by the text on `domain/useklaar` if you move to Workspace |
 
@@ -24,7 +24,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - Sign out clears phone copies and other tabs; restore survives the next sync. See [SECURITY.md](SECURITY.md) and [PRIVACY-DATA-MAP.md](PRIVACY-DATA-MAP.md).
 - The app starts from its own cache; an update can no longer leave it half old, half new.
 
-## On `night/2026-12-24`, not live yet
+## Added on 24 December, now live
 - 170 lesson steps (was 161), 435 questions (was 428), 6 held back from practice (was 14). See [CONTENT.md](CONTENT.md).
 - Lessons and questions on a breakdown (motorway, tunnel) and after a crash.
 - The right answer is the shortest option in 26% of questions (was 36%).
@@ -33,7 +33,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - Tests run: security, smoke, learning, pwa, bank, a11y, links. `rls_live` was not run: it creates accounts on the live database, and nothing on this branch touches accounts or access rules.
 
 ## Domain
-The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` pointed at GitHub ("not found" until the merge), `benklaar.nl` redirected to it, and GitHub's verification `TXT` record was publicly visible. **GitHub domain verification is still pending: click Verify.** Some resolvers still held the old `benklaar.nl` answer. See [DOMAIN.md](DOMAIN.md).
+The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` pointed at GitHub ("not found" until the merge), `benklaar.nl` redirected to it, and GitHub's verification `TXT` record was publicly visible. **GitHub domain verification is still pending.** The domain move is on hold because the name may change. Some resolvers still held the old `benklaar.nl` answer. See [DOMAIN.md](DOMAIN.md).
 
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row (`tests/rls_live.py`, `tests/security.py`).

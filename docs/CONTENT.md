@@ -1,6 +1,6 @@
 # Content audit, 23 December 2026
 
-Updated on 24 December (branch `night/2026-12-24`); see the next section and "Still held back". The rest describes the 23 December round.
+Updated on 24 December (merged and live); see the next section and "Still held back". The rest describes the 23 December round.
 
 ## 24 December round
 - Breakdown and crash procedure: five lesson steps and seven questions. Sources: Rijkswaterstaat ([motorway](https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-op-de-spitsstrook), [tunnel](https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-file-ongeval-of-brand-in-een-tunnel)) and [rijksoverheid.nl on 112](https://www.rijksoverheid.nl/onderwerpen/alarmnummer-112/vraag-en-antwoord/wanneer-112-bellen).
