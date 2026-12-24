@@ -208,8 +208,56 @@ def old_answers(b):
     print("checked old saved answers")
 
 
+def plan_page(b):
+    """The licence plan page uses the country from setup and asks nothing of its own."""
+    def plan(drive, country=None, lic=None):
+        prof = {"v": 2, "at": 1, "name": "Sam", "drive": drive, "lic": lic or {}}
+        store = {"klaarStateV1": json.dumps({"v": 1, "onboarded": True, "track": "drive", "view": "home", "prof": prof})}
+        if country:
+            store[KEY] = country
+        p = fresh_page(b, storage=store)
+        p.open()
+        click(p, "#v-home [data-act=your-plan]")
+        return p, p.js("document.querySelector('#v-home').innerText")
+
+    for country, must, mustnt, dates in (
+            ("Germany", "A licence from Germany can usually be swapped", "185 days in the year", False),
+            ("Japan", "at least 185 days in the year you got it", "usually not", True),
+            ("India", "A licence from India can usually not be exchanged", "without exams", True),
+            ("none", "You have no licence from another country", "rdw.nl/en/driving", True)):
+        p, text = plan("abroad", country)
+        check(must in text and mustnt not in text, f"plan page, {country}: {text[:300]!r}")
+        check(not p.js("!!document.querySelector('#v-home [data-lic=from]')"), f"plan page, {country}: still asks its own question")
+        check(p.js("!!document.querySelector('#v-home [data-lic=by]')") == dates, f"plan page, {country}: exam dates shown is not {dates}")
+        check(not p.errors, f"plan page, {country}: page errors: {p.errors[:3]}")
+    for drive in ("new", "lessons"):
+        p, text = plan(drive)
+        check("licence from another country?" not in text and "When do you want your licence?" in text, f"plan page, {drive}: {text[:200]!r}")
+    # the answer people gave this page before the country was asked still counts
+    p, text = plan("abroad", None, {"from": "eu"})
+    check(not p.js("!!document.querySelector('#v-home [data-lic=by]')"), "plan page: an earlier 'EU' answer is forgotten")
+
+    # no country yet: the same questions as setup, then back on this page
+    p, text = plan("abroad")
+    click(p, "[data-act=lp-country]")
+    check(title(p) == "Where is your licence from?", f"plan page: opens {title(p)!r}")
+    click(p, "#setup .su-back")
+    check(not p.js("!!document.querySelector('#setup')"), "plan page: back does not close the licence questions")
+    click(p, "[data-act=lp-country]")
+    pick(p, "India")
+    pick(p, "None of these")
+    click(p, "#su-next")
+    check(not p.js("!!document.querySelector('#setup')"), "plan page: the licence questions do not close")
+    check("A licence from India can usually not be exchanged" in p.js("document.querySelector('#v-home').innerText"), "plan page: the new country is not shown")
+    check(p.js(f"localStorage.getItem('{KEY}')") == "India", "plan page: the country is not saved")
+    check("India" not in p.js("localStorage.getItem('klaarStateV1')"), "plan page: the country is in the saved progress")
+    check(not p.errors, f"plan page: page errors: {p.errors[:3]}")
+    print("checked: licence plan page")
+
+
 def main():
     with Browser() as b:
+        plan_page(b)
         rules(b)
         flows(b)
         old_answers(b)

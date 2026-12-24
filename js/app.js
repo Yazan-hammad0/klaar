@@ -542,7 +542,7 @@ function prof(){ return S.prof || {}; }
 /* one goal at a time: the app only talks about the goal you are on. You switch in your profile; progress on the other one is kept. */
 function goals(){ return [S.track]; }
 function helpEN(q){ var nl = prof().nl; return q.track === "civic" && !!q.en && (nl === "none" || nl === "a1"); }
-var DUTCH_SPECIFIC = {"Priority":1, "Signs":1, "Ban and order signs":1, "Warning and road signs":1, "Road markings":1, "Lane use":1, "Railway crossings":1};
+var DUTCH_SPECIFIC = {"Priority":1, "Signs":1, "Ban and order signs":1, "Warning and road signs":1, "Bikes, plates and bridges":1, "Road markings":1, "Lane use":1, "Railway crossings":1};
 function fitsProfile(q){
   var pr = prof();
   if (q.track === "civic"){
@@ -561,7 +561,7 @@ function teachFirst(){ return prof().style !== "test"; }
 /* a question's lesson: some topics share one lesson (A2 Luisteren and Listening, for example) */
 function lessonKey(t, topic){ var a = window.LESSON_ALIAS && LESSON_ALIAS[t]; return (a && a[topic]) || topic; }
 function topicLesson(t, topic){ return window.LESSONS && LESSONS[t] && LESSONS[t][lessonKey(t, topic)]; }
-function needsLesson(q){ var tr = S.t[q.track]; return teachFirst() && !!topicLesson(q.track, q.topic) && !(tr.primers || {})[lessonKey(q.track, q.topic)]; }
+function needsLesson(q){ var tr = S.t[q.track]; if (focus && focus.path) return false;   /* the path has just taught it */ return teachFirst() && !!topicLesson(q.track, q.topic) && !(tr.primers || {})[lessonKey(q.track, q.topic)]; }
 var lesson = null, focus = null, practiceMode = null, UNIT_MAX = 10, MISTAKES = "Your mistakes";
 function inFocus(q){ return focus.set ? !!focus.set[q.id] : (focus.part ? q.track === "civic" && partOf(q) === focus.part : lessonKey(q.track, q.topic) === focus.topic); }
 /* inburgering exam parts: practise just one of them today. Every civic question belongs to one part, by its exam section,
@@ -571,6 +571,16 @@ var SEC_PART = {"a2-lezen":"read", "b1":"read", "b2":"read", "c1":"read", "a2-lu
 var TOPIC_PART = {"Reading":"read", "Listening":"listen", "Words you hear":"listen", "Grammar":"write", "Writing":"write", "Vocabulary":"write", "B1 Lezen":"read", "B2 Lezen":"read", "C1 Lezen":"read"};
 function partOf(q){ return (q.sec && SEC_PART[q.sec]) || TOPIC_PART[lessonKey("civic", q.topic)] || "knm"; }
 function partName(k){ for (var i = 0; i < PARTS.length; i++) if (PARTS[i][0] === k) return PARTS[i][1]; return k; }
+/* a path: steps picked from several lessons, then a few questions on them (LESSON_PATHS in js/lessons.js).
+   For driving it is "What's different here", first in the plan of someone who has driven in another country. */
+function lessonPath(t){ return window.LESSON_PATHS && LESSON_PATHS[t]; }
+function pathFor(t){ return prof().drive === "abroad" ? lessonPath(t) : null; }
+function pathDue(t){ var x = pathFor(t); return !!x && teachFirst() && !(S.t[t].primers || {})[x.name]; }
+function startPath(t){
+  var x = lessonPath(t); cur = null; lastId = null; focus = null;
+  lesson = {track:t, topic:x.name, path:x, primer:{steps:x.steps(), i:0}};
+  setView("feed");
+}
 /* a unit = a topic's lesson, then its questions, then a short "topic done" card */
 function nextLessonTopic(t, p){
   var order = (window.LESSON_ORDER && LESSON_ORDER[t]) || [], tr = S.t[t], done = tr.primers || {};
@@ -657,11 +667,11 @@ function renderUnitDone(){
   tr.drill = tr.drill || {}; tr.drill[F.topic] = dayKey(); save();   /* done for today: the plan moves on and comes back to it tomorrow if it is still weak */
   var P = plan(t), pct = F.ok / F.n * 100, miss = F.n - F.ok, pass = PASS_PCT[t], today = rightToday(t);
   var cheer = pct >= pass ? (t === "drive" ? "Above the CBR pass mark of 88%. You know this topic." : "Strong. You know this topic.") :
-    (pct >= 70 ? "Close. " + (t === "drive" ? "The CBR pass mark is 88%. " : "") + "The " + miss + " you missed come back soon." : (F.set ? "The " + miss + " you missed again stay on your list." : "This topic needs more work. The " + miss + " you missed come back soon, and it stays on your plan."));
+    (pct >= 70 ? "Close. " + (t === "drive" ? "The CBR pass mark is 88%. " : "") + "The " + miss + " you missed come back soon." : (F.set && !F.path ? "The " + miss + " you missed again stay on your list." : "This topic needs more work. The " + miss + " you missed come back soon, and it stays on your plan."));
   var pace = P.exam ? "Exam in " + P.exam.n + (P.exam.n === 1 ? " day. " : " days. ") : "";
   pace += today >= S.goal ? "Daily goal done." : (S.goal - today) + " more right answers finish today's goal.";
   var v = $("#v-feed");
-  v.innerHTML = feedHead() + '<article class="qcard enter milestone unit-done"><div class="eyebrow"><span>' + esc(F.topic) + '</span></div><div class="m-big tabular">' + F.ok + '<small>/' + F.n + '</small></div><div class="m-cap">' + (F.set ? "Mistakes done" : (F.drill ? "Drill done" : "Topic done")) + '</div>' +
+  v.innerHTML = feedHead() + '<article class="qcard enter milestone unit-done"><div class="eyebrow"><span>' + esc(F.topic) + '</span></div><div class="m-big tabular">' + F.ok + '<small>/' + F.n + '</small></div><div class="m-cap">' + (F.path ? "Path done" : F.set ? "Mistakes done" : (F.drill ? "Drill done" : "Topic done")) + '</div>' +
     '<p class="m-cheer">' + esc(cheer) + '</p><p class="unit-next">' + esc(pace) + '</p>' +
     '<div class="unit-plan"><b>Next: ' + esc(P.next.title) + '</b><span>' + esc(P.next.why) + '</span></div>' +
     '<div class="fb-actions"><button class="btn ghost" data-act="u-pick">Choose something else</button><button class="btn pop" data-act="u-next">' + (P.next.kind === "mock" ? "Go to exams" : "Start") + '</button></div></article>';
@@ -721,6 +731,12 @@ function renderPrimer(v, entering){
     if (!last){ P.i++; renderFeed(); scrollTop0(); return; }
     var tr = S.t[L.track]; tr.primers = tr.primers || {}; tr.primers[L.topic] = Date.now();
     if (window.KLAAR_STATS) KLAAR_STATS.lesson(L.track, L.topic);
+    if (L.path){
+      L.path.covers.forEach(function(k){ tr.primers[k] = tr.primers[k] || Date.now(); });   /* lessons the path showed in full */
+      var set = {}, ids = L.path.ids.filter(function(id){ return INDEX[id] && !held(INDEX[id]); }); ids.forEach(function(id){ set[id] = 1; });
+      focus = {track:L.track, topic:L.topic, n:ids.length, asked:0, ok:0, drill:true, ids:{}, set:set, path:true};
+      lesson = null; save(); nextQuestion(); return;
+    }
     var unseen = pool(L.track).filter(function(x){ return lessonKey(L.track, x.topic) === L.topic && !tr.seen[x.id] && (x.lvl || 1) <= levelCap(L.track); }).length;
     focus = L.keep ? L.keep : (unseen ? {track:L.track, topic:L.topic, n:Math.min(UNIT_MAX, unseen), asked:0, ok:0} : null); lesson = null; save(); nextQuestion();   /* a part run carries on after its lesson */
   });
@@ -1382,6 +1398,7 @@ function plan(t){
   else if (left) next = {kind:"mix", title:"Practise new questions", why:left + " questions you have not seen yet."};
   else if (stale >= 10) next = {kind:"mix", title:"Refresh older answers", why:stale + " right answers are more than " + FRESH_DAYS + " days old, so they count for less."};
   else next = {kind:"mock", title:"Take a mock exam", why:"You have seen every question. A mock exam is a good check."};
+  if (pathDue(t)){ var way = lessonPath(t); next = {kind:"path", title:way.name, why:"You have driven before, so start here: " + way.steps().length + " short steps on Dutch rules, about 5 minutes, then a few questions."}; }
   var status, raise = 0;
   if (!left) status = ex ? "Every question seen. Use the days left for mock exams and your weak topics." : "Every question seen. Mock exams are the real check now.";
   else if (!ex) status = "At " + S.goal + " a day you see every question in " + (Math.ceil(left / S.goal) === 1 ? "1 day" : Math.ceil(left / S.goal) + " days") + ". Add your exam date and the plan works back from it.";
@@ -1429,6 +1446,7 @@ function practiseSet(t, name, qs){
 }
 function startNext(t, n){
   if (n.kind === "mock"){ setView("exams"); return; }
+  if (n.kind === "path"){ startPath(t); return; }
   if (n.kind === "mistakes"){ practiseMistakes(t); return; }
   if (n.kind === "drill" || n.kind === "lesson"){ practiseTopic(t, n.topic); return; }
   cur = null; focus = null; practiceMode = "mix"; setView("feed");
@@ -1482,7 +1500,7 @@ function topicsHtml(t){
 }
 
 /* ---------------- driving Home: a readiness ring, the route to a licence, one next step, topics as colour tiles ---------------- */
-var SHORT = {"Hazard perception":"Hazards", "Lights & visibility":"Lights", "Railway crossings":"Railway", "Vehicle condition":"Vehicle", "Road markings":"Markings",
+var SHORT = {"Hazard perception":"Hazards", "Bikes, plates and bridges":"Bikes", "Lights & visibility":"Lights", "Railway crossings":"Railway", "Vehicle condition":"Vehicle", "Road markings":"Markings",
   "Alcohol limit":"Alcohol", "Stopping & parking":"Parking", "Mobile phones":"Phones", "Speed limits":"Speed", "Lane use":"Lanes", "Driver-assist systems":"Assist", "Eco driving":"Eco", "Dashboard lights":"Dashboard", "Traffic controllers":"Controllers", "Convoys and processions":"Convoys"};
 var TILE_WORD = {weak:"Fix", going:"Going", strong:"Solid", "new":"New"};
 var ringShown = {};
@@ -1521,7 +1539,7 @@ function driveHomeHtml(t, P){
     '<button class="link rc-what" data-act="ready-what">What does ' + P.ready + '% ready mean?</button>' +
     '<div class="plan-date" hidden id="plan-date"><label for="plan-date-in">Theory exam date</label><div class="hero-row"><input type="date" class="inp" id="plan-date-in" value="' + esc((((prof().exam || {})[t]) || {}).date || "") + '"><button class="btn" data-act="plan-date-ok">Save</button></div></div>' +
     (P.raise ? '<button class="rc-raise" data-act="plan-raise" data-n="' + P.raise + '">You need about ' + P.pace + ' a day to be ready. <b>Make my goal ' + P.raise + '</b></button>' : "") +
-    '<div class="rc-route"><div class="rc-route-h"><span>' + (lic().from === "eu" ? "You can usually swap your licence" : (R.licence ? (R.by ? "Licence by " : "Licence around ") + monthName(R.licence, true) : "Your route to a licence")) + '</span><button class="link" data-act="your-plan">Your plan ›</button></div>' +
+    '<div class="rc-route"><div class="rc-route-h"><span>' + (canSwap() ? "You can usually swap your licence" : (R.licence ? (R.by ? "Licence by " : "Licence around ") + monthName(R.licence, true) : "Your route to a licence")) + '</span><button class="link" data-act="your-plan">Your plan ›</button></div>' +
     '<div class="rc-road"><i style="width:' + Math.round(R.done * 100) + '%"></i></div><ol class="rc-stops">' +
     R.stops.map(function(s, i){ return '<li class="' + (i < R.at ? "done" : (i === R.at ? "now" : "")) + '"><b>' + s.name + '</b><span>' + esc(s.when) + '</span></li>'; }).join("") + '</ol></div></section>';
   return nextHtml(P) + html;
@@ -1582,6 +1600,20 @@ var LIC_PLANS = {
   12: {theory:8, practical:44, licence:46, word:"Comfortable", cls:"strong", say:"Plenty of time. Take the theory exam first, then spread your lessons and book the practical exam when your instructor says you are ready."}
 };
 function lic(){ return prof().lic || {}; }
+/* the country from setup, kept on this phone (js/exchange.js). Without it, "eu" from the question this page used to ask still counts. */
+function licCountry(){ var X = window.KLAAR_EXCHANGE; return X && prof().drive === "abroad" ? X.saved() : null; }
+function canSwap(){ var c = licCountry(); return c ? KLAAR_EXCHANGE.summary(c).can === "yes" : lic().from === "eu"; }
+function licenceCard(){
+  var d = prof().drive, X = window.KLAAR_EXCHANGE, c = licCountry();
+  if (!X || d === "new" || d === "lessons") return "";   /* answered in setup: no licence from abroad */
+  if (!c) return '<section class="lp-card"><h3>Do you have a licence from another country?</h3><p class="lp-note">A few questions tell you if you can usually exchange it.</p>' +
+    '<button class="btn ghost" data-act="lp-country">Check my licence</button></section>';
+  var r = X.summary(c), cls = {yes:"strong", maybe:"going", no:"weak"}[r.can];
+  return '<section class="lp-card"><h3>' + (c === X.NONE ? "You have no licence from another country" : (c === X.UNLISTED ? "Your country is not in our list" : 'Your licence: <span translate="no">' + esc(c) + '</span>')) + '</h3>' +
+    '<p class="lp-say ts-' + cls + '">' + esc(r.text) + '</p>' + r.notes.map(function(x){ return '<p class="lp-note">' + esc(x) + '</p>'; }).join("") +
+    r.links.map(function(l){ return '<a class="lp-link" href="' + l[0] + '" target="_blank" rel="noopener">' + esc(l[1]) + ' ›</a>'; }).join("") +
+    '<button class="btn ghost" data-act="lp-country">Change country or check your case</button></section>';
+}
 function licDates(){
   var L = lic(), pl = LIC_PLANS[L.by]; if (!pl || !L.at) return null;
   var a = new Date(L.at);
@@ -1598,12 +1630,8 @@ function renderLicencePlan(){
   function opt(key, val, label){ var on = String(L[key]) === String(val); return '<button class="lp-opt' + (on ? " on" : "") + '" data-lic="' + key + '" data-val="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; }
   var html = '<div class="run-top"><button class="link" data-act="lp-back">&larr; Home</button><h1>Your licence plan</h1><span></span></div>';
   if (window.KLAAR_STEPS) html += '<details class="lp-card lp-steps"><summary>New here? The steps to a Dutch licence</summary>' + KLAAR_STEPS() + '</details>';
-  html += '<section class="lp-card"><h3>Do you have a driving licence from another country?</h3><div class="lp-opts">' +
-    opt("from", "none", "No") + opt("from", "eu", "Yes, from the EU, EEA or Switzerland") + opt("from", "other", "Yes, from another country") + '</div>';
-  if (L.from === "eu") html += '<p class="lp-say ts-strong">You can usually swap it for a Dutch licence at your town hall. No exams. Check the rules for your licence first.</p><a class="lp-link" href="https://www.rdw.nl/en" target="_blank" rel="noopener">Swapping a licence on rdw.nl ›</a>';
-  if (L.from === "other") html += '<p class="lp-say ts-going">You can drive on it for up to 185 days after you register here. Some licences can be swapped for a Dutch one, depending on the country and your situation. If yours cannot, you take the theory and practical exams.</p><a class="lp-link" href="https://www.rdw.nl/en" target="_blank" rel="noopener">Check on rdw.nl ›</a>';
-  html += '</section>';
-  if (L.from && L.from !== "eu"){
+  html += licenceCard();
+  if (!canSwap()){
     html += '<section class="lp-card"><h3>When do you want your licence?</h3><div class="lp-opts row3">' + opt("by", 3, "Within 3 months") + opt("by", 6, "Within 6 months") + opt("by", 12, "Within a year") + '</div>';
     if (D){
       html += '<p class="lp-say ts-' + D.plan.cls + '"><b>' + D.plan.word + '.</b> ' + esc(D.plan.say) + '</p>';
@@ -1630,6 +1658,10 @@ function renderLicencePlan(){
   html += '<p class="lp-disc">Klaar is an independent practice app. It is not the CBR, the RDW or your town hall. Book exams and apply only on their official sites. Rules and waiting times change, so check there first.</p>';
   v.innerHTML = html;
   $('[data-act="lp-back"]', v).addEventListener("click", function(){ homeSub = null; renderHome(); scrollTop0(); });
+  var lc = $('[data-act="lp-country"]', v); if (lc) lc.addEventListener("click", function(){ KLAAR_SETUP.licence(function(){
+    if (prof().drive !== "abroad"){ S.prof = S.prof || {}; S.prof.drive = "abroad"; save(); }
+    renderHome(); scrollTop0();
+  }); });
   $$("[data-lic]", v).forEach(function(b){ b.addEventListener("click", function(){
     var k = b.getAttribute("data-lic"), val = b.getAttribute("data-val");
     S.prof = S.prof || {}; S.prof.lic = Object.assign({}, S.prof.lic || {});
@@ -2018,7 +2050,8 @@ function renderPicker(){
 function renderLearn(){
   var t = S.track, tr = S.t[t], done = tr.primers || {}, v = $("#v-learn");
   var order = ((window.LESSON_ORDER && LESSON_ORDER[t]) || []).filter(function(k){ return topicLesson(t, k); });
-  var nextK = null; order.some(function(k){ if (!done[k]){ nextK = k; return true; } return false; });
+  var way = pathFor(t), due = pathDue(t);
+  var nextK = null; if (!due) order.some(function(k){ if (!done[k]){ nextK = k; return true; } return false; });
   function row(k, i){
     var st = done[k] ? "done" : (k === nextK ? "now" : ""), n = lessonQs(t, k), steps = topicLesson(t, k).length;
     return '<li><button class="ln ' + st + '" data-ln="' + esc(k) + '"><span class="ln-dot">' + (done[k] ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>' : (i + 1)) + '</span>' +
@@ -2033,9 +2066,14 @@ function renderLearn(){
       if (!ks.length) return;
       html += '<h2 class="pk-h">' + esc(x[1]) + '</h2><ol class="ln-path">' + ks.map(function(k){ return row(k, i++); }).join("") + '</ol>';
     });
-  } else html += '<ol class="ln-path">' + order.map(row).join("") + '</ol>';
+  } else {
+    if (way) html += '<div class="ln-path"><button class="ln ' + (due ? "now" : "done") + '" data-act="ln-way"><span class="ln-dot">' + (due ? "★" : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>') + '</span>' +
+      '<span class="ln-main"><b>' + esc(way.name) + '</b><small>' + way.steps().length + ' steps, for people who have driven abroad</small></span><span class="ln-st">' + (due ? "Next" : "Done") + '</span></button></div>';
+    html += '<ol class="ln-path">' + order.map(row).join("") + '</ol>';
+  }
   if (window.KLAAR_GLOSSARY) html += '<button class="row gl-open" data-act="glossary"><span class="badge">Aa</span><span class="row-main"><span class="row-title">Words to know</span><span class="row-sub">' + KLAAR_GLOSSARY.count(t) + ' terms, with the logic behind them</span></span><span class="nu-go">›</span></button>';
   v.innerHTML = html;
+  var wy = $('[data-act="ln-way"]', v); if (wy) wy.addEventListener("click", function(){ startPath(t); });
   $$("[data-ln]", v).forEach(function(b){ b.addEventListener("click", function(){
     var k = b.getAttribute("data-ln");
     if (!done[k]){ practiseTopic(t, k); return; }

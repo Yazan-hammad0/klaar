@@ -1323,6 +1323,14 @@ add("Hazard perception", "hzRelease", "People you cannot predict",
 })();
 /* the order lessons come in: basics first, motorway and hazards later */
 window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Convoys and processions", "Signs", "Ban and order signs", "Warning and road signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"]};
+/* paths: steps picked from the lessons above, in one short run. pick: [topic, scene]. covers: lessons shown in full, marked done after it.
+   ids: the questions that follow, each on something the path teaches. It states Dutch rules only and says nothing about any other country. */
+window.LESSON_PATHS = {drive:{name:"What's different here",
+  pick:[["Priority", "rightFirst"], ["Priority", "bikeFirst"], ["Priority", "tramFirst"], ["Priority", "turnStraight"], ["Priority", "nRoundTeeth"], ["Priority", "driveway"], ["Speed limits", "erf"]],
+  covers:[],
+  ids:[],
+  steps:function(){ return this.pick.map(function(p){ return LESSONS.drive[p[0]].filter(function(s){ return s.scene === p[1]; })[0]; }); }
+}};
 /* the inburgering lessons plug in here (archive/inburgering): drawings, order and aliases */
 window.LESSON_KIT = {SCENES:SCENES, civ:civ, ctext:ctext};
 window.LESSON_ALIAS = {};
