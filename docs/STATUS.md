@@ -3,7 +3,7 @@
 ## What Klaar is now
 A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optional account to keep progress. Driving only.
 
-**Name, decided 24 December:** the app is **Klaar Drive**; **Klaar** stays the main brand. Driving first. Inburgering comes later under its own name. The live app still says Klaar until `brand/klaar-drive` is merged.
+**Name, decided 24 December:** the app is **Klaar Drive**; **Klaar** stays the main brand. Driving first. Inburgering comes later under its own name.
 
 - Live: https://yazan-hammad0.github.io/klaar/
 - Users: a few friends, who know it is unfinished.
@@ -13,11 +13,11 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
-| `main` | What is live, version `862279c8e4` | Includes both nights and `fix/screenshots-2026-12-24` |
-| `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | **Not merged.** Ready for your review |
+| `main` | What is live, version `e689a66029` | Includes both nights, `fix/screenshots-2026-12-24` and `brand/klaar-drive` |
+| `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | Merged into `main` on 24 December |
 | `fix/screenshots-2026-12-24` | Signs taught before they are asked, Next button, chips, town sign picture, shorter Profile | Merged into `main` on 24 December |
 | `night/2026-12-24` | Breakdown and crash lessons, more questions released, pictures fixed | Merged into `main` on 24 December |
-| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged. On hold until you say.** Merging moves the live site at once. It still says Klaar, so it needs the new name first if `brand/klaar-drive` goes in |
+| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged. On hold until you say.** Merging moves the live site at once. It still says Klaar in places, so it needs `main` merged in and checked for the name first |
 | `domain/move-notice` | One news card warning users before the move | **Not merged** |
 | `privacy/google-smtp` | Privacy text for sending with Gmail | **Not merged.** Replaced by the text on `domain/useklaar` if you move to Workspace |
 
@@ -36,7 +36,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - A second model reviewed the new content against the source pages; its findings are applied.
 - Tests run: security, smoke, learning, pwa, bank, a11y, links. `rls_live` was not run: it creates accounts on the live database, and nothing on this branch touches accounts or access rules.
 
-## On `brand/klaar-drive`, not live yet
+## The name Klaar Drive, live since 24 December
 - "Klaar Drive" in page titles, the manifest, the home screen title, share tags, install steps, share text, the welcome page, and the first mention in terms and privacy. The `klaar` logo and the lines where the app talks as itself keep the brand name.
 - Storage keys, the backup format, database fields, the repo and the web addresses are unchanged, so saved progress and old backups keep working.
 - The overtaking sign (F1) claim now cites RVV 1990, bijlage 1: "Verbod voor motorvoertuigen om elkaar onderling in te halen". A bicycle is not a motor vehicle in that law, so cyclists may still be passed. The text was read from the government's open data copy (version of 1 July 2026), because wetten.overheid.nl turns automated visitors away.
