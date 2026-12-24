@@ -12,7 +12,8 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | Branch | What it is | State |
 |---|---|---|
 | `main` | What is live, version `edcaaa57a9` | Includes the fact check and the overnight work (`night/2026-12-23`) |
-| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text | **Not merged.** Merging moves the live site at once |
+| `night/2026-12-24` | Version `1b4180d59b`: breakdown and crash lessons, more questions released, pictures fixed | **Not merged, not live** |
+| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged.** Merging moves the live site at once |
 | `domain/move-notice` | One news card warning users before the move | **Not merged** |
 | `privacy/google-smtp` | Privacy text for sending with Gmail | **Not merged.** Replaced by the text on `domain/useklaar` if you move to Workspace |
 
@@ -23,8 +24,16 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - Sign out clears phone copies and other tabs; restore survives the next sync. See [SECURITY.md](SECURITY.md) and [PRIVACY-DATA-MAP.md](PRIVACY-DATA-MAP.md).
 - The app starts from its own cache; an update can no longer leave it half old, half new.
 
+## On `night/2026-12-24`, not live yet
+- 170 lesson steps (was 161), 435 questions (was 428), 6 held back from practice (was 14). See [CONTENT.md](CONTENT.md).
+- Lessons and questions on a breakdown (motorway, tunnel) and after a crash.
+- The right answer is the shortest option in 26% of questions (was 36%).
+- All 300 pictured questions re-checked; the mismatches fixed.
+- A second model reviewed the new content against the source pages; its findings are applied.
+- Tests run: security, smoke, learning, pwa, bank, a11y, links. `rls_live` was not run: it creates accounts on the live database, and nothing on this branch touches accounts or access rules.
+
 ## Domain
-Cloudflare zones, records and the benklaar redirect are reported set up. The nameserver switch at Porkbun is pending. See [DOMAIN.md](DOMAIN.md).
+Cloudflare zones, records and the benklaar redirect are reported set up. The owner reports the nameservers switched on 24 December. **GitHub domain verification is still pending.** At 01:17 that day the `.nl` registry and public DNS still listed Porkbun, so check that the change saved. See [DOMAIN.md](DOMAIN.md).
 
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row (`tests/rls_live.py`, `tests/security.py`).

@@ -22,6 +22,9 @@ Until all of this exists, do not advertise it, hint at it or put it in the app, 
 ## Readiness fades (December 2026)
 A right answer counts in full for 14 days and fades to half at 60. Nothing is deleted. Details and open choices: [LEARNING.md](LEARNING.md).
 
+## Which pages count as sources (24 December 2026)
+Rijkswaterstaat, ProRail and the Public Prosecution Service are official bodies, so their pages can carry a lesson step. Questions that rest only on ANWB stay held back from practice. `politie.nl` refuses automated requests and is not used.
+
 ## Earlier
 - No frameworks, no build tools, small changes (see `CLAUDE.md`).
 - Audience: expats and international students in the Netherlands.

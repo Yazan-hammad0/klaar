@@ -9,8 +9,8 @@ Primary address: `useklaar.nl`. `benklaar.nl` sends people to it. Contact addres
 | Cloudflare zones for both domains | Reported set up by the owner |
 | DNS records for `useklaar.nl` | Reported set up. Cloudflare's nameservers answer with the four GitHub `A` addresses and the `www` CNAME. No `AAAA` records seen |
 | `benklaar.nl` redirect | Reported set up. The rule cannot be tested until the nameservers switch. No record seen for `www.benklaar.nl` |
-| Nameservers at Porkbun | **Pending.** Public DNS still shows Porkbun. Switch to `kim.ns.cloudflare.com` and `norman.ns.cloudflare.com` |
-| GitHub domain verification | Not done. It belongs in the same sitting as the switch |
+| Nameservers at Porkbun | Switched on 24 December, as the owner reports. **Not visible yet:** at 01:17 that day the `.nl` registry and public DNS still listed Porkbun. Check at Porkbun that `kim.ns.cloudflare.com` and `norman.ns.cloudflare.com` saved |
+| GitHub domain verification | **Pending, urgent.** Once the switch takes effect the name leads to GitHub. Do steps 1 and 2 below now, and click Verify as soon as the switch shows |
 | Google Workspace, mail records, social handles | Not set up |
 
 This copy of the guide is the current one. The `CNAME` file and the new privacy and terms text are still only on the branch `domain/useklaar`. If Git reports a conflict on this file when that branch is merged, keep this version.

@@ -1,5 +1,15 @@
 # Content audit, 23 December 2026
 
+Updated on 24 December (branch `night/2026-12-24`); see the next section and "Still held back". The rest describes the 23 December round.
+
+## 24 December round
+- Breakdown and crash procedure: five lesson steps and seven questions. Sources: Rijkswaterstaat ([motorway](https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-op-de-spitsstrook), [tunnel](https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-file-ongeval-of-brand-in-een-tunnel)) and [rijksoverheid.nl on 112](https://www.rijksoverheid.nl/onderwerpen/alarmnummer-112/vraag-en-antwoord/wanneer-112-bellen).
+- Eight held questions taught from Rijkswaterstaat, ProRail and Public Prosecution Service pages, re-read that day.
+- 39 options reworded so length gives less away. `tests/bank.py` now allows the right answer to be the single shortest in at most 30%.
+- Question pictures re-checked and fixed.
+- Totals: 170 lesson steps, 435 questions, 6 held back. Changed topics (lesson steps / questions / held): Safety 14 / 23 / 0, Railway crossings 10 / 19 / 0, Motorway 9 / 20 / 0, Alcohol limit 8 / 17 / 0.
+- `politie.nl` was not used as a source: it refuses automated requests.
+
 Driving only. "Before" is the app at commit `811bd00`, "after" is this round.
 
 ## What CBR says the car theory exam covers
@@ -10,7 +20,7 @@ CBR lists eight subjects ([topics page](https://www.cbr.nl/nl/rijbewijs-halen/au
 | Use of the road (position, overtaking, speed, stopping, parking) | Lane use, Speed limits, Stopping & parking, Distances | Many questions were held back because the lesson did not teach them. Steps added |
 | Priority and giving way | Priority | Roundabouts, exits, unpaved roads, priority vehicles. Steps added |
 | Special roads, road users and manoeuvres | Motorway, Convoys and processions, Priority | Striped areas, lorry speed. Convoys are small but complete for the booklet's rules |
-| Safe use of the vehicle and emergencies | Lights & visibility, Seatbelts, Safety, Mobile phones | Breakdown advice is still thin (see below) |
+| Safe use of the vehicle and emergencies | Lights & visibility, Seatbelts, Safety, Mobile phones | Breakdown advice added on 24 December |
 | Signs, lights, markings, instructions | Signs, Road markings, Traffic controllers, Railway crossings | Railway crossings had 2 steps for 15 questions |
 | Responsible and eco driving | Eco driving, Alcohol limit, Hazard perception, Driver-assist systems | Hazard perception widened |
 | Legislation and documents | (none) | Nothing on vehicle papers or insurance. Added under Vehicle condition |
@@ -56,11 +66,8 @@ The fact was not found in the text of the government.nl booklet, rijksoverheid.n
 | `x-d-19296pn` | Where the priority road sign stands | Source is ANWB |
 | `x-d-xvx5u8` | Bicycle street sign L51 | Source is ANWB |
 | `x-d-1upjunt`, `x-d-1p8cfyy` | F5 and F6 | The booklet gives both signs the same English name |
-| `d54`, `x-d-1l1sem`, `x-d-1m40p7n` | Tunnel fire and breakdown | Source is Rijkswaterstaat |
-| `x-d-koe4rl`, `x-d-mmr13d`, `x-d-a9qw39`, `x-d-1sx8to6` | Level crossing facts | Source is ProRail |
-| `x-d-wrtbfg` | Breath analysis after a roadside test | Source is the Public Prosecution Service |
 
-Rijkswaterstaat, ProRail and the Public Prosecution Service are official bodies. If they count as official sources for Klaar, seven of these (tunnel, breakdown, crossings, breath test) can be taught after re-reading their pages.
+The six ANWB and F5/F6 questions stay held back until an official page states the fact clearly.
 
 ## Hazard perception
 The 11 new questions have driver's-eye pictures. The situations come from the [CBR driving procedure](https://www.cbr.nl/nl/service/nl/artikel/rijprocedure-b-printversie) (PDF page = printed page + 1).
@@ -75,8 +82,7 @@ The reversing lights and the open car door are new drawings in `js/view.js`.
 - Vehicle papers, load and trailer rules were put under Vehicle condition, not in a new topic.
 
 ## Left to do
-- Breakdown and accident procedure (beyond the warning triangle and staying at the scene).
-- Driving licence documents and what to do after a crash with damage.
+- Driving licence documents, and exchanging details after a crash with damage.
 - Traffic controllers, convoys, dashboard lights: no new questions this round.
 - Older questions that cite wetten.overheid.nl, ANWB and other sources were not re-checked here.
 
