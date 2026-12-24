@@ -33,7 +33,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - Tests run: security, smoke, learning, pwa, bank, a11y, links. `rls_live` was not run: it creates accounts on the live database, and nothing on this branch touches accounts or access rules.
 
 ## Domain
-Cloudflare zones, records and the benklaar redirect are reported set up. The owner reports the nameservers switched on 24 December. **GitHub domain verification is still pending.** At 01:17 that day the `.nl` registry and public DNS still listed Porkbun, so check that the change saved. See [DOMAIN.md](DOMAIN.md).
+The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` pointed at GitHub ("not found" until the merge), `benklaar.nl` redirected to it, and GitHub's verification `TXT` record was publicly visible. **GitHub domain verification is still pending: click Verify.** Some resolvers still held the old `benklaar.nl` answer. See [DOMAIN.md](DOMAIN.md).
 
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row (`tests/rls_live.py`, `tests/security.py`).
