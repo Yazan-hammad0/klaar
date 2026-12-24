@@ -72,7 +72,7 @@
     return '<ol class="onb-steps">' + list.map(function(s, i){ return '<li data-i="' + i + '"><span class="n">' + (i + 1) + '</span><div><b>' + s[0] + '</b><span>' + s[1] + '</span></div></li>'; }).join("") + '</ol>';
   }
   function langRow(){
-    if (!window.I18N) return "";
+    if (!window.I18N || Object.keys(I18N.langs).length < 2) return "";   /* nothing to choose between */
     return '<div class="langrow" role="group" aria-label="Language">' + Object.keys(I18N.langs).map(function(l){ return '<button data-lang="' + l + '" lang="' + l + '" translate="no" aria-pressed="' + (I18N.get() === l) + '">' + I18N.langs[l].label + '</button>'; }).join("") + '</div>';
   }
   function wireLang(el){

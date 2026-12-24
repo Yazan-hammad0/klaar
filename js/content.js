@@ -105,7 +105,7 @@ var EXTRA = {"drive":[
    English RVV booklet (government.nl). Situation questions carry a picture. */
 (function(){
 var G = function(p){ return "https://www.government.nl/site/binaries/site-content/collections/documents/2024/02/09/road-traffic-signs-and-regulations-in-the-netherlands/Road+Traffic+Signs+and+Regulations+in+the+Netherlands.pdf#page=" + p; };
-var CBRA = "https://www.cbr.nl/alcohol-en-drugs/met-hoeveel-alcohol-mag-ik-nog-rijden/", CBRG = "https://www.alcoholinfo.nl/effecten/standaardglazen/",
+var CBRA = "https://www.cbr.nl/alcohol-en-drugs/met-hoeveel-alcohol-mag-ik-nog-rijden/", CBRG = "https://www.alcoholinfo.nl/standaardglazen-en-alcoholpercentage/standaardglazen/",
     ROA = "https://www.rijksoverheid.nl/onderwerpen/verkeersveiligheid/vraag-en-antwoord/mag-ik-met-alcohol-op-deelnemen-aan-het-verkeer",
     ROG = "https://www.rijksoverheid.nl/onderwerpen/verkeersveiligheid/vraag-en-antwoord/wanneer-moet-ik-de-autogordel-gebruiken",
     ROZ = "https://www.rijksoverheid.nl/onderwerpen/verkeersveiligheid/vraag-en-antwoord/moet-ik-mijn-kind-in-de-auto-in-een-kinderzitje-vervoeren",

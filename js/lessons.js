@@ -25,7 +25,7 @@ var SRC = {
   rvvSigns: "https://wetten.overheid.nl/jci1.3:c:BWBR0004825&bijlage=1",
   /* checked on 10 Nov 2026 */
   cbrAlc: "https://www.cbr.nl/alcohol-en-drugs/met-hoeveel-alcohol-mag-ik-nog-rijden/",
-  alcGlass: "https://www.alcoholinfo.nl/effecten/standaardglazen/",
+  alcGlass: "https://www.alcoholinfo.nl/standaardglazen-en-alcoholpercentage/standaardglazen/",
   roPhone: "https://www.rijksoverheid.nl/onderwerpen/voertuigen-op-de-weg/vraag-en-antwoord/mag-ik-appen-bellen-en-naar-muziek-luisteren-als-ik-op-de-weg-rijd",
   roAlc: "https://www.rijksoverheid.nl/onderwerpen/verkeersveiligheid/vraag-en-antwoord/mag-ik-met-alcohol-op-deelnemen-aan-het-verkeer",
   roGordel: "https://www.rijksoverheid.nl/onderwerpen/verkeersveiligheid/vraag-en-antwoord/wanneer-moet-ik-de-autogordel-gebruiken",

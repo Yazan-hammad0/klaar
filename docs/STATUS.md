@@ -14,6 +14,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | Branch | What it is | State |
 |---|---|---|
 | `main` | What is live, version `e689a66029` | Includes both nights, `fix/screenshots-2026-12-24` and `brand/klaar-drive` |
+| `fix/small-2026-12-24` | New address for the standard glass source; no language row on the install page while there is one language. alcoholinfo.nl now answers 401 to every script, so `tests/links.py` still reports that link: open it by hand | **Not merged** |
 | `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | Merged into `main` on 24 December |
 | `fix/screenshots-2026-12-24` | Signs taught before they are asked, Next button, chips, town sign picture, shorter Profile | Merged into `main` on 24 December |
 | `night/2026-12-24` | Breakdown and crash lessons, more questions released, pictures fixed | Merged into `main` on 24 December |

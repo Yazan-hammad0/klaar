@@ -220,6 +220,10 @@ def main():
                                 "[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>391).slice(0,4)"
                                 ".map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().right)).join('; ')")
                     check(not wide, f"{tag}: {view} scrolls sideways: {wide}")
+                p.js("window.KLAAR_GUIDE()")
+                check(p.js("!!document.querySelector('#onb h1') && !document.querySelector('#onb .langrow')"), f"{tag}: install page offers a language choice with one language")
+                click(p, "#onb-later")
+                time.sleep(0.4)
                 mock_exam(p, tag)
                 practice(p, tag)
                 today_help(p, tag)
