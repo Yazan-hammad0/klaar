@@ -10,7 +10,7 @@ Primary address: `useklaar.nl`. `benklaar.nl` sends people to it. Contact addres
 | DNS records for `useklaar.nl` | Reported set up. Cloudflare's nameservers answer with the four GitHub `A` addresses and the `www` CNAME. No `AAAA` records seen |
 | `benklaar.nl` redirect | **Works** (checked 24 December): `http` and `https` answer 301 to `https://useklaar.nl/`. `www.benklaar.nl` not checked |
 | Nameservers at Porkbun | **Done** on 24 December: the `.nl` registry lists `kim.ns.cloudflare.com` and `norman.ns.cloudflare.com`. Some resolvers still held the old answer for `benklaar.nl` at 01:24 |
-| GitHub domain verification | **Pending, urgent.** The name now leads to GitHub and the `TXT` record is publicly visible. Click **Verify** (step 2 below) |
+| GitHub domain verification | **Done.** `useklaar.nl` and `benklaar.nl` are both verified in GitHub account settings since 24 December (reported by the owner). Keep the `TXT` records |
 | Google Workspace, mail records, social handles | Not set up |
 
 This copy of the guide is the current one. The `CNAME` file and the new privacy and terms text are still only on the branch `domain/useklaar`. If Git reports a conflict on this file when that branch is merged, keep this version.
@@ -60,7 +60,7 @@ Cloudflare already points `useklaar.nl` at GitHub Pages. From the moment the swi
 
 Do **not** type the domain in the repository's Pages settings yet: saving there commits `CNAME` to `main` and moves the site immediately. Until the merge, `useklaar.nl` shows a GitHub "not found" page. That is expected.
 
-`benklaar.nl` only redirects and never points at GitHub, so it needs no GitHub verification.
+`benklaar.nl` only redirects and never points at GitHub. It is verified too.
 
 ### 3. Records to have in Cloudflare
 

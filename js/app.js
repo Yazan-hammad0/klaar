@@ -52,11 +52,11 @@ CIVIC.STAGES.forEach(function(s){
 });
 }
 var XB = (typeof EXTRA !== "undefined" && EXTRA) ? EXTRA : {drive: [], civic: []};
-/* ids come from the question text. Two questions can share a text and differ only in the picture: the first keeps
+/* ids come from the question text; a reworded question carries its old one in `id`, so progress is kept. Two questions can share a text and differ only in the picture: the first keeps
    its id (so progress is kept), a later one gets an id that also takes its picture into account. */
 var xSeen = {};
 (XB.drive || []).forEach(function(q){
-  var xid = "x-d-" + hashId(q.q);
+  var xid = q.id || "x-d-" + hashId(q.q);
   if (xSeen[xid]) xid = "x-d-" + hashId(q.q + "|" + (q.sign || JSON.stringify(q.map || q.view || "")));
   xSeen[xid] = 1;
   STATIC.drive.push({id:xid, track:"drive", topic:q.t, kind:driveKind(q), q:q.q, o:q.o, c:q.c, cs:q.cs, a:q.a, ans:q.ans, e:q.e, sign:q.sign, view:q.view, map:q.map, src:q.source, lvl:1});
@@ -704,7 +704,7 @@ function renderPrimer(v, entering){
     '<h3 class="les-h">' + esc(st.h) + '</h3><p class="pr-t">' + (window.I18N && I18N.get() !== "en" ? esc(st.t) : mark(L.track, st.t)) + '</p>' +
     (st.say ? '<div class="say" aria-label="Tap to hear">' + st.say.map(function(x){ return '<button class="say-b" data-say="' + esc(x[0]) + '">' + SPEAKER + '<span class="say-nl" lang="nl" translate="no">' + esc(x[0]) + '</span><span class="say-en">' + esc(x[1]) + '</span></button>'; }).join("") + '</div>' : "") +
     '<p class="pr-why"><b>Why</b><span>' + esc(st.why) + '</span></p>' + (st.src ? srcLink(st.src) : "") +
-    '<p class="pr-swipe">Swipe for the next step</p><div class="pr-dots" aria-hidden="true">' + P.steps.map(function(_, k){ return '<i class="' + (k === P.i ? "on" : (k < P.i ? "done" : "")) + '"></i>'; }).join("") + '</div>' +
+    (last ? "" : '<p class="pr-swipe">Swipe for the next step</p>') + '<div class="pr-dots" aria-hidden="true">' + P.steps.map(function(_, k){ return '<i class="' + (k === P.i ? "on" : (k < P.i ? "done" : "")) + '"></i>'; }).join("") + '</div>' +
     '<div class="fb-actions">' + (P.i > 0 ? '<button class="btn ghost" data-act="pr-back">Back</button>' : "") + '<button class="btn' + (last ? " pop" : "") + '" data-act="pr-next">' + (last ? "Now practise" : "Next") + '</button></div></article>';
   v.innerHTML = h;
   var b = $('[data-act="pr-back"]', v); if (b) b.addEventListener("click", function(){ P.i--; renderFeed(); scrollTop0(); });

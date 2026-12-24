@@ -59,7 +59,7 @@ where coalesce(u.last_sign_in_at, u.created_at) < now() - interval '2 years'
 
 ## Checking it
 - `python3 tests/security.py` (runs in CI): a policy on every page, sign out leaves no hidden copies, a second tab follows a sign-out, a restore is not undone by sync.
-- `python3 tests/rls_live.py` (by hand, needs the network): against the live project with two throwaway accounts that it deletes. Run it after any change to a table, rule or sign-in setting. Last full pass: 23 December 2026.
+- `python3 tests/rls_live.py` (by hand, needs the network): against the live project with two throwaway accounts that it deletes. Run it after any change to a table, rule or sign-in setting. Last full pass: 24 December 2026.
 
 ## Dependencies
 The app has none. CI uses `actions/checkout`. `marketing/make_assets.js` can use `playwright-core`, installed by hand and never shipped.

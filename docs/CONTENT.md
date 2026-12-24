@@ -2,6 +2,31 @@
 
 Updated on 24 December (merged and live); see the next section and "Still held back". The rest describes the 23 December round.
 
+## Sign lessons and copied questions (branch `fix/screenshots-2026-12-24`, not merged)
+- Signs is split in three. Lesson steps / questions / held: Signs 7 / 17 / 3, Ban and order signs 7 / 17 / 0, Warning and road signs 5 / 15 / 1. In all: 180 steps, 435 questions, 6 held. The table below does not include this split.
+- Sources for the sign steps: government.nl booklet pages 7 to 14 and 23, and the ANWB traffic sign page.
+- The procession lamps question was rewritten as a situation.
+
+These questions still copy their lesson or its picture word for word, so they test memory of a sentence more than the rule. Not changed yet:
+
+| Question id | Topic | What is copied |
+|---|---|---|
+| `x-d-moyiz6` | Speed limits | "You must always be able to stop within the distance you can see to be clear" |
+| `x-d-1jdcpjk` | Distances | "the back of your car and the front of the towed car" |
+| `x-d-oe8ok0` | Driver-assist systems | "warns you when you drift out" |
+| `x-d-1jyauji` | Driver-assist systems | "steers you back into your lane", "overrule it by steering" |
+| `x-d-twoc4e` | Driver-assist systems | "lets you take your hands off the wheel for a while" |
+| `x-d-1gobo09` | Safety | "only to warn of danger" (the picture's words) |
+| `x-d-1bf0doy` | Seatbelts | "scheduled bus inside a built-up area" |
+| `x-d-1ig9glz` | Eco driving | "15 to 25% less fuel at 100 km/h than at 130 km/h" |
+| `d40`, `d41` | Road markings | "solid yellow line: no stopping", "broken yellow line: no parking" |
+| `x-d-hl9fg5` | Ban and order signs | "motor vehicles may not overtake each other" |
+| `x-d-y4spzv` | Vehicle condition | "over your left shoulder" at the end of the lesson's list |
+| `x-d-1nbngvk` | Vehicle condition | "registered in your name", "third-party insurance (WA)" |
+| `x-d-vpzxjh` | Motorway | "only for vehicles that can drive faster than 50 km/h" |
+
+Close, but the answer is put in other words: `x-d-iomdcm` (parking on a priority road), `x-d-1aj47ok` (procession on foot on the road), `x-d-r3jfr0` (crossing a solid line).
+
 ## 24 December round
 - Breakdown and crash procedure: five lesson steps and seven questions. Sources: Rijkswaterstaat ([motorway](https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-op-de-spitsstrook), [tunnel](https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-file-ongeval-of-brand-in-een-tunnel)) and [rijksoverheid.nl on 112](https://www.rijksoverheid.nl/onderwerpen/alarmnummer-112/vraag-en-antwoord/wanneer-112-bellen).
 - Eight held questions taught from Rijkswaterstaat, ProRail and Public Prosecution Service pages, re-read that day.

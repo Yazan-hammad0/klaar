@@ -744,7 +744,7 @@ EXTRA.drive = EXTRA.drive.concat([
    e:"Drivers in a military convoy do not have to give way at a zebra crossing, so the convoy can stay together. Everyone else still must.", source:RVVP(35)},
   {t:CP, q:"May a funeral procession on foot walk on the road instead of the pavement?", o:["Yes", "No, it must use the pavement", "Only with a police escort", "Only inside built-up areas"], c:0,
    e:"People walking in a march or a funeral procession may use the road.", source:RVVP(24)},
-  {t:CP, q:"A procession on foot walks along a road outside town in the dark. Which lights must it carry?", o:["White or yellow front left, red rear left", "None, people walking never need lights", "A red light at the front and a white one at the back", "One flashing orange light in the middle of the group"], c:0,
+  {t:CP, id:"x-d-ig3srv", q:"Your family will walk to the cemetery along a road outside town after dark, and you are asked to arrange the lamps. What do you bring?", o:["A white or yellow lamp leading and a red one trailing, both on the left", "Nothing, because people who are walking never need to carry a lamp", "A red lamp leading and a white or yellow one trailing, both on the right", "One flashing orange lamp to be carried in the middle of the whole group"], c:0,
    e:"Outside built-up areas, at night or when it is dull, a procession on foot carries a white or yellow light at the front left and a red light at the rear left.", source:RVVP(33)}
 ]);
 /* Added 23 Dec 2026: hazard scenes and the thinner CBR subjects. Every fact checked in the text of the linked page.

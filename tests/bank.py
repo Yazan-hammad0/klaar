@@ -51,7 +51,7 @@ LOAD = r"""
   var drive = [], seen = {}, civic = [];
   DRIVE.QUESTIONS.forEach(function(q, i){ if (q) drive.push(Object.assign({}, q, {id: "d" + i, kind: kind(q)})); });
   EXTRA.drive.forEach(function(q){
-    var id = "x-d-" + hashId(q.q);
+    var id = q.id || "x-d-" + hashId(q.q);
     if (seen[id]) id = "x-d-" + hashId(q.q + "|" + (q.sign || JSON.stringify(q.map || q.view || "")));
     seen[id] = 1;
     drive.push(Object.assign({}, q, {id: id, kind: kind(q)}));

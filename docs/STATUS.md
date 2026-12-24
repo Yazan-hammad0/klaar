@@ -12,6 +12,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | Branch | What it is | State |
 |---|---|---|
 | `main` | What is live, version `1b4180d59b` | Includes the work of both nights (`night/2026-12-23`, `night/2026-12-24`) |
+| `fix/screenshots-2026-12-24` | Signs taught before they are asked, Next button, chips, town sign picture, shorter Profile, one question rewritten (see below) | **Not merged.** Ready for your review |
 | `night/2026-12-24` | Breakdown and crash lessons, more questions released, pictures fixed | Merged into `main` on 24 December |
 | `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged. On hold: the name may change.** Merging moves the live site at once |
 | `domain/move-notice` | One news card warning users before the move | **Not merged** |
@@ -32,8 +33,16 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - A second model reviewed the new content against the source pages; its findings are applied.
 - Tests run: security, smoke, learning, pwa, bank, a11y, links. `rls_live` was not run: it creates accounts on the live database, and nothing on this branch touches accounts or access rules.
 
+## On `fix/screenshots-2026-12-24`, not live yet
+- Signs is now three lessons: Signs, Ban and order signs, Warning and road signs. Every sign practice asks about is shown in its lesson, and `tests/bank.py` fails if one is not. 180 lesson steps, 435 questions, 6 held back.
+- After an answer, Next stays above the tab bar (checked at 390x844 and 375x667).
+- The streak and level chips fade only when they overflow. The town sign picture has its signs on the grass.
+- Profile went from 2.6 screens to 1.3: share, backup, anonymous stats and start again are in a closed "More". Delete account stays under "Your account".
+- No swipe hint on a lesson's last step. The procession lamps question is now a situation and keeps its id, so saved progress stays. Other questions that copy their lesson are listed in [CONTENT.md](CONTENT.md).
+- Tests run: security, smoke, learning, pwa, bank, a11y, links and `rls_live` (both throwaway accounts deleted).
+
 ## Domain
-The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` pointed at GitHub ("not found" until the merge), `benklaar.nl` redirected to it, and GitHub's verification `TXT` record was publicly visible. **GitHub domain verification is still pending.** The domain move is on hold because the name may change. Some resolvers still held the old `benklaar.nl` answer. See [DOMAIN.md](DOMAIN.md).
+The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` pointed at GitHub ("not found" until the merge), `benklaar.nl` redirected to it, and GitHub's verification `TXT` record was publicly visible. `useklaar.nl` and `benklaar.nl` are both verified in GitHub account settings since 24 December. The domain move is on hold because the name may change. Some resolvers still held the old `benklaar.nl` answer. See [DOMAIN.md](DOMAIN.md).
 
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row (`tests/rls_live.py`, `tests/security.py`).
