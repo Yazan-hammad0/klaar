@@ -1,0 +1,129 @@
+/* Look C, Tegelwijsheid. One measure rules everything: --t, a quarter of the wall's width. */
+@font-face{font-family:'Grenze Gotisch';src:url(fonts/grenze-gotisch-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:block}
+@font-face{font-family:'Grenze Gotisch';src:url(fonts/grenze-gotisch-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:block}
+/* a blackletter I, A and D are guesswork for a newcomer: those come from the plain sister of the same family */
+@font-face{font-family:'Grenze Gotisch';src:url(fonts/grenze-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:block;unicode-range:U+41,U+44,U+48-4A}
+@font-face{font-family:'Grenze Gotisch';src:url(fonts/grenze-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:block;unicode-range:U+41,U+44,U+48-4A}
+@font-face{font-family:'Atkinson Hyperlegible Next';src:url(fonts/atkinson-next-latin.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Familjen Grotesk';src:url(fonts/familjen-grotesk-latin.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{
+  --wide:min(100vw,460px);--t:calc(var(--wide)/4);--g:2px;
+  --glaze:#F0F1EA;--glaze2:#ECEEE9;--glaze3:#F3F2E9;--glaze4:#EBEEEC;--edge:rgba(60,76,120,.13);
+  --grout:#B4AEA0;--ink:#15277A;--text:#1B2A66;--cobalt:#1C3188;--cobalt2:#233A96;--oncobalt:#F6F7F1;
+  --clay:#DDB998;--clay2:#D8B28F;--clay3:#E1BF9F;--clayink:#4F2F1B;--slip:#E9E4D8;--slipink:#40406A;--red:#A8341F;--green:#0F6B38;--lamp:0;
+}
+@media (prefers-color-scheme:dark){:root{
+  --glaze:#172E7A;--glaze2:#152B73;--glaze3:#193180;--glaze4:#142A70;--edge:rgba(190,208,255,.10);
+  --grout:#0A1338;--ink:#E4ECFD;--text:#D9E4FC;--cobalt:#DCE6FB;--cobalt2:#CBD9F6;--oncobalt:#0E1C55;
+  --clay:#4B372F;--clay2:#46332C;--clay3:#513C33;--clayink:#F0D9C4;--slip:#33406E;--slipink:#CFDAF5;--red:#FF9A84;--green:#5BE08F;
+}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--grout);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font:400 1.0625rem/1.42 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:var(--text);min-height:100vh;min-height:100dvh;overflow-x:hidden}
+button,a{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;text-align:start;cursor:pointer;touch-action:manipulation}
+h1,h2,h3,.say{font-family:'Grenze Gotisch','Atkinson Hyperlegible Next',serif;font-weight:700;color:var(--ink);line-height:1;text-wrap:balance}
+canvas{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--red);outline-offset:-5px}
+
+.app{width:var(--wide);margin:0 auto;padding-top:env(safe-area-inset-top);padding-bottom:calc(3.5rem + env(safe-area-inset-bottom));background:var(--grout)}
+.app.nonav{padding-bottom:env(safe-area-inset-bottom)}
+/* the wall */
+.app{min-height:100vh;min-height:100dvh}
+.app>.wall{background:repeating-linear-gradient(90deg,transparent 0 calc(var(--t) - 1px),var(--grout) 0 calc(var(--t) + 1px),transparent 0 calc(var(--t) + 1px),transparent 0 var(--t)) 0 0/var(--t) 100%,repeating-linear-gradient(0deg,var(--grout) 0 2px,var(--glaze) 0 var(--t));min-height:inherit;align-content:start}
+.app>.wall>*{outline:var(--g) solid var(--grout)}
+.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g);padding-bottom:var(--g)}
+.tile,.slab{position:relative;min-width:0;background:var(--glaze);box-shadow:inset 0 0 0 1px var(--edge),inset 0 -3px 5px -3px var(--edge)}
+.v2{background:var(--glaze2)}.v3{background:var(--glaze3)}.v4{background:var(--glaze4)}
+.w2{grid-column:span 2}.w4{grid-column:span 4}
+.paint{position:absolute;left:0;top:0;pointer-events:none}
+.tile::after,.slab::after,.act::after{content:"";position:absolute;inset:0;background:#FFD9A0;opacity:var(--lamp);pointer-events:none}
+
+/* top strip: the maker's mark */
+.mark{display:flex;align-items:center;justify-content:space-between;min-height:2.75rem;padding:0 .875rem}
+.brand{display:flex;align-items:center;gap:.5rem;font:700 1.375rem/1 'Familjen Grotesk',sans-serif;color:var(--ink);letter-spacing:-.02em}
+.brand svg{width:1.625rem;height:1.625rem;display:block}
+.mark .where{margin-inline:auto .9rem;font-size:1rem;color:var(--text)}
+.mark .where:last-child{margin-inline-end:0}
+.back{min-height:2.75rem;min-width:2.75rem;display:flex;align-items:center;gap:.4rem;font-size:1rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+
+/* today: the one big tile */
+.big{min-height:calc(var(--t)*4 - 44px);display:flex;flex-direction:column;justify-content:space-between;padding:2rem 1.5rem 1rem}
+.big h1{position:relative;font-size:min(3.5rem,14.4vw);line-height:.86;margin-left:.3rem;max-width:min(8.8rem,36vw);text-wrap:wrap}
+.big p{position:relative;padding:0 1.3rem;margin-top:1.6rem}
+/* the button is a glazed cobalt tile, lettered in slip */
+.act{position:relative;grid-column:span 4;min-height:4.25rem;background:var(--cobalt);color:var(--oncobalt);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem 1.25rem;font:700 1.85rem/1 'Grenze Gotisch',serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -4px 0 -1px rgba(0,0,30,.28)}
+.act svg{flex:none;width:3.1rem;height:1.5rem;overflow:visible}
+.act:active,.ans:active,.tile.lesson:active{transform:translateY(1px)}
+.act.plain{background:var(--glaze);color:var(--ink);font-weight:500;font-size:1.5rem;min-height:3.25rem}
+.act.half{grid-column:span 2;padding:.6rem .9rem;font-size:1.5rem}
+.act.half svg{width:2rem}
+/* pictures over many tiles */
+.tableau{position:relative;grid-column:span 4;overflow:hidden;background:var(--glaze);contain:strict}
+.actor{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
+.veil,.ember{position:absolute;pointer-events:none;will-change:opacity}
+.veil{background:#D9D5C8;opacity:.24}
+.ember{background:#F2762E;opacity:0}
+.shine{position:absolute;inset:-10% auto -10% 0;width:26%;background:rgba(255,255,255,.5);transform:translateX(-160%) skewX(-18deg);pointer-events:none;will-change:transform}
+.crack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.you{position:absolute;left:0;top:0;will-change:transform;background:var(--glaze);color:var(--ink);font:700 1.125rem/1 'Grenze Gotisch',serif;padding:.12rem .45rem .2rem;border:1.5px solid var(--ink);pointer-events:none}
+.shout{position:absolute;left:0;top:0;font:700 2.1rem/1 'Grenze Gotisch',serif;color:var(--ink);-webkit-text-stroke:5px var(--glaze);paint-order:stroke fill;pointer-events:none;opacity:0}
+@media (prefers-color-scheme:dark){.veil{background:#2A3156;opacity:.26}.shine{background:rgba(255,226,170,.28)}}
+.caption{padding:.7rem 1.1rem .8rem}
+.caption b,.slab b{font-weight:600;color:var(--ink)}
+.ten,#panel{background:var(--grout)}
+.ten{grid-column:span 4;display:grid;grid-template-columns:repeat(10,1fr);gap:var(--g)}
+.ten i{position:relative;aspect-ratio:1;background:var(--glaze);overflow:hidden}
+.ten i:nth-child(3n){background:var(--glaze2)}
+.ten i.clay,.clay{background:var(--clay)}.ten i.clay:nth-child(2n),.clay.v2{background:var(--clay2)}.clay.v3{background:var(--clay3)}.clay.v4{background:var(--clay)}
+
+/* your wall */
+.lead{padding:1.1rem 1.1rem 1rem}
+.lead h1{font-size:2.9rem;margin-bottom:.35rem}
+.lesson{display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(var(--t)*2.16);padding:calc(var(--t)*1.06) 1.05rem 1.5rem;text-align:center;align-items:center;width:100%}
+.lesson .say{font-size:1.45rem;line-height:.95;display:block;hyphens:manual}
+.lesson .state{font-size:1rem;line-height:1.2;margin-top:.35rem;display:block;font-weight:500}
+.lesson.clay{color:var(--clayink)}.lesson.clay .say{color:var(--clayink);font-weight:500}
+.lesson.slip{background:var(--slip)}.lesson.slip .say,.lesson.slip .state{color:var(--slipink)}
+.lesson.next .state{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+.num{position:absolute;top:calc(var(--t)*.36);left:0;right:0;font:500 3.6rem/1 'Grenze Gotisch',serif;color:var(--clayink);opacity:.34}
+
+/* lesson and question text sit on their own long tiles */
+.text{padding:1rem 1.15rem 1.05rem}
+.text h1{font-size:2.05rem;margin-bottom:.55rem}
+.text p+p{margin-top:.55rem}
+.src{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.ask{padding:.8rem 1.1rem .85rem;min-height:var(--t);display:flex;align-items:center}
+.ask h1{font-size:1.52rem;line-height:1.08;font-weight:700;text-wrap:pretty}
+.ans{position:relative;grid-column:span 2;min-height:var(--t);display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem 1.55rem .75rem;font:700 1.5rem/1.02 'Grenze Gotisch',serif;color:var(--ink);width:100%}
+.verdict{padding:1rem 1.15rem .6rem}
+.verdict h1{font-size:2.5rem;margin-bottom:.4rem}
+.verdict .word{display:inline-block}
+.verdict.no .word{color:var(--red)}.verdict.yes .word{color:var(--green)}
+/* result */
+.score{padding:1rem 1.2rem .9rem;align-content:start;display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:start;min-height:calc(var(--t)*2)}
+.score>div{position:relative}.score .n{font:700 11.5rem/.72 'Grenze Gotisch',serif;color:var(--ink);padding:.02em 0 .1em}
+.score h1{font-size:2.35rem;line-height:.95}
+.score .n+div small{display:block;font:500 1.75rem/1 'Grenze Gotisch',serif;color:var(--ink);margin-bottom:.5rem}
+.mini{position:relative;aspect-ratio:1;overflow:hidden}
+.hole{background:#8C8474;box-shadow:inset 0 5px 0 rgba(0,0,0,.2)}
+@media (prefers-color-scheme:dark){.hole{background:#060C26}}
+.drop{position:absolute;inset:0;background:var(--glaze);will-change:transform}
+.drop.slip{background:var(--slip)}
+/* finished wall */
+.fin{padding:.8rem 1.1rem .8rem}.fin h1{font-size:min(2.1rem,8.4vw);margin-bottom:.35rem}.fin .g{color:var(--green)}
+.glow{position:absolute;inset:0;background:#2BD676;opacity:0;pointer-events:none;will-change:opacity}
+
+/* the skirting board */
+.skirting{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:var(--wide);display:grid;grid-template-columns:1fr 1fr;gap:var(--g);background:var(--grout);padding-top:var(--g);z-index:5}
+.skirting[hidden]{display:none}
+.skirting button{min-height:calc(3.4rem + env(safe-area-inset-bottom));padding:0 .5rem env(safe-area-inset-bottom);text-align:center;font:500 1.45rem/1 'Grenze Gotisch',serif;background:#1C3188;color:#F1F3EE}
+.skirting button[aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.28em}
+@media (prefers-color-scheme:dark){.skirting button{background:#0D1A52;color:#E4ECFD}}
+.note{position:fixed;left:50%;bottom:calc(3.5rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:var(--wide);background:var(--cobalt);color:var(--oncobalt);padding:.8rem 1.1rem;z-index:6;visibility:hidden}
+.note.on{visibility:visible}
+/* tiles going up between screens */
+.setting{position:fixed;left:50%;top:0;transform:translateX(-50%);width:var(--wide);height:100%;pointer-events:none;z-index:4;overflow:hidden}
+.setting i{position:absolute;background:var(--glaze);box-shadow:0 0 0 1px var(--grout);will-change:opacity}
+.setting i:nth-child(5n+2){background:var(--glaze2)}.setting i:nth-child(7n+3){background:var(--clay)}
