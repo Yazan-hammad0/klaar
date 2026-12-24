@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B4A9C" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B3270" media="(prefers-color-scheme: dark)">
+<title>Klaar Drive, look B: painted on the road</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preload" href="fonts/wegdek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="look.css">
+</head>
+<body>
+<header class="sign" id="sign"></header>
+<main class="stage" id="stage">
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="plane" id="plane"><div class="land" id="land" aria-hidden="true"></div></div>
+</main>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+<script src="../js/content.js"></script>
+<script src="../js/lessons.js"></script>
+<script src="scene.js"></script>
+<script src="look.js"></script>
+</body>
+</html>
