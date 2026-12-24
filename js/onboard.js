@@ -1,5 +1,6 @@
 /* ---- onboarding: install guide in the browser, short intro on first launch ---- */
 (function(){
+  /* web-only:start (store/build.mjs leaves this out of the store app) */
   var ua = navigator.userAgent;
   var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
   var ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -145,10 +146,12 @@
     }
   }
 
+  window.KLAAR_GUIDE = showInstall;
+  /* web-only:end */
+
   /* ---------- setup: step-by-step screens in js/setup.js ---------- */
   window.KLAAR_PROFILE = function(){ if (window.KLAAR_SETUP) KLAAR_SETUP.open(true); };
   function maybeIntro(){ if (window.KLAAR_SETUP && KLAAR_SETUP.needed()) KLAAR_SETUP.open(false); }
-  window.KLAAR_GUIDE = showInstall;
   /* First visit goes straight to the setup and a first question. Installing is offered by the banner in shell.js
      and from the profile, after the app has shown what it does. */
   maybeIntro();

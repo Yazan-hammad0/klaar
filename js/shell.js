@@ -35,6 +35,7 @@ var KLAAR_VERSION = "a9299ae34d", KLAAR_NEWS = "Can you exchange your licence? T
   try{ updated = sessionStorage.getItem("klaarUpdated") === "1"; sessionStorage.removeItem("klaarUpdated"); }catch(e){}
   if (intro) setTimeout(function(){ intro.remove(); }, updated ? 0 : 1800);
 
+  /* web-only:start (store/build.mjs leaves this out of the store app) */
   /* updates: check when the app comes back to the front. A new version that arrives before you have touched anything
      is put in straight away; later on, a one-tap card offers it so nothing reloads under your thumb. */
   var touched = false;
@@ -76,4 +77,5 @@ var KLAAR_VERSION = "a9299ae34d", KLAAR_NEWS = "Can you exchange your licence? T
     window.addEventListener("appinstalled", function(){ d.remove(); });
     main.insertBefore(d, main.firstChild);
   }
+  /* web-only:end */
 })();

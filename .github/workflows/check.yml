@@ -35,3 +35,5 @@ jobs:
         run: python3 tests/a11y.py
       - name: Walk through as three new people
         run: python3 tests/walk.py
+      - name: Store app, web side (what the apps contain and do, with a pretend phone)
+        run: python3 tests/store.py

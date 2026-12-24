@@ -155,10 +155,13 @@ function renderSync(){
   var el = $("#sync");
   if (el) el.textContent = cloud === "cloud" ? "Synced to your account" : (cloud === "connecting" ? "Connecting…" : "Saved on this device");
 }
+/* The store app (store/) listens to a few moments, for reminders, haptics, widgets and the exam timer. On the web nobody listens. */
+function native(what, d){ var N = window.KLAAR_NATIVE; if (N && N.on) try{ N.on(what, d); }catch(e){} }
 function save(){
   S.updated = Date.now();
   lsSet(LS, S);
   if (window.KLAAR_SYNC) KLAAR_SYNC.dirty();
+  native("save");
   if (DB){ dbDirty = true; clearTimeout(dbTimer); dbTimer = setTimeout(flush, 2500); }
 }
 function flush(){
@@ -729,15 +732,16 @@ function renderUnitDone(){
   tr.drill = tr.drill || {}; tr.drill[F.topic] = dayKey(); save();   /* done for today: the plan moves on and comes back to it tomorrow if it is still weak */
   var P = plan(t), pct = F.ok / F.n * 100, miss = F.n - F.ok, pass = PASS_PCT[t], today = rightToday(t);
   var cheer = pct >= pass ? (t === "drive" ? "Above the CBR pass mark of 88%. You know this topic." : "Strong. You know this topic.") :
-    (pct >= 70 ? "Close. " + (t === "drive" ? "The CBR pass mark is 88%. " : "") + "The " + miss + " you missed come back soon." : (F.set && !F.path ? "The " + miss + " you missed again stay on your list." : "This topic needs more work. The " + miss + " you missed come back soon, and it stays on your plan."));
+    (pct >= 70 ? "Close. " + (t === "drive" ? "The CBR pass mark is 88%. " : "") + "The " + miss + " you missed come back soon." : (F.set && !F.path && !F.mix ? "The " + miss + " you missed again stay on your list." : (F.mix ? "The " + miss + " you missed come back soon." : "This topic needs more work. The " + miss + " you missed come back soon, and it stays on your plan.")));
   var pace = P.exam ? "Exam in " + P.exam.n + (P.exam.n === 1 ? " day. " : " days. ") : "";
   pace += today >= S.goal ? "Daily goal done." : (S.goal - today) + " more right answers finish today's goal.";
   var v = $("#v-feed");
-  v.innerHTML = feedHead() + '<article class="qcard enter milestone unit-done"><div class="eyebrow"><span>' + esc(F.topic) + '</span></div><div class="m-big tabular">' + F.ok + '<small>/' + F.n + '</small></div><div class="m-cap">' + (F.path ? "Path done" : F.set ? "Mistakes done" : (F.drill ? "Drill done" : "Topic done")) + '</div>' +
+  v.innerHTML = feedHead() + '<article class="qcard enter milestone unit-done"><div class="eyebrow"><span>' + esc(F.topic) + '</span></div><div class="m-big tabular">' + F.ok + '<small>/' + F.n + '</small></div><div class="m-cap">' + (F.path ? "Path done" : F.mix ? "Round done" : F.set ? "Mistakes done" : (F.drill ? "Drill done" : "Topic done")) + '</div>' +
     '<p class="m-cheer">' + esc(cheer) + '</p><p class="unit-next">' + esc(pace) + '</p>' +
     '<div class="unit-plan"><b>Next: ' + esc(P.next.title) + '</b><span>' + esc(P.next.why) + '</span></div>' +
     '<div class="fb-actions"><button class="btn ghost" data-act="u-pick">Choose something else</button><button class="btn pop" data-act="u-next">' + (P.next.kind === "mock" ? "Go to exams" : "Start") + '</button></div>' + (window.KLAAR_SYNC ? KLAAR_SYNC.nudgeHtml() : "") + '</article>';
   F.over = true;
+  native("unit", {topic:F.topic, lesson:!F.set || !!F.path});
   if (window.KLAAR_SYNC) KLAAR_SYNC.wireNudge(v);
   $('[data-act="u-next"]', v).addEventListener("click", function(){ focus = null; startNext(t, P.next); });
   $('[data-act="u-pick"]', v).addEventListener("click", function(){ focus = null; cur = null; practiceMode = null; showPractice(); scrollTop0(); });
@@ -830,7 +834,7 @@ function renderFeed(entering){
   var q = cur.q, html2 = feedHead();
   html2 += '<article class="qcard' + (entering ? " enter" : "") + (q.kind === "hazard" ? " hz" : "") + '" id="qcard" data-qid="' + esc(String(q.id)) + '">';
   var inUnit = focus && focus.track === q.track && inFocus(q);
-  html2 += '<div class="eyebrow"><span>' + esc(q.topic) + '</span>' + (inUnit && focus.set && !focus.path ? '<span class="tag">Mistakes</span>' : "") + (inUnit ? '<span class="pr-count tabular">' + Math.min(focus.n, focus.asked + (cur.done ? 0 : 1)) + ' / ' + focus.n + '</span>' : "") + (q.sec && q.sec !== "basics" && SEC_NAME[q.sec] !== q.topic ? '<span class="tag">' + esc(SEC_NAME[q.sec] || q.sec) + '</span>' : "") + (q.gen ? '<span class="tag ai">New</span>' : "") + '</div>';
+  html2 += '<div class="eyebrow"><span>' + esc(q.topic) + '</span>' + (inUnit && focus.set && !focus.path && !focus.mix ? '<span class="tag">Mistakes</span>' : "") + (inUnit ? '<span class="pr-count tabular">' + Math.min(focus.n, focus.asked + (cur.done ? 0 : 1)) + ' / ' + focus.n + '</span>' : "") + (q.sec && q.sec !== "basics" && SEC_NAME[q.sec] !== q.topic ? '<span class="tag">' + esc(SEC_NAME[q.sec] || q.sec) + '</span>' : "") + (q.gen ? '<span class="tag ai">New</span>' : "") + '</div>';
   html2 += bodyHtml(q);
   if (q.kind === "order"){
     html2 += orderHtml(q, cur.done);
@@ -908,6 +912,7 @@ function answer(a, btnRect){
   var q = cur.q, ok = isRight(q, a);
   cur.done = true; cur.sel = a; cur.ok = ok; cur.fresh = true;
   if (window.KLAAR_STATS) KLAAR_STATS.answer(q, ok);
+  native("answer", {ok:ok});
   var leveled = record(q, ok, false);
   if (focus && focus.track === q.track && inFocus(q)){ focus.asked++; if (ok) focus.ok++; }
   if (ok) cur.cheer = cheerLine(q);
@@ -1105,7 +1110,7 @@ function civicUnlocked(i){
 var run = null, tick = null;
 function stopTimer(){ if (tick){ clearInterval(tick); tick = null; } }
 function renderExams(){
-  stopTimer(); run = null;
+  stopTimer(); run = null; native("mockend");
   var t = S.track, v = $("#v-exams"), html;
   if (t === "drive"){
     /* cbr.nl, checked 23 Dec 2026: 50 questions plus 2 unscored test questions, 30 minutes, 44 right to pass, one result, you can browse and mark (docs/LEARNING.md) */
@@ -1156,7 +1161,7 @@ function updTimer(){
 }
 function answered(k){ var a = run.ans[k]; if (Array.isArray(a)) return run.qs[k].kind === "multi" ? a.length > 0 : a.length === orderItems(run.qs[k]).length; return a !== null && a !== ""; }
 function openCount(){ return run.ans.filter(function(_, k){ return !answered(k); }).length; }
-function refreshHint(){ var h = $("#v-exams .qcard .hint"); if (h) updHint(h); paintGrid(); }
+function refreshHint(){ var h = $("#v-exams .qcard .hint"); if (h) updHint(h); paintGrid(); native("mock", {title:run.m.title, at:run.i + 1, n:run.qs.length, open:openCount(), end:run.end}); }
 function markCount(){ return run.mark.filter(Boolean).length; }
 function hintText(){ var open = openCount(), m = markCount(); return (open ? open + " unanswered. They count as wrong." : "") + (m ? (open ? " " : "") + m + " marked to check." : ""); }
 function updHint(el){ el.textContent = hintText(); }
@@ -1237,9 +1242,10 @@ function renderRun(){
   });
   paintGrid();
   wireAudio(v, q);
+  native("mock", {title:run.m.title, at:run.i + 1, n:n, open:openCount(), end:run.end});
 }
 function finishExam(timedOut){
-  stopTimer(); if (run) run.done = true;
+  stopTimer(); if (run) run.done = true; native("mockend");
   var r = run, t = r.t, n = r.qs.length, s = 0, wrongBy = {}, missed = [];
   /* a question left empty scores as wrong, but it was not studied, so it is not recorded as seen or answered */
   r.qs.forEach(function(q, k){ var ok = isRight(q, r.ans[k]); if (ok) s++; else { wrongBy[q.topic] = (wrongBy[q.topic] || 0) + 1; missed.push(q); } if (answered(k)) record(q, ok, true); });
@@ -1368,6 +1374,7 @@ function renderProfile(){
   $$("[data-goal]", v).forEach(function(b){ b.addEventListener("click", function(){ S.goal = +b.getAttribute("data-goal"); save(); renderProfile(); }); });
   $$("[data-lang]", v).forEach(function(b){ b.addEventListener("click", function(){ I18N.set(b.getAttribute("data-lang")); }); });
   $$("[data-style]", v).forEach(function(b){ b.addEventListener("click", function(){ S.prof = S.prof || {}; S.prof.style = b.getAttribute("data-style"); lesson = null; save(); renderProfile(); }); });
+  native("profile", v);
 }
 
 function srcName(u){ var m = /^https?:\/\/(?:www\.)?([^\/]+)/.exec(String(u)), p = /#page=(\d+)$/.exec(String(u)); return (m ? m[1] : String(u)) + (p ? ", page " + p[1] : ""); }
@@ -2261,7 +2268,7 @@ function smooth(fn){
 function confirmLeave(){
   if (!run || run.done || openCount() >= run.qs.length) return true;
   if (!confirm("Stop this mock exam? Your answers will be lost.")) return false;
-  stopTimer(); run = null; return true;
+  stopTimer(); run = null; native("mockend"); return true;
 }
 function setView(v){
   if (v === "progress") v = "home";
@@ -2281,6 +2288,7 @@ function setView(v){
   if (v === "glossary" && window.KLAAR_GLOSSARY) KLAAR_GLOSSARY.render($("#v-glossary"), S.track, function(){ setView(backTo); });
   if (v === "home"){ homeSub = null; renderHome(); }
   if (v === "profile") renderProfile();
+  native("view", v);
   scrollTop0();
 }
 function renderAll(){
@@ -2337,6 +2345,7 @@ function wipePhone(){
   wiping = true;
   if (window.KLAAR_SYNC) KLAAR_SYNC.forget();
   [localStorage, sessionStorage].forEach(function(st){ try{ Object.keys(st).forEach(function(k){ if (k.indexOf("klaar") === 0) st.removeItem(k); }); }catch(e){} });
+  native("wipe");
   location.reload();
 }
 function resetProgress(){ var keep = {arrived:S.arrived, prof:S.prof, goal:S.goal}; S = freshState(); S.arrived = keep.arrived; S.prof = keep.prof; S.goal = keep.goal; S.onboarded = true; if (window.KLAAR_SYNC && KLAAR_SYNC.signedIn()) S.wiped = Date.now(); cur = null; lesson = null; focus = null; lastId = null; save(); applyTrack(); setView("home"); }
@@ -2352,7 +2361,33 @@ function adoptState(m){
   if (view === "home" && !homeSub) renderHome();
   else if (view === "learn") renderLearn();
 }
-window.KLAAR = {plan:plan, topicOf:function(id){ return (INDEX[id] || {}).topic; }, poolIds:function(t){ return pool(t).map(function(q){ return q.id; }); }, replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
+/* one step back, the order a phone's back button expects: dialog, sub-screen, Today. False when there is nothing left to close. */
+function goBack(){
+  var su = $("#setup"), link;
+  if ($("#overlay-root .overlay:not(.out)")){ closeSheet(); return true; }
+  if (su){
+    link = $(".su-back:not([hidden])", su); if (link){ link.click(); return true; }
+    if (KLAAR.needsSetup()) return false;
+    su.remove(); document.body.style.overflow = ""; return true;
+  }
+  link = $("#v-" + view + " .run-top .link"); if (link){ link.click(); return true; }
+  if (view === "feed" && (lesson || focus || practiceMode)){ lesson = null; focus = null; cur = null; practiceMode = null; renderPicker(); scrollTop0(); return true; }
+  if (view !== "home"){ setView("home"); return true; }
+  return false;
+}
+/* start something from outside the page (a shortcut, a widget, a reminder): a tab, "practice" (ten questions) or "mock" */
+function start(what){
+  if ($("#setup") || KLAAR.needsSetup() || !confirmLeave()) return false;
+  closeSheet();
+  if (["home", "learn", "feed", "exams"].indexOf(what) >= 0){ setView(what); return true; }
+  if (swapFirst()){ setView("home"); return true; }
+  if (what === "mock"){ setView("exams"); startExam("full"); return true; }
+  if (what !== "practice") return false;
+  var t = S.track, dn = S.t[t].primers || {}, qs = pool(t).filter(function(q){ return (q.lvl || 1) <= levelCap(t) && (!teachFirst() || !topicLesson(t, q.topic) || dn[lessonKey(t, q.topic)]); });
+  if (qs.length >= UNIT_MAX) { practiseSet(t, "Ten questions", qs); focus.mix = true; } else startNext(t, plan(t).next);   /* nothing taught yet: the plan starts with a lesson */
+  return true;
+}
+window.KLAAR = {back:goBack, start:start, streak:function(){ return streak(); }, today:function(){ return rightToday(); }, plan:plan, topicOf:function(id){ return (INDEX[id] || {}).topic; }, poolIds:function(t){ return pool(t).map(function(q){ return q.id; }); }, replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
   isProfiled:function(){ return !!(S.prof && S.prof.at); }, hasProgress:function(){ return S.t.drive.ans + S.t.civic.ans; }, profile:function(){ return S.prof || null; }, applyProfile:applyProfile, isOnboarded:function(){ return !!S.onboarded; }, goal:function(){ return S.goal; }, finish:function(t, g){ if (t === 'drive' || t === 'civic') setTrack(t); if (g) S.goal = g; S.onboarded = true; save(); renderAll(); }};
 applyTrack();
 renderSync();

@@ -1,0 +1,64 @@
+# The store apps: an Android test app (debug APK) and an iPhone simulator build, each run on a pretend phone with pictures.
+# Runs only when something that ends up in the apps changes, or by hand (Actions, store, Run workflow), so normal checks stay fast.
+# Free: "Use of the standard GitHub-hosted runners is free and unlimited on public repositories."
+# (github.com/github/docs, content/actions/reference/runners/github-hosted-runners.md, read 24 December 2026)
+# There are no signing keys or passwords here, and nothing is sent to a store.
+name: store
+on:
+  workflow_dispatch:
+  push:
+    paths: ["store/**", "index.html", "news.json", "css/**", "js/**", "fonts/**", "icons/**", "look/**", "privacy/**", "terms/**", ".github/workflows/store.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: store-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Web files into the app
+        working-directory: store
+        run: npm ci --no-audit --no-fund && npm run sync:android && git diff --exit-code -- android
+      - name: Build the test app
+        working-directory: store/android
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest lintDebug
+      - name: Keep the test app
+        uses: actions/upload-artifact@v4
+        with: { name: klaar-android-test-app, path: store/android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 14 }
+      - name: Run it on an emulator without internet
+        run: store/ci/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures-android, path: store/ci-out, retention-days: 14 }
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: "iPhone 17 Pro", tag: iphone }
+          - { device: "iPad (A16)", tag: ipad }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Web files into the app
+        working-directory: store
+        run: npm ci --no-audit --no-fund && npm run sync:ios && git diff --exit-code -- ios
+      - name: XcodeGen
+        run: which xcodegen || brew install xcodegen
+      - name: Build and run on a simulator
+        run: store/ci/ios.sh "${{ matrix.device }}" ${{ matrix.tag }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "pictures-${{ matrix.tag }}", path: store/ci-out, retention-days: 14 }

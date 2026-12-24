@@ -1,0 +1,354 @@
+"""The store app's web layer: python3 tests/store.py
+
+Builds store/www (store/build.mjs) and opens it in headless Chrome with a pretend phone behind it: a stand-in for
+Capacitor that writes down every call. Checks what is left out (home-screen banner, install page, service worker,
+update card), that nothing outside the app is contacted, when permission is asked, which reminders are set and
+cancelled, the order of the back button, shortcuts, the widget's data, the exam timer and the share sheet.
+A pretend phone proves our side only: the real plugins are checked by the simulator and emulator runs in
+.github/workflows/store.yml, and docs/STORE.md lists what still needs a real phone.
+Needs Python, Google Chrome and Node (for the build). Without Node it says so and skips.
+"""
+import json, re, shutil, subprocess, sys, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from browser import Browser, ROOT
+from smoke import STATE, check, click, failures
+
+STORE, WWW = ROOT / "store", ROOT / "store/www"
+
+BRIDGE = """
+(function(){
+  if (window.Capacitor) return;
+  if (!sessionStorage.getItem('__seeded')){ localStorage.clear(); var seed = %s; Object.keys(seed).forEach(function(k){ localStorage.setItem(k, seed[k]); }); sessionStorage.setItem('__seeded', '1'); }
+  var log = window.__calls = [], subs = window.__subs = {}, perm = localStorage.getItem('__perm') || 'prompt';
+  var answers = {
+    'LocalNotifications.checkPermissions': function(){ return {display: perm}; },
+    'LocalNotifications.requestPermissions': function(){ perm = window.__deny ? 'denied' : 'granted'; localStorage.setItem('__perm', perm); return {display: perm}; },
+    'Filesystem.writeFile': function(a){ if (a.directory === 'DATA') localStorage.setItem('__file', a.data); return {uri: 'file:///cache/' + a.path}; },
+    'Filesystem.readFile': function(){ var f = localStorage.getItem('__file'); if (!f) throw new Error('no file'); return {data: f}; },
+    'Filesystem.deleteFile': function(){ localStorage.removeItem('__file'); return {}; },
+    'KlaarNative.textScale': function(){ return {scale: window.__scale || 1}; }
+  };
+  function plugin(name){ return new Proxy({}, {get: function(_, m){
+    if (m === 'then') return undefined;
+    if (m === 'addListener') return function(ev, fn){ (subs[name + '.' + ev] = subs[name + '.' + ev] || []).push(fn); return {remove: function(){}}; };
+    return function(arg){ log.push([name + '.' + m, arg === undefined ? null : JSON.parse(JSON.stringify(arg))]); var a = answers[name + '.' + m];
+      return new Promise(function(ok, no){ try{ ok(a ? a(arg) : {}); }catch(e){ no(e); } }); };
+  }}); }
+  var P = {}; ['App', 'Browser', 'Filesystem', 'Haptics', 'KlaarNative', 'LocalNotifications', 'Share'].forEach(function(n){ P[n] = plugin(n); });
+  window.Capacitor = {Plugins: P, getPlatform: function(){ return '%s'; }, isNativePlatform: function(){ return true; }};
+  window.__fire = function(k, d){ (subs[k] || []).forEach(function(f){ f(d); }); };
+})();
+"""
+
+
+def phone(b, platform="ios", storage=None, dark=False, size=None):
+    """A page inside the built app, with the pretend phone, Dutch time, and a list of every address it asks for."""
+    p = b.page(dark=dark)
+    p.asked = []
+    plain = p._event
+
+    def event(msg):
+        if msg.get("method") == "Network.requestWillBeSent":
+            p.asked.append(msg["params"]["request"]["url"])
+        plain(msg)
+    p._event = event
+    p.call("Emulation.setTimezoneOverride", timezoneId="Europe/Amsterdam")
+    if size:
+        p.call("Emulation.setDeviceMetricsOverride", width=size[0], height=size[1], deviceScaleFactor=2, mobile=True)
+    p.call("Page.addScriptToEvaluateOnNewDocument", source=BRIDGE % (json.dumps(storage or {}), platform))
+    p.open("store/www/")
+    p.wait("!!window.KLAAR")
+    return p
+
+
+def calls(p, name):
+    return p.js(f"window.__calls.filter(function(c){{return c[0]==={json.dumps(name)}}}).map(function(c){{return c[1]}})")
+
+
+def outside(p, b):
+    return [u for u in p.asked if not u.startswith(b.url) and not re.match(r"(data|blob|about|chrome):", u)]
+
+
+def state(**prof):
+    s = json.loads(STATE["klaarStateV1"])
+    s["prof"].update(prof)
+    return {"klaarStateV1": json.dumps(s)}
+
+
+def built():
+    """What must not be in the app, checked on the files themselves."""
+    names = {str(f.relative_to(WWW)) for f in WWW.rglob("*") if f.is_file()}
+    for bad in ("sw.js", "manifest.webmanifest", "CNAME", "welcome/index.html"):
+        check(bad not in names, f"built app contains {bad}")
+    text = {n: (WWW / n).read_text(encoding="utf-8") for n in names if n.endswith((".js", ".html", ".css"))}
+    for n, s in text.items():
+        for bad in ("serviceWorker.register", "beforeinstallprompt", "klaarInstallHint", 'u.id = "upd"', "Add to Home Screen", "web-only:"):
+            check(bad not in s, f"built app: {n} still has {bad}")
+    html = text["index.html"]
+    check('rel="manifest"' not in html, "built app: index.html links a web manifest")
+    check(html.index("native/native.js") < html.index("js/i18n-data.js"), "built app: the store layer does not load first")
+    check(not re.search(r'<script[^>]+src="(?!js/|native/|look/)', html), "built app: a script from an unknown place")
+    csp = re.search(r'Content-Security-Policy" content="([^"]+)"', html).group(1)
+    check("script-src 'self';" in csp, "built app: scripts are allowed from elsewhere: " + csp)
+    # the settings Capacitor reads: the app must never point at a website
+    cfg = (STORE / "capacitor.config.js").read_text()
+    check(not re.search(r"^\s*server\s*:|url\s*:\s*[\"']http", cfg, re.M), "capacitor.config.js points the app at a server")
+    app = json.loads((STORE / "app.json").read_text())
+    r = subprocess.run(["node", str(STORE / "build.mjs"), "--release"], capture_output=True, text=True)
+    waiting = app["appId"].startswith("com.example.") or 'class="ph"' in (ROOT / "privacy/index.html").read_text() + (ROOT / "terms/index.html").read_text()
+    check((r.returncode != 0) == waiting, "--release does not stop on blanks and the placeholder app ID" if waiting else "--release fails: " + r.stderr)
+    subprocess.run(["node", str(STORE / "build.mjs")], check=True, capture_output=True)
+
+
+def first_topic(b):
+    """A new person: no permission question, no install page, nothing asked outside; after the first topic we explain, then the phone asks."""
+    p = phone(b)
+    tag = "new person"
+    p.wait("!!document.querySelector('#setup')")
+    check(p.js("!document.querySelector('.install, #upd')"), f"{tag}: banner or update card shown")
+    check(not p.js("document.querySelector('#setup').innerText.includes('anonymous counts')"), f"{tag}: setup asks about counts, which this app never sends")
+    # through setup by its own buttons
+    p.js("""new Promise(function(ok){ var n = 0; (function step(){ var s = document.querySelector('#setup'); if (!s || n++ > 40) return ok(n);
+      var o = [...s.querySelectorAll('.su-opt')].filter(function(b){return b.offsetParent}), t = [...s.querySelectorAll('.btn.pop, .btn')].filter(function(b){return b.offsetParent && !b.disabled});
+      var pick = o.length && !s.querySelector('[aria-pressed=true]') ? o[o.length - 1] : t[0] || o[0]; if (pick) pick.click(); setTimeout(step, 350); })(); })""")
+    check(p.js("!document.querySelector('#setup')"), f"{tag}: setup did not finish")
+    check(not calls(p, "LocalNotifications.requestPermissions") and not calls(p, "LocalNotifications.schedule"), f"{tag}: permission asked or a reminder set before the first topic")
+    ok = finish_topic(p)
+    check(ok, f"{tag}: could not finish a topic: " + p.js("document.querySelector('#main').innerText.slice(0, 300)"))
+    p.wait("!!document.querySelector('#nt-yes')", 5)
+    check(not calls(p, "LocalNotifications.requestPermissions"), f"{tag}: the phone asked before our explanation was answered")
+    p.js("document.querySelector('#nt-time').value='20:15'")
+    click(p, "#nt-yes")
+    p.wait("window.__calls.some(function(c){return c[0]==='LocalNotifications.schedule'})", 5)
+    order = p.js("window.__calls.map(function(c){return c[0]}).filter(function(n){return /requestPermissions|schedule/.test(n)})")
+    check(order[0].endswith("requestPermissions"), f"{tag}: a reminder was set before permission: {order}")
+    check(len(calls(p, "LocalNotifications.requestPermissions")) == 1, f"{tag}: permission asked more than once")
+    check(outside(p, b) == [], f"{tag}: contacted {outside(p, b)[:3]}")
+    check(p.js("!navigator.serviceWorker.controller") and p.js("navigator.serviceWorker.getRegistrations().then(function(r){return r.length})") == 0, f"{tag}: a service worker is registered")
+    check(p.errors == [], f"{tag}: {p.errors}")
+
+    # "No, thanks" means the phone never asks
+    q = phone(b, storage=state())
+    finish_topic(q, "Speed limits")
+    q.wait("!!document.querySelector('#nt-no')", 5)
+    click(q, "#nt-no")
+    time.sleep(1)
+    check(not calls(q, "LocalNotifications.requestPermissions"), "no thanks: the phone asked anyway")
+    finish_topic(q, "Signs")
+    time.sleep(1.6)
+    check(q.js("!document.querySelector('#nt-yes')"), "no thanks: we ask again after the next topic")
+
+
+def finish_topic(p, topic=None):
+    """Lesson and questions of one topic, answered through the app's own buttons."""
+    if topic:
+        click(p, ".tab[data-view=feed]")
+        p.js(f"document.querySelector('[data-pk-topic=\"{topic}\"]').click()")
+    else:
+        click(p, ".tab[data-view=home]")
+        click(p, "#v-home .btn.pop")
+    return p.js("""new Promise(function(ok){ var n = 0; (function step(){ var v = document.querySelector('#v-feed'); if (v.querySelector('.unit-done')) return ok(true); if (n++ > 160) return ok(false);
+      var b = v.querySelector('[data-act=pr-next]') || v.querySelector('.nextbar .btn') || v.querySelector('.milestone [data-act=m-next]');
+      if (!b){ var o = v.querySelector('.opt[data-o]:not([disabled])'), s = v.querySelector('.spot-b'), i = v.querySelector('input.inp');
+        if (v.querySelector('.ord-b, .mp-pick')) [...v.querySelectorAll('.ord-b, .mp-pick')].forEach(function(x){ x.dispatchEvent(new MouseEvent('click', {bubbles:true})); });
+        if (i){ i.value = '1'; i.dispatchEvent(new Event('input', {bubbles:true})); }
+        if (o) o.click(); else if (s) s.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+        b = [...v.querySelectorAll('.qcard .btn')].filter(function(x){ return !x.disabled && x.offsetParent && /check|answer/i.test(x.textContent); })[0]; }
+      if (b) b.click(); setTimeout(step, 60); })(); })""")
+
+
+def reminders(b):
+    """Dates and times on the Dutch clock, across the change to summer time, around the exam and the daily goal."""
+    seed = state(exam={"drive": {"when": "date", "date": "2027-03-30"}})
+    seed["klaarRemind"] = json.dumps({"on": True, "asked": True, "time": "19:00"})
+    p = phone(b, storage=dict(seed, __perm="granted"))
+    # stand still at noon on 25 March 2027: the clock goes forward on the 28th, the exam is on the 30th
+    p.call("Page.addScriptToEvaluateOnNewDocument", source="""(function(){ var R = Date, off = new R(2027, 2, 25, 12).getTime() - R.now();
+      function D(a){ if (!(this instanceof D)) return new R(R.now() + off).toString(); var x = arguments.length ? new (Function.prototype.bind.apply(R, [null].concat([].slice.call(arguments)))) : new R(R.now() + off); Object.setPrototypeOf(x, D.prototype); return x; }
+      D.prototype = Object.create(R.prototype); D.prototype.constructor = D; D.now = function(){ return R.now() + off; }; D.UTC = R.UTC; D.parse = R.parse; window.Date = D; })();""")
+    p.open("store/www/")
+    p.wait("window.__calls.some(function(c){return c[0]==='LocalNotifications.schedule'})", 6)
+    got = {n["id"]: n for n in calls(p, "LocalNotifications.schedule")[-1]["notifications"]}
+    at = {k: v["schedule"]["at"] for k, v in got.items()}
+    check(at.get(7100) == "2027-03-25T18:00:00.000Z", f"reminders: today at 19:00 is {at.get(7100)}")
+    check(at.get(7103) == "2027-03-28T17:00:00.000Z", f"reminders: 19:00 after the clock change is {at.get(7103)}")
+    check(sorted(k for k in at if k < 7200) == [7100, 7101, 7102, 7103, 7104], f"reminders: daily ones do not stop before the exam: {sorted(at)}")
+    check(at.get(7201) == "2027-03-29T16:00:00.000Z" and at.get(7202) == "2027-03-30T05:30:00.000Z", f"reminders: exam ones at {at.get(7201)} and {at.get(7202)}")
+    check("5 days to your exam" in got[7100]["body"], "reminders: days to the exam: " + got[7100]["body"])
+    check("tomorrow" in got[7104]["body"], "reminders: the evening before says " + got[7104]["body"])
+    first = calls(p, "LocalNotifications.cancel")
+    check(first and {7100, 7113, 7201, 7202} <= {x["id"] for x in first[-1]["notifications"]}, "reminders: old ones are not cancelled first")
+
+    # goal reached: no reminder left for today
+    n = p.js("(function(){ var s = KLAAR.state(), k = new Date(), d = k.getFullYear() + '-0' + (k.getMonth() + 1) + '-' + k.getDate(); s.t.drive.right[d] = 30; return KLAAR_NATIVE.reminders(new Date()).map(function(x){return x.id}); })()")
+    check(7100 not in n and 7101 in n, f"reminders: goal reached, but the list is {n}")
+
+    # another time, then off, from the profile
+    click(p, "#prof-btn")
+    p.js("var t = document.querySelector('#nt-at'); t.value = '08:30'; t.dispatchEvent(new Event('change'))")
+    time.sleep(1)
+    last = {x["id"]: x["schedule"]["at"] for x in calls(p, "LocalNotifications.schedule")[-1]["notifications"]}
+    check(last.get(7101) == "2027-03-26T07:30:00.000Z", f"reminders: after changing the time: {last.get(7101)}")
+    done, cancelled = len(calls(p, "LocalNotifications.schedule")), len(calls(p, "LocalNotifications.cancel"))
+    click(p, "[data-nt=off]")
+    time.sleep(1)
+    check(len(calls(p, "LocalNotifications.cancel")) > cancelled and len(calls(p, "LocalNotifications.schedule")) == done, "reminders: switching off does not cancel them")
+    check(p.js("document.querySelector('[data-nt=off]').getAttribute('aria-pressed')") == "true", "reminders: profile does not show Off")
+    check(p.errors == [], f"reminders: {p.errors}")
+
+    # a rough date ("in 4 weeks") is not an exam day, and a licence that can be exchanged gets none without a typed date
+    for what, prof, want in (("rough date", {"at": int(time.time() * 1000), "exam": {"drive": {"when": "4w"}}}, []),
+                             ("exchange, no date", {"drive": "abroad", "lic": {"from": "eu"}}, []),
+                             ("exchange, typed date", {"drive": "abroad", "lic": {"from": "eu"}, "exam": {"drive": {"when": "date", "date": "2099-01-02"}}}, [7201, 7202])):
+        q = phone(b, storage=dict(state(**prof), klaarRemind=seed["klaarRemind"]))
+        ids = q.js("KLAAR_NATIVE.reminders(new Date()).map(function(x){return x.id}).filter(function(x){return x > 7200})")
+        check(ids == want, f"reminders, {what}: exam ones are {ids}")
+
+    # the phone says no
+    q = phone(b, storage=state())
+    q.js("window.__deny = true")
+    click(q, "#prof-btn")
+    click(q, "[data-nt=on]")
+    q.wait("!!document.querySelector('#nt-open')", 5)
+    check(not calls(q, "LocalNotifications.schedule"), "permission refused: a reminder was set anyway")
+    click(q, "#nt-open")
+    check(len(calls(q, "KlaarNative.openSettings")) == 1, "permission refused: no way to the phone's settings")
+
+
+def going_back(b):
+    """Android back: dialog, sub-screen, Today, out."""
+    p = phone(b, "android", storage=state())
+    back, view = "__fire('App.backButton', {})", "document.body.getAttribute('data-view')"
+    left = lambda: len(calls(p, "App.minimizeApp"))
+    click(p, ".tab[data-view=learn]")
+    click(p, "#prof-btn")
+    p.js("KLAAR.sheet('<h2>Test</h2>')")
+    p.js(back); time.sleep(0.4)
+    check(p.js("!document.querySelector('#ov')") and p.js(view) == "profile", "back: does not close the sheet first")
+    p.js(back)
+    check(p.js(view) == "learn", f"back: from the profile to {p.js(view)}")
+    p.js(back)
+    check(p.js(view) == "home" and left() == 0, "back: a tab does not go to Today")
+    p.js(back)
+    check(left() == 1, "back: on Today the app does not close")
+    # in a topic: to the choices, then Today. In a mock with answers: asks first
+    click(p, ".tab[data-view=feed]")
+    click(p, "#v-feed [data-pk=mix]")
+    p.js(back)
+    check(p.js("!!document.querySelector('#v-feed [data-pk=mix]')") and p.js(view) == "feed", "back: a question does not go to the choices")
+    p.js("KLAAR.start('mock'); window.confirm = function(m){ window.__asked = m; return false; }; document.querySelector('#v-exams .opt[data-o]') && document.querySelector('#v-exams .opt[data-o]').click()")
+    p.js("(function(){ for (var i = 0; i < 6 && !window.__got; i++){ var o = document.querySelector('#v-exams .opt[data-o]'); if (o){ o.click(); window.__got = 1; } else document.querySelector('#v-exams [data-act=fwd]').click(); } })()")
+    p.js(back)
+    check(p.js("!!window.__asked && !!document.querySelector('#x-timer')"), "back: a mock with answers stops without asking")
+    # privacy opens in the app, above an open form that is still there afterwards
+    p.js("window.confirm = function(){ return true; }"); p.js(back)
+    click(p, "#prof-btn")
+    p.js("document.querySelector('#v-profile .more').open = true; document.querySelector('.prof-links a[href=\"privacy/\"]').click()")
+    p.wait("!!document.querySelector('#onb.legal h1')", 5)
+    check("In this app" in p.js("document.querySelector('#onb').innerText"), "privacy: the part about this app is missing")
+    p.js(back)
+    check(p.js("!document.querySelector('#onb')") and p.js(view) == "profile", "back: does not close the privacy page")
+    check(p.errors == [], f"back: {p.errors}")
+
+
+def native_side(b):
+    """Tabs, widgets, the exam timer, shortcuts, haptics, links, sharing."""
+    exam = time.strftime("%Y-%m-%d", time.localtime(time.time() + 12 * 86400))
+    p = phone(b, storage=state(name="Test Person", exam={"drive": {"when": "date", "date": exam}}))
+    p.wait("window.__calls.some(function(c){return c[0]==='KlaarNative.widget'})", 5)
+    w = calls(p, "KlaarNative.widget")[-1]
+    check(w["exam"] == exam and w["goal"] == 30 and w["right"] == 0 and w["next"], f"widget data: {w}")
+    check("Test" not in json.dumps(w), "widget data holds the person's name")
+    check(p.js("getComputedStyle(document.querySelector('.tabbar')).display") == "none", "iPhone: the web tab bar is still shown under the native one")
+    check(calls(p, "KlaarNative.tabs")[-1] == {"selected": "home", "hidden": False}, "tabs at start: " + json.dumps(calls(p, "KlaarNative.tabs")[-1]))
+    p.js("__fire('KlaarNative.tab', {id:'learn'})")
+    check(p.js("document.body.getAttribute('data-view')") == "learn", "native tab does not change the screen")
+    time.sleep(0.1)
+    check(calls(p, "KlaarNative.tabs")[-1]["selected"] == "learn", "tabs: the native bar is not told")
+    p.js("KLAAR.sheet('<h2>Test</h2>')"); time.sleep(0.2)
+    check(calls(p, "KlaarNative.tabs")[-1]["hidden"] is True, "tabs: still shown over a dialog")
+    p.js("KLAAR.closeSheet()"); time.sleep(0.5)
+    check(calls(p, "KlaarNative.tabs")[-1]["hidden"] is False, "tabs: do not come back after a dialog")
+
+    # a shortcut, a widget tap and a web address all end in the same few places
+    p.js("__fire('KlaarNative.route', {place:'practice'})")
+    check(p.js("!!document.querySelector('#v-feed #qcard') && KLAAR.today() === 0"), "shortcut: ten questions does not start")
+    n = len(calls(p, "Haptics.impact")) + len(calls(p, "Haptics.notification"))
+    check(p.js("KLAAR.start('nonsense')") is False, "start: takes an unknown place")
+    p.js("__fire('App.appUrlOpen', {url:'klaardrive://evil/../x'}); __fire('App.appUrlOpen', {url:'https://example.com/mock'})")
+    check(p.js("document.body.getAttribute('data-view')") == "feed", "an unknown address moves the app")
+    p.js("(function(){ for (var i = 0; i < 30; i++){ var o = document.querySelector('#v-feed .opt[data-o]:not([disabled])'); if (o){ o.click(); return; } KLAAR.start('practice'); } })()")
+    check(len(calls(p, "Haptics.impact")) + len(calls(p, "Haptics.notification")) == n + 1, "haptics: an answer is not felt")
+    p.js("__fire('App.appUrlOpen', {url:'klaardrive://mock'})")
+    check(p.js("!!document.querySelector('#x-timer')"), "address: the mock does not start")
+    m = calls(p, "KlaarNative.mockStart")
+    check(len(m) == 1 and m[0]["total"] == 50 and m[0]["at"] == 1 and 1700e3 < m[0]["end"] - time.time() * 1000 <= 1801e3, f"exam timer: {m}")
+    check(calls(p, "KlaarNative.tabs")[-1]["hidden"] is True, "mock: tabs still shown")
+    click(p, "#v-exams [data-act=fwd]")
+    check(calls(p, "KlaarNative.mockUpdate")[-1]["at"] == 2, "exam timer: not told about question 2")
+    p.js("__fire('KlaarNative.route', {place:'mock'})")
+    check(len(calls(p, "KlaarNative.mockStart")) == 1, "shortcut during a mock starts another one")
+    ends = len(calls(p, "KlaarNative.mockEnd"))
+    click(p, "#v-exams [data-act=quit]")
+    check(len(calls(p, "KlaarNative.mockEnd")) == ends + 1, "exam timer: goes on after stopping")
+
+    # links and sharing
+    p.js("(function(){ var a = document.createElement('a'); a.href = 'https://www.rdw.nl/en'; a.target = '_blank'; a.textContent = 'x'; document.querySelector('#main').appendChild(a); a.click(); a.remove(); })()")
+    check(calls(p, "Browser.open") == [{"url": "https://www.rdw.nl/en"}], "links: do not open in the in-app browser")
+    click(p, "#prof-btn")
+    p.js("document.querySelector('#v-profile .more').open = true")
+    click(p, "[data-act=share-app]")
+    share = calls(p, "Share.share")[-1]
+    check(share["url"] == json.loads((STORE / "app.json").read_text())["shareUrl"], f"share: {share}")
+    click(p, "[data-act=bk-save]")
+    p.wait("window.__calls.filter(function(c){return c[0]==='Share.share'}).length > 1", 5)
+    check(calls(p, "Share.share")[-1]["files"][0].startswith("file:///cache/klaar-backup-"), "backup: not shared as a file")
+    check(not p.js("document.querySelector('#v-profile').innerText.includes('Anonymous stats')"), "profile: a switch for counts that do not exist")
+
+    # progress survives a cleared web view, but not "Delete everything"
+    p.js("KLAAR.finish('drive', 50)"); time.sleep(1)
+    p.js("localStorage.removeItem('klaarStateV1')"); p.open("store/www/")
+    p.wait("KLAAR.goal() === 50", 6)
+    p.js("window.confirm = function(){ return true; }")
+    click(p, "#prof-btn")
+    p.js("document.querySelector('#v-profile .more').open = true; document.querySelector('[data-act=wipe]').click()")
+    time.sleep(1.5)
+    check(p.js("KLAAR.needsSetup() && KLAAR.goal() !== 50"), "delete everything: the copy brings the progress back")
+    check(outside(p, b) == [], f"contacted {outside(p, b)[:3]}")
+    check(p.errors == [], f"native side: {p.errors}")
+
+
+def layout(b):
+    """iPhone, small iPhone with large text, iPad both ways: nothing wider than the screen, no errors."""
+    for tag, size, scale in (("iPhone", (390, 844), 1), ("small iPhone, large text", (375, 667), 1.6), ("iPad", (820, 1180), 1), ("iPad on its side", (1180, 820), 1), ("iPad split view", (507, 1180), 1)):
+        p = phone(b, storage=state(), size=size, dark="small" in tag)
+        p.js(f"__fire('KlaarNative.textScale', {{scale:{scale}}})")
+        p.wait("!document.querySelector('#intro')", 5)
+        time.sleep(1)
+        for v in ("home", "learn", "feed", "exams"):
+            click(p, f".tab[data-view={v}]")
+            wide = p.js("(function(){ var m = document.querySelector('#main'); return m.scrollWidth - m.clientWidth; })()")
+            check(wide <= 0, f"{tag}, {v}: {wide}px wider than the screen")
+        check(p.js("document.documentElement.classList.contains('shell') && document.querySelector('#main').getBoundingClientRect().bottom <= innerHeight + 1"), f"{tag}: the app is taller than the screen")
+        check(p.errors == [], f"{tag}: {p.errors}")
+
+
+if __name__ == "__main__":
+    if not shutil.which("node"):
+        print("skipped: store/build.mjs needs Node (nodejs.org). The web app does not.")
+        sys.exit(0)
+    r = subprocess.run(["node", str(STORE / "build.mjs")], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit("store build failed: " + r.stderr)
+    built()
+    with Browser() as b:
+        for part in (first_topic, reminders, going_back, native_side, layout):
+            try:
+                part(b)
+            except Exception as e:
+                failures.append(f"{part.__name__}: {e}")
+            b.close_pages()
+    print("\n".join("FAIL " + f for f in failures) or "store: all good")
+    sys.exit(1 if failures else 0)

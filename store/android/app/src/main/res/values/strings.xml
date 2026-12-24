@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- the app's name and address scheme come from store/app.json (app/build.gradle) -->
+<resources>
+    <string name="short_practice">10 questions</string>
+    <string name="short_practice_long">Start 10 questions</string>
+    <string name="short_mock">Mock exam</string>
+    <string name="short_mock_long">Start a mock exam</string>
+</resources>

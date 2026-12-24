@@ -1,0 +1,24 @@
+# built by build.mjs and `cap sync`: never edit, never commit
+/www/
+/ios/App/Klaar.xcconfig
+/ios/App/App.xcodeproj/
+/ios/App/App/public/
+/ios/App/App/capacitor.config.json
+/ios/App/App/config.xml
+/ios/capacitor-cordova-ios-plugins/
+/ios/App/build/
+/ios/DerivedData/
+xcuserdata
+# signing keys stay out of this public repo
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+keystore.properties
+/ci-out/
+/ios/App/App/Info.plist
+/ios/App/Widgets/Info.plist
+*.entitlements
+/ios/App/CapApp-SPM/symlinks/

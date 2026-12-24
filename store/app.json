@@ -1,0 +1,10 @@
+{
+  "_": "The one place for names, ids and addresses of the store app. com.example is a PLACEHOLDER: Google Play refuses it and `node build.mjs --release` stops on it. The App Group is always group.<appId>.",
+  "appId": "com.example.klaardrive",
+  "name": "Klaar Drive",
+  "version": "1.0.0",
+  "build": 1,
+  "scheme": "klaardrive",
+  "shareUrl": "https://yazan-hammad0.github.io/klaar/",
+  "accountUrl": "https://yazan-hammad0.github.io/klaar/"
+}
