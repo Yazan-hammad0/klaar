@@ -17,7 +17,7 @@ DONE = {t: -1 for t in ("Priority", "Hazard perception", "Distances", "Lane use"
                         "Convoys and processions", "Traffic controllers", "Eco driving",
                         "Driver-assist systems", "Safety", "Road markings", "Speed limits",
                         "Stopping & parking", "Lights & visibility", "Signs", "Ban and order signs",
-                        "Warning and road signs", "Motorway")}
+                        "Warning and road signs", "Bikes, plates and bridges", "Motorway")}
 STATE = {"klaarStateV1": json.dumps({"v": 1, "onboarded": True, "track": "drive",
                                      "prof": {"v": 2, "at": 1}, "t": {"drive": {"primers": DONE}}})}
 failures = []

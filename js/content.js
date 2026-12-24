@@ -623,9 +623,37 @@ EXTRA.drive = EXTRA.drive.concat([
   {t:"Motorway", q:"A moped rider wants to take the motorway to get somewhere faster. Is that allowed?", o:["Yes", "Only in the right lane", "No", "Only at night"], c:2,
    e:"A motorway is only for vehicles that can go faster than 60 km/h. A moped cannot.", source:G(34)}
 ]);
+/* Bikes, plates and bridges. Read on 24 Dec 2026: the booklet pages below and two rijksoverheid.nl pages.
+   Bicycle streets are left out: no official page with the rule could be read. */
+var T = "Bikes, plates and bridges";
+var RO_EBIKE = "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/fiets/welke-regels-gelden-voor-mijn-elektrische-fiets-e-bike", RO_PEDELEC = "https://www.rijksoverheid.nl/themas/verkeer-en-vervoer/voertuigen-op-de-weg/bromfiets/speed-pedelec";
+EXTRA.drive = EXTRA.drive.concat([
+  {t:T, q:"Equal junction, no signs. From your right comes a fatbike with pedal help up to 25 km/h. Who goes first?", o:["You, because a car goes before a bike", "You, because a fatbike counts as a moped", "The fatbike", "Whoever gets there first"], c:2,
+   e:"Such a fatbike counts as an ordinary bicycle, and a cyclist is a driver. At an equal junction, drivers from the right go first.", source:G(25),
+   map:{g:"cross", items:[{you:1, at:"S", go:"straight"}, {k:"fat", at:"E", go:"straight", lbl:"Fatbike"}]}},
+  {t:T, q:"An electric cargo bike helps its rider up to 25 km/h. Which rules does the rider follow?", o:["Those for a moped", "Those for a bicycle", "Those for a car", "Special cargo bike rules"], c:1,
+   e:"With pedal help up to 25 km/h it is an electric bicycle, and those follow the rules for an ordinary bicycle.", source:RO_EBIKE},
+  {t:T, q:"This three-wheeled cargo bike is wider than 75 cm. It rides on the road, although there is a cycle path. Is that allowed?", o:["Yes", "No, it must use the cycle path", "Only if the cycle path is blocked", "Only while it overtakes other cyclists"], c:0,
+   e:"A bike with more than two wheels that is wider than 75 cm may use the road, also next to a cycle path.", source:G(23),
+   map:{g:"road", path:"cycle-path", items:[{you:1, x:120, y:168, r:0}, {k:"cargo", x:122, y:86, r:0, lbl:"Cargo bike"}]}},
+  {t:T, q:"There is an ordinary cycle path beside the road. Where does this speed pedelec belong?", o:["On the cycle path, like every e-bike", "On the cycle path, if it rides below 25 km/h", "On the pavement", "On the road, where it is now"], c:3,
+   e:"A speed pedelec follows the moped rules: the road, or a path for bicycles and mopeds. An ordinary cycle path is not allowed, however slowly it rides.", source:RO_PEDELEC,
+   map:{g:"road", path:"cycle-path", items:[{you:1, x:120, y:168, r:0}, {k:"pedelec", x:122, y:86, r:0, lbl:"Speed pedelec"}]}},
+  {t:T, num:true, q:"How fast may a speed pedelec go on the road, in km/h? (type a number)", a:["45"],
+   e:"45 km/h on the road. That is why it has a number plate and why its rider wears a helmet.", source:RO_PEDELEC},
+  {t:T, sign:"plate-except", q:"You drive a car. What does this sign with its plate mean?", o:["You may enter, cyclists may not", "You may not enter, cyclists may", "Nobody may enter", "You may enter if no cyclist is coming"], c:1,
+   e:"Uitgezonderd means except. The no-entry sign is for everyone but the road users on the plate, here cyclists.", source:G(44)},
+  {t:T, sign:"plate-lorry", q:"You drive a car. What does this no-parking sign with its plate mean for you?", o:["You may not park here", "You may only load and unload here", "The ban does not apply to you", "Only lorries may park here"], c:2,
+   e:"A plate with only a symbol limits the sign to those road users. This parking ban is for lorries only.", source:G(44)},
+  {t:T, sign:"j15", q:"What does this sign (J15) warn you about?", o:["A bridge that can open", "A quay or river bank", "A steep hill", "A road under repair"], c:0,
+   e:"J15 warns of an opening or swing bridge ahead. Be ready to stop for its lights.", source:G(12)},
+  {t:T, q:"The red light at this bridge flashes. The bridge is still down and you see no boat. What do you do?", o:["Drive on, because the bridge is still down", "Drive on slowly, ready to brake", "Stop and wait", "Drive on if the car behind is close"], c:2,
+   e:"A red light at a bridge means stop, steady or flashing. Whether the bridge is still down makes no difference.", source:G(45),
+   map:{g:"road", bridge:1, items:[{you:1, x:120, y:158, r:0}]}}
+]);
 /* Driver-assist systems (ADAS): in the theory exam since 1 Apr 2026 (Staatscourant 2025, 40398). Plain words first, the short name in brackets.
    Checked 16 Dec 2026 against the Staatscourant explanation and the RDW page. */
-var STC = "https://zoek.officielebekendmakingen.nl/stcrt-2025-40398.html", RDWA = "https://www.rdw.nl/over-rdw/actueel/dossiers/rijhulpsystemen", T = "Driver-assist systems";
+var STC = "https://zoek.officielebekendmakingen.nl/stcrt-2025-40398.html", RDWA = "https://www.rdw.nl/over-rdw/actueel/dossiers/rijhulpsystemen"; T = "Driver-assist systems";
 EXTRA.drive = EXTRA.drive.concat([
   {t:T, q:"Your car has driver-assist systems (ADAS). Does it drive itself?", o:["Yes, on the motorway", "No, they only help you", "Yes, if all systems are on", "Only in slow traffic"], c:1,
    e:"Driver-assist systems support and warn you. None of them makes the car self-driving.", source:STC},
@@ -935,6 +963,7 @@ function signSvg(kind){
     case "j2": return svg(S_TRI + '<path d="M40 80 V64 Q40 46 62 46" fill="none" stroke="#111" stroke-width="10"/>');
     case "j8": return svg(S_TRI + '<path d="M38 52 L62 76 M62 52 L38 76" stroke="#111" stroke-width="8"/>');
     case "j9": return svg(S_TRI + '<g transform="translate(50 62) scale(.46) translate(-50 -50)">' + sRound("#111") + '</g>');
+    case "j15": return svg(S_TRI + '<path d="M24 62 H40 V72 H24 Z M62 62 H76 V72 H62 Z M39 60 L58 38 L63 42 L45 62 Z" fill="#111"/><path d="M24 78 Q28 74 32 78 T40 78 T48 78 T56 78 T64 78 T72 78 T78 78" fill="none" stroke="#111" stroke-width="3"/>');
     case "j17": return svg(S_TRI + '<path d="M38 80 V66 L45 54 V38 M62 80 V66 L55 54 V38" fill="none" stroke="#111" stroke-width="5"/>');
     case "j29": return svg(S_TRI + '<path d="M40 46 V66 H35 L42.5 79 L50 66 H45 V46 Z" fill="#111"/><path d="M55 79 V59 H50 L57.5 46 L65 59 H60 V79 Z" fill="#111"/>');
     case "j32": return svg(S_TRI + '<rect x="42.5" y="36" width="15" height="44" rx="5" fill="#111"/><circle cx="50" cy="45" r="4.3" fill="#E5202E"/><circle cx="50" cy="58" r="4.3" fill="#F4B400"/><circle cx="50" cy="71" r="4.3" fill="#2FA657"/>');
@@ -962,6 +991,10 @@ function signSvg(kind){
     case "motorway-lane": return svg('<rect x="6" y="20" width="88" height="60" rx="4" fill="#111"/><line x1="26" y1="36" x2="74" y2="64" stroke="#D7152A" stroke-width="9" stroke-linecap="round"/><line x1="74" y1="36" x2="26" y2="64" stroke="#D7152A" stroke-width="9" stroke-linecap="round"/>');
     case "advisory-70": return svg('<rect x="8" y="8" width="84" height="84" rx="6" fill="#145DA0" stroke="#fff" stroke-width="3"/><text x="50" y="68" font-size="46" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#fff">70</text>');
     case "cycle-path": return svg('<circle cx="50" cy="50" r="46" fill="#145DA0" stroke="#fff" stroke-width="4"/><circle cx="33" cy="62" r="11" fill="none" stroke="#fff" stroke-width="5"/><circle cx="67" cy="62" r="11" fill="none" stroke="#fff" stroke-width="5"/><path d="M33 62 L45 44 H62 L67 62 M45 44 L52 62 H33 M60 36 H68" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>');
+    case "g12a": return svg(S_DISC + '<g transform="translate(50 33) scale(.56) translate(-50 -53)"><circle cx="30" cy="64" r="10" fill="none" stroke="#fff" stroke-width="6"/><circle cx="70" cy="64" r="10" fill="none" stroke="#fff" stroke-width="6"/><path d="M24 50 H46 L52 62 H60 L64 38 H56 M64 38 L70 60" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 46 H46" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g><g transform="translate(50 67) scale(.56) translate(-50 -53)"><circle cx="33" cy="62" r="11" fill="none" stroke="#fff" stroke-width="5"/><circle cx="67" cy="62" r="11" fill="none" stroke="#fff" stroke-width="5"/><path d="M33 62 L45 44 H62 L67 62 M45 44 L52 62 H33 M60 36 H68" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>');
+    /* a sign with a plate under it: who it is for, or who it is not for */
+    case "plate-lorry": return svg('<g transform="translate(21 2) scale(.58)"><circle cx="50" cy="50" r="46" fill="#145DA0" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="38" fill="none" stroke="#D7152A" stroke-width="8"/><line x1="26" y1="74" x2="74" y2="26" stroke="#D7152A" stroke-width="8"/></g><rect x="24" y="66" width="52" height="28" rx="3" fill="#fff" stroke="#111" stroke-width="2"/><path d="M32 86 V71 H52 V86 Z M54 86 V75 H61 L67 80 V86 Z" fill="#111"/><circle cx="38" cy="87" r="3.4" fill="#111" stroke="#fff"/><circle cx="60" cy="87" r="3.4" fill="#111" stroke="#fff"/>');
+    case "plate-except": return svg('<g transform="translate(21 2) scale(.58)"><circle cx="50" cy="50" r="46" fill="#D7152A" stroke="#fff" stroke-width="4"/><rect x="18" y="41" width="64" height="18" rx="2" fill="#fff"/></g><rect x="12" y="63" width="76" height="34" rx="3" fill="#fff" stroke="#111" stroke-width="2"/><text x="50" y="75" font-size="11" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#111">uitgezonderd</text><g transform="translate(50 87) scale(.38) translate(-50 -56)"><circle cx="33" cy="62" r="11" fill="none" stroke="#111" stroke-width="5"/><circle cx="67" cy="62" r="11" fill="none" stroke="#111" stroke-width="5"/><path d="M33 62 L45 44 H62 L67 62 M45 44 L52 62 H33 M60 36 H68" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>');
     case "optional-cycle": return svg('<rect x="4" y="24" width="92" height="52" rx="5" fill="#145DA0" stroke="#fff" stroke-width="3"/><text x="50" y="58" font-size="20" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#fff">fietspad</text>');
     case "no-motor": return svg('<circle cx="50" cy="50" r="42" fill="#fff" stroke="#D7152A" stroke-width="9"/><g transform="translate(50 50) scale(0.75) translate(-50 -50)"><path d="M24 62 V54 Q24 50 28 49 L34 40 Q36 37 40 37 H60 Q64 37 66 40 L72 49 Q76 50 76 54 V62 Z" fill="#111"/><circle cx="34" cy="63" r="6" fill="#111"/><circle cx="66" cy="63" r="6" fill="#111"/></g>');
     case "no-overtaking": return svg('<circle cx="50" cy="50" r="42" fill="#fff" stroke="#D7152A" stroke-width="9"/><g transform="translate(34 50) scale(0.48) translate(-50 -50)"><path d="M24 62 V54 Q24 50 28 49 L34 40 Q36 37 40 37 H60 Q64 37 66 40 L72 49 Q76 50 76 54 V62 Z" fill="#D7152A"/><circle cx="34" cy="63" r="6" fill="#D7152A"/><circle cx="66" cy="63" r="6" fill="#D7152A"/></g><g transform="translate(66 50) scale(0.48) translate(-50 -50)"><path d="M24 62 V54 Q24 50 28 49 L34 40 Q36 37 40 37 H60 Q64 37 66 40 L72 49 Q76 50 76 54 V62 Z" fill="#111"/><circle cx="34" cy="63" r="6" fill="#111"/><circle cx="66" cy="63" r="6" fill="#111"/></g>');

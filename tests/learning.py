@@ -39,6 +39,44 @@ def ready(p):
     return p.js("window.KLAAR.plan('drive').ready")
 
 
+def path(b):
+    """"What's different here": first for someone who drove abroad, its steps then its own questions, and not again after that."""
+    def person(drive, track):
+        return json.dumps({"v": 1, "onboarded": True, "track": "drive", "prof": {"v": 2, "at": 1, "drive": drive}, "t": {"drive": track}})
+    p = b.page(storage={"klaarStateV1": person("new", {})})
+    p.open()
+    p.wait("!!window.KLAAR && !document.getElementById('setup')")
+    check(p.js("window.KLAAR.plan('drive').next.kind") != "path", "someone who never drove gets the path for drivers from abroad")
+    p.js("window.KLAAR.replace(%s)" % person("abroad", {}))
+    check(p.js("window.KLAAR.plan('drive').next.kind") == "path", "the path is not first for someone who drove abroad")
+    p.js("document.querySelector('.tab[data-view=home]').click()")
+    p.js("document.querySelector('#v-home [data-act=plan-go]').click()")
+    steps = p.js("LESSON_PATHS.drive.steps().length")
+    for i in range(steps):
+        check(p.js("!!document.querySelector('#v-feed .primer .scene svg, #v-feed .primer svg')"), f"path step {i + 1} has no picture")
+        check(p.js("!!document.querySelector('#v-feed .primer a[href^=https]')"), f"path step {i + 1} has no source")
+        p.js("document.querySelector('#v-feed [data-act=pr-next]').click()")
+    # each of its questions once, also when every answer is wrong
+    ids, asked = p.js("LESSON_PATHS.drive.ids"), []
+    for _ in ids:
+        i = p.js("document.querySelector('#v-feed #qcard') && document.querySelector('#v-feed #qcard').getAttribute('data-qid')")
+        asked.append(i)
+        if not i:
+            break
+        check("Mistakes" not in p.js("document.querySelector('#v-feed .eyebrow').textContent"), f"{i}: a path question is labelled as a mistake")
+        c = p.js("DRIVE.QUESTIONS[+%s.slice(1)].c" % json.dumps(i)) if i[0] == "d" else -1
+        p.js("[...document.querySelectorAll('#v-feed .opt[data-o]')].find(o => +o.dataset.o !== %d).click()" % c)
+        p.js("document.querySelector('#v-feed [data-act=next]').click()")
+        time.sleep(0.4)
+        if p.js("!!document.querySelector('#v-feed [data-act=m-next]')"):
+            p.js("document.querySelector('#v-feed [data-act=m-next]').click()")
+    check(sorted(map(str, asked)) == sorted(ids), f"the path does not ask each of its questions once: {asked}")
+    done = p.js("window.KLAAR.state().t.drive.primers")
+    check("What's different here" in done and "Bikes, plates and bridges" in done and "Priority" not in done, f"wrong lessons marked done after the path: {list(done)}")
+    check(p.js("window.KLAAR.plan('drive').next.kind") != "path", "the path is offered again after it is done")
+    check(not p.errors, f"path: page errors {p.errors[:3]}")
+
+
 def main():
     with Browser() as b:
         p = b.page(storage={"klaarStateV1": state({})})
@@ -127,6 +165,8 @@ def main():
         p.js("document.querySelector('#v-exams [data-act=missed]').click()")
         check(p.js("!!document.querySelector('#v-feed #qcard')"), "practising missed questions shows nothing")
         check(not p.errors, f"page errors {p.errors[:5]}")
+
+        path(b)
 
     for f in failures:
         print("FAIL", f)

@@ -130,6 +130,16 @@ function result(a){
   return r;
 }
 
-window.KLAAR_EXCHANGE = {checked:CHECKED, sources:SRC, NONE:NONE, UNLISTED:UNLISTED, countries:COUNTRIES, eu:EU, listed:LISTED,
+/* What can be said from the country alone: the licence plan page knows nothing else, because the other answers are not kept.
+   can: "yes", "no", or "maybe" when it still depends on the 185 days. */
+function summary(c){
+  var eu = isEU(c), listed = isListed(c), r = result({country:c, days:"yes", extra:"no"});
+  var text = r.why;
+  if (listed) text += " You usually need to have lived there for at least 185 days in the year you got it.";
+  else if (!eu && c !== NONE) text += " An earlier Dutch licence, or the 30% ruling in your household, can make it possible.";
+  return {can:eu ? "yes" : (listed ? "maybe" : "no"), text:text, notes:r.notes, links:r.links};
+}
+
+window.KLAAR_EXCHANGE = {summary:summary, checked:CHECKED, sources:SRC, NONE:NONE, UNLISTED:UNLISTED, countries:COUNTRIES, eu:EU, listed:LISTED,
   matches:matches, from:fromText, questions:questions, decide:decide, result:result, saved:saved, save:save};
 })();

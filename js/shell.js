@@ -1,5 +1,5 @@
 /* Screen-tall layout for the home-screen app, update notice, service worker. */
-var KLAAR_VERSION = "970b2c9daa", KLAAR_NEWS = "Driven in another country? Setup now tells you if your licence can usually be exchanged.";
+var KLAAR_VERSION = "4e05b82939", KLAAR_NEWS = "Driven abroad? Your plan now starts with what's different here. New lesson: bikes, plates and bridges.";
 (function(){
   /* iOS home-screen apps sometimes get a layout viewport shorter than the screen, which leaves a strip under the tab bar.
      Measure it and push the bottom chrome down into that strip. */

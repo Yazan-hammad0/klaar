@@ -31,6 +31,9 @@ var SRC = {
   roGordel: "https://www.rijksoverheid.nl/onderwerpen/verkeersveiligheid/vraag-en-antwoord/wanneer-moet-ik-de-autogordel-gebruiken",
   roZitje: "https://www.rijksoverheid.nl/onderwerpen/verkeersveiligheid/vraag-en-antwoord/moet-ik-mijn-kind-in-de-auto-in-een-kinderzitje-vervoeren",
   roFiets: "https://www.rijksoverheid.nl/onderwerpen/fiets/vraag-en-antwoord/welke-regels-gelden-voor-mijn-elektrische-fiets-e-bike",
+  /* read on 24 Dec 2026 */
+  roEbike: "https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/fiets/welke-regels-gelden-voor-mijn-elektrische-fiets-e-bike",
+  roPedelec: "https://www.rijksoverheid.nl/themas/verkeer-en-vervoer/voertuigen-op-de-weg/bromfiets/speed-pedelec",
   rdwTips: "https://www.rdw.nl/particulier/voertuigen/auto/apk/tips-voor-een-veilige-auto",
   rdwApk: "https://www.rdw.nl/particulier/voertuigen/auto/apk/wanneer-en-hoe-vaak-apk-keuren",
   /* driver-assist systems: the exam rule (Staatscourant 2025, 40398, in force 1 Apr 2026) and the RDW page. Checked 16 Dec 2026 */
@@ -676,10 +679,10 @@ window.LESSONS = {
     "Priority": [
       {scene:"rightFirst", h:"Equal junction: traffic from the right goes first",
        t:"No signs, no lines, no lights? Then whoever comes from your right goes first. This is called an equal junction (gelijkwaardige kruising).",
-       why:"With no signs, everyone needs one simple rule that works the same at every junction.", src:SRC.anwbPriority},
+       why:"With no signs, everyone needs one simple rule that works the same at every junction.", src:SRC.gov(25)},
       {scene:"bikeFirst", h:"Cyclists and mopeds count too",
        t:"The rule is for every driver, including a cyclist or moped rider coming from your right. A bus gets no exception.",
-       why:"On a bike you are a driver (bestuurder) under Dutch traffic law, so the same rule applies.", src:SRC.anwbPriority},
+       why:"On a bike you are a driver (bestuurder) under Dutch traffic law, so the same rule applies.", src:SRC.gov(25)},
       {scene:"tramFirst", h:"Trams go first, even from the left",
        t:"At an equal junction a tram has priority over all other traffic, from any side. Trams must still obey signs and lights.",
        why:"A tram runs on rails, can't steer around you and needs a long distance to stop.", src:SRC.gov(25)},
@@ -700,7 +703,7 @@ window.LESSONS = {
        why:"The light decides who goes, and passengers have to cross your path to reach the pavement.", src:SRC.gov(36)},
       {scene:"driveway", h:"Special manoeuvres: you give way to everyone",
        t:"Coming out of a driveway or parking place, reversing, a U-turn or changing lanes is a special manoeuvre (bijzondere manoeuvre). You let all other traffic go first, from every direction.",
-       why:"You are joining or crossing traffic that is already moving, so it goes first.", src:SRC.anwbPriority},
+       why:"You are joining or crossing traffic that is already moving, so it goes first.", src:SRC.gov(36)},
       {scene:"busPull", h:"In town, let a bus leave its stop",
        t:"Inside a built-up area (bebouwde kom), give a bus room to pull away from a stop when its driver signals. Outside built-up areas pulling away is a normal special manoeuvre, so the bus waits for you.",
        why:"Buses stop often in town and could wait a long time if nobody let them back in.", src:SRC.gov(37)}
@@ -1320,9 +1323,40 @@ add("Hazard perception", pic("nDoor", {g:"road", park:1, items:[{x:152, y:80, r:
 add("Hazard perception", "hzRelease", "People you cannot predict",
   "Children often behave unpredictably. Older and disabled people may react and move more slowly. Blind people rely on hearing. Young riders may be playful.",
   "Give them more time and room than you think they need.", CBRP(19));
+/* bikes, plates and bridges */
+L["Bikes, plates and bridges"] = [];
+add("Bikes, plates and bridges", pic("bEbike", {g:"cross", items:[{you:1, at:"S", go:"straight"}, {k:"fat", at:"E", lbl:"Fatbike", go:"straight"}]}),
+  "A fatbike counts as a bicycle",
+  "An e-bike, electric cargo bike or fatbike with pedal help up to 25 km/h follows the same rules as an ordinary bicycle. So at an equal junction it goes first if it comes from your right.",
+  "The law looks at the motor and the speed, not at how thick the tyres are.", SRC.roEbike);
+add("Bikes, plates and bridges", pic("bCargo", {g:"road", path:"cycle-path", items:[{you:1, x:120, y:168, r:0}, {k:"cargo", x:122, y:86, r:0, lbl:"Cargo bike"}]}),
+  "Wide cargo bikes may use the road",
+  "Cyclists must use the cycle path beside the road. A bike with more than two wheels, or a bike with a trailer, that is wider than 75 cm may ride on the road instead. Expect one in your lane.",
+  "A wide bike does not fit every cycle path, so its rider may choose.", SRC.gov(23));
+add("Bikes, plates and bridges", pic("bPedelec", {g:"road", path:"g12a", items:[{you:1, x:120, y:168, r:0}, {k:"pedelec", x:122, y:86, r:0, lbl:"Speed pedelec"}]}),
+  "Yellow plate: a speed pedelec",
+  "A speed pedelec is an e-bike that may go up to 45 km/h. It has a yellow number plate and its rider wears a helmet. It rides on the road, or on a path for bicycles and mopeds (sign G12a). It may not use an ordinary cycle path.",
+  "At that speed it counts as a moped, so it follows the moped rules.", SRC.roPedelec);
+add("Bikes, plates and bridges", signRow("bPlates", [["plate-lorry", "Lorries only"], ["plate-except", "Not for cyclists"]]),
+  "Read the plate under the sign",
+  "A plate with only a symbol: the sign above it is only for those road users. A plate with uitgezonderd (except): the sign is for everyone but them. Read the sign, then its plate, then ask: does this mean me?",
+  "One pole can then say exactly who a rule is for.", SRC.gov(44));
+add("Bikes, plates and bridges", pic("bBridge", {g:"road", bridge:1, items:[{you:1, x:120, y:158, r:0}]}),
+  "At a bridge, a red light means stop",
+  "The triangle with a raised bridge (J15) warns of a bridge that can open. A red light at a bridge, steady or flashing, means stop. That also counts while the bridge is still down.",
+  "The bridge has to be empty before it can open.", SRC.gov(45));
 })();
 /* the order lessons come in: basics first, motorway and hazards later */
-window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Convoys and processions", "Signs", "Ban and order signs", "Warning and road signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"]};
+window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Convoys and processions", "Signs", "Ban and order signs", "Warning and road signs", "Bikes, plates and bridges", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"]};
+/* paths: steps picked from the lessons above, in one short run. pick: [topic, scene]. covers: lessons shown in full, marked done after it.
+   ids: the questions that follow, each on something the path teaches. It states Dutch rules only and says nothing about any other country. */
+window.LESSON_PATHS = {drive:{name:"What's different here",
+  pick:[["Priority", "rightFirst"], ["Priority", "bikeFirst"], ["Priority", "tramFirst"], ["Priority", "turnStraight"], ["Priority", "nRoundTeeth"], ["Priority", "driveway"], ["Speed limits", "erf"],
+        ["Bikes, plates and bridges", "bEbike"], ["Bikes, plates and bridges", "bCargo"], ["Bikes, plates and bridges", "bPedelec"], ["Bikes, plates and bridges", "bPlates"], ["Bikes, plates and bridges", "bBridge"]],
+  covers:["Bikes, plates and bridges"],
+  ids:["d15", "d21", "d31", "x-d-106cz6d", "x-d-1rj8u5n", "x-d-12zkryf", "x-d-11hhrwl", "x-d-7ifhor", "x-d-ptr5lx", "x-d-40l351"],
+  steps:function(){ return this.pick.map(function(p){ return LESSONS.drive[p[0]].filter(function(s){ return s.scene === p[1]; })[0]; }); }
+}};
 /* the inburgering lessons plug in here (archive/inburgering): drawings, order and aliases */
 window.LESSON_KIT = {SCENES:SCENES, civ:civ, ctext:ctext};
 window.LESSON_ALIAS = {};

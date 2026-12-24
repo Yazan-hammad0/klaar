@@ -9,7 +9,7 @@ function $$(s, r){ return Array.prototype.slice.call((r || document).querySelect
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 var ICON = '<img src="icons/icon-180.png" alt="">';
-var K = null, a = {}, hist = [], el = null, existing = false, quick = false, fromProf = false;
+var K = null, a = {}, hist = [], el = null, existing = false, quick = false, fromProf = false, licDone = null;
 
 function overlay(){
   var o = document.getElementById("setup");
@@ -22,6 +22,7 @@ function close(){ var o = document.getElementById("setup"); if (o) o.remove(); d
 
 /* ---- the steps, worked out from the answers so far ---- */
 function steps(){
+  if (licDone) return licence();   /* only the licence questions, from the licence plan page */
   var s = window.I18N && Object.keys(I18N.langs).length > 1 ? ["lang"] : [];
   if (quick && has("drive") && !has("civic")) return s.concat("drive", licence(), ["examDrive", "time", "plan"]);
   s.push("name");
@@ -43,10 +44,10 @@ function go(id, back){
   if (!back && hist[hist.length - 1] !== id) hist.push(id);
   var list = steps(), i = list.indexOf(id), pct = Math.round((i + 1) / list.length * 100);
   el = overlay();
-  var head = '<div class="su-top"><button class="su-back" aria-label="Back"' + (hist.length > 1 ? "" : " hidden") + '>&larr;</button><div class="su-bar"><i style="width:' + pct + '%"></i></div><span class="su-brand">' + ICON + '</span></div>';
+  var head = '<div class="su-top"><button class="su-back" aria-label="Back"' + (hist.length > 1 || licDone ? "" : " hidden") + '>&larr;</button><div class="su-bar"><i style="width:' + pct + '%"></i></div><span class="su-brand">' + ICON + '</span></div>';
   var r = SCREENS[id]();
   el.querySelector(".onb-in").innerHTML = head + '<div class="su-body' + (reduce ? "" : (back ? " su-in-back" : " su-in")) + '">' + r.html + '</div>';
-  $(".su-back", el).addEventListener("click", function(){ hist.pop(); go(hist[hist.length - 1], true); });
+  $(".su-back", el).addEventListener("click", function(){ hist.pop(); if (hist.length) go(hist[hist.length - 1], true); else { licDone = null; close(); } });
   if (r.wire) r.wire(el);
   /* coming from another phone or the old web address: sign in first, and skip setup if the account already has it */
   if (hist.length === 1 && !fromProf && window.KLAAR_SYNC && KLAAR_SYNC.on() && !KLAAR_SYNC.signedIn()){
@@ -275,8 +276,11 @@ var SCREENS = {
         (r.notes.length ? '<div class="su-note">' + r.notes.map(p).join("") + '</div>' : "") +
         (r.links.length ? '<div class="guide-src">' + r.links.map(function(l){ return src(l[0], l[1]); }).join("") + '</div>' : "") +
         '<p class="su-fine">Rules read on ' + X.checked + '. The RDW and your town hall decide.</p>' +
-        '<div class="su-foot"><button class="btn su-main" id="su-next">Continue</button></div>',
-      wire:function(el){ $("#su-next", el).addEventListener("click", function(){ next("licResult"); }); }};
+        '<div class="su-foot"><button class="btn su-main" id="su-next">' + (licDone ? "Back to your plan" : "Continue") + '</button></div>',
+      wire:function(el){ $("#su-next", el).addEventListener("click", function(){
+        if (!licDone) return next("licResult");
+        var done = licDone; X.save(a.country); licDone = null; close(); done();
+      }); }};
   },
   examDrive:function(){ return examScreen("drive", "examDrive"); },
   placeDrive:function(){ return placeIntro("drive", "placeDrive"); },
@@ -313,7 +317,7 @@ function finish(){
 }
 function open(fromProfile){
   if (!window.KLAAR) return;
-  K = window.KLAAR; hist = []; fromProf = !!fromProfile;
+  K = window.KLAAR; hist = []; fromProf = !!fromProfile; licDone = null;
   var old = K.profile() || {};
   existing = !fromProfile && K.hasProgress() > 0;
   quick = !fromProfile && !existing;
@@ -322,8 +326,15 @@ function open(fromProfile){
   if (window.KLAAR_EXCHANGE) a.country = KLAAR_EXCHANGE.saved() || undefined;
   go(steps()[0]);
 }
+/* the licence questions on their own; done runs after the answer is saved */
+function openLicence(done){
+  if (!window.KLAAR || !window.KLAAR_EXCHANGE) return;
+  K = window.KLAAR; hist = []; fromProf = true; quick = existing = false; licDone = done;
+  a = {goals:["drive"], drive:"abroad", country:KLAAR_EXCHANGE.saved() || undefined};
+  go("country");
+}
 window.KLAAR_SETUP = {
-  open:open,
+  open:open, licence:openLicence,
   needed:function(){ if (!window.KLAAR || !KLAAR.needsSetup()) return false; try{ if (sessionStorage.getItem("klaarSetupLater")) return false; }catch(e){} return true; }
 };
 })();

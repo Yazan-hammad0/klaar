@@ -70,7 +70,8 @@ LOAD = r"""
     var signs = Object.keys(kinds).filter(function(k){ return kinds[k] && drawn.some(function(d){ return body(d) === kinds[k]; }); });
     lessons.push({topic: t, i: i, h: s.h, t: s.t, src: s.src || "", signs: signs});
   }); });
-  return {drive: drive, civic: civic, lessons: lessons, topics: Object.keys(LESSONS.drive), untaught: UNTAUGHT,
+  var w = LESSON_PATHS.drive, path = {pick: w.pick, covers: w.covers, ids: w.ids, steps: w.steps().map(function(s){ return s ? s.h : null; })};
+  return {path: path, drive: drive, civic: civic, lessons: lessons, topics: Object.keys(LESSONS.drive), untaught: UNTAUGHT,
           slots: DRIVE.QUESTIONS.map(function(q){ return q ? hashId(q.q) : null; })};
 })()
 """
@@ -223,6 +224,14 @@ def main():
 
     for s in d["lessons"]:
         check(official(s["src"]), f"lesson {s['topic']} step {s['i'] + 1} ({s['h']}): source missing or not on the list: {s['src']!r}")
+
+    # "What's different here": every step and question exists, and a lesson it marks as done is really in it, whole
+    path = d["path"]
+    check(all(path["steps"]) and len(path["steps"]) <= 12, f"the path has a missing step or more than 12: {path['steps']}")
+    check(path["ids"] and set(path["ids"]) <= set(ids) - held, f"the path asks questions that do not exist or are held back: {sorted(set(path['ids']) - (set(ids) - held))}")
+    for t in path["covers"]:
+        whole = [s["h"] for s in d["lessons"] if s["topic"] == t]
+        check(whole and set(whole) <= set(path["steps"]), f"the path marks {t} as done but does not show all of it")
 
     print(f"{len(qs)} driving questions, {len(held)} held back from practice, {len(d['lessons'])} lesson steps")
     for f in failures:

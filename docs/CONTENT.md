@@ -27,6 +27,21 @@ These questions still copy their lesson or its picture word for word, so they te
 
 Close, but the answer is put in other words: `x-d-iomdcm` (parking on a priority road), `x-d-1aj47ok` (procession on foot on the road), `x-d-r3jfr0` (crossing a solid line).
 
+## Bikes, plates and bridges (24 December, on `feature/whats-different`)
+Five steps and nine questions, each rule read that day:
+
+| Rule | Source |
+|---|---|
+| An e-bike, electric cargo bike or fatbike with pedal help up to 25 km/h follows the bicycle rules | rijksoverheid.nl, "Welke regels gelden voor mijn elektrische fiets" |
+| More than two wheels, or a trailer, and wider than 75 cm: may use the road | booklet page 23, article 5 |
+| Speed pedelec: moped rules, yellow plate, helmet, 45 km/h on the road, no ordinary cycle path | rijksoverheid.nl, "Regels voor speedpedelecs" |
+| Plates under signs: only for, and except (uitgezonderd) | booklet page 44, article 67 |
+| J15, and red or flashing red at a bridge | booklet pages 12 and 45, article 72 |
+
+- Three older Priority steps on the path (right first, cyclists count too, special manoeuvres) now cite the booklet (pages 25 and 36) instead of ANWB.
+- **Not taught: bicycle streets (fietsstraat).** The booklet has no such sign or rule, and wetten.overheid.nl and cbr.nl refuse automated visitors. The question on the sign (`x-d-xvx5u8`) stays held back. Words to know still says cars are guests there, without a source.
+- **Recheck:** the government plans a helmet rule and a minimum age for fatbikes (same rijksoverheid.nl page). Klaar says nothing about either.
+
 ## 24 December round
 - Breakdown and crash procedure: five lesson steps and seven questions. Sources: Rijkswaterstaat ([motorway](https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-op-de-spitsstrook), [tunnel](https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-file-ongeval-of-brand-in-een-tunnel)) and [rijksoverheid.nl on 112](https://www.rijksoverheid.nl/onderwerpen/alarmnummer-112/vraag-en-antwoord/wanneer-112-bellen).
 - Eight held questions taught from Rijkswaterstaat, ProRail and Public Prosecution Service pages, re-read that day.
