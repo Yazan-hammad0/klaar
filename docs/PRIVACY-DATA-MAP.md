@@ -9,6 +9,7 @@ Nothing here reaches Klaar unless the person makes an account. Legal basis sugge
 | Item (storage key) | What and why | Kept until | Deleted by | Exported by |
 |---|---|---|---|---|
 | `klaarStateV1` | Answers per question, mock scores, practice days, daily goal, plan ticks, and if typed or picked: first name, exam date, driving background, Dutch level, date of moving to the Netherlands. The app itself | The person removes it | **Delete everything on this phone**, or browser settings. **Start from scratch** clears answers, mocks and streak only | **Save backup** |
+| `klaarLicenceCountry` | The country the person's driving licence is from, or that they have none. To say whether it can usually be exchanged | Answering "Never" or "I've had lessons here" later | Delete everything, sign out and remove, switching account | Never: not synced, not in the backup |
 | `klaarStateBeforeRestore`, `klaarStateBad` | Copy from before a restore, or a save that could not be read. Safety net, no screen reads them | Next restore | Delete everything, sign out and remove, switching account | No |
 | `klaarStashV1` | Another account's progress, put aside when someone else signs in. So nothing is lost | That person signs in again | Delete everything, sign out and remove | No |
 | `klaarAuthV1` | Sign-in tokens and email address. To stay signed in | Sign out | Sign out, delete account, delete everything | Never in the backup |

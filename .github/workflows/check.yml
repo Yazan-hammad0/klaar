@@ -25,6 +25,8 @@ jobs:
         run: python3 tests/smoke.py
       - name: Learning logic
         run: python3 tests/learning.py
+      - name: Licence exchange rules
+        run: python3 tests/exchange.py
       - name: Offline start and updates
         run: python3 tests/pwa.py
       - name: Question bank

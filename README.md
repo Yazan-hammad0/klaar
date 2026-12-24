@@ -41,7 +41,8 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | `js/i18n.js` | Language switch (English, Arabic). Arabic is switched off for now (`ARABIC = false`). Translates the screen as text appears, sets `dir="rtl"` for Arabic |
 | `js/i18n-data.js` | The Arabic strings, one row `[English, Arabic]` per English string |
 | `js/shell.js` | Screen-tall layout for the home-screen app, the "new version" card, service worker registration |
-| `js/setup.js` | Step-by-step setup: language, name, goals, exam dates, a short placement check, time per day, then a plan. Existing users see it once |
+| `js/setup.js` | Step-by-step setup: language, name, driven before, licence from another country, exam dates, a short placement check, time per day, then a plan. Existing users see it once |
+| `js/exchange.js` | Whether a licence from another country can usually be exchanged: the rules, the country lists, their sources and the date they were read |
 | `js/onboard.js` | Install guide per device and browser; hands over to the setup |
 | `js/config.js` | Accounts backend address and public key. Empty means no account features at all. Setup steps in `docs/BACKEND.md` |
 | `js/backend.js` | Talks to Supabase (accounts, saved progress) with plain fetch |

@@ -30,6 +30,9 @@ A right answer counts in full for 14 days and fades to half at 60. Nothing is de
 ## Which pages count as sources (24 December 2026)
 Rijkswaterstaat, ProRail and the Public Prosecution Service are official bodies, so their pages can carry a lesson step. Questions that rest only on ANWB stay held back from practice. `politie.nl` refuses automated requests and is not used.
 
+## Exchanging a licence (24 December 2026)
+The app says whether a licence can **usually** be exchanged and never promises it: the RDW and the town hall decide. Only Dutch rules, from the RDW's pages, its checklist and the exchange regulation. Where the RDW is silent (family under the 30% ruling) or stricter in one place than another (its checklist asks for 185 days on the 30% route too), the app follows the more careful reading and names the source. The licence's country stays on the phone.
+
 ## Earlier
 - No frameworks, no build tools, small changes (see `CLAUDE.md`).
 - Audience: expats and international students in the Netherlands.

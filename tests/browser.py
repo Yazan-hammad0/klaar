@@ -109,6 +109,21 @@ class Browser:
         info = json.load(urllib.request.urlopen(req, timeout=30))
         return Page(self, info["webSocketDebuggerUrl"], **kw)
 
+    def close_pages(self):
+        """Close every open tab and wait until they are gone."""
+        base = f"http://127.0.0.1:{self.port}/json/"
+        tabs = lambda: [t["id"] for t in json.load(urllib.request.urlopen(base + "list", timeout=30)) if t["type"] == "page"]
+        old = tabs()
+        # Chrome quits with its last tab, so open an empty one first
+        urllib.request.urlopen(urllib.request.Request(base + "new?about:blank", method="PUT"), timeout=30).read()
+        for t in old:
+            urllib.request.urlopen(base + "close/" + t, timeout=30).read()
+        for _ in range(100):
+            if not set(old) & set(tabs()):
+                return
+            time.sleep(0.05)
+        raise RuntimeError("old tabs did not close")
+
 
 class Page:
     def __init__(self, browser, ws_url, dark=False, standalone=False, storage=None):
