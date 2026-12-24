@@ -1155,15 +1155,16 @@ add("Railway crossings", "railRoom", "Stripes count down to the crossing",
   "Some crossings have marker boards before them: each diagonal stripe stands for about 80 m. Approach at a speed that fits the crossing and your view. Try not to have to pull away close to the tracks, because an engine that stalls there is dangerous.",
   "Three stripes, about 240 m: time to slow down calmly.", CBRP(48));
 
-/* Added 24 December 2026 from ProRail's pages. */
+/* Added 24 December 2026 from ProRail's pages. The barrier advice is worded for any vehicle on both pages, also
+   www.prorail.nl/veiligheid/overwegen/veilig-oversteken ("ieder motorvoertuig"), though both mostly address lorries. */
 add("Railway crossings", pic("nRailStuck", {g:"rail", sig:"down", items:[{you:1, x:120, y:100, r:0, hazard:1, lblSide:1}]}), "Stuck on the crossing: get off the track",
   "If you can still drive off, do it, even if you damage a barrier. If the car will not start, get out at once, move well away from the track, call 112 and follow the instructions of the emergency services.",
   "A damaged barrier matters far less than being hit by a train.", "https://www.prorail.nl/campagnes/schat-de-situatie-niet-verkeerd-in");
 add("Railway crossings", pic("nRailSoon", {g:"rail", items:[{you:1, x:120, y:168, r:0}]}), "A train can be there in 21 seconds",
-  "Once the bells and lights start, a train can pass after as little as 21 seconds. Just after the barriers open they can close again, because a train is coming from the other side.",
-  "That is too little time to try to beat the barriers.", "https://www.prorail.nl/veelgestelde-vragen/veiligheid/kan-ik-met-elk-voertuig-een-overweg-passeren");
+  "Once the bells and lights start, a train can pass after as little as 21 seconds. Just after the barriers open they can close again, because a train may be coming from the other side.",
+  "So stop as soon as the signals start.", "https://www.prorail.nl/veelgestelde-vragen/veiligheid/kan-ik-met-elk-voertuig-een-overweg-passeren");
 add("Railway crossings", card("nRailHigh", lines(["Up to 4 m: you may cross", "Higher: other route"])), "Higher than 4 metres: take another route",
-  "Vehicles up to 4 metres high can cross a level crossing normally. A higher vehicle must take another route, or needs an exemption and special measures.",
+  "As far as height goes, vehicles up to 4 metres can cross a level crossing normally. A higher vehicle must take another route, or needs an exemption and special measures.",
   "A tall vehicle can hit the overhead wire of the railway.", "https://www.prorail.nl/veelgestelde-vragen/veiligheid/kan-ik-met-elk-voertuig-een-overweg-passeren");
 
 add("Lights & visibility", "dipped", "Rear lights go with every front light",
@@ -1237,17 +1238,17 @@ add("Safety", pic("nHazardLights", {g:"motor", items:[{you:1, x:130, y:170, r:0,
 
 /* Breakdown and crash procedure, added 24 December 2026. Sources: Rijkswaterstaat and rijksoverheid.nl. */
 add("Safety", pic("nBreakShoulder", {g:"lanes", shoulder:1, guard:1, items:[{you:1, x:160, y:110, r:0, hazard:1, lblUp:1}, {k:"ped", x:186, y:148}, {k:"ped", x:186, y:164}]}), "Broken down on the motorway: get everyone away",
-  "Drive on to an emergency bay, car park or petrol station if you can. If not, switch on your hazard lights and pull off to the side, close to the guardrail, front wheels turned towards it. Everyone gets out on the right and waits far from the car, behind the guardrail, in a hi-vis vest if you have one.",
-  "A car by the road can be hit. People behind the guardrail are out of the way.", "https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-op-de-spitsstrook");
+  "Drive on to an emergency bay, car park or petrol station if you can. If not, switch on your hazard lights and park in the verge. At a guardrail, park close against it, front wheels turned towards it. Everyone gets out on the right and goes as far as possible into the verge or behind the guardrail, preferably in a hi-vis vest. If you cannot get out on the right, check your mirrors, use the left door only when it is safe and walk quickly round the car.",
+  "What matters most is getting yourself safe as fast as you can.", "https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-op-de-spitsstrook");
 add("Safety", card("nBreakCall", lines(["From a safe place", "Breakdown service", "Acute danger: 112", "Road, post, side"])), "Call, and say exactly where you are",
-  "From your safe place, call your breakdown service. On an open peak-hour lane or in other acute danger, call 112. For another unsafe situation, call Rijkswaterstaat on 0800-8002. Read the road number, the distance and your side (Li or Re) from the nearest hectometre post.",
-  "Help that knows where you are arrives sooner.", "https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-op-de-spitsstrook");
-add("Safety", pic("nTunnelBreak", {g:"road", tunnel:1, note:"In a tunnel", items:[{you:1, x:130, y:130, r:0, hazard:1, lblSide:1}, {k:"ped", x:152, y:46}, {k:"ped", x:152, y:62}]}), "Broken down in a tunnel",
+  "From your safe place, call your breakdown service. On an open peak-hour lane or in other acute danger, call 112. For another unsafe situation, call Rijkswaterstaat on 0800-8002. The nearest hectometre post gives the road number, a distance such as 57,5 and your side of the road, such as Re for right.",
+  "The post tells the helper exactly where you are.", "https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-op-de-spitsstrook");
+add("Safety", pic("nTunnelBreak", {g:"road", tunnel:1, note:"In a tunnel", items:[{you:1, x:130, y:130, r:0, hazard:1, lblSide:1}, {k:"ped", x:134, y:46}, {k:"ped", x:134, y:62}]}), "Broken down in a tunnel",
   "Drive out if you can. If not, stop close to the tunnel wall with hazard lights on, engine off and the key left in. Your passengers wait by the wall, 50 m past the car. Walk along the wall with the traffic to the nearest help point and use its emergency phone. Never cross the road.",
   "If traffic hits your car from behind, your passengers are beyond it.", "https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-file-ongeval-of-brand-in-een-tunnel");
 add("Safety", card("nCrash112", lines(["After a crash", "Someone hurt: 112", "Damage only, police:", "0900-8844"])), "Who to call after a crash",
   "If someone is hurt, call 112 and say what happened, where help is needed and which help you think is needed. If only the cars are damaged and you want the police to come, call 0900-8844.",
-  "112 is for emergencies, so it stays free for people who need it now.", "https://www.rijksoverheid.nl/onderwerpen/alarmnummer-112/vraag-en-antwoord/wanneer-112-bellen");
+  "112 is for emergencies.", "https://www.rijksoverheid.nl/onderwerpen/alarmnummer-112/vraag-en-antwoord/wanneer-112-bellen");
 add("Motorway", pic("nTunnelFire", {g:"road", tunnel:1, note:"Fire in a tunnel", items:[{x:100, y:36, r:0, hazard:1}, {you:1, x:130, y:140, r:0, lblSide:1}]}), "Fire in a tunnel: leave the car",
   "If another vehicle is on fire, keep your distance, stop as far to the right as you can and never turn round or reverse. Switch off the engine, leave the key in, get out and walk away from the fire to the nearest emergency exit.",
   "Smoke spreads fast, and the emergency services may need to move your car.", "https://www.rijkswaterstaat.nl/wegen/ongeval-en-pech/pech-file-ongeval-of-brand-in-een-tunnel");
