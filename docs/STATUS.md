@@ -24,6 +24,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | Merged into `main` on 24 December |
 | `fix/screenshots-2026-12-24` | Signs taught before they are asked, Next button, chips, town sign picture, shorter Profile | Merged into `main` on 24 December |
 | `night/2026-12-24` | Breakdown and crash lessons, more questions released, pictures fixed | Merged into `main` on 24 December |
+| `look/c` | Look C, Tegelwijsheid: a sample of the app as a wall of Delft-blue tiles, in `look/`. See [LOOK-C.md](LOOK-C.md) | **Not merged.** One of three looks to choose from |
 | `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged. On hold until you say.** Merging moves the live site at once. It still says Klaar in places, so it needs `main` merged in and checked for the name first |
 | `domain/move-notice` | One news card warning users before the move | **Not merged** |
 | `privacy/google-smtp` | Privacy text for sending with Gmail | **Not merged.** Replaced by the text on `domain/useklaar` if you move to Workspace |

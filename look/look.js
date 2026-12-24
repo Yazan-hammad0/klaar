@@ -39,9 +39,9 @@ function state(t){ if (t === "Priority") return fired() ? "done" : "read"; if (D
 
 var LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0E1726"/><circle cx="16" cy="16" r="9.5" fill="#19B35C"/><path d="M11.6 16.3l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* where a button would get an arrow, someone is already on the way */
-var OFF = '<canvas class="off" data-paint="off"></canvas>';
+function off(id, text){ var k = {"go-result":"wheel", "go-learn":"ducks"}[id] || (/again/.test(text) ? "snail" : "bike"); return '<canvas class="off" data-paint="off" data-k="' + k + '"></canvas>'; }
 function mark(right){ return '<header class="slab w4 mark"><span class="brand">' + LOGO + '<span translate="no">klaar</span></span>' + (right || "") + '</header>'; }
-function act(id, text, cls){ return '<button class="act ' + (cls || "") + '" data-act="' + id + '"><span>' + text + '</span>' + (cls && /plain/.test(cls) ? "" : OFF) + '</button>'; }
+function act(id, text, cls){ return '<button class="act ' + (cls || "") + '" data-act="' + id + '"><span>' + text + '</span>' + (cls && /plain/.test(cls) ? "" : off(id, text)) + '</button>'; }
 function v(i){ return " v" + (1 + (i * 7 + (i >> 1) * 3) % 4); }
 function leave(text){ return '<button class="back" data-go="' + (text === "Your wall" ? "learn" : "today") + '">' + text + '</button>'; }
 
@@ -93,7 +93,7 @@ function strip(today){
 function ask(){ return '<section class="slab w4 ask"><h1 id="q">' + esc(Q.q) + '</h1></section>' + Q.o.map(function(o, i){ return '<button class="slab ans' + v(i + 1) + '" data-ans="' + i + '"><canvas class="paint" data-paint="corners"></canvas><span>' + esc(o) + '</span></button>'; }).join(""); }
 function verdict(ok){
   var pg = /page=(\d+)/.exec(Q.source), more = S.first === S.pick ? "" : " Your first answer is the one that counts.";
-  return '<section class="slab w4 verdict ' + (ok ? "yes" : "no") + '"><h1 tabindex="-1" id="verdict"><span class="word">' + (ok ? "Right." : "Wrong.") + '</span>' + (ok ? " " : "<br>") + (ok ? SAY.Priority : "He had to brake.") + '</h1><p>' + (ok ? "" : "<b>" + BLUNT[S.pick] + "</b> ") + esc(Q.e) + (ok ? more : "") + '</p><p><a class="src" href="' + esc(Q.source) + '" target="_blank" rel="noopener">Dutch traffic rules in English, page ' + pg[1] + '</a></p></section>' +
+  return '<section class="slab w4 verdict ' + (ok ? "yes" : "no") + '"><h1 tabindex="-1" id="verdict"><span class="word">' + (ok ? "Right." : "Wrong.") + '</span> ' + (ok ? SAY.Priority : "He had to brake.") + '</h1></section><div class="tile why"><canvas class="paint" data-paint="asker"></canvas></div><div class="slab w3 whytext v2"><p>' + (ok ? "" : "<b>" + BLUNT[S.pick] + "</b> ") + esc(Q.e) + (ok ? more : "") + '</p><p><a class="src" href="' + esc(Q.source) + '" target="_blank" rel="noopener">The rule in English, page ' + pg[1] + '</a></p></div>' +
     (ok ? act("go-result", "See your score") : act("retry", "Try it again", "plain half") + act("go-result", "Score", "half"));
 }
 
@@ -109,7 +109,13 @@ function motif(c, w, h, cx, cy, s, t, st, r){
 /* what the kiln adds: the window of the room, caught in the glaze */
 function gloss(b, w, h, r){ var x = r * 1.1, y = r * 1.25, k = w > 130 ? 1 : .62, a = mode() === "day" ? 1 : .3; [[0, 0, 0, 24], [6, -3, 6, 11]].forEach(function(l){ b.line("M" + (x + l[0] * k) + " " + (y + (l[1] + 18) * k) + "Q" + (x + (l[0] - 2) * k) + " " + (y + (l[1] + 4) * k) + " " + (x + (l[0] + 9) * k) + " " + (y + (l[1] - 9) * k), 3.4 * k, {color:"#fff", a:a}); }); }
 var PAINTERS = {
-  off:function(c){ var b = new P.Brush(c, 84, 66, mode() === "day" ? "night" : "day", 11), y = 54; b.at(50, y - 8.4, .27, function(){ T.burgher(b, {}); }); b.line("M2 " + (y - 1) + "Q40 " + (y - 3) + " 83 " + y, 1, {tone:b.mode === "night" ? .1 : .7}); },
+  off:function(c){ var b = new P.Brush(c, 84, 66, mode() === "day" ? "night" : "day", 11), y = 54, k = c.dataset.k;
+    if (k === "heron") J.heron(b, 46, y, 1.02, true);
+    else if (k === "wheel") b.at(46, y - 23, 1.75, function(){ b.line(P.el(0, 0, 12, 12), 2.2); for (var i = 0; i < 12; i++){ var a = i / 12 * 6.283 + .2; b.line("M0 0L" + Math.cos(a) * 11 + " " + Math.sin(a) * 11, .5, {tone:b.mode === "night" ? .1 : .6}); } b.wash(P.el(0, 0, 2.4, 2.4), .9, {flat:1}); });
+    else if (k === "ducks"){ T.duck(b, 52, y - 5, 1.05); T.duck(b, 29, y - 3, .6); T.duck(b, 13, y - 3, .6); }
+    else if (k === "snail") b.at(45, y - 21, .72, function(){ T.T["Speed limits"](b, {}); });
+    else b.at(50, y - 8.4, .27, function(){ T.burgher(b, {}); });
+    if (k !== "snail") b.line("M2 " + (y - 1) + "Q40 " + (y - 3) + " 83 " + y, 1, {tone:b.mode === "night" ? .1 : .7}); },
   asker:function(c){ sized(c, function(b, w, h){ T.corners(b, w, h, 16); J.heron(b, w * .47, h * .5 + 38 * w / 97, 1.62 * w / 97); }, 6); },
   score:function(c){ sized(c, function(b, w, h){ var ok = fired(), k = w / 390; if (ok) b.at(w * .74, h - 22 * k, .45 * k, function(){ T.burgher(b, {heron:1}); }); else J.heron(b, w * .82, h - 12 * k, 1.7 * k, true); ground(b, w, h - 6 * k, k); }, 6); },
   corners:function(c){ sized(c, function(b, w, h){ T.corners(b, w, h, 19); }, 3); },
@@ -182,7 +188,7 @@ function stage(box, kind){
   for (var i = 0; i <= 12; i++) car.get(i); for (i = 0; i < 8; i++) bike.get(i); bike.get("brake"); heron.get("look");
   function star(){ var c = document.createElement("canvas"); c.className = "actor"; c.style.zIndex = 4; var b = new P.Brush(c, 22 * k, 22 * k, m, 2); b.at(11 * k, 11 * k, k, function(){ b.wash(P.el(0, 0, 3.6, 3.6), 0, {color:"#F7A51C", streak:0, pool:0}); for (var i = 0; i < 8; i++){ var a = i / 8 * 6.283 + .2; b.line("M" + Math.cos(a) * 5.4 + " " + Math.sin(a) * 5.4 + "L" + Math.cos(a) * 9 + " " + Math.sin(a) * 9, 1.8, {color:m === "day" ? "#D9780A" : "#FFC04A"}); } }); box.appendChild(c); return c; }
   var s1 = star(), s2 = star();
-  function tag(html, cls){ var e = document.createElement("div"); e.className = cls; e.innerHTML = html; e.style.zIndex = 8; box.appendChild(e); return e; }
+  function tag(html, cls){ var e = document.createElement("div"); e.className = cls; e.innerHTML = html; e.style.zIndex = 10; box.appendChild(e); return e; }
   var you = tag(kind === "lesson" ? "2, you" : "You", "you"), one = kind === "lesson" ? tag("1", "you") : null, two = kind === "lesson" ? tag("1", "you") : null, shout = tag("Tring!", "shout");
   var groutBox = document.createElement("div"); groutBox.className = "paint"; groutBox.style.zIndex = 6; box.appendChild(groutBox); grout(groutBox, w, h, 4, rows);
   var veilBox = document.createElement("div"); veilBox.className = "paint"; veilBox.style.zIndex = 7; box.appendChild(veilBox); var veils = kind === "lesson" ? [] : overlay(veilBox, w, 4, rows);
@@ -217,10 +223,20 @@ function crack(then){
   function branch(x, y, a, n, st){ var d = "M" + x + " " + y; for (var i = 0; i < n; i++){ var q = a + (r() - .5) * 1.7, l = st * (.35 + r() * 1.1); a += (r() - .5) * .16; x += Math.cos(q) * l; y += Math.sin(q) * l; d += "L" + x.toFixed(1) + " " + y.toFixed(1); } return d; }
   var ds = [branch(x, y, -2.4, 46, 11), branch(x, y, -.42, 44, 11), branch(x, y, -1.3, 20, 9), branch(x, y, 2.75, 30, 9)], n = "http://www.w3.org/2000/svg", s = document.createElementNS(n, "svg"), night = mode() === "night";
   s.setAttribute("class", "crack"); s.setAttribute("viewBox", "0 0 " + w + " " + h); s.style.zIndex = 9; s.setAttribute("aria-hidden", "true");
-  var ps = []; ds.forEach(function(d, i){ [[night ? "#7E97DB" : "#fff", 1.6, .8], [night ? "#050A22" : "#2A2433", 1.05, 1]].forEach(function(c, j){ var p = document.createElementNS(n, "path"); p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", c[0]); p.setAttribute("stroke-width", i > 1 ? c[1] * .65 : c[1]); p.setAttribute("stroke-linejoin", "bevel"); if (!j){ p.setAttribute("transform", "translate(.9 .9)"); p.setAttribute("stroke-opacity", .55); } p.setAttribute("pathLength", 1); p.setAttribute("stroke-dasharray", "1 1"); p.setAttribute("stroke-dashoffset", 1); s.appendChild(p); ps.push([p, i > 1 ? 160 : 0]); }); });
+  var ps = []; ds.forEach(function(d, i){ [[night ? "#B9C9F7" : "#fff", night ? 2 : 1.6, .8], [night ? "#02051A" : "#2A2433", night ? 1.5 : 1.2, 1]].forEach(function(c, j){ var p = document.createElementNS(n, "path"); p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", c[0]); p.setAttribute("stroke-width", i > 1 ? c[1] * .65 : c[1]); p.setAttribute("stroke-linejoin", "bevel"); if (!j){ p.setAttribute("transform", "translate(.9 .9)"); p.setAttribute("stroke-opacity", night ? .8 : .55); } p.setAttribute("pathLength", 1); p.setAttribute("stroke-dasharray", "1 1"); p.setAttribute("stroke-dashoffset", 1); s.appendChild(p); ps.push([p, i > 1 ? 160 : 0]); }); });
   sc.box.appendChild(s); ps.forEach(function(q, i){ run(420, function(u){ q[0].setAttribute("stroke-dashoffset", 1 - u); }, {delay:q[1], ease:out, done:i === 0 ? then : null}); });
 }
 
+/* what is left of the wall below the last tile gets a row of low tiles: grass and somebody passing by */
+function rest(){
+  var m = $(".wall", app), o = $(".rest", m), l, gap; if (o) o.remove(); if (S.screen === "today" || S.screen === "learn" || S.screen === "finished") return;
+  l = m.lastElementChild; gap = m.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom; if (gap < 24) return;
+  o = document.createElement("canvas"); o.className = "rest"; o.setAttribute("aria-hidden", "true"); m.appendChild(o);
+  var w = m.clientWidth, h = Math.min(gap, 90), b = new P.Brush(o, w, h, mode(), 21), i, r = P.rng(5), y = h - 5; o.style.height = h + "px";
+  b.wash("M-4 " + (y - 3) + "Q" + w / 2 + " " + (y - 7) + " " + (w + 4) + " " + (y - 3) + "L" + (w + 4) + " " + (h + 3) + "L-4 " + (h + 3) + "Z", .4, {dir:.02});
+  for (i = 0; i < 46; i++){ var x = i * w / 46 + r() * 6; b.line("M" + x + " " + (y + 1) + "Q" + (x + 1) + " " + (y - 5) + " " + (x + 2 + r() * 4) + " " + (y - 6 - r() * 5), 1, {tone:mode() === "night" ? .2 : .7}); }
+  if (S.screen === "result" && fired()) b.at(w * .2, y - 10, .42, function(){ T.T["Speed limits"](b, {}); }); else { T.duck(b, w * .24, y - 4, .8); T.duck(b, w * .24 - 21, y - 3, .46); T.duck(b, w * .24 - 34, y - 3, .46); }
+}
 /* today's tram: its number is the days that are left */
 function tramScene(box){
   var w = box.clientWidth, k = w / 390, t = w / 4, h = 2 * t; box.style.height = h + "px"; box.innerHTML = "";
@@ -249,7 +265,7 @@ function setTiles(){
   for (j = 0; j < rows; j++) for (i = 0; i < 4; i++) (function(i, j){ var e = document.createElement("i"); e.style.cssText = "left:" + i * t + "px;top:" + j * t + "px;width:" + t + "px;height:" + t + "px"; box.appendChild(e); run(170, function(u){ e.style.opacity = 1 - u; }, {delay:(i + j) * 26, done:function(){ e.remove(); }}); })(i, j);
 }
 function go(name, quiet){
-  stopAll(); scene = null; S.screen = name; S.seen[name] = 1; hush(); if (name === "question"){ S.pick = null; }
+  stopAll(); scene = null; S.screen = name; S.seen[name] = 1; hush(); if (name === "question"){ S.pick = null; } S.verdict = null;
   var nav = name === "today" || name === "learn"; app.className = "app" + (nav ? "" : " nonav"); $("#skirting").hidden = !nav;
   /* very large text: one column, so nothing is squeezed */
   document.documentElement.classList.toggle("large", parseFloat(getComputedStyle(document.documentElement).fontSize) > 21);
@@ -261,6 +277,7 @@ function go(name, quiet){
   if (name === "lesson"){ scene = stage($("#scene"), "lesson"); if (!calm()) scene.put(PLAYS.lesson.at(0)); play("lesson"); }
   if (name === "question"){ scene = stage($("#scene"), "question"); if (!calm()) scene.put(PLAYS.arrive.at(0)); play("arrive", idle); }
   if (name === "result") resultMoves();
+  if (name !== "question") rest();
   if (name === "finished") finale();
 }
 function resultMoves(){ var d = $("#drop"), ok = fired(), s = $("#dropshine");
@@ -284,11 +301,11 @@ function answer(i){
   play(ok ? "right" : "wrong", ok && !calm() ? null : then); if (ok && !calm()) run(2900, function(){}, {done:then});
   function then(){
     if (scene !== sc) return;
-    function show(){ if (scene !== sc) return; $("#panel").innerHTML = verdict(ok); paintAll($("#panel")); $("#verdict").focus({preventScroll:true}); var p = $("#panel"); if (p.getBoundingClientRect().bottom > innerHeight) p.scrollIntoView({block:"end"}); say((ok ? "Right. " : "Wrong. The cyclist had to brake. ") + Q.e); S.verdict = ok ? "right" : "wrong"; }
+    function show(){ if (scene !== sc) return; $("#panel").innerHTML = verdict(ok); paintAll($("#panel")); rest(); $("#verdict").focus({preventScroll:true}); var p = $("#panel"); if (p.getBoundingClientRect().bottom > innerHeight) p.scrollIntoView({block:"end"}); say((ok ? "Right. " : "Wrong. The cyclist had to brake. ") + Q.e); S.verdict = ok ? "right" : "wrong"; }
     if (ok){ haptic("right"); fire(); show(); } else { haptic("wrong"); crack(); show(); }
   }
 }
-function retry(){ stopAll(); S.pick = null; S.verdict = null; $("#panel").innerHTML = ask(); paintAll($("#panel")); scene = stage($("#scene"), "question"); if (!calm()) scene.put(PLAYS.arrive.at(0)); play("arrive", idle); $("#q").tabIndex = -1; $("#q").focus({preventScroll:true}); scrollTo(0, 0); }
+function retry(){ stopAll(); S.pick = null; S.verdict = null; $("#panel").innerHTML = ask(); paintAll($("#panel")); var o = $(".rest"); if (o) o.remove(); scene = stage($("#scene"), "question"); if (!calm()) scene.put(PLAYS.arrive.at(0)); play("arrive", idle); $("#q").tabIndex = -1; $("#q").focus({preventScroll:true}); scrollTo(0, 0); }
 
 document.addEventListener("click", function(e){
   var b = e.target.closest("button"); if (!b) return; var a = b.dataset.act;
@@ -301,7 +318,7 @@ document.addEventListener("click", function(e){
 });
 var rz, lastW = 0; addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(function(){ if (innerWidth === lastW) return; lastW = innerWidth; redraw(); }, 150); });
 /* new size or day turning into night: paint again, keep your place */
-function redraw(){ if (S.screen === "question" && S.verdict){ var ok = S.verdict === "right", o = scene && scene.last; scene = stage($("#scene"), "question"); if (o) scene.put(o); if (ok) scene.veils.forEach(function(v){ v.veil.style.opacity = 0; }); else crack(); lamps(); return; } go(S.screen, true); }
+function redraw(){ if (S.screen === "question" && S.verdict){ var ok = S.verdict === "right", o = scene && scene.last; scene = stage($("#scene"), "question"); if (o) scene.put(o); if (ok) scene.veils.forEach(function(v){ v.veil.style.opacity = 0; }); else crack(); paintAll($("#panel")); rest(); return; } go(S.screen, true); }
 darkQ.addEventListener("change", redraw);
 
 window.LOOK = {state:S, go:go, haptic:haptic, clock:clock, step:function(t){ clock.manual = true; tick(t); }, plays:PLAYS, onPath:onPath, stage:function(){ return scene; }};
