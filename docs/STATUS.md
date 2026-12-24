@@ -13,6 +13,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
+| `look/b` | A sketch of a new look, "painted on the road": seven screens in `look/`, nothing in the app changed. See [LOOK-B.md](LOOK-B.md) | **Not merged. One of three looks to choose from** |
 | `fix/walkthrough` | The problems from walking through as new people: exchange steps before an exam plan, Priority in four parts, Done only after 8 of 10 | **Not merged** |
 | `feature/tester-feedback` | A "Confusing?" button on every screen, for testers without an account | Merged into `main` on 24 December |
 | `feature/where-did-you-drive` | The short setup asks where you have driven and whether your licence can usually be exchanged | Merged into `main` on 24 December |

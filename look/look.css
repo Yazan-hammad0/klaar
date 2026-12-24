@@ -92,10 +92,11 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .lanes [aria-current]{font-weight:800}
 
 /* ---- today ---- */
-.today h1{display:block;margin:auto 0;padding-top:.09em;padding-inline-start:13px;white-space:nowrap;letter-spacing:-.012em;font-size:clamp(84px,(100vh - 455px)/2.1,44vw)}
+.today h1{display:block;margin:auto 0;padding-top:.09em;padding-inline-start:13px;white-space:nowrap;letter-spacing:-.012em;font-size:clamp(84px,(100vh - 478px)/2.1,44vw)}
+.today .l1{letter-spacing:.012em}
 .today .l1,.today .l2{display:block;line-height:.97}
-.turn{position:absolute;left:1.33em;top:.03em;height:1.13em;width:auto;fill:var(--paint)}
-.today .say{padding-top:12px}
+.turn{position:absolute;left:1.4em;top:.13em;height:1.03em;width:auto;fill:var(--paint)}
+.today .say{padding-top:18px}
 .zebra{display:grid;grid-template-columns:repeat(10,1fr);gap:3.1vw;padding:0 1.55vw;height:58px;margin:12px 0 10px;flex:none}
 .zebra i{background:var(--paint)}
 .zebra i.off{background:none;border:2px dashed var(--chalk)}
@@ -156,7 +157,7 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .opts{flex:1;display:grid;grid-template-columns:repeat(4,1fr);min-height:176px;container-type:normal}
 .opts button{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:26px 7px calc(16px + var(--bot)) 9px;font-size:1rem;line-height:1.22;font-weight:600;min-width:0}
 .opts button>span{position:relative}
-.opts .tall{font-size:2.2rem;line-height:1.42;margin-bottom:4px;margin-inline:-1px -3px}
+.opts .tall{font-size:2.05rem;line-height:1.46;margin-bottom:4px;margin-inline:-1px -3px}
 .opts button::before{content:"";position:absolute;inset:0 2px;background:var(--paint);transform:scaleY(var(--fill,0));transform-origin:50% 100%}
 .opts button+button::after{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;background:repeating-linear-gradient(0deg,var(--paint) 0 24px,transparent 0 42px)}
 .opts.set button::after{background:var(--paint)}
@@ -170,9 +171,9 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .verdict .fill{position:absolute;inset:0;background:var(--red);transform-origin:0 100%}
 .verdict.yes .fill{display:none}
 .verdict>*{position:relative}
-.verdict .head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 18px;padding:0 var(--pad) 0 13px;fill:none}
+.verdict .head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 18px;padding:9px var(--pad) 0 13px;fill:none}
 .verdict h1{flex:none;font-size:min(31vw,8.4rem);line-height:1.58}
-.verdict .because{flex:1 1 11.5rem;padding:16px 0 6px}
+.verdict .because{flex:1 1 11.5rem;padding:13px 0 6px}
 .verdict .lead{font-weight:700;font-size:1.4375rem;line-height:1.2;margin-bottom:8px}
 .verdict .more{display:flex;flex-wrap:wrap;gap:0 24px;padding-inline:var(--pad);margin-top:auto}
 

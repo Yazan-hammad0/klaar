@@ -30,7 +30,7 @@ function run(d, f){
   if (!ticking && fake == null) { ticking = true; requestAnimationFrame(tick); }
   return j;
 }
-window.LOOK = {hold:function(){ fake = performance.now(); }, step:function(ms){ fake += ms; tick(); return new Promise(function(ok){ setTimeout(ok, 0); }); }, go:function(n){ go(n, "cut"); }};
+window.LOOK = {hold:function(){ fake = performance.now(); }, step:function(ms){ fake += ms; tick(); return new Promise(function(ok){ setTimeout(ok, 0); }); }, go:function(n){ if (n === "question") reset(); go(n, "cut"); }};
 function io(x){ return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
 function out(x){ return 1 - Math.pow(1 - x, 3); }
 
@@ -79,7 +79,7 @@ function sceneFor(lesson){
 /* ---------- the screens ---------- */
 var SCREENS = {
   today:{
-    sign:function(){ return row('<span class="brand">' + LOGO + '<span translate="no">klaar</span></span>', "") + row("Theory exam", S.days + " days") + row("Today", S.answered + " of 10"); },
+    sign:function(){ return row('<span class="brand">' + LOGO + '<span translate="no">klaar</span></span>', "Exam in " + S.days + " days") + row("Today", S.answered + " of 10"); },
     html:function(){
       var last = S.answered < 10;
       var n = nextLesson();
@@ -176,6 +176,7 @@ function go(name, how){
     busy = true; $("stage").classList.add("moving");
     if (how === "drive") {
       haptic("drive"); el.style.transform = "translateY(-100%)";
+      if (name === "result") el.querySelector(".last").style.transform = "scaleY(0)";   /* painted when you get there */
       end = run(1350, function(x){
         var tilt = x < .3 ? io(x / .3) : x > .66 ? 1 - io((x - .66) / .34) : 1;
         camera(64 * tilt, H * io(Math.min(1, Math.max(0, (x - .1) / .8))));
