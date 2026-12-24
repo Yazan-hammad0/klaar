@@ -1,0 +1,150 @@
+/* Look A. Every surface with words on it is a thing you find in a Dutch street.
+   Sizes in rem, so larger text on the phone makes the signs larger too. */
+@font-face{font-family:"Overpass";src:url(fonts/overpass-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --ink:#14202E; --cloth:#FFF4D8; --cloth-fold:#EFE0BA; --rope:#5B4A3C;
+  --blue:#0A4C97; --blue-low:#083C78; --paint:#F7F4EA; --yellow:#F6B719; --red:#AE3C2A; --steel:#7D868F; --steel-low:#5E666E;
+  --brick:#8A4232; --brick-line:#743526; --sky:#BCE0EB; --kerb:#C9C5BB;
+  --col:min(100vw,30rem); --side:max(1rem,env(safe-area-inset-left));
+}
+@media (prefers-color-scheme:dark){:root{
+  --cloth:#F3E3B8; --cloth-fold:#D9C592; --rope:#8D7B69; --blue:#0D55A8; --blue-low:#093E7C; --red:#8E2F22; --steel:#5C656F; --steel-low:#444C55;
+  --brick:#5B2B26; --brick-line:#4A211D; --sky:#111E37; --kerb:#5B6470;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;background:var(--sky);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{height:100%;overflow:hidden;font-family:"Overpass",system-ui,sans-serif;font-size:1rem;line-height:1.38;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;text-align:start;cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+h1,h2{font-weight:750;line-height:1.16;letter-spacing:-.005em;text-wrap:balance}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+main:focus,h1:focus{outline:none}
+#town{position:fixed;inset:0;width:100%;height:100%;display:block}
+#paint,#notes{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#screen{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+#screen::-webkit-scrollbar{display:none}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+
+/* ---- a screen is a column over the street: things at the top, a gap to look through, things at the bottom ---- */
+.scr{position:relative;min-height:100%;width:var(--col);margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + .75rem) var(--side) calc(env(safe-area-inset-bottom) + 1rem);pointer-events:none}
+.scr>*{pointer-events:auto}
+.scr.tabs{padding-bottom:calc(env(safe-area-inset-bottom) + 6.2rem)}
+.gap{flex:1 0 14rem;pointer-events:none}
+.scr.lights .gap{flex-basis:19rem}
+.top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:2.75rem;margin-bottom:.9rem}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:750;font-size:1.55rem;letter-spacing:-.02em;line-height:1;color:var(--ink)}
+.brand svg{width:2rem;height:2rem;flex:none}
+@media (prefers-color-scheme:dark){.brand{color:#F3EFE2}}
+/* a hectometre post: which question or step you are at */
+.post-no{background:var(--ink);color:var(--paint);border:2px solid var(--paint);padding:.42rem .7rem .3rem;font-weight:650;font-size:1rem;line-height:1.2;border-radius:2px}
+.stop{min-width:2.75rem;min-height:2.75rem;display:grid;place-items:center;background:var(--ink);color:var(--paint);border:2px solid var(--paint);border-radius:2px}
+.stop svg{width:1.3rem;height:1.3rem}
+
+/* ---- the banner between the houses ---- */
+.banner{position:relative;padding:1.2rem 1.35rem 1.35rem;transform-origin:50% -1rem}
+.banner .cloth{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.banner .cloth path{vector-effect:non-scaling-stroke}
+.banner .rope{position:absolute;width:6rem;height:2.4rem;overflow:visible;stroke:var(--rope);stroke-width:2.5;fill:none}
+.banner .rope.l{right:calc(100% - .55rem)} .banner .rope.r{left:calc(100% - .55rem)}
+.banner .rope.up{bottom:calc(100% - .6rem)} .banner .rope.dn{top:calc(100% - .9rem)}
+.banner .txt{position:relative}
+.banner h1{font-size:1.55rem}
+.banner.ask h1{font-size:1.28rem;font-weight:680;line-height:1.26;text-wrap:pretty}
+.banner p,.wall p{text-wrap:pretty}
+.banner p{font-size:1.06rem;margin-top:.45rem;line-height:1.36}
+.banner .src{display:inline-block;margin-top:.25rem;padding:.45rem 0 .35rem;font-size:1rem;text-underline-offset:.2em}
+.verdict{display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-start}
+.verdict>div{flex:1 1 14rem}
+.verdict .mark{flex:none;width:2.1rem;height:2.1rem;margin-top:-.12rem}
+.drop{animation:drop .52s cubic-bezier(.2,.9,.25,1) both}
+@keyframes drop{0%{transform:translateY(-120%) rotate(-1.5deg)}70%{transform:translateY(2%) rotate(.4deg)}100%{transform:none}}
+.lift{animation:lift .34s cubic-bezier(.5,0,.8,.4) both}
+@keyframes lift{to{transform:translateY(-140%) rotate(1.2deg)}}
+
+/* ---- the signpost: every plank goes somewhere ---- */
+.signpost{position:relative;display:flex;flex-direction:column;gap:.55rem;padding-top:.7rem}
+.signpost::before{content:"";position:absolute;left:1.55rem;top:0;bottom:-20rem;width:.72rem;background:var(--steel);border-right:.22rem solid var(--steel-low);border-radius:.36rem .36rem 0 0}
+.scr{overflow-x:clip}
+.plank{position:relative;display:flex;align-items:center;gap:.75rem;width:100%;min-height:3.5rem;padding:.72rem 2.5rem .6rem 1.1rem;color:#fff;font-weight:650;font-size:1.13rem;line-height:1.22;transition:transform .12s}
+.plank::before,.plank::after{content:"";position:absolute;z-index:0;clip-path:polygon(0 0,calc(100% - var(--tip)) 0,100% 50%,calc(100% - var(--tip)) 100%,0 100%)}
+.plank::before{--tip:1.7rem;inset:0;background:var(--paint)}
+.plank::after{--tip:1.62rem;inset:2.5px 4px 2.5px 2.5px;background:var(--blue)}
+.plank>*{position:relative;z-index:1}
+.plank small{display:block;font-size:1rem;font-weight:500;margin-top:.08rem}
+.plank:active{transform:translateX(5px)} .plank:active::after{background:var(--blue-low)}
+.plank.back{padding:.72rem 1.1rem .6rem 2.6rem;align-self:flex-start;width:auto;min-width:60%}
+.plank.back::before,.plank.back::after{clip-path:polygon(100% 0,var(--tip) 0,0 50%,var(--tip) 100%,100% 100%)}
+.plank.back::after{inset:2.5px 2.5px 2.5px 4px} .plank.back:active{transform:translateX(-5px)}
+.plank.go::after{background:var(--yellow)} .plank.go{color:#14202E;font-size:1.25rem} .plank.go:active::after{background:#DDA20F} .plank.go::before{background:#14202E}
+.plank:focus-visible{outline-offset:2px}
+.plank.in{animation:plank .42s cubic-bezier(.2,.85,.25,1) both}
+@keyframes plank{from{transform:translateX(-112%)}to{transform:none}}
+.plank.out{animation:plankout .3s cubic-bezier(.5,0,.9,.5) both;pointer-events:none}
+@keyframes plankout{to{transform:translateX(-116%)}}
+.plank.taken{animation:taken .5s .12s cubic-bezier(.5,0,.8,.5) both;pointer-events:none}
+@keyframes taken{0%{transform:none}35%{transform:translateX(9px)}100%{transform:translateX(118%)}}
+
+/* ---- words painted on the road; look.js lays them flat on the asphalt ---- */
+.road{position:absolute;left:0;top:0;transform-origin:0 0;color:var(--paint);text-align:center;line-height:1;font-weight:760;white-space:nowrap;backface-visibility:hidden}
+.road b{display:block;font-weight:800} .road span{display:block}
+@media (prefers-color-scheme:dark){.road{color:#DCE3EC}}
+/* small white plate under the light */
+.plate{position:absolute;left:0;top:0;background:#FBF9F2;color:#14202E;border:2px solid #14202E;border-radius:3px;font-weight:700;font-size:1rem;line-height:1.15;padding:.38rem .55rem .24rem;white-space:nowrap}
+.plate.on{background:#19B35C;color:#0B1A12;border-color:#0B1A12;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;padding:.36rem .7rem .22rem;animation:lit .5s cubic-bezier(.2,.9,.25,1) both}
+@keyframes lit{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+.shout{position:absolute;left:0;top:0;font-weight:850;font-size:1.7rem;color:#fff;-webkit-text-stroke:.42rem #14202E;paint-order:stroke fill;letter-spacing:.01em;white-space:nowrap}
+.shout i{display:inline-block;font-style:normal;animation:ring .5s linear both}
+@keyframes ring{0%{transform:rotate(-9deg) scale(.7)}20%{transform:rotate(7deg) scale(1.08)}40%{transform:rotate(-7deg)}60%{transform:rotate(5deg)}80%{transform:rotate(-3deg)}100%{transform:rotate(-4deg)}}
+
+/* ---- the menu is the red cycle path along the kerb ---- */
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--red);border-top:.42rem solid var(--kerb);padding-bottom:env(safe-area-inset-bottom);color:#fff;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+#nav[hidden]{display:block;transform:translateY(130%);visibility:hidden;transition:transform .3s,visibility 0s .3s}
+#nav::before{content:"";position:absolute;left:0;right:0;top:.42rem;height:3px;background:repeating-linear-gradient(90deg,var(--paint) 0 1rem,transparent 1rem 2rem)}
+#nav ul{list-style:none;display:flex;width:var(--col);margin:0 auto;position:relative}
+#nav li{flex:1}
+#nav button{display:block;width:100%;min-height:4.3rem;padding:2.55rem .1rem .3rem;text-align:center;font-weight:600;font-size:min(1rem,5.4vw);line-height:1.2}
+#nav [aria-current]{font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.28em}
+#nav .rider{position:absolute;left:0;top:-.72rem;width:2.7rem;height:3.05rem;transition:transform .7s cubic-bezier(.45,.05,.3,1);pointer-events:none}
+#nav .rider svg{width:100%;height:100%;overflow:visible} #nav .rider.left svg{transform:scaleX(-1)}
+#nav .ride .wheel{animation:spin .5s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---- the lesson: painted on the blind side of a house ---- */
+.wall{position:relative;flex:1 0 auto;margin:0 calc(var(--side) * -1) calc((env(safe-area-inset-bottom) + 1rem) * -1);padding:6.25rem calc(var(--side) + .35rem) calc(env(safe-area-inset-bottom) + 1.4rem);color:#FFF6E2;overflow:hidden}
+.wall::before{content:"";position:absolute;inset:0;background-color:var(--brick);clip-path:polygon(0 4.8rem,12% 4.8rem,12% 3.2rem,22% 3.2rem,22% 1.6rem,32% 1.6rem,32% 0,68% 0,68% 1.6rem,78% 1.6rem,78% 3.2rem,88% 3.2rem,88% 4.8rem,100% 4.8rem,100% 100%,0 100%);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='28'%3E%3Cpath d='M0 .75H44M0 14.75H44M11 1V14M33 15V28' stroke='%23000' stroke-opacity='.17' stroke-width='1.5'/%3E%3C/svg%3E")}
+.wall .cap{position:absolute;height:.55rem;background:var(--paint)}
+.wall>div:not(.cap):not(.attic){position:relative}
+.wall .attic{position:absolute;left:50%;top:1.15rem;width:3.7rem;height:4.05rem;margin-left:-1.85rem}
+.wall h1{font-size:1.5rem;margin-bottom:.5rem}
+.wall p{font-size:1.03rem;line-height:1.4}
+.wall .why{margin:.8rem calc((var(--side) + .35rem) * -1) .1rem;background:var(--cloth);color:var(--ink);padding:.75rem calc(var(--side) + .35rem) .6rem}
+.wall .why b{font-weight:750}
+.wall .src{display:inline-block;padding:.65rem 0 .55rem;font-size:1rem;text-underline-offset:.2em}
+.wall .signpost{margin-top:0;padding-top:.3rem}
+.wall .signpost::before{background:#4A535C;border-color:#363D45}
+
+/* ---- Learn: the road itself scrolls ---- */
+.drive{position:relative;width:var(--col);margin:0 auto}
+.drive ol{list-style:none}
+.hang{position:sticky;top:0;z-index:3;padding:calc(env(safe-area-inset-top) + .7rem) var(--side) 0;pointer-events:none}
+.hang .banner{padding:.8rem 1.2rem .85rem} .hang h1{font-size:1.3rem}
+.spot{position:absolute;display:flex;transform:translateY(-50%);max-width:13.4rem}
+.spot button{position:relative;display:block;text-align:start;min-height:3rem}
+.spot .name{display:block;position:relative;background:var(--blue);color:#fff;font-weight:620;font-size:min(1.06rem,7.2vw);line-height:1.18;padding:.58rem .75rem .46rem;border-radius:3px;box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 3.5px #fff;width:fit-content;max-width:100%}
+.spot .name small{display:block;font-size:1rem;font-weight:450;margin-top:.12rem}
+.spot .tag{display:flex;align-items:center;gap:.4rem;width:fit-content;background:#FBF9F2;color:#14202E;font-weight:600;font-size:1rem;line-height:1.15;padding:.36rem .55rem .24rem;margin:.16rem 0 0 .55rem;border-radius:2px}
+.spot .tag svg{width:1.2rem;height:1.2rem;margin-top:-.12rem;flex:none}
+.spot .leg{position:absolute;left:1.1rem;top:50%;height:calc(50% + 1.3rem);width:.34rem;background:var(--steel-low)}
+.spot.next .tag{background:var(--yellow);font-weight:700}
+body .spot.next .name{font-size:min(1.25rem,8vw);font-weight:700}
+.place{position:absolute;transform:translateY(-50%);color:var(--paint);font-weight:760;font-size:min(1.3rem,7.6vw);line-height:1;white-space:nowrap;padding-top:.14em}
+
+/* the tram that passes when you go somewhere else in town */
+#tram{position:fixed;inset:0;pointer-events:none;overflow:hidden;visibility:hidden}
+#tram svg{position:absolute;top:0;left:0;height:100%;width:auto;min-width:230vw;will-change:transform}
+/* no WebGL on this phone: the signs stay, on plain asphalt, and the numbers on the road become text */
+.nogl #town,.nogl #paint,.nogl #notes{display:none}
+body.nogl{background:#4A5059} .nogl .brand{color:#fff}
+.nogl .scr>p.sr{position:static;width:auto;height:auto;clip-path:none;white-space:normal;color:#fff;font-size:1.1rem}
