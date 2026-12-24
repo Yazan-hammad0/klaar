@@ -63,6 +63,8 @@ where u.email = lower('person@example.com');
 
 ## Open points for the owner
 
+The exact questions, and where the privacy page and the app disagree: [LAUNCH-QUESTIONS.md](LAUNCH-QUESTIONS.md).
+
 - Confirm every legal basis and retention period, then fill the placeholders in `privacy/index.html`.
 - The privacy page says deletion removes data "straight away" and mentions backups. Check the audit log setting and the plan's backups before keeping that wording.
 - Sign the Supabase processing agreement ([BACKEND.md](BACKEND.md), step 5).
