@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 API=36 IMG="system-images;android-36;google_apis;x86_64" SDK="$ANDROID_HOME" OUT="${OUT:-$PWD/ci-out}"
 BIN="$SDK/cmdline-tools/latest/bin"; mkdir -p "$OUT"
+export PATH="$SDK/platform-tools:$PATH"   # adb
 ID=$(node -p "require('./app.json').appId")
 
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null

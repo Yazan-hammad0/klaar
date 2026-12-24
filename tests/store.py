@@ -86,6 +86,8 @@ def built():
     for n, s in text.items():
         for bad in ("serviceWorker.register", "beforeinstallprompt", "klaarInstallHint", 'u.id = "upd"', "Add to Home Screen", "web-only:"):
             check(bad not in s, f"built app: {n} still has {bad}")
+        if n.endswith(".html"):
+            check("Content-Security-Policy\" content=\"default-src 'self';" in s, f"built app: {n} has no Content Security Policy")
     html = text["index.html"]
     check('rel="manifest"' not in html, "built app: index.html links a web manifest")
     check(html.index("native/native.js") < html.index("js/i18n-data.js"), "built app: the store layer does not load first")
@@ -116,7 +118,7 @@ def first_topic(b):
     check(p.js("!document.querySelector('#setup')"), f"{tag}: setup did not finish")
     check(not calls(p, "LocalNotifications.requestPermissions") and not calls(p, "LocalNotifications.schedule"), f"{tag}: permission asked or a reminder set before the first topic")
     ok = finish_topic(p)
-    check(ok, f"{tag}: could not finish a topic: " + p.js("document.querySelector('#main').innerText.slice(0, 300)"))
+    check(ok, f"{tag}: could not finish a topic: " + p.js("document.querySelector('#v-feed').innerText.slice(-300) + document.querySelector('#v-feed').innerHTML.slice(-900)"))
     p.wait("!!document.querySelector('#nt-yes')", 5)
     check(not calls(p, "LocalNotifications.requestPermissions"), f"{tag}: the phone asked before our explanation was answered")
     p.js("document.querySelector('#nt-time').value='20:15'")
@@ -151,8 +153,8 @@ def finish_topic(p, topic=None):
         click(p, "#v-home .btn.pop")
     return p.js("""new Promise(function(ok){ var n = 0; (function step(){ var v = document.querySelector('#v-feed'); if (v.querySelector('.unit-done')) return ok(true); if (n++ > 160) return ok(false);
       var b = v.querySelector('[data-act=pr-next]') || v.querySelector('.nextbar .btn') || v.querySelector('.milestone [data-act=m-next]');
-      if (!b){ var o = v.querySelector('.opt[data-o]:not([disabled])'), s = v.querySelector('.spot-b'), i = v.querySelector('input.inp');
-        if (v.querySelector('.ord-b, .mp-pick')) [...v.querySelectorAll('.ord-b, .mp-pick')].forEach(function(x){ x.dispatchEvent(new MouseEvent('click', {bubbles:true})); });
+      if (!b){ var o = v.querySelector('.opt[data-o]:not([disabled]), .opt[data-m]:not([disabled])'), s = v.querySelector('.spot-b, .mp-spot'), i = v.querySelector('input.inp');
+        if (v.querySelector('.ord-b')) [...v.querySelectorAll('.ord-b')].forEach(function(x){ x.dispatchEvent(new MouseEvent('click', {bubbles:true})); });
         if (i){ i.value = '1'; i.dispatchEvent(new Event('input', {bubbles:true})); }
         if (o) o.click(); else if (s) s.dispatchEvent(new MouseEvent('click', {bubbles:true}));
         b = [...v.querySelectorAll('.qcard .btn')].filter(function(x){ return !x.disabled && x.offsetParent && /check|answer/i.test(x.textContent); })[0]; }
