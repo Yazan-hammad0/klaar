@@ -364,18 +364,18 @@ var SCENES = {
 
   /* speed limits */
   townSign: function(){
-    var sign = '<path class="sc-post" d="M38 122V150"/><rect class="sc-town" x="8" y="96" width="60" height="28" rx="3"/><text class="sc-townt" x="38" y="115">Dorp</text>';
-    return svg("tn", road(), sign + '<path class="sc-tick" d="M60 110H140"/>' + tree(170, 40) + tree(170, 170), [
+    function at(kind, x, code){ return '<path class="sc-post" d="M' + x + ' 118V150"/>' + roadSign(kind, x, 110, 54) + label(x, 164, code); }
+    return svg("tn", road(), at("h1", 170, "Starts") + at("h2", 30, "Ends") + '<path class="sc-tick" d="M60 110H140"/>' + tree(170, 40) + tree(30, 40), [
       you([[0, 120, 215], [30, 120, 150], [55, 120, 112], [100, 120, -30]], {badge:"50", still:[0, 120, 80]})
     ]);
   },
   roadTypes: function(){
     function sign(x, n, l){ return '<circle class="sc-sign" cx="' + x + '" cy="80" r="27" style="stroke-width:7"/><text class="sc-signnum" x="' + x + '" y="87" style="font-size:19px">' + n + '</text><text class="sc-mark" x="' + x + '" y="132">' + l + '</text>'; }
-    return svg("rt", "", sign(36, "80", "Road") + sign(100, "100", "Autoweg") + sign(164, "130", "Motorway"), []);
+    return svg("rt", "", roadSign("g3", 100, 33, 34) + roadSign("g1", 164, 33, 34) + sign(36, "80", "Road") + sign(100, "100", "Autoweg") + sign(164, "130", "Motorway"), []);
   },
   erf: function(){
     var sides = '<rect class="sc-drive" x="20" y="0" width="40" height="200"/><rect class="sc-drive" x="140" y="0" width="40" height="200"/>';
-    return svg("ef", road("none"), sides + '' + kid(88, 58) + '' + ball(76, 66) + '' + kid(158, 120) + '' + parked(40, 150), [
+    return svg("ef", road("none"), sides + roadSign("g5", 38, 26, 40) + kid(88, 58) + '' + ball(76, 66) + '' + kid(158, 120) + '' + parked(40, 150), [
       you([[0, 120, 215], [100, 120, 90]], {steady:true, badge:"15", still:[0, 120, 150]})
     ]);
   },
@@ -392,7 +392,7 @@ var SCENES = {
       you([[0, 114, 215], [100, 114, -30]], {steady:true, still:[0, 114, 150]})
     ]);
   },
-  junction5m: function(){ return svg("j5", crossroads(), '<rect class="sc-nozone" x="100" y="132" width="30" height="26"/><rect class="sc-nozone" x="70" y="42" width="30" height="26"/>' + label(158, 149, "5 m") + label(42, 59, "5 m"), [
+  junction5m: function(){ return svg("j5", crossroads(), '<rect class="sc-nozone" x="100" y="132" width="30" height="26"/><rect class="sc-nozone" x="70" y="42" width="30" height="26"/>' + label(158, 149, "5 m") + label(42, 59, "5 m") + roadSign("priority-road", 165, 35, 34), [
     you([[0, 115, 225], [45, 115, 172], [100, 115, 172]], {still:[0, 115, 172], lx:26, ly:4})
   ]); },
 
@@ -431,7 +431,7 @@ var SCENES = {
     return svg("sh", "", roadSign("warning", 55, 52, 58) + roadSign("no-entry", 145, 52, 58) + roadSign("mandatory-up", 55, 132, 58) + roadSign("parking", 145, 132, 58) +
       label(55, 94, "Warning") + label(145, 94, "Ban") + label(55, 174, "Must do") + label(145, 174, "Info"), []);
   },
-  stopSign: function(){ return svg("st", crossroads(), '<path class="sc-solid" d="M100 133H130" style="stroke-width:3"/>' + roadSign("stop", 152, 152, 26), [
+  stopSign: function(){ return svg("st", crossroads(), '<path class="sc-solid" d="M100 133H130" style="stroke-width:3"/>' + roadSign("stop", 150, 152, 26) + roadSign("give-way", 182, 152, 26), [
     {shape:"car", color:"c-red", badge:"1", path:[[0, 215, 85, -90], [30, 215, 85, -90], [58, -25, 85, -90], [100, -25, 85, -90]], still:[0, 150, 85, -90]},
     you([[0, 115, 215], [22, 115, 148], [62, 115, 148], [86, 115, -25], [100, 115, -25]], {badge:"2", still:[0, 115, 148]})
   ]); },
@@ -452,9 +452,9 @@ var SCENES = {
       label(55, 128, "No parking") + label(145, 128, "No stopping") + label(55, 146, "Drop-off OK") + label(145, 146, "Not even briefly"), []);
   },
   advisory: function(){
-    return svg("ad", "", '<circle class="sc-sign" cx="58" cy="80" r="34"/><text class="sc-signnum" x="58" y="89">70</text>' +
-      '<rect class="sc-adv" x="110" y="46" width="68" height="68" rx="5"/><text class="sc-advt" x="144" y="89">70</text>' + label(58, 140, "Limit") + label(144, 140, "Advice"), []);
+    return svg("ad", "", roadSign("a1-50", 58, 80, 76) + roadSign("advisory-70", 144, 80, 72) + label(58, 140, "Limit") + label(144, 140, "Advice"), []);
   },
+
 
   /* driving knowledge topics: flat pictures on a light card (alcohol, phones, seat belts, your car, safety) */
   alcLimit: function(){ return civ("al",
@@ -960,8 +960,8 @@ window.LESSONS = {
     /* the 100 km/h motorway day limit named here is policy and can change: recheck yearly */
     "Speed limits": [
       {scene:"townSign", h:"Built-up area: 50 km/h",
-       t:"From the blue place-name sign you are in a built-up area (bebouwde kom). The limit is 50 km/h unless a sign says otherwise. Many town streets are signed 30.",
-       why:"In town people walk, cycle and cross everywhere, so you must be able to stop quickly.", src:SRC.rvv20},
+       t:"From the blue place-name sign (H1) you are in a built-up area (bebouwde kom). The limit is 50 km/h unless a sign says otherwise. Many town streets are signed 30. The same sign with a red line through it (H2) ends the built-up area, and the limit for the road outside applies again.",
+       why:"In town people walk, cycle and cross everywhere, so you must be able to stop quickly.", src:SRC.anwbSigns},
       {scene:"roadTypes", h:"Outside town: 80, autoweg 100, motorway 130",
        t:"With no speed sign, the limit is 80 km/h on a normal road, 100 km/h on an autoweg (expressway) and 130 km/h on a motorway (autosnelweg). Signs often set less, like 60 on country roads or 100 on the motorway by day.",
        why:"The better a road keeps traffic apart, the faster you can safely drive on it.", src:SRC.rvv21},
@@ -1007,9 +1007,6 @@ window.LESSONS = {
       {scene:"stopSign", h:"STOP means a full stop, even when the road is clear",
        t:"At a STOP sign (B7) you stop completely at the line, then give way to traffic on the road you join. A triangle pointing down (B6) means give way: you stop only if you need to.",
        why:"A STOP sign is placed where you can only see the other road properly when you stand still.", src:SRC.gov(7)},
-      {scene:"parkStop", h:"One stripe: no parking. A cross: no stopping",
-       t:"A blue sign with a red border and one red stripe (E1) bans parking, but you may still stop to let someone in or out. With a red cross (E2) you may not stop at all.",
-       why:"One stripe takes away parking. The cross takes away stopping as well.", src:SRC.gov(9)},
       {scene:"advisory", h:"Red circle is a limit, blue square is advice",
        t:"A number in a red circle (A1) is the maximum speed. A white number on a blue square (A4) is an advised speed, for example before a sharp bend.",
        why:"The limit is the law. The advice tells you the speed that suits the road there.", src:SRC.gov(7)},
@@ -1056,6 +1053,7 @@ function pic(id, spec){ SCENES[id] = function(){ return window.KLAAR_MAP ? KLAAR
 function card(id, inner){ SCENES[id] = function(){ return civ(id, inner()); }; return id; }
 function lines(rows){ return function(){ var s = "", y = 100 - (rows.length - 1) * 15; rows.forEach(function(r, i){ s += ctext(100, y + i * 30, r, i ? "cv-t" : "cv-s"); }); return '<rect class="cv-card" x="12" y="30" width="176" height="140" rx="14"/>' + s; }; }
 function signRow(id, list){ SCENES[id] = function(){ var n = list.length, s = ""; list.forEach(function(x, i){ var cx = 100 + (i - (n - 1) / 2) * (n > 2 ? 62 : 92); s += roadSign(x[0], cx, 88, n > 2 ? 50 : 70) + label(cx, 140, x[1]); }); return svg(id, "", s, []); }; return id; }
+function signGrid(id, list){ SCENES[id] = function(){ var s = ""; list.forEach(function(x, i){ var cx = i % 2 ? 145 : 55, y = i < 2 ? 52 : 132; s += roadSign(x[0], cx, y, 58) + label(cx, y + 42, x[1]); }); return svg(id, "", s, []); }; return id; }
 function add(topic, scene, h, t, why, src){ L[topic].push({scene:scene, h:h, t:t, why:why, src:src}); }
 
 add("Priority", pic("nRoundTeeth", {g:"round", teeth:["S"], items:[{you:1, x:115, y:178, r:0}, {x:66, y:100, r:180}]}),
@@ -1104,10 +1102,56 @@ add("Lane use", pic("nCombo", {g:"lanes3", items:[{you:1, x:120, y:110, r:0, tow
   "On a motorway with three or more lanes, a car with a trailer or caravan that is longer than 7 m together may only use the two right-hand lanes, except while moving into another lane.",
   "The left lane is kept free for faster traffic.", SRC.gov(35));
 
-add("Signs", signRow("nCycle", [["cycle-path", "Must use"], ["optional-cycle", "May use"]]),
+/* the signs, by type. A question about a sign waits until a step here shows it and names it (tests/bank.py checks) */
+var BANS = "Ban and order signs", WARNS = "Warning and road signs";
+L[BANS] = []; L[WARNS] = [];
+add(BANS, signGrid("nClosed", [["c1", "Closed"], ["no-entry", "No entry"], ["no-motor", "No cars"], ["c3", "One-way"]]),
+  "Closed roads and one-way roads",
+  "An empty red ring (C1) closes the road in both directions. A red disc with a white bar (C2) means no entry from your side. A car in a red ring (C6) closes the road to motor vehicles with more than two wheels, so a motorcycle may still pass. A blue square with a white arrow (C3) marks a one-way road.",
+  "The ring says banned and what is inside says for whom. A blue square only tells you how the road works.", SRC.gov(7));
+add(BANS, signRow("nHeight", [["c19", "Height limit"]]),
+  "A height limit counts your load",
+  "A red ring with a height and two small arrows (C19) bans vehicles that are higher than that, load included.",
+  "Bikes or a box on the roof make your car higher than you are used to.", SRC.gov(8));
+add(BANS, signGrid("nOrders", [["d1", "Roundabout"], ["d2", "Pass this side"], ["mandatory-up", "Straight on"], ["d5", "Turn"]]),
+  "Blue and round: you must",
+  "Arrows in a circle (D1) mean drive that way round the roundabout. A slanted arrow (D2) means pass on the side it points to. An arrow pointing up (D4) means go straight on. A bent arrow (D5) means turn the way it points.",
+  "A blue circle is an order, not advice.", SRC.gov(9));
+add(BANS, signRow("nNoPass", [["no-overtaking", "Overtaking"], ["f3", "Lorries"], ["f7", "U-turn"]]),
+  "No overtaking and no U-turns",
+  "Two cars in a red ring (F1): motor vehicles may not overtake each other, but you may still pass a cyclist. A red lorry beside a car (F3): lorries may not overtake motor vehicles. An arrow turning back (F7): no U-turns.",
+  "These signs go where overtaking or turning round would be dangerous or get in the way.", SRC.anwbSigns);
+add(BANS, "parkStop", "One stripe: no parking. A cross: no stopping",
+  "A blue sign with a red border and one red stripe (E1) bans parking, but you may still stop to let someone in or out. With a red cross (E2) you may not stop at all.",
+  "One stripe takes away parking. The cross takes away stopping as well.", SRC.gov(9));
+add(BANS, signRow("nDiscZone", [["e10", "Disc zone"]]),
+  "A parking disc zone starts here",
+  "A white sign with ZONE and a blue P (E10) starts a parking disc zone. Park only in marked spaces or along a blue line, with your parking disc set to your arrival time. The zone lasts until the end-of-zone sign.",
+  "The sign at the entrance covers every street in the zone, so it is not repeated at each space.", SRC.anwbSigns);
+add(BANS, signRow("nCycle", [["cycle-path", "Must use"], ["optional-cycle", "May use"]]),
   "Cycle paths: round blue is compulsory",
   "A round blue sign with a bicycle (G11) marks a cycle path that cyclists must use. The rectangular sign (G13) marks an optional one: cyclists may use it, but need not.",
   "It tells you where to expect cyclists: beside the road, or possibly on it.", SRC.gov(23));
+add(WARNS, signRow("nWarnBend", [["j2", "Bend"], ["j8", "Junction"], ["j9", "Roundabout"]]),
+  "A red triangle warns of what is ahead",
+  "A curved line (J2) warns of a bend to the right. An X (J8) warns of a dangerous junction, but says nothing about who goes first. Circling arrows (J9) warn of a roundabout ahead.",
+  "The warning comes before the danger, so you have time to slow down.", SRC.gov(11));
+add(WARNS, signGrid("nWarnRoad", [["j17", "Narrows"], ["j29", "Two-way"], ["j32", "Lights"], ["j38", "Hump"]]),
+  "Narrow road, two-way traffic, lights and humps",
+  "Two lines closing in (J17): the road narrows on both sides. Arrows up and down (J29): two-way traffic, so cars can come towards you. A traffic light (J32): lights ahead. A black bump (J38): a road hump ahead.",
+  "Each of these can mean slowing down or stopping soon after the sign.", SRC.gov(12));
+add(WARNS, signRow("nRoadKinds", [["g1", "Motorway"], ["g2", "It ends"], ["g3", "Autoweg"]]),
+  "Motorway and expressway signs",
+  "The blue sign with two lanes under a bridge (G1) starts a motorway (autosnelweg). The same sign with a red line through it (G2) ends it. The blue sign with a car (G3) starts an expressway (autoweg).",
+  "The speed limit and the rules change at the sign, so notice where they start.", SRC.gov(10));
+add(WARNS, signRow("nOnFoot", [["g5", "Woonerf"], ["g7", "Footpath"]]),
+  "Woonerf and footpath",
+  "The blue sign with a house, people and a car (G5) starts a woonerf (erf): you drive at most 15 km/h, and people on foot may use the whole street. The round blue sign with an adult and a child (G7) marks a footpath, which is not for cars.",
+  "Both are places made for people on foot.", SRC.anwbSigns);
+add(WARNS, signRow("nWayOut", [["l8", "No way through"], ["emergency-exit", "Exit"]]),
+  "No through road, and the way out of a tunnel",
+  "A white T with a red top on blue (L8) marks a road with no way through for vehicles. A green sign with a person running (L19) in a tunnel shows the direction and distance to the nearest emergency exit.",
+  "In a tunnel fire you may have to leave the car and walk, so notice where the exit is.", SRC.gov(14));
 add("Signs", "amberLight", "Traffic lights go before priority signs",
   "When the lights work, they go before priority signs and shark teeth. A flashing amber light only warns: danger, take care. Then signs, markings and the normal rules apply.",
   "You can have green and shark teeth at once: the green wins.", SRC.gov(43));
@@ -1277,7 +1321,7 @@ add("Hazard perception", "hzRelease", "People you cannot predict",
   "Give them more time and room than you think they need.", CBRP(19));
 })();
 /* the order lessons come in: basics first, motorway and hazards later */
-window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Convoys and processions", "Signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"]};
+window.LESSON_ORDER = {drive:["Priority", "Traffic controllers", "Convoys and processions", "Signs", "Ban and order signs", "Warning and road signs", "Road markings", "Speed limits", "Distances", "Lane use", "Stopping & parking", "Lights & visibility", "Railway crossings", "Motorway", "Seatbelts", "Mobile phones", "Alcohol limit", "Vehicle condition", "Eco driving", "Dashboard lights", "Driver-assist systems", "Safety", "Hazard perception"]};
 /* the inburgering lessons plug in here (archive/inburgering): drawings, order and aliases */
 window.LESSON_KIT = {SCENES:SCENES, civ:civ, ctext:ctext};
 window.LESSON_ALIAS = {};

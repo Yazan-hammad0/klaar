@@ -1,7 +1,7 @@
 """Question bank integrity: python3 tests/bank.py
 
 Loads the real bank in the app and checks ids, sources, answers, duplicates, answer balance,
-pictures, the held-back list (js/untaught.js) and lesson sources. It does not open any link
+pictures, the held-back list (js/untaught.js), that practice only asks about signs its lesson shows, and lesson sources. It does not open any link
 (tests/links.py does) and cannot tell whether an answer is true.
 """
 import json, re, sys
@@ -61,8 +61,15 @@ LOAD = r"""
     CIVIC.STAGES.forEach(function(s){ s.qs.forEach(function(q, i){ civic.push("s-" + s.id + "-" + i); }); });
     (EXTRA.civic || []).forEach(function(q){ civic.push("x-c-" + hashId(q.q)); });
   }
+  /* which of the asked-about signs each step draws: the same drawing, whatever its size */
+  function body(svg){ return svg.slice(svg.indexOf(">") + 1, svg.lastIndexOf("</svg>")); }
+  var kinds = {}; drive.forEach(function(q){ if (q.sign) kinds[q.sign] = body(DRIVE.signSvg(q.sign)); });
   var lessons = [];
-  Object.keys(LESSONS.drive).forEach(function(t){ LESSONS.drive[t].forEach(function(s, i){ lessons.push({topic: t, i: i, h: s.h, src: s.src || ""}); }); });
+  Object.keys(LESSONS.drive).forEach(function(t){ LESSONS.drive[t].forEach(function(s, i){
+    var drawn = ((s.scene && LESSON_SCENE(s.scene)) || "").match(/<svg x=[^>]*>[\s\S]*?<\/svg>/g) || [];
+    var signs = Object.keys(kinds).filter(function(k){ return kinds[k] && drawn.some(function(d){ return body(d) === kinds[k]; }); });
+    lessons.push({topic: t, i: i, h: s.h, t: s.t, src: s.src || "", signs: signs});
+  }); });
   return {drive: drive, civic: civic, lessons: lessons, topics: Object.keys(LESSONS.drive), untaught: UNTAUGHT,
           slots: DRIVE.QUESTIONS.map(function(q){ return q ? hashId(q.q) : null; })};
 })()
@@ -127,6 +134,26 @@ def balance(qs):
         check(share <= most, f"the right answer is too often the {name} option: {share:.0%}")
 
 
+SIGN_CODE = re.compile(r"\b[A-HJ-L]\d{1,2}\b")
+
+
+def signs_taught(qs, held, lessons):
+    """Teach before you quiz, for signs: every sign a practice question shows is drawn in its topic's lesson,
+    and every sign code it mentions (C19, J2) is named there. Until then, hold the question back in js/untaught.js."""
+    drawn, named = {}, {}
+    for s in lessons:
+        drawn.setdefault(s["topic"], set()).update(s["signs"])
+        named.setdefault(s["topic"], set()).update(SIGN_CODE.findall(s["h"] + " " + s["t"]))
+    for q in qs:
+        if q["id"] in held:
+            continue
+        if q.get("sign"):
+            check(q["sign"] in drawn.get(q["t"], ()), f"{q['id']}: asks about sign {q['sign']}, which the {q['t']} lesson does not show")
+        text = " ".join([q["q"], str(q.get("e") or "")] + [str(x) for x in q.get("o") or []])
+        missing = sorted(set(SIGN_CODE.findall(text)) - named.get(q["t"], set()))
+        check(not missing, f"{q['id']}: mentions sign {', '.join(missing)}, which the {q['t']} lesson does not name")
+
+
 SITUATION = re.compile(r"\b(junction|roundabout|crossing|lane|sign|tram|cyclist|pedestrian)\b", re.I)
 YOU_THERE = re.compile(r"\b(you (drive|are|approach|come|turn|want|go|reach|follow|cross|join|leave)|your lane|this sign|a (car|tram) (comes|from))", re.I)
 
@@ -188,6 +215,7 @@ def main():
 
     balance(qs)
     pictures(qs)
+    signs_taught(qs, held, d["lessons"])
 
     for track, known in (("drive", set(ids)), ("civic", set(d["civic"]))):
         gone = sorted(set(d["untaught"][track]) - known)

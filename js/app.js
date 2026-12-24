@@ -212,7 +212,7 @@ function weakTopics(t, n){
 function stems(t){
   return pool(t).slice(-70).map(function(q){ return "- " + String(q.q).slice(0, 90).replace(/\s+/g, " "); }).join("\n");
 }
-var DRIVE_TOPICS = ["Priority","Traffic controllers","Convoys and processions","Hazard perception","Speed limits","Distances","Signs","Road markings","Stopping & parking","Lane use","Motorway","Lights & visibility","Railway crossings","Mobile phones","Alcohol limit","Vehicle condition","Driver-assist systems","Eco driving","Dashboard lights","Safety","Seatbelts"];
+var DRIVE_TOPICS = ["Priority","Traffic controllers","Convoys and processions","Hazard perception","Speed limits","Distances","Signs","Ban and order signs","Warning and road signs","Road markings","Stopping & parking","Lane use","Motorway","Lights & visibility","Railway crossings","Mobile phones","Alcohol limit","Vehicle condition","Driver-assist systems","Eco driving","Dashboard lights","Safety","Seatbelts"];
 function promptFor(t, n){
   var lv = S.t[t].level, weak = weakTopics(t);
   if (t === "drive"){
@@ -542,7 +542,7 @@ function prof(){ return S.prof || {}; }
 /* one goal at a time: the app only talks about the goal you are on. You switch in your profile; progress on the other one is kept. */
 function goals(){ return [S.track]; }
 function helpEN(q){ var nl = prof().nl; return q.track === "civic" && !!q.en && (nl === "none" || nl === "a1"); }
-var DUTCH_SPECIFIC = {"Priority":1, "Signs":1, "Road markings":1, "Lane use":1, "Railway crossings":1};
+var DUTCH_SPECIFIC = {"Priority":1, "Signs":1, "Ban and order signs":1, "Warning and road signs":1, "Road markings":1, "Lane use":1, "Railway crossings":1};
 function fitsProfile(q){
   var pr = prof();
   if (q.track === "civic"){
