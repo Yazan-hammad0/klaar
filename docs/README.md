@@ -9,7 +9,9 @@ Start here. This folder is the written side of the project: what is true now, wh
 | [RUNBOOK.md](RUNBOOK.md) | Domain, mail, database, company and payment setup, in order |
 | [DECISIONS.md](DECISIONS.md) | What was decided, and the long-term ambition |
 | [CONTENT.md](CONTENT.md) | Coverage per topic, what is still held back, and which answers are judgement |
-| [LAUNCH.md](LAUNCH.md) | The checklist before strangers use Klaar |
+| [LAUNCH.md](LAUNCH.md) | R1 to R7: what is done, what is left and who does it. Every session updates it |
+| [LAUNCH-QUESTIONS.md](LAUNCH-QUESTIONS.md) | What the founder must answer: every placeholder in the privacy page and the terms, and where they disagree with the app |
+| [IPHONE-TEST.md](IPHONE-TEST.md) | A 15-minute test on a real iPhone, tap by tap |
 | [SECURITY.md](SECURITY.md) | How data is protected, and the dashboard steps still to do |
 | [PRIVACY-DATA-MAP.md](PRIVACY-DATA-MAP.md) | What personal data there is, why, how long, how to delete or export it |
 | [INCIDENT.md](INCIDENT.md) | What to do when something breaks or leaks, rollback and backups |

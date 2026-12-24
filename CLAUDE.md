@@ -2,6 +2,8 @@
 
 Read README.md first for the file map, then docs/STATUS.md (docs/README.md is the index). Update STATUS.md and DECISIONS.md with the change that makes them out of date.
 
+**Every session updates docs/LAUNCH.md** before it ends: under R1 to R7, change the status, remove what is done, add what is new and who does it, and set the date. Say "done" only for what is merged or checked. If nothing changed, leave it.
+
 ## Rules
 - Small changes only: one problem, one fix, shipped the same day. No rewrites, no frameworks, no build tools.
 - Every change ends with `python3 release.py "<one line for users>"`, then commit and push. Without it, installed apps never update.

@@ -23,7 +23,8 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | Merged into `main` on 24 December |
 | `fix/screenshots-2026-12-24` | Signs taught before they are asked, Next button, chips, town sign picture, shorter Profile | Merged into `main` on 24 December |
 | `night/2026-12-24` | Breakdown and crash lessons, more questions released, pictures fixed | Merged into `main` on 24 December |
-| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged. On hold until you say.** Merging moves the live site at once. It still says Klaar in places, so it needs `main` merged in and checked for the name first |
+| `launch/prep` | Documents only: [LAUNCH.md](LAUNCH.md) rewritten around R1 to R7, the questions for the founder, the iPhone test | **Not merged** |
+| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text | **Not merged. On hold until you say.** Merging moves the live site at once. A trial merge with today's `main` has three small conflicts: see [DOMAIN.md](DOMAIN.md), "What the branch still needs" |
 | `domain/move-notice` | One news card warning users before the move | **Not merged** |
 | `privacy/google-smtp` | Privacy text for sending with Gmail | **Not merged.** Replaced by the text on `domain/useklaar` if you move to Workspace |
 
@@ -92,10 +93,10 @@ Lessons, practice, mock exams, offline start, light and dark, home-screen layout
 - `tests/smoke.py` checks both, and fails on the old version.
 
 ## Not tested
-A real iPhone or Safari, VoiceOver, updating an installed app, delivery of a real email and tapping its link.
+A real iPhone or Safari, VoiceOver, updating an installed app, delivery of a real email and tapping its link. The test to do is in [IPHONE-TEST.md](IPHONE-TEST.md).
 
 ## Not built
 Payments, sending push notifications, Arabic (written but switched off), inburgering (archived).
 
 ## Waiting on a person
-See [LAUNCH.md](LAUNCH.md).
+See [LAUNCH.md](LAUNCH.md) for who does what, and [LAUNCH-QUESTIONS.md](LAUNCH-QUESTIONS.md) for the open questions.
