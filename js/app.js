@@ -383,6 +383,10 @@ function syncDialog(){
     if (dlgHead){ dlgHead = null; if (dlgBack && dlgBack.isConnected && (document.activeElement === document.body || !document.activeElement)) dlgBack.focus({preventScroll: true}); dlgBack = null; }
     return;
   }
+  if (top.classList.contains("onb") && !$(".cf-strip", top)){   /* setup and the install page cover the header, so they carry their own button */
+    var strip = document.createElement("div"); strip.className = "cf-strip"; strip.innerHTML = '<button class="onb-link">Confusing? Tell us</button>';
+    strip.firstChild.addEventListener("click", confusing); top.appendChild(strip);
+  }
   var h = $("h1, h2, .qtext", top);
   if (!h || h === dlgHead) return;
   if (!dlgHead) dlgBack = dlgTrigger;
@@ -393,6 +397,49 @@ function syncDialog(){
   if (!top.contains(document.activeElement)) h.focus({preventScroll: true});
 }
 new MutationObserver(syncDialog).observe(document.body, {childList: true, subtree: true});
+
+/* ---------------- "Confusing?": from any screen, without an account ----------------
+   Sends the name of the screen and the reason picked, never the text on it: a screen can show a name or a country. */
+function slugOf(s){ return String(s).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function whereNow(){
+  var su = $("#setup");
+  if ($("#onb")) return ["install", "Install page"];
+  if (su){ var k = su.getAttribute("data-step") || "start"; return ["setup/" + slugOf(k), "Setup, " + k]; }
+  if (view === "feed"){
+    if (lesson) return ["lesson/" + slugOf(lesson.topic) + "/" + (lesson.primer.i + 1), "Lesson " + lesson.topic + ", step " + (lesson.primer.i + 1)];
+    if (cur && $("#v-feed #qcard")) return ["question/" + cur.q.id, "Question " + cur.q.id + ", " + cur.q.topic];
+    return ["practice", "Practice"];
+  }
+  if (view === "exams"){
+    if (run) return ["mock-question/" + run.qs[run.i].id, "Question " + run.qs[run.i].id + " in a mock exam"];
+    return $("#v-exams .score") ? ["mock-result", "Mock exam result"] : ["exams", "Exams"];
+  }
+  if (view === "home" && homeSub === "plan") return ["licence-plan", "Your licence plan"];
+  return [view === "home" ? "today" : view, {home:"Today", learn:"Learn", glossary:"Words to know", profile:"Profile"}[view] || view];
+}
+var CONFUSING = [["words", "I don't understand the words"], ["next", "I don't know what to do next"], ["rule", "I don't get the rule"], ["picture", "The picture is unclear"], ["wrong", "I think this is wrong"], ["broken", "Something doesn't work"]];
+function confusing(){
+  var at = whereNow();
+  openSheet('<div class="tsh cf"><h2>What is confusing here?</h2><p>One tap is enough. It sends the name of this screen and your reason. Nothing about you.</p>' +
+    CONFUSING.map(function(r, i){ return '<button class="btn ghost" data-cf="' + i + '">' + r[1] + '</button>'; }).join("") + '<button class="link" data-act="cf-x">Close</button></div>', true);
+  $("#ov").classList.add("front");
+  $('[data-act="cf-x"]').addEventListener("click", closeSheet);
+  $$("[data-cf]", $("#ov")).forEach(function(b){ b.addEventListener("click", function(){
+    if (navigator.onLine === false){ toast("You are offline, so it was not sent. Try again when you have internet."); return; }
+    var r = CONFUSING[+b.getAttribute("data-cf")];
+    if (window.KLAAR_STATS && KLAAR_STATS.confusing) KLAAR_STATS.confusing(at[0], at[1], r[0], r[1]);
+    $("#ov .cf").innerHTML = '<h2 tabindex="-1">Sent. Thank you.</h2><p>Want to say more? Write a note and send it to the person who told you about Klaar.</p>' +
+      '<button class="btn ghost" data-act="cf-note">Write a note</button><button class="btn" data-act="cf-ok">Back to Klaar</button>';
+    $("#ov h2").focus({preventScroll:true});
+    $('[data-act="cf-ok"]').addEventListener("click", closeSheet);
+    $('[data-act="cf-note"]').addEventListener("click", function(){
+      var text = "Klaar Drive, " + at[1] + ": " + r[1] + ". ";
+      if (navigator.share) navigator.share({text:text}).then(closeSheet, function(){});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ toast("Copied. Paste it in a message and add your own words."); });
+    });
+  }); });
+}
+$("#confusing").addEventListener("click", confusing);
 document.addEventListener("click", function(e){
   var t = e.target.closest && e.target.closest(".term");
   if (!t) return;

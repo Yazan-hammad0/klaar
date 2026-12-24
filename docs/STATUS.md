@@ -13,6 +13,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
+| `feature/tester-feedback` | A "Confusing?" button on every screen, for testers without an account | **Not merged** |
 | `feature/where-did-you-drive` | The short setup asks where you have driven and whether your licence can usually be exchanged | Merged into `main` on 24 December |
 | `feature/check-all` | One command for every test and a picture of every screen: `python3 tests/all.py` | **Not merged** |
 | `feature/whats-different` | "What's different here", a short first path for people who drove abroad; five new steps on bikes, plates and bridges; the licence plan page uses the country from setup | **Not merged** |
@@ -47,6 +48,11 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - Family under the 30% ruling: the RDW pages do not mention it. It comes from the Dutch regulation (BWBR0008041, article 2), and the screen says so.
 - The licence plan page on Today still asks its own, rougher question on `main`. Fixed on `feature/whats-different`. No rules for other countries.
 - `tests/exchange.py` timed out when the whole file ran. Clearing storage also removed the service worker; the next page installed a new one, every open tab reloaded for it, and an older tab saved its empty state over the next person's. The test now closes the earlier tabs first. The app was not at fault.
+
+## Confusing? (branch `feature/tester-feedback`, not merged)
+- A button in the header, and at the foot of setup and the install page (they cover the header). One tap on a reason sends the screen name or question number and the reason to GoatCounter, also with counts off, like a question report. Read them at klaar.goatcounter.com: paths start with `confusing/`.
+- It never sends the text on the screen, which can hold a name or a country. No free text: that would need a place that is allowed to hold personal data. "Write a note" opens the phone's own share sheet instead.
+- Offline it says it was not sent. The "Driving licence" label in the header is hidden on phones to make room.
 
 ## The name Klaar Drive, live since 24 December
 - "Klaar Drive" in page titles, the manifest, the home screen title, share tags, install steps, share text, the welcome page, and the first mention in terms and privacy. The `klaar` logo and the lines where the app talks as itself keep the brand name.

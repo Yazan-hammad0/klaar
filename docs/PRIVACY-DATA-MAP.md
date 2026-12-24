@@ -38,6 +38,7 @@ Nothing here reaches Klaar unless the person makes an account. Legal basis sugge
 |---|---|---|---|---|---|
 | GoatCounter, only after opt-in | Screen views, question right or wrong, lesson and mock results, crash file and line, screen size, browser, country. No cookie, no account link, IP not stored | Fix the hard parts | Consent, 6(1)(a). Withdraw in the profile | Set a limit in GoatCounter settings (suggest 24 months) | Cannot be traced to a person, so no individual export or deletion |
 | GoatCounter, question report | Question number, start of the question, chosen reason. Sent even with counts off | Fix a wrong question | Legitimate interest (the person tapped report) | As above | As above |
+| GoatCounter, "Confusing?" | Screen name or question number, chosen reason. Sent even with counts off. Never the text on the screen, which can hold a name or a country | Find what confuses people | Legitimate interest (the person tapped it) | As above | As above |
 | GitHub Pages (hosting) | IP address and request logs | Serving the app | Legitimate interest | GitHub's | GitHub's process |
 | Mail sender (not set up; Gmail or Google Workspace planned) | Email address and reset or confirm mail | Account access | Contract. Needs a processing agreement and a line in the privacy page | Delete sent mail after 30 days | Delete in the mailbox |
 | Contact mailbox (address not set) | What people write | Answering them | Legitimate interest, or legal duty for GDPR requests | 1 year after the last message | By hand |

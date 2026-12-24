@@ -35,6 +35,8 @@ The app says whether a licence can **usually** be exchanged and never promises i
 
 ## What's different here (24 December 2026)
 People who drove abroad start with a path of at most 12 steps, picked from the lessons, not a separate set of texts: one rule lives in one place. It never compares with another country, because we cannot check those rules. A lesson counts as done after the path only if the path shows all of it.
+## Tester feedback without an account (24 December 2026, proposed)
+"Confusing?" sends a screen name and a picked reason, nothing typed. Free text could hold personal data and needs a store, a retention period and a reader, so it goes through the person's own messages.
 
 ## Earlier
 - No frameworks, no build tools, small changes (see `CLAUDE.md`).

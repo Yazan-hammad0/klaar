@@ -1459,3 +1459,12 @@ html.shell .nextbar{bottom:-24px}   /* main has 24px of bottom padding, which st
 .mp-water{fill:#7FB2DC}.mp-gap{stroke:#111827;stroke-width:1.6;fill:none}
 :root[data-theme="dark"] .mp-water{fill:#24507A}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mp-water{fill:#24507A}}
+
+/* "Confusing?": in the header, and at the foot of setup and the install page, which cover the header */
+.cf-btn{flex:none;margin-inline-start:auto;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;background:var(--surface);color:var(--fg);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.cf-btn + .avatar{margin-inline-start:0}
+.cf .btn{width:100%}
+.overlay.front{z-index:85}
+.onb:has(.cf-strip) .onb-in{min-height:calc(100% - 52px)}
+@media (max-width:460px){.top .brand small{display:none}}   /* room for the button; the app is driving only */
+.cf-strip{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px)*-1 - 24px);max-width:460px;margin:0 auto calc(env(safe-area-inset-bottom,0px)*-1 - 24px);padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 24px);background:var(--bg);text-align:center}

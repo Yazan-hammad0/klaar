@@ -200,7 +200,65 @@ def hostile_state(b):
     print("checked hostile saved state")
 
 
+def confusing(b):
+    """"Confusing?" works on every screen without an account, and sends a screen name and a reason only."""
+    sent = "window.__sent"
+    spy = sent + "=[]; KLAAR_STATS.confusing=function(){" + sent + ".push([].slice.call(arguments))}"
+
+    def tell(p, button, where):
+        click(p, button)
+        p.wait("!!document.querySelector('[data-cf]')")
+        click(p, "[data-cf='1']")
+        got = p.js(sent + ".pop()")
+        check(got and got[0].startswith(where) and got[2] == "next", f"confusing: on {where!r} sent {got}")
+        check(not any(x in json.dumps(got) for x in ("Zanzibar", "Japan")), f"confusing: sends personal data: {got}")
+        click(p, "[data-act=cf-ok]")
+        p.wait("!document.querySelector('#ov')")
+
+    p = b.page()
+    p.open()
+    p.wait("!!document.querySelector('#setup .cf-strip button')")
+    p.js(spy)
+    tell(p, ".cf-strip button", "setup/drive")
+    click(p, "#setup .su-opt")
+    p.wait("!!document.querySelector('#setup [data-c=Japan]')")
+    click(p, "#setup [data-c=Japan]")
+    p.wait("document.querySelector('#setup h1').textContent.includes('Japan')")
+    tell(p, ".cf-strip button", "setup/licdays")
+    check(p.js("document.querySelector('#setup h1').textContent.includes('Japan')"), "confusing: setup is gone after sending")
+    check(not p.errors, f"confusing: page errors {p.errors[:3]}")
+
+    prof = {"v": 2, "at": 1, "name": "Zanzibar", "drive": "new"}
+    p.js("localStorage.setItem('klaarStateV1', %s)" % json.dumps(json.dumps({"v": 1, "onboarded": True, "track": "drive", "view": "home", "prof": prof})))
+    p.open()
+    p.wait("!!document.querySelector('#v-home [data-act=your-plan]')")
+    p.js(spy)
+    check(p.js("document.querySelector('#prof-btn').getBoundingClientRect().right") <= 390, "confusing: the header does not fit")
+    tell(p, "#confusing", "today")
+    click(p, "#v-home [data-act=your-plan]")
+    tell(p, "#confusing", "licence-plan")
+    click(p, "#prof-btn")
+    tell(p, "#confusing", "profile")
+    click(p, ".tab[data-view=learn]")
+    tell(p, "#confusing", "learn")
+    click(p, "#v-learn [data-ln]")
+    tell(p, "#confusing", "lesson/priority/1")
+    click(p, ".tab[data-view=exams]")
+    tell(p, "#confusing", "exams")
+    click(p, "#v-exams .row[data-m=quick]")
+    tell(p, "#confusing", "mock-question/")
+    # offline: says so instead of pretending
+    p.js("Object.defineProperty(navigator, 'onLine', {get: function(){ return false; }})")
+    click(p, "#confusing")
+    click(p, "[data-cf='1']")
+    check(p.js(sent + ".length") == 0 and "offline" in p.js("(document.querySelector('.toast')||{}).textContent || ''"), "confusing: offline is not said")
+    check(not p.errors, f"confusing: page errors {p.errors[:3]}")
+    print("checked: confusing")
+
+
 def main():
+    with Browser() as b:   # its own empty phone
+        confusing(b)
     with Browser() as b:
         hostile_state(b)
         after_answer(b)

@@ -45,6 +45,7 @@ function go(id, back){
   var list = steps(), i = list.indexOf(id), pct = Math.round((i + 1) / list.length * 100);
   el = overlay();
   var head = '<div class="su-top"><button class="su-back" aria-label="Back"' + (hist.length > 1 || licDone ? "" : " hidden") + '>&larr;</button><div class="su-bar"><i style="width:' + pct + '%"></i></div><span class="su-brand">' + ICON + '</span></div>';
+  el.setAttribute("data-step", id);   /* "This is confusing" sends this name, never what is on the screen (it can hold a name or a country) */
   var r = SCREENS[id]();
   el.querySelector(".onb-in").innerHTML = head + '<div class="su-body' + (reduce ? "" : (back ? " su-in-back" : " su-in")) + '">' + r.html + '</div>';
   $(".su-back", el).addEventListener("click", function(){ hist.pop(); if (hist.length) go(hist[hist.length - 1], true); else { licDone = null; close(); } });
@@ -131,6 +132,7 @@ function runPlacement(t, cur){
     if (t === "drive" && res.length === 4 && res.filter(function(r){ return r.ok; }).length <= 1) return finish();   /* clearly new: stop early */
     var q = qs[i], order = q.o.map(function(_, k){ return k; }).sort(function(){ return Math.random() - .5; });
     el = overlay();
+    el.setAttribute("data-step", "check");
     var total = t === "drive" ? qs.length : 8;
     el.querySelector(".onb-in").innerHTML = '<div class="su-top"><span></span><div class="su-bar"><i style="width:' + Math.round(res.length / total * 100) + '%"></i></div><span class="su-count tabular">' + (res.length + 1) + '</span></div>' +
       '<div class="su-body' + (reduce ? "" : " su-in") + '"><p class="su-kicker">' + (t === "drive" ? "Quick check" : "Dutch check") + '</p>' +
@@ -160,7 +162,7 @@ function showResult(t, cur){
     var lvl = a.place_civic.level;
     html = '<h1>' + esc(LEVEL_TXT[lvl]) + '</h1><p class="sub">' + (lvl === "" || lvl === "a1" ? "We start with how the Netherlands works, in English, and bring in Dutch step by step." : (lvl === "a2" ? "You're near exam level. Practice covers KNM, reading, listening and writing, like the real exam." : "You're past the exam level, so harder Dutch reading is open from the start.")) + '</p>';
   }
-  el = overlay();
+  el = overlay(); el.setAttribute("data-step", "check-result");
   el.querySelector(".onb-in").innerHTML = '<div class="su-top"><span></span><div class="su-bar"><i style="width:100%"></i></div><span class="su-brand">' + ICON + '</span></div><div class="su-body' + (reduce ? "" : " su-in") + '">' + html + '<div class="su-foot"><button class="btn su-main" id="su-next">Continue</button></div></div>';
   $("#su-next", el).addEventListener("click", function(){ next(cur); });
 }
