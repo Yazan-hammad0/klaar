@@ -1,5 +1,5 @@
 /* Screen-tall layout for the home-screen app, update notice, service worker. */
-var KLAAR_VERSION = "e689a66029", KLAAR_NEWS = "Klaar is now called Klaar Drive.";
+var KLAAR_VERSION = "5d5123f085", KLAAR_NEWS = "Driven in another country? Setup now tells you if your licence can usually be exchanged.";
 (function(){
   /* iOS home-screen apps sometimes get a layout viewport shorter than the screen, which leaves a strip under the tab bar.
      Measure it and push the bottom chrome down into that strip. */

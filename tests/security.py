@@ -65,13 +65,14 @@ def pages():
 def sign_out_and_remove():
     with Browser() as b:
         copy = state()
-        p = open_page(b, dict(SIGNED_IN, klaarStateV1=copy, klaarStateBeforeRestore=copy, klaarStateBad=copy))
+        p = open_page(b, dict(SIGNED_IN, klaarStateV1=copy, klaarStateBeforeRestore=copy, klaarStateBad=copy, klaarLicenceCountry="Japan"))
         click(p, "#prof-btn")
         click(p, "[data-act=acct-out]")
         click(p, "[data-out=clear]")
         p.wait("!localStorage.getItem('klaarAuthV1')")
         left = p.js("Object.keys(localStorage).filter(k => localStorage.getItem(k).includes('Zanzibar')).join()")
         check(not left, f"sign out and remove leaves personal data in: {left}")
+        check(not p.js("localStorage.getItem('klaarLicenceCountry')"), "sign out and remove keeps the licence country")
         check(not p.errors, f"sign out: page errors: {p.errors[:3]}")
 
 

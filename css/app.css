@@ -1441,3 +1441,16 @@ html.shell .nextbar{bottom:-24px}   /* main has 24px of bottom padding, which st
 
 /* rain streaks in driver's-eye pictures */
 .dv-rain{stroke:#64748B;stroke-width:1;stroke-linecap:round;opacity:.55;fill:none}
+
+/* licence from another country: the searchable list and what the answer says */
+.su-nolic{flex:none;margin-top:10px}
+.su-countries{display:flex;flex-direction:column;margin-top:8px}
+.su-country{flex:none;min-height:48px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;font-size:16px;text-align:start;cursor:pointer}
+.su-country[aria-pressed="true"]{color:var(--link);font-weight:600}
+.su-country[hidden]{display:none}
+.su-nomatch .btn{width:100%}
+.su-lead{margin:0 0 12px;font-size:19px;line-height:1.4;font-weight:500}
+.su-guide{margin:0 0 16px}
+.su-note p{margin:0}
+.su-note p + p{margin-top:8px}
+.su-fine{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}

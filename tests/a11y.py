@@ -163,6 +163,25 @@ def to_picker(p):
             return
 
 
+def licence_screens(p, mode):
+    """The setup screens for someone who has driven in another country."""
+    def country(name):
+        click(p, f'#setup [data-c="{name}"]')
+
+    click(p, "#setup .su-opt")  # Yes, in another country
+    audit(p, f"{mode} licence country")
+    country("Japan")
+    audit(p, f"{mode} 185 days")
+    click(p, "#setup .su-opt[data-i='1']")  # No
+    audit(p, f"{mode} licence extra questions")
+    click(p, "#setup .su-opt[data-i='3']")  # none of these
+    audit(p, f"{mode} Dutch exams needed")
+    for _ in range(3):
+        click(p, "#setup .su-back")
+    country("Switzerland")
+    audit(p, f"{mode} can exchange")
+
+
 def screens(b, dark):
     mode = "dark" if dark else "light"
     p = b.page(dark=dark)
@@ -170,6 +189,7 @@ def screens(b, dark):
     p.open()
     p.wait("!!window.KLAAR && !!document.querySelector('#setup, #onb')")
     audit(p, f"{mode} first run")
+    licence_screens(p, mode)
 
     p = b.page(dark=dark, storage=STATE)
     calm(p, dark)

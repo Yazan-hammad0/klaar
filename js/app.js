@@ -2160,7 +2160,7 @@ $$(".tab").forEach(function(b){ b.addEventListener("click", function(){
 function profileLine(){
   var pr = prof(); if (!pr.at) return "Not set yet.";
   var NL = {none:"Dutch: starting from zero", a1:"Dutch: the basics", a2:"Dutch: simple conversations", b1:"Dutch: past A2"};
-  var DR = {"new":"driving: never driven", abroad:"driving: licensed abroad", lessons:"driving: lessons here"};
+  var DR = {"new":"driving: never driven", abroad:"driving: driven abroad", lessons:"driving: lessons here"};
   var bits = [];
   if (goals().indexOf("civic") >= 0 && pr.nl) bits.push(NL[pr.nl]);
   if (goals().indexOf("drive") >= 0 && pr.drive) bits.push(DR[pr.drive]);

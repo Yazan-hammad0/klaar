@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BY_HAND = "wetten.overheid.nl"  # never fetched by this script
-FILES = ["js/content.js", "js/lessons.js", "js/app.js", "welcome/index.html", "privacy/index.html", "terms/index.html"]
+FILES = ["js/content.js", "js/lessons.js", "js/app.js", "js/exchange.js", "welcome/index.html", "privacy/index.html", "terms/index.html"]
 SKIP = ("w3.org", "yazan-hammad0.github.io", "fonts.g", "supabase.co", "goatcounter.com", "gc.zgo.at")
 
 

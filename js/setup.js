@@ -1,5 +1,6 @@
 /* Step-by-step setup: one question per screen, big buttons, then your plan.
-   New users get the short version (exam date, daily time, plan); the placement check is offered on the plan screen.
+   New users get the short version (driven before, exam date, daily time, plan); the placement check is offered on the plan screen.
+   Someone who has driven in another country is also asked where the licence is from and told whether it can usually be exchanged (js/exchange.js).
    The full version (name, driven before, check, time of day, style) opens from the profile, and once for users from before profile v2. */
 (function(){
 "use strict";
@@ -22,15 +23,22 @@ function close(){ var o = document.getElementById("setup"); if (o) o.remove(); d
 /* ---- the steps, worked out from the answers so far ---- */
 function steps(){
   var s = window.I18N && Object.keys(I18N.langs).length > 1 ? ["lang"] : [];
-  if (quick && has("drive") && !has("civic")) return s.concat(["examDrive", "time", "plan"]);
+  if (quick && has("drive") && !has("civic")) return s.concat("drive", licence(), ["examDrive", "time", "plan"]);
   s.push("name");
-  if (has("drive")) s.push("drive", "examDrive", "placeDrive");
+  if (has("drive")) s = s.concat("drive", licence(), ["examDrive", "placeDrive"]);
   if (has("civic")) s.push("examCivic", "placeCivic");
   if (has("civic") && a.civicSkipped) s.splice(s.indexOf("placeCivic") + 1, 0, "nl");
   s.push("time", "when", "style", "plan");
   return s;
 }
 function has(t){ return (a.goals || []).indexOf(t) >= 0; }
+/* driven in another country: where the licence is from, the questions that country needs, then the answer */
+var ASK = {days:"licDays", extra:"licExtra"};
+function licence(){
+  var X = window.KLAAR_EXCHANGE;
+  if (a.drive !== "abroad" || !X) return [];
+  return a.country ? ["country"].concat(X.questions(a).map(function(q){ return ASK[q]; }), "licResult") : ["country"];
+}
 function go(id, back){
   if (!back && hist[hist.length - 1] !== id) hist.push(id);
   var list = steps(), i = list.indexOf(id), pct = Math.round((i + 1) / list.length * 100);
@@ -67,7 +75,7 @@ function choice(title, sub, opts, key, cur, multi){
 var EXAM = [["Within 4 weeks", "", "4w"], ["In 1 to 3 months", "", "3m"], ["Later than that", "", "later"], ["Not booked yet", "", "none"]];
 function examScreen(t, cur){
   var key = t === "drive" ? "examDrive" : "examCivic", v = a[key] || {};
-  return {html:(quick && t === "drive" ? '<p class="su-kicker">Two questions, then your plan</p>' : "") + '<h1>' + (t === "drive" ? "When is your driving theory exam?" : "When is your inburgering exam?") + '</h1><p class="sub">Your plan and daily pace follow from this. A guess is fine.</p><div class="su-opts">' +
+  return {html:'<h1>' + (t === "drive" ? "When is your driving theory exam?" : "When is your inburgering exam?") + '</h1><p class="sub">Your plan and daily pace follow from this. A guess is fine.</p><div class="su-opts">' +
       EXAM.map(function(o, i){ return '<button class="su-opt" data-i="' + i + '" aria-pressed="' + (v.when === o[2]) + '"><span><b>' + o[0] + '</b></span></button>'; }).join("") +
       '</div><div class="su-date"><label for="su-date">I know the date</label><input type="date" class="inp" id="su-date" value="' + esc(v.date || "") + '"><button class="btn" id="su-date-ok"' + (v.date ? "" : " disabled") + '>Continue</button></div>' +
       (quick && t === "drive" ? '<button class="onb-link su-new" id="su-new">New to Dutch driving exams? See the steps first</button>' : ""),
@@ -218,8 +226,58 @@ var SCREENS = {
   },
   goals:function(){ return choice((a.name ? "Nice to meet you, " + esc(a.name) + "." : "Let's set things up.") + " What are you working on first?", "One goal at a time. You can switch in your profile and your progress is kept.", [
     ["Driving licence", "The CBR theory exam, in English", ["drive"], "🚗"], ["Inburgering and Dutch", "KNM and A2, then beyond", ["civic"], "🇳🇱"]], "goals", "goals"); },
-  drive:function(){ return choice("Have you driven before?", "This decides where we put the extra focus.", [
-    ["Never", "Rules and signs first", "new", "🌱"], ["Yes, but not in the Netherlands", "Extra focus on what's different here", "abroad", "🌍"], ["I've had lessons here", "The full mix, like the CBR exam", "lessons", "🛞"]], "drive", "drive"); },
+  drive:function(){
+    /* the saved values ("new", "abroad", "lessons") are the ones older versions saved, so old answers stay picked */
+    var s = choice("Have you driven before?", "This decides where we put the extra focus.", [
+      ["Yes, in another country", "We check if you can swap your licence", "abroad"], ["I've had lessons here", "The full mix, like the CBR exam", "lessons"], ["Never", "Rules and signs first", "new"]], "drive", "drive");
+    if (quick) s.html = '<p class="su-kicker">A few questions, then your plan</p>' + s.html;
+    return s;
+  },
+  country:function(){
+    var X = window.KLAAR_EXCHANGE;
+    function on(c){ return ' aria-pressed="' + (a.country === c) + '" data-c="' + esc(c) + '"'; }
+    return {html:'<h1>Where is your licence from?</h1><p class="sub">Your answer stays on this phone.</p>' +
+        '<input class="inp su-name" type="search" id="su-cq" placeholder="Search countries" aria-label="Search countries" autocomplete="off" autocorrect="off">' +
+        '<button class="su-opt su-nolic"' + on(X.NONE) + '><span><b>I don\'t have a licence</b></span></button>' +
+        '<div class="su-countries">' + X.countries.map(function(c){ return '<button class="su-country" translate="no"' + on(c) + '>' + esc(c) + '</button>'; }).join("") + '</div>' +
+        '<div class="su-nomatch" role="status" hidden><p class="sub">No country matches.</p><button class="btn ghost"' + on(X.UNLISTED) + '>' + X.UNLISTED + '</button></div>',
+      wire:function(el){
+        var q = $("#su-cq", el), rows = $$(".su-country", el);
+        q.addEventListener("input", function(){
+          var found = 0;
+          rows.forEach(function(b){ var ok = X.matches(b.getAttribute("data-c"), q.value); b.hidden = !ok; if (ok) found++; });
+          $(".su-nomatch", el).hidden = found > 0;
+        });
+        $$("[data-c]", el).forEach(function(b){ b.addEventListener("click", function(){
+          var c = b.getAttribute("data-c");
+          if (c !== a.country){ delete a.days; delete a.extra; }
+          a.country = c; next("country");
+        }); });
+      }};
+  },
+  licDays:function(){
+    return choice("Did you live in " + esc(window.KLAAR_EXCHANGE.from(a.country)) + " for at least 185 days in the year you got your licence?", "About six months. It does not have to be in one stretch.", [
+      ["Yes", "", "yes"], ["No", "", "no"]], "days", "licDays");
+  },
+  licExtra:function(){
+    return choice("Does one of these apply to you?", "Each can make it possible to swap a licence.", [
+      ["I had a Dutch licence before", "One that was valid after 30 June 1985", "dutch"],
+      ["I have the 30% ruling", "A tax benefit for people who came here to work", "ruling"],
+      ["Someone I live with has the 30% ruling", "A family member in your household here", "family"],
+      ["None of these", "", "no"]], "extra", "licExtra");
+  },
+  licResult:function(){
+    var X = window.KLAAR_EXCHANGE, r = X.result(a);
+    function p(x){ return '<p>' + esc(x) + '</p>'; }
+    return {html:(r.can ? '<h1>You can usually exchange your licence</h1>' : '<h1>You need the Dutch exams.</h1><p class="su-lead">Let\'s start with what\'s different here.</p>') +
+        '<p class="sub">' + esc(r.why) + '</p>' +
+        (r.steps.length ? '<ol class="guide su-guide">' + r.steps.map(function(x){ return '<li>' + p(x) + '</li>'; }).join("") + '</ol>' : "") +
+        (r.notes.length ? '<div class="su-note">' + r.notes.map(p).join("") + '</div>' : "") +
+        (r.links.length ? '<div class="guide-src">' + r.links.map(function(l){ return src(l[0], l[1]); }).join("") + '</div>' : "") +
+        '<p class="su-fine">Rules read on ' + X.checked + '. The RDW and your town hall decide.</p>' +
+        '<div class="su-foot"><button class="btn su-main" id="su-next">Continue</button></div>',
+      wire:function(el){ $("#su-next", el).addEventListener("click", function(){ next("licResult"); }); }};
+  },
   examDrive:function(){ return examScreen("drive", "examDrive"); },
   placeDrive:function(){ return placeIntro("drive", "placeDrive"); },
   examCivic:function(){ return examScreen("civic", "examCivic"); },
@@ -236,7 +294,7 @@ var SCREENS = {
     var L = planLines();
     return {html:'<h1>' + (a.name ? "Your plan, " + esc(a.name) : "Your plan") + '</h1><ul class="su-plan">' + L.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><p class="sub">You can change all of this in your profile, top right.</p>' +
         (window.KLAAR_STATS && KLAAR_STATS.ready() && !KLAAR_STATS.chosen() ? '<label class="su-consent"><input type="checkbox" id="su-stats"><span>Help improve Klaar: share anonymous counts, like which questions people get wrong. No name, no email, no cookies. <a href="privacy/" target="_blank" rel="noopener">Privacy</a></span></label>' : "") +
-        '<div class="su-foot"><button class="btn su-main pop" id="su-start">Start</button>' + (quick && has("drive") && !a.place_drive ? '<button class="onb-link" id="su-check">Driven before? Take a 2-minute check and skip what you know</button>' : "") + '</div>',
+        '<div class="su-foot"><button class="btn su-main pop" id="su-start">Start</button>' + (quick && has("drive") && a.drive !== "new" && !a.place_drive ? '<button class="onb-link" id="su-check">Driven before? Take a 2-minute check and skip what you know</button>' : "") + '</div>',
       wire:function(el){ $("#su-start", el).addEventListener("click", finish);
         var ck = $("#su-check", el); if (ck) ck.addEventListener("click", function(){ runPlacement("drive", "placeDrive"); }); }};
   }
@@ -246,6 +304,8 @@ function finish(){
   var box = document.getElementById("su-stats"); if (box) KLAAR_STATS.set(box.checked);
   ["drive", "civic"].forEach(function(t){ var r = a["place_" + t]; if (r && r.res && r.res.length) K.placementSave(t, r.res); });
   var old = K.profile() || {};
+  /* the country stays on this phone: it is not part of the profile, so it is never synced or backed up */
+  if (window.KLAAR_EXCHANGE && a.drive){ if (a.drive !== "abroad") KLAAR_EXCHANGE.save(null); else if (a.country) KLAAR_EXCHANGE.save(a.country); }
   K.applyProfile({v:2, name:a.name || "", goals:a.goals, drive:a.drive || old.drive, nl:a.nl || old.nl, civicLevel:a.civicLevel || 0,
     exam:{drive:a.examDrive || null, civic:a.examCivic || null}, goal:a.goal || 30, when:a.when || "", style:a.style || "learn"}, false);
   try{ sessionStorage.removeItem("klaarSetupLater"); }catch(e){}
@@ -259,6 +319,7 @@ function open(fromProfile){
   quick = !fromProfile && !existing;
   a = {name:old.name || "", goals:[K.track()], drive:old.drive, nl:old.nl, goal:old.goal || K.goal() || 30, style:old.style || "learn", when:old.when,
        examDrive:(old.exam || {}).drive || null, examCivic:(old.exam || {}).civic || null};
+  if (window.KLAAR_EXCHANGE) a.country = KLAAR_EXCHANGE.saved() || undefined;
   go(steps()[0]);
 }
 window.KLAAR_SETUP = {

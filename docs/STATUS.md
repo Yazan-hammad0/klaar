@@ -13,6 +13,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
+| `feature/where-did-you-drive` | The short setup asks where you have driven and whether your licence can usually be exchanged | **Not merged** |
 | `main` | What is live, version `e689a66029` | Includes both nights, `fix/screenshots-2026-12-24` and `brand/klaar-drive` |
 | `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | Merged into `main` on 24 December |
 | `fix/screenshots-2026-12-24` | Signs taught before they are asked, Next button, chips, town sign picture, shorter Profile | Merged into `main` on 24 December |
@@ -35,6 +36,13 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - All 300 pictured questions re-checked; the mismatches fixed.
 - A second model reviewed the new content against the source pages; its findings are applied.
 - Tests run: security, smoke, learning, pwa, bank, a11y, links. `rls_live` was not run: it creates accounts on the live database, and nothing on this branch touches accounts or access rules.
+
+## Where did you drive (branch `feature/where-did-you-drive`, not merged)
+- The short setup first asks "Have you driven before?". For another country it asks which one, from a searchable list, and then only the questions that country needs: 185 days, an earlier Dutch licence, the 30% ruling.
+- The answer says "usually", with the steps and the RDW links, or "You need the Dutch exams". Rules, countries, sources and the reading date (24 December) are in `js/exchange.js`. Recheck them before changing anything there.
+- The country is kept on the phone only. Old saved answers to "Have you driven before?" still count.
+- Family under the 30% ruling: the RDW pages do not mention it. It comes from the Dutch regulation (BWBR0008041, article 2), and the screen says so.
+- Not done: the licence plan page on Today still asks its own, rougher question. No rules for other countries.
 
 ## The name Klaar Drive, live since 24 December
 - "Klaar Drive" in page titles, the manifest, the home screen title, share tags, install steps, share text, the welcome page, and the first mention in terms and privacy. The `klaar` logo and the lines where the app talks as itself keep the brand name.
