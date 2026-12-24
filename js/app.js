@@ -1264,7 +1264,7 @@ function renderProfile(){
 
   if (window.KLAAR_SYNC) html += KLAAR_SYNC.profileHtml();
   html += '<details class="more"><summary>More</summary>';
-  html += '<div class="label">Share Klaar</div><div class="ai-box"><p>The link shows how to install it.</p><button class="btn ghost" data-act="share-app" style="width:100%">Share the link</button></div>';
+  html += '<div class="label">Share Klaar Drive</div><div class="ai-box"><p>The link shows how to install it.</p><button class="btn ghost" data-act="share-app" style="width:100%">Share the link</button></div>';
   html += '<div class="label">Backup</div><div class="ai-box"><p>' + (window.KLAAR_SYNC && KLAAR_SYNC.signedIn() ? "An extra copy you keep yourself." : "A file that keeps your progress safe.") + '</p><div class="pair"><button class="btn ghost" data-act="bk-save">Save backup</button><button class="btn ghost" data-act="bk-load">Restore</button><input type="file" id="bk-file" accept="application/json,.json" hidden></div></div>';
   if (window.KLAAR_STATS && KLAAR_STATS.ready()) html += '<div class="label">Anonymous stats</div><div class="ai-box"><p>Screens and answers counted, no name or email. <a href="privacy/" target="_blank" rel="noopener">Privacy</a></p><button class="btn ghost" data-act="stats" style="width:100%">' + (KLAAR_STATS.on() ? "Turn off anonymous stats" : "Turn on anonymous stats") + '</button></div>';
   html += '<div class="label">Start again</div><div class="ai-box"><p>Start from scratch keeps your name and goals.</p><button class="btn ghost danger" data-act="reset" style="width:100%">Start from scratch</button><button class="btn ghost danger" data-act="wipe" style="width:100%;margin-top:10px">Delete everything on this phone</button></div>';
@@ -1939,8 +1939,8 @@ function renderMilestone(){
 }
 function shareApp(){
   var url = location.origin + location.pathname.replace(/index\.html$/, "");
-  var text = "Klaar: free practice for the Dutch driving theory exam" + (CIVIC_ON ? " and the inburgering exam" : "") + ". Works offline.";
-  if (navigator.share) navigator.share({title:"Klaar", text:text, url:url}).catch(function(){});
+  var text = "Klaar Drive: free practice for the Dutch driving theory exam" + (CIVIC_ON ? " and the inburgering exam" : "") + ". Works offline.";
+  if (navigator.share) navigator.share({title:"Klaar Drive", text:text, url:url}).catch(function(){});
   else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function(){ toast("Link copied."); });
 }
 

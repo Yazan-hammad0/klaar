@@ -57,7 +57,7 @@
     ["Tap ••• next to the address bar", "Then tap Share. On older iPhones, tap the Share button at the bottom."],
     ["Tap Add to Home Screen", "Scroll down the list. Tap More if you don't see it."],
     ["Keep “Open as Web App” on, tap Add", "You can rename it first if you want."],
-    ["Open Klaar from your home screen", "It opens full screen and works without internet."]
+    ["Open Klaar Drive from your home screen", "It opens full screen and works without internet."]
   ];
   var SHARE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
   function mockIOS(old){
@@ -65,8 +65,8 @@
       '<div class="bar"><span class="url">' + location.host + '</span><span class="dots">' + (old ? SHARE : "\u2022\u2022\u2022") + '<b class="ring" id="m-ring"></b></span></div>' +
       (old ? "" : '<div class="scene pop" data-s="0"><div class="row-m">Bookmarks</div><div class="row-m hl">Share</div><div class="row-m">New Tab</div></div>') +
       '<div class="scene sheet-m" data-s="1"><div class="row-m">Copy</div><div class="row-m">Add to Reading List</div><div class="row-m hl">Add to Home Screen</div></div>' +
-      '<div class="scene add-m" data-s="2"><div class="top-m"><span>Cancel</span><span class="addbtn">Add</span></div><div class="app-m">' + ICON + '<b>Klaar</b></div>' + (old ? "" : '<div class="tog"><span>Open as Web App</span><i></i></div>') + '</div>' +
-      '<div class="scene home-m" data-s="3"><span></span><span></span><span></span><span></span><span></span><span></span>' + ICON + '<span></span><em>Tap Klaar to open it</em></div></div>';
+      '<div class="scene add-m" data-s="2"><div class="top-m"><span>Cancel</span><span class="addbtn">Add</span></div><div class="app-m">' + ICON + '<b>Klaar Drive</b></div>' + (old ? "" : '<div class="tog"><span>Open as Web App</span><i></i></div>') + '</div>' +
+      '<div class="scene home-m" data-s="3"><span></span><span></span><span></span><span></span><span></span><span></span>' + ICON + '<span></span><em>Tap Klaar Drive to open it</em></div></div>';
   }
   function stepsHtml(list){
     return '<ol class="onb-steps">' + list.map(function(s, i){ return '<li data-i="' + i + '"><span class="n">' + (i + 1) + '</span><div><b>' + s[0] + '</b><span>' + s[1] + '</span></div></li>'; }).join("") + '</ol>';
@@ -80,25 +80,25 @@
     bs.forEach(function(b){ b.addEventListener("click", function(){ I18N.set(b.getAttribute("data-lang")); bs.forEach(function(x){ x.setAttribute("aria-pressed", String(x.getAttribute("data-lang") === I18N.get())); }); }); });
   }
   function showInstall(){
-    var head = '<div class="onb-brand">' + ICON + 'Klaar</div>' + langRow();
-    var pitch = "On your home screen Klaar opens full screen, works without internet and keeps your progress.";
-    var OPEN = ["Open Klaar from your home screen", "It opens full screen and works without internet."];
+    var head = '<div class="onb-brand">' + ICON + 'Klaar Drive</div>' + langRow();
+    var pitch = "On your home screen Klaar Drive opens full screen, works without internet and keeps your progress.";
+    var OPEN = ["Open Klaar Drive from your home screen", "It opens full screen and works without internet."];
     var g = guide(), html = head;
     function linkBox(){ return '<div class="onb-url">' + URL_NOW + '</div><div class="onb-foot" style="margin-top:14px;padding-top:0"><button class="btn" id="onb-copy">Copy link</button></div>'; }
     if (g === "ios-safari" || g === "ios-safari-old"){
       var old = g === "ios-safari-old";
-      html += '<h1>Put Klaar on your home screen</h1><p class="sub">' + pitch + ' Takes 20 seconds:</p>' + mockIOS(old) + stepsHtml([
+      html += '<h1>Put Klaar Drive on your home screen</h1><p class="sub">' + pitch + ' Takes 20 seconds:</p>' + mockIOS(old) + stepsHtml([
         old ? ["Tap the Share button", "The square with an arrow, in the bar at the bottom."] : ["Tap ••• next to the address bar", "Then tap Share."],
         ["Tap Add to Home Screen", "Scroll down the list. Tap More if you don't see it."],
         old ? ["Tap Add", "Top right. You can rename it first."] : ["Keep “Open as Web App” on, tap Add", "You can rename it first if you want."], OPEN]);
     } else if (g === "ios-chrome"){
-      html += '<h1>Put Klaar on your home screen</h1><p class="sub">' + pitch + '</p>' + stepsHtml([
+      html += '<h1>Put Klaar Drive on your home screen</h1><p class="sub">' + pitch + '</p>' + stepsHtml([
         ["Tap the Share icon", "In the address bar, top right (the square with an arrow)."], ["Tap Add to Home Screen", "Scroll down if you don't see it. Tap More if it's hidden."], ["Tap Add", "Top right."], OPEN]);
     } else if (g === "ios-firefox"){
-      html += '<h1>Put Klaar on your home screen</h1><p class="sub">' + pitch + '</p>' + stepsHtml([
+      html += '<h1>Put Klaar Drive on your home screen</h1><p class="sub">' + pitch + '</p>' + stepsHtml([
         ["Tap the menu ☰", "Bottom right of Firefox."], ["Tap Share", "Then scroll the list."], ["Tap Add to Home Screen, then Add", "You can rename it first."], OPEN]);
     } else if (g === "ios-edge"){
-      html += '<h1>Put Klaar on your home screen</h1><p class="sub">' + pitch + '</p>' + stepsHtml([
+      html += '<h1>Put Klaar Drive on your home screen</h1><p class="sub">' + pitch + '</p>' + stepsHtml([
         ["Tap •••", "In the bar at the bottom of Edge."], ["Tap Share", "Then scroll the list."], ["Tap Add to Home Screen, then Add", "You can rename it first."], OPEN]);
     } else if (g === "ios-inapp" || g === "ios-other"){
       html += '<h1>Open this page in Safari</h1><p class="sub">' + (g === "ios-inapp" ? "You opened this inside another app, which can't install apps. Tap ••• or the compass icon and choose Open in Safari. Or copy the link and paste it in Safari." : "This browser can't add apps to your home screen. Copy the link and paste it in Safari.") + '</p>' + linkBox();
@@ -113,14 +113,14 @@
         "android-edge": [["Tap •••", "Bottom of Edge."], ["Tap Add to phone", "Then Install."], OPEN],
         "android-opera": [["Tap ⋮", "Top right of Opera."], ["Tap Add to, then Home screen", "Then Add."], OPEN],
         "android-other": [["Open your browser's menu", "Usually ⋮ or ☰."], ["Tap Install app or Add to Home screen", "Then confirm."], OPEN],
-        "desktop-chromium": [["Click the install icon in the address bar", "A small screen with an arrow, on the right. Or open the browser menu and choose Install Klaar."], ["Click Install", "Klaar opens in its own window."], ["For practice on the go, open the link on your phone too", "Your phone keeps its own progress."]]
+        "desktop-chromium": [["Click the install icon in the address bar", "A small screen with an arrow, on the right. Or open the browser menu and choose Install Klaar Drive."], ["Click Install", "Klaar Drive opens in its own window."], ["For practice on the go, open the link on your phone too", "Your phone keeps its own progress."]]
       }[g];
-      html += '<h1>Install Klaar</h1><p class="sub">' + pitch + '</p><button class="btn" id="onb-install" style="width:100%;padding:16px;font-size:16px;margin-bottom:6px"' + (deferred ? "" : " hidden") + '>Install app</button>' +
+      html += '<h1>Install Klaar Drive</h1><p class="sub">' + pitch + '</p><button class="btn" id="onb-install" style="width:100%;padding:16px;font-size:16px;margin-bottom:6px"' + (deferred ? "" : " hidden") + '>Install app</button>' +
         '<p class="sub" id="onb-or" style="margin:4px 0 0"' + (deferred ? "" : " hidden") + '>Or do it by hand:</p>' + stepsHtml(steps);
     } else if (g === "mac-safari"){
-      html += '<h1>Add Klaar to your Dock</h1><p class="sub">' + pitch + '</p>' + stepsHtml([["Click File in the menu bar", "Top of the screen."], ["Click Add to Dock", "Then Add."], ["For practice on the go, open the link on your phone too", "Your phone keeps its own progress."]]);
+      html += '<h1>Add Klaar Drive to your Dock</h1><p class="sub">' + pitch + '</p>' + stepsHtml([["Click File in the menu bar", "Top of the screen."], ["Click Add to Dock", "Then Add."], ["For practice on the go, open the link on your phone too", "Your phone keeps its own progress."]]);
     } else {
-      html += '<h1>Klaar is made for your phone</h1><p class="sub">This browser can\'t install apps. Open the link on your phone, or in Chrome or Edge on this computer.</p>' + linkBox();
+      html += '<h1>Klaar Drive is made for your phone</h1><p class="sub">This browser can\'t install apps. Open the link on your phone, or in Chrome or Edge on this computer.</p>' + linkBox();
     }
     html += '<div class="onb-foot"><button class="onb-link" id="onb-later">Not now</button></div>';
     var el = open(html);

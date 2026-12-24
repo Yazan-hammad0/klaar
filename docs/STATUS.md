@@ -3,6 +3,8 @@
 ## What Klaar is now
 A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optional account to keep progress. Driving only.
 
+**Name, decided 24 December:** the app is **Klaar Drive**; **Klaar** stays the main brand. Driving first. Inburgering comes later under its own name. The live app still says Klaar until `brand/klaar-drive` is merged.
+
 - Live: https://yazan-hammad0.github.io/klaar/
 - Users: a few friends, who know it is unfinished.
 - Four tabs: Today, Learn, Practice, Exams.
@@ -12,9 +14,10 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | Branch | What it is | State |
 |---|---|---|
 | `main` | What is live, version `862279c8e4` | Includes both nights and `fix/screenshots-2026-12-24` |
+| `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | **Not merged.** Ready for your review |
 | `fix/screenshots-2026-12-24` | Signs taught before they are asked, Next button, chips, town sign picture, shorter Profile | Merged into `main` on 24 December |
 | `night/2026-12-24` | Breakdown and crash lessons, more questions released, pictures fixed | Merged into `main` on 24 December |
-| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged. On hold: the name may change.** Merging moves the live site at once |
+| `domain/useklaar` | useklaar.nl addresses, `CNAME`, privacy and terms text. Has `main` merged in (24 December) | **Not merged. On hold until you say.** Merging moves the live site at once. It still says Klaar, so it needs the new name first if `brand/klaar-drive` goes in |
 | `domain/move-notice` | One news card warning users before the move | **Not merged** |
 | `privacy/google-smtp` | Privacy text for sending with Gmail | **Not merged.** Replaced by the text on `domain/useklaar` if you move to Workspace |
 
@@ -33,6 +36,13 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - A second model reviewed the new content against the source pages; its findings are applied.
 - Tests run: security, smoke, learning, pwa, bank, a11y, links. `rls_live` was not run: it creates accounts on the live database, and nothing on this branch touches accounts or access rules.
 
+## On `brand/klaar-drive`, not live yet
+- "Klaar Drive" in page titles, the manifest, the home screen title, share tags, install steps, share text, the welcome page, and the first mention in terms and privacy. The `klaar` logo and the lines where the app talks as itself keep the brand name.
+- Storage keys, the backup format, database fields, the repo and the web addresses are unchanged, so saved progress and old backups keep working.
+- The overtaking sign (F1) claim now cites RVV 1990, bijlage 1: "Verbod voor motorvoertuigen om elkaar onderling in te halen". A bicycle is not a motor vehicle in that law, so cyclists may still be passed. The text was read from the government's open data copy (version of 1 July 2026), because wetten.overheid.nl turns automated visitors away.
+- A phone that already has the app keeps the old label under its icon.
+- Tests run on 24 December: security, smoke, learning, pwa, bank, a11y and `rls_live` pass. `links` finds one link that now answers 401, the standard glass source on alcoholinfo.nl (also on `main`): open it in a browser, and replace it if it asks for a password there too.
+
 ## Screenshot fixes, live since 24 December
 - Signs is now three lessons: Signs, Ban and order signs, Warning and road signs. Every sign practice asks about is shown in its lesson, and `tests/bank.py` fails if one is not. 180 lesson steps, 435 questions, 6 held back.
 - After an answer, Next stays above the tab bar (checked at 390x844 and 375x667).
@@ -42,7 +52,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 - Tests run: security, smoke, learning, pwa, bank, a11y, links and `rls_live` (both throwaway accounts deleted).
 
 ## Domain
-The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` pointed at GitHub ("not found" until the merge), `benklaar.nl` redirected to it, and GitHub's verification `TXT` record was publicly visible. `useklaar.nl` and `benklaar.nl` are both verified in GitHub account settings since 24 December. The domain move is on hold because the name may change. Some resolvers still held the old `benklaar.nl` answer. See [DOMAIN.md](DOMAIN.md).
+The nameservers switched to Cloudflare on 24 December. At 01:24 `useklaar.nl` pointed at GitHub ("not found" until the merge), `benklaar.nl` redirected to it, and GitHub's verification `TXT` record was publicly visible. `useklaar.nl` and `benklaar.nl` are both verified in GitHub account settings since 24 December. The domain move was put on hold while the name was open. The name is now decided; the move stays on hold until you say. Some resolvers still held the old `benklaar.nl` answer. See [DOMAIN.md](DOMAIN.md).
 
 ## Works, and tested in headless Chrome at iPhone size
 Lessons, practice, mock exams, offline start, light and dark, home-screen layout, backup and restore, account sign-up, sync, sign out, delete account, password reset screens (against the live Supabase project), and that one account cannot read or change another's row (`tests/rls_live.py`, `tests/security.py`).

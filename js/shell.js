@@ -1,5 +1,5 @@
 /* Screen-tall layout for the home-screen app, update notice, service worker. */
-var KLAAR_VERSION = "862279c8e4", KLAAR_NEWS = "Every sign practice asks about is now taught, Next stays on screen after an answer, and Profile is shorter.";
+var KLAAR_VERSION = "e689a66029", KLAAR_NEWS = "Klaar is now called Klaar Drive.";
 (function(){
   /* iOS home-screen apps sometimes get a layout viewport shorter than the screen, which leaves a strip under the tab bar.
      Measure it and push the bottom chrome down into that strip. */
@@ -70,7 +70,7 @@ var KLAAR_VERSION = "862279c8e4", KLAAR_NEWS = "Every sign practice asks about i
   if (!standalone && (ios || /android/i.test(navigator.userAgent)) && !dismissed){
     var main = document.querySelector("main") || document.body;
     var d = document.createElement("div"); d.className = "install";
-    d.innerHTML = '<span><b>Put Klaar on your home screen</b>It opens full screen and works without internet. <a href="#" id="inst-how">Show me how</a></span><button aria-label="Dismiss">&times;</button>';
+    d.innerHTML = '<span><b>Put Klaar Drive on your home screen</b>It opens full screen and works without internet. <a href="#" id="inst-how">Show me how</a></span><button aria-label="Dismiss">&times;</button>';
     d.querySelector("button").addEventListener("click", function(){ d.remove(); try{ localStorage.setItem("klaarInstallHint", "no"); }catch(e){} });
     d.querySelector("#inst-how").addEventListener("click", function(e){ e.preventDefault(); if (window.KLAAR_GUIDE) window.KLAAR_GUIDE(); });
     window.addEventListener("appinstalled", function(){ d.remove(); });

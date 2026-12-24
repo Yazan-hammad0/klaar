@@ -22,6 +22,7 @@ var SRC = {
   rvv20: "https://wetten.overheid.nl/jci1.3:c:BWBR0004825&artikel=20",
   rvv21: "https://wetten.overheid.nl/jci1.3:c:BWBR0004825&artikel=21",
   rvv45: "https://wetten.overheid.nl/jci1.3:c:BWBR0004825&artikel=45",
+  rvvSigns: "https://wetten.overheid.nl/jci1.3:c:BWBR0004825&bijlage=1",
   /* checked on 10 Nov 2026 */
   cbrAlc: "https://www.cbr.nl/alcohol-en-drugs/met-hoeveel-alcohol-mag-ik-nog-rijden/",
   alcGlass: "https://www.alcoholinfo.nl/effecten/standaardglazen/",
@@ -1011,10 +1012,10 @@ window.LESSONS = {
        t:"A number in a red circle (A1) is the maximum speed. A white number on a blue square (A4) is an advised speed, for example before a sharp bend.",
        why:"The limit is the law. The advice tells you the speed that suits the road there.", src:SRC.gov(7)},
       {scene:"prioSigns", h:"Priority signs: the yellow diamond and its friends",
-       t:"On a priority road (B1, yellow diamond) traffic from side roads gives way to you, even from your right, until the same diamond with stripes ends it (B2). A triangle with a cross (B3) gives you priority at the next junction only. A triangle with a thick and a thin road (B4) means the side road gives way to you at this junction.",
+       t:"On a priority road (yellow diamond, B1) traffic from side roads gives way to you, even from your right, until the same diamond with stripes ends it (B2). A triangle with a cross (B3) gives you priority at the next junction only. A triangle with a thick and a thin road (B4) means the side road gives way to you at this junction.",
        why:"Without these signs, traffic from the right goes first, so you need to know when they switch that off.", src:SRC.gov(7)},
       {scene:"endSigns", h:"Grey stripes or a red line: the rule ends here",
-       t:"A sign with grey or black stripes, or a red line through it, ends what an earlier sign started. The end of a speed limit (A2) means the normal limit for that road applies again, not that there is no limit. F8 ends all bans set by signs. G2 ends the motorway.",
+       t:"A sign with grey or black stripes, or a red line through it, ends what an earlier sign started. The end of a speed limit (A2) means the normal limit for that road applies again, not that there is no limit. A round white sign with black stripes ends all bans set by signs (F8). The motorway sign with a red line through it ends the motorway (G2).",
        why:"After the end sign, the general rules for that kind of road take over.", src:SRC.gov(10)},
       {scene:"amberLight", h:"Amber means stop",
        t:"An amber light means stop. Drive on only if you are so close that you can no longer stop safely.",
@@ -1120,7 +1121,7 @@ add(BANS, signGrid("nOrders", [["d1", "Roundabout"], ["d2", "Pass this side"], [
 add(BANS, signRow("nNoPass", [["no-overtaking", "Overtaking"], ["f3", "Lorries"], ["f7", "U-turn"]]),
   "No overtaking and no U-turns",
   "Two cars in a red ring (F1): motor vehicles may not overtake each other, but you may still pass a cyclist. A red lorry beside a car (F3): lorries may not overtake motor vehicles. An arrow turning back (F7): no U-turns.",
-  "These signs go where overtaking or turning round would be dangerous or get in the way.", SRC.anwbSigns);
+  "These signs go where overtaking or turning round would be dangerous or get in the way.", SRC.rvvSigns);
 add(BANS, "parkStop", "One stripe: no parking. A cross: no stopping",
   "A blue sign with a red border and one red stripe (E1) bans parking, but you may still stop to let someone in or out. With a red cross (E2) you may not stop at all.",
   "One stripe takes away parking. The cross takes away stopping as well.", SRC.gov(9));

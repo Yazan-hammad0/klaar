@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 24 December 2026: the name
+- **The app is Klaar Drive. Klaar stays the main brand.** The app still calls itself Klaar when it speaks ("Hi, I'm Klaar"), and the logo stays `klaar`.
+- **Driving first. Inburgering comes later under its own name**, not as part of Klaar Drive. This replaces "as a bundle or extra" below.
+- **Nothing technical is renamed:** storage keys, the backup format, database fields, the repo and the web addresses stay, so nobody loses progress or an old backup.
+
 ## 23 December 2026
 - **Driving is the product.** Inburgering left the app and is kept in `archive/inburgering/`, to bring back later as a bundle or extra. Saved progress is not deleted.
 - **Accounts and data safety come before charging.** Password reset is to work properly. Sign-up is not hidden as a way around it.

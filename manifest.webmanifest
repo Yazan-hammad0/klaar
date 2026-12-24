@@ -1,6 +1,6 @@
 {
-  "name": "Klaar",
-  "short_name": "Klaar",
+  "name": "Klaar Drive",
+  "short_name": "Klaar Drive",
   "description": "Practise for the Dutch driving theory exam, in English. Practice works offline.",
   "start_url": "./",
   "scope": "./",
