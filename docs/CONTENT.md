@@ -39,7 +39,7 @@ Five steps and nine questions, each rule read that day:
 | J15, and red or flashing red at a bridge | booklet pages 12 and 45, article 72 |
 
 - Three older Priority steps on the path (right first, cyclists count too, special manoeuvres) now cite the booklet (pages 25 and 36) instead of ANWB.
-- **Not taught: bicycle streets (fietsstraat).** The booklet has no such sign or rule, and wetten.overheid.nl and cbr.nl refuse automated visitors. The question on the sign (`x-d-xvx5u8`) stays held back. The entry in Words to know had no source, so it was removed on 24 December. Lead still to read: Tweede Kamer document 2026D64318 (tweedekamer.nl is not reachable from the cloud session).
+- **Not taught: bicycle streets (fietsstraat).** The booklet has no such sign or rule, and wetten.overheid.nl and cbr.nl refuse automated visitors. The question on the sign (`x-d-xvx5u8`) stays held back. The entry in Words to know had no source, so it was removed on 24 December. Read on 24 December: Tweede Kamer document 2026D64318, the research report R-2026-13 on a ban on overtaking in bicycle streets (https://www.tweedekamer.nl/downloads/document?id=2026D64318). Page 27 says drivers are expected to behave as a guest because of how the street is designed. Page 28 says a ban on overtaking would first need the bicycle street to get a legal status. So it describes an idea, not a rule a learner can be tested on, and bicycle streets stay out.
 - **Recheck:** the government plans a helmet rule and a minimum age for fatbikes (same rijksoverheid.nl page). Klaar says nothing about either.
 
 ## 24 December round
