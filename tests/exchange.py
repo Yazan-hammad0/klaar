@@ -46,7 +46,10 @@ def type_in_search(p, text):
 
 
 def fresh_page(b, **kw):
-    """Tabs share storage, so each person starts from an empty phone."""
+    """Tabs share storage, so each person starts from an empty phone, with the earlier tabs closed.
+    Clearing storage also removes the service worker. The next page installs a new one, every open tab
+    reloads for it (js/shell.js), and an older tab then saves its own state over this person's."""
+    b.close_pages()
     p = b.page(**kw)
     p.call("Storage.clearDataForOrigin", origin=b.url.rstrip("/"), storageTypes="all")
     return p
