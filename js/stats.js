@@ -2,7 +2,7 @@
    Sent to GoatCounter (no cookies, no IP addresses stored, nothing that identifies a person).
    Off until SITE is set, only on the live site, and and only after the person switches it on (setup or profile).
    What is counted: app opens, screens, answers (question id + right/wrong), finished lessons, mock results.
-   A report on a question (question id + reason) is sent when the user taps it, also with stats switched off: they asked for it. */
+   A report on a question (question id + reason) and "Confusing?" (screen + reason) are sent when the user taps them, also with stats switched off: they asked for it. */
 (function(){
 "use strict";
 var SITE = "klaar";  /* the GoatCounter code, e.g. "klaar" for https://klaar.goatcounter.com */
@@ -27,6 +27,7 @@ window.KLAAR_STATS = {
     send("q/" + q.track + "/" + q.id + "/" + (ok ? "right" : "wrong"), (ok ? "Right: " : "Wrong: ") + (q.topic ? q.topic + " | " : "") + String(q.q || "").slice(0, 80));
     send("topic/" + q.track + "/" + slug(q.topic) + "/" + (ok ? "right" : "wrong"), (ok ? "Right: " : "Wrong: ") + q.track + " | " + q.topic); },
   report: function(q, why){ if (q) send("report/" + q.track + "/" + q.id + "/" + slug(why), "Report (" + slug(why) + "): " + (q.topic ? q.topic + " | " : "") + String(q.q || "").slice(0, 80), true); },
+  confusing: function(where, name, why, words){ send("confusing/" + where + "/" + slug(why), "Confusing: " + name + " | " + words, true); },
   lesson: function(track, topic){ send("lesson/" + track + "/" + slug(topic), "Lesson finished: " + topic); },
   mock: function(track, id, s, n, ok){ send("mock/" + track + "/" + slug(id) + "/" + (ok ? "pass" : "fail"), "Mock " + id + ": " + (ok ? "pass" : "fail") + " (" + s + "/" + n + ")"); }
 };
