@@ -448,9 +448,9 @@ function when(t){
 /* the "Your account" part of the profile */
 function profileHtml(){ return on ? '<div id="acct-wrap">' + accountInner() + '</div>' : ""; }
 function accountInner(){
-  if (!sess) return '<div class="label">Your account</div><div class="ai-box" id="acct-box">' + (meta.gone ? "<p><b>You were signed out.</b> Your progress is safe on this phone. Sign in again to keep saving it to your account.</p>" : "") + '<p>Your progress is saved on this phone only. Make a free account to keep it safe and to use it on another phone.</p><button class="btn ghost" data-act="acct-open" style="width:100%">Save your progress</button><button class="link acct-swap" data-act="acct-in">I already have an account</button></div>';
-  var st = meta.err && meta.err > (meta.at || 0) ? (meta.refused ? "Your account did not accept the last save. Your progress is safe on this phone: save a backup file below." : "Not saved yet. Klaar tries again when you are online.") : meta.at ? "Last saved " + when(meta.at) + "." : "Saving soon.";
-  return '<div class="label">Your account</div><div class="ai-box" id="acct-box"><p>Signed in as <b>' + esc(sess.email || "your account") + '</b>. Your progress is saved to your account and joins up on every phone you sign in on.</p><p class="note acct-st" id="acct-st">' + esc(st) + '</p>' +
+  if (!sess) return '<div class="label">Your account</div><div class="ai-box" id="acct-box">' + (meta.gone ? "<p><b>You were signed out.</b> Sign in again to keep saving.</p>" : "") + '<p>Your progress is saved on this phone only.</p><button class="btn ghost" data-act="acct-open" style="width:100%">Save your progress</button><button class="link acct-swap" data-act="acct-in">I already have an account</button></div>';
+  var st = meta.err && meta.err > (meta.at || 0) ? (meta.refused ? "Your account did not accept the last save. Save a backup file under More." : "Not saved yet. Klaar tries again when you are online.") : meta.at ? "Last saved " + when(meta.at) + "." : "Saving soon.";
+  return '<div class="label">Your account</div><div class="ai-box" id="acct-box"><p>Signed in as <b>' + esc(sess.email || "your account") + '</b></p><p class="note acct-st" id="acct-st">' + esc(st) + '</p>' +
     '<div class="pair"><button class="btn ghost" data-act="acct-out">Sign out</button><button class="btn ghost danger" data-act="acct-del">Delete account</button></div></div>';
 }
 function wire(v){

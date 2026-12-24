@@ -1424,6 +1424,13 @@ svg.dview.dv-night .dv-car{filter:brightness(.45)}svg.dview.dv-night .dv-tail{fi
 .nextbar{position:sticky;z-index:15;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + var(--vpad,0px));padding:10px 0;background:var(--bg)}
 .nextbar .btn{width:100%;min-height:50px}
 html.shell .nextbar{bottom:-24px}   /* main has 24px of bottom padding, which sticky would otherwise keep clear */
+/* Profile: the rarely used things sit in one closed section */
+.prof-change{display:block;min-height:44px;margin:4px auto 0}
+.more{margin-top:22px;border-top:1px solid var(--line)}
+.more summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-family:var(--font-display);font-weight:600;font-size:17px}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";font-size:22px;color:var(--muted)}
+.more[open] summary::after{content:"\2212"}
 /* closing a news card: a 44px target without making the card taller */
 .news-x{min-width:44px;min-height:44px;margin-block:-10px;margin-inline-end:-12px}
 
