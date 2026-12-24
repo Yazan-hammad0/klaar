@@ -17,6 +17,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 | `feature/where-did-you-drive` | The short setup asks where you have driven and whether your licence can usually be exchanged | Merged into `main` on 24 December |
 | `feature/check-all` | One command for every test and a picture of every screen: `python3 tests/all.py` | **Not merged** |
 | `feature/whats-different` | "What's different here", a short first path for people who drove abroad; five new steps on bikes, plates and bridges; the licence plan page uses the country from setup | **Not merged** |
+| `fix/first-testers` | Small fixes from walking through as three new people | **Not merged** |
 | `main` | What is live, version `970b2c9daa` | Includes both nights, `fix/screenshots-2026-12-24`, `brand/klaar-drive`, `fix/small-2026-12-24` and `feature/where-did-you-drive` |
 | `fix/small-2026-12-24` | New address for the standard glass source; no language row on the install page while there is one language. alcoholinfo.nl now answers 401 to every script, so `tests/links.py` still reports that link: open it by hand | Merged into `main` on 24 December |
 | `brand/klaar-drive` | The name Klaar Drive, the F1 claim cited to RVV 1990, sign codes out of the Signs text | Merged into `main` on 24 December |
@@ -86,6 +87,10 @@ Lessons, practice, mock exams, offline start, light and dark, home-screen layout
 - Left out: how to drive in a bicycle street (fietsstraat). No official page with the rule could be read.
 - The licence plan page answers from the country given in setup and no longer asks. An old answer there still counts.
 - The path is `LESSON_PATHS` in `js/lessons.js`. `tests/learning.py` walks it; `tests/bank.py` checks its steps and questions exist.
+## Small fixes for the first testers, on `fix/first-testers`
+- After the last question of a topic there is one result card. Before, the "right today" card came first and said nearly the same.
+- After a finished topic, Practice opens on its picker. Before, it reopened the last question, already answered.
+- `tests/smoke.py` checks both, and fails on the old version.
 
 ## Not tested
 A real iPhone or Safari, VoiceOver, updating an installed app, delivery of a real email and tapping its link.
