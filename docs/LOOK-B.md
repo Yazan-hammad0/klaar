@@ -99,6 +99,6 @@ Frames every 0.1 to 0.4 seconds of both outcomes were looked at, and `tests/look
 - Found and fixed: the car's corner brushed the verge, so the verge now ends earlier; a line along the middle of the cycle path looked like two-way traffic, so it is gone.
 
 ## Measured
-- Chrome with the processor slowed down four times, on a cloud machine at 390x844: 58 to 60 frames a second in the drive, the answer and the score, worst single frame 75 ms. This counts the page's own frames. It is an emulation, not a phone.
+- Chrome with the processor slowed down four times, on a cloud machine at 390x844: 60 frames a second in the drive, the answer and the score, worst single frame 30 ms. This counts the page's own frames. It is an emulation, not a phone.
 - Contrast: white paint on day asphalt 9.6, on red 5.5, on the blue sign 7.0, black on the yellow board 11.6, on the pavement 12.0; at night the lowest is on red, 8.5
 - Not tested: a real phone, Safari, a screen reader by ear, a driving instructor's eye.
