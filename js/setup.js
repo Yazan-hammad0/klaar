@@ -81,14 +81,16 @@ function examScreen(t, cur){
   var key = t === "drive" ? "examDrive" : "examCivic", v = a[key] || {};
   return {html:'<h1>' + (t === "drive" ? "When is your driving theory exam?" : "When is your inburgering exam?") + '</h1><p class="sub">Your plan and daily pace follow from this. A guess is fine.</p><div class="su-opts">' +
       EXAM.map(function(o, i){ return '<button class="su-opt" data-i="' + i + '" aria-pressed="' + (v.when === o[2]) + '"><span><b>' + o[0] + '</b></span></button>'; }).join("") +
-      '</div><div class="su-date"><label for="su-date">I know the date</label><input type="date" class="inp" id="su-date" value="' + esc(v.date || "") + '"><button class="btn" id="su-date-ok"' + (v.date ? "" : " disabled") + '>Continue</button></div>' +
+      '</div><div class="su-date"><label for="su-date">I know the date</label><input type="date" class="inp" id="su-date" value="' + esc(v.date || "") + '"><p class="su-err" id="su-date-err" role="alert"></p><button class="btn" id="su-date-ok"' + (v.date ? "" : " disabled") + '>Continue</button></div>' +
       (quick && t === "drive" ? '<button class="onb-link su-new" id="su-new">New to Dutch driving exams? See the steps first</button>' : ""),
     wire:function(el){
       var nw = $("#su-new", el); if (nw) nw.addEventListener("click", function(){ go("about"); });
       $$(".su-opt", el).forEach(function(b){ b.addEventListener("click", function(){ a[key] = {when:EXAM[+b.getAttribute("data-i")][2]}; $$(".su-opt", el).forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); setTimeout(function(){ next(cur); }, reduce ? 0 : 180); }); });
-      var d = $("#su-date", el), okb = $("#su-date-ok", el);
-      d.addEventListener("input", function(){ okb.disabled = !/^\d{4}-\d{2}-\d{2}$/.test(d.value); });
-      okb.addEventListener("click", function(){ a[key] = {when:"date", date:d.value}; next(cur); });
+      var d = $("#su-date", el), okb = $("#su-date-ok", el), err = $("#su-date-err", el);
+      d.addEventListener("input", function(){ err.textContent = ""; okb.disabled = !/^\d{4}-\d{2}-\d{2}$/.test(d.value); });
+      okb.addEventListener("click", function(){
+        if (d.value < K.dayKey()){ err.textContent = "That date has passed. Pick today or a later date."; return; }
+        a[key] = {when:"date", date:d.value}; next(cur); });
     }};
 }
 

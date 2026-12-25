@@ -1474,3 +1474,4 @@ html.shell .nextbar{bottom:-24px}   /* main has 24px of bottom padding, which st
 .sw > p{margin:0;font-size:16px;line-height:1.5}
 .sw .btn{margin-top:6px;width:100%;max-width:none}
 .sw-steps p{margin:0}
+.su-err{margin:0;font-size:14px;font-weight:500;color:var(--red)}

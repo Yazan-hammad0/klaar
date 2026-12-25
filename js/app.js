@@ -1611,6 +1611,7 @@ function wirePlan(v, t){
   var ed = $('[data-act="plan-date-edit"]', v); if (ed) ed.addEventListener("click", function(){ var d = $("#plan-date", v); d.hidden = false; ed.hidden = true; var inp = $("#plan-date-in", d); if (inp) inp.focus(); });
   var ok = $('[data-act="plan-date-ok"]', v); if (ok) ok.addEventListener("click", function(){
     var val = $("#plan-date-in", v).value; if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return toast("Pick a date first.");
+    if (val < dayKey()) return toast("That date has passed. Pick today or a later date.");
     S.prof = S.prof || {}; S.prof.exam = S.prof.exam || {}; S.prof.exam[t] = {when:"date", date:val}; save(); renderHome();
   });
 }
@@ -2429,6 +2430,7 @@ function adoptState(m){
 window.KLAAR = {plan:plan, topicOf:function(id){ return (INDEX[id] || {}).topic; }, poolIds:function(t){ return pool(t).map(function(q){ return q.id; }); }, replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
   isProfiled:function(){ return !!(S.prof && S.prof.at); }, hasProgress:function(){ return S.t.drive.ans + S.t.civic.ans; }, profile:function(){ return S.prof || null; }, applyProfile:applyProfile, isOnboarded:function(){ return !!S.onboarded; }, goal:function(){ return S.goal; }, finish:function(t, g){ if (t === 'drive' || t === 'civic') setTrack(t); if (g) S.goal = g; S.onboarded = true; save(); renderAll(); }};
 window.KLAAR.today = function(){ setView("home"); };
+window.KLAAR.dayKey = dayKey;
 applyTrack();
 renderSync();
 setView(view);
