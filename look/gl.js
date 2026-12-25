@@ -182,7 +182,7 @@ void main(){
     if (m == 19) c = mix(vec3(.13, .22, .19), vec3(1.), s); else c = mix(vC * .30, min(vC * 1.12, 1.), s);
     if (m == 24) c = mix(vC, vec3(1., .22, .16), max(s, uNight * .55));
     if (m == 23) c = mix(vC, vec3(1., .97, .84), uNight);
-    if (m == 20 || m == 21) c = mix(vC, vec3(1., .72, .16), s);
+    if (m == 20 || m == 21) { c = mix(vC, vec3(1., .50, .04), s); glow = max(glow, s); }
     glow = max(s, m >= 22 ? uNight : 0.);
   }
   if (m == 8) glow = uNight;

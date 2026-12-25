@@ -35,7 +35,7 @@ Asked each round, with the logo and name covered: which parts could belong to an
 | 1 | The banner is a parchment scroll from a mobile game. The three answers are a plain quiz list. Lamp light turns the cycle path into a red spotlight, right under the cyclist. The cat sits in a dark room at night. In the right answer your own car is cut off | White cloth with metal rings and creases. Each answer shows what the car does. Lamp light is less coloured. The cat has a light on. Camera moved |
 | 2 | The creases run through the question text. The grass looks like army camouflage. The right answer ends with a frozen car on top of the shark teeth: that is not "traffic flows" | Smaller creases. Mown grass with tufts. After the right answer the town keeps moving: you drive off, then the waiting car goes too |
 | 3 | A button saying "Drive on" next to a red light. The road to the exam ends at a grey box, a dull finish for the longest screen | The button says "Practise while you wait". The exam centre has a traffic light painted on its roof, with cars and trees around it |
-| 4, on the recording | "Tring!" touches the edge of the screen. The cyclist and the car overlap on screen, so it can look like a hit | Label moved in. She brakes earlier and stops with 1.9 m to spare, so you can see the gap |
+| 4, on the recording | The flashing indicator is amber on a yellow car, so nobody sees it. "Tring!" touches the edge of the screen. The cyclist and the car overlap on screen, so it can look like a hit | Label moved in. She brakes earlier and stops with 1.9 m to spare, so you can see the gap. The indicators are dark when off and bright orange when on |
 
 ## Traffic log
 Checked frame by frame at 10 frames a second, and by numbers in `tests/look.py` (every 0.04 s).
