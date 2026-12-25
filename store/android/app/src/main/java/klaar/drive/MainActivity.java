@@ -20,9 +20,10 @@ public class MainActivity extends BridgeActivity {
         // Android gives the same address again when the app is reopened from the list of recent apps, or made again after it was closed.
         // It was already used then: a shortcut starts one exam, not another one each time.
         boolean again = savedInstanceState != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        if (again) forgetAddress();
-        super.onCreate(savedInstanceState);
-        forgetAddress();
+        Intent opened = getIntent();
+        if (again) setIntent(new Intent(opened).setAction(Intent.ACTION_MAIN).setData(null));
+        super.onCreate(savedInstanceState);   // Capacitor reads the address here, and only here
+        setIntent(opened);
         EdgeToEdge.enable(this);
         ShortcutManagerCompat.setDynamicShortcuts(
             this,
@@ -31,10 +32,6 @@ public class MainActivity extends BridgeActivity {
                 shortcut("mock", R.string.short_mock, R.string.short_mock_long, R.drawable.ic_short_mock)
             )
         );
-    }
-
-    private void forgetAddress() {
-        setIntent(new Intent(Intent.ACTION_MAIN).setClass(this, MainActivity.class));
     }
 
     /** Hold the app icon: the same two shortcuts as on the iPhone. The address goes to native.js, which knows only a few places. */
