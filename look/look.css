@@ -67,7 +67,7 @@ canvas{display:block}
 .veil,.ember{position:absolute;pointer-events:none;will-change:opacity}
 .veil{background:#D9D5C8;opacity:.1}
 .ember{background:#F2762E;opacity:0}
-.shine{position:absolute;inset:-10% auto -10% 0;width:26%;background:rgba(255,255,255,.5);transform:translateX(-160%) skewX(-18deg);pointer-events:none;will-change:transform}
+.shine{position:absolute;inset:-10% auto -10% 0;width:26%;background:rgba(255,255,255,.28);transform:translateX(-160%) skewX(-18deg);pointer-events:none;will-change:transform}
 .you{position:absolute;left:0;top:0;will-change:transform;background:var(--glaze);color:var(--ink);font:700 1rem/1 'Atkinson Hyperlegible Next',sans-serif;white-space:nowrap;padding:.28rem .5rem;border:1.5px solid var(--ink);pointer-events:none}
 .shout{position:absolute;left:0;top:0;font:700 2.1rem/1 'Grenze Gotisch',serif;color:var(--ink);-webkit-text-stroke:5px var(--glaze);paint-order:stroke fill;pointer-events:none;opacity:0}
 @media (prefers-color-scheme:dark){.veil{background:#2A3156;opacity:.06}.shine{background:rgba(255,226,170,.28)}}
@@ -91,10 +91,17 @@ canvas{display:block}
 /* answers in the street */
 .target{position:absolute;left:0;top:0;z-index:4;min-width:5.5rem;display:flex;justify-content:center;align-items:flex-start;touch-action:manipulation}
 .target span{background:var(--cobalt);color:var(--oncobalt);font-weight:700;font-size:1.0625rem;line-height:1;padding:.55rem .7rem .6rem;border:2px solid var(--glaze);white-space:nowrap}
+/* on a small phone the reason can run on below the fold: the way on stays in sight */
+.told~#panel .act{position:sticky;bottom:env(safe-area-inset-bottom);z-index:3}
+/* his name stands beside him, over the pavement, so the path ahead of him stays open */
+.target:not([data-ans="0"]) span{position:absolute;left:calc(50% + 2rem);top:24%}
 .ask p{margin-top:.35rem;font-weight:600}
 /* answers in words: four bare tiles waiting for paint */
-.ans{position:relative;grid-column:span 2;min-height:calc(var(--t)*1.12);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.45rem;padding:1.1rem 1.35rem;font-weight:600;font-size:1.1875rem;line-height:1.22;color:var(--slipink);background:var(--slip)}
+.ans{position:relative;grid-column:span 2;min-height:calc(var(--t)*1.35);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.45rem;padding:.9rem 1.2rem;font-weight:700;font-size:1.375rem;line-height:1.18;color:var(--slipink);background:var(--slip)}
 .ans>span,.ans .mk{position:relative}.ans.good{background:var(--glaze3);color:var(--ink)}
+.told .ans{min-height:3.9rem;padding:.75rem 1.1rem;font-size:1.0625rem;gap:.3rem}
+@media (min-height:761px){.told .ans{min-height:5.6rem;font-size:1.1875rem}}
+@media (max-height:760px){.ans{min-height:calc(var(--t)*1.05);font-size:1.25rem}}
 .mk{display:flex;align-items:center;gap:.35rem;font-weight:700;font-size:1.0625rem;line-height:1;padding:.3rem .45rem}
 .mk svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .good .mk{background:var(--green);color:var(--glaze)}.bad .mk{background:var(--red);color:var(--glaze)}
@@ -125,7 +132,6 @@ canvas{display:block}
 @media (max-height:760px){.set .nx{display:none}}@media (max-height:825px){.set .nx2{display:none}}
 .road{overflow:visible;z-index:3;min-height:4rem}.rider{position:absolute;left:0;will-change:transform;pointer-events:none}
 .soon{position:absolute;left:0;right:0;bottom:0;text-align:center;font-weight:700;font-size:1rem;line-height:1.25;color:var(--slipink);background:var(--slip)}
-.name{z-index:2}
 .mini{position:relative;aspect-ratio:1;overflow:hidden}
 .hole{background:#8C8474;box-shadow:inset 0 5px 0 rgba(0,0,0,.2)}
 @media (prefers-color-scheme:dark){.hole{background:#060C26}}
@@ -151,6 +157,6 @@ canvas{display:block}
 /* very large text (200%) */
 .large .act.half{grid-column:span 4}.large .why,.large .score .paint,.large .big .paint{display:none}.large .whytext{grid-column:span 4}
 .large .ans{grid-column:span 4}.large .nonav .mark{flex-wrap:nowrap;font-size:.8rem}.large .nonav .brand span{display:none}.large .nonav .mark .where{font-size:.72rem;margin-inline-end:.4rem}.large .soon{font-size:.62rem}.large .mark{flex-wrap:wrap}.large .score{display:block}.large .score .n{font-size:9rem;margin:0 0 .5rem}.large .big h1{max-width:none;font-size:3.4rem}.large .text h1,.large .verdict h1{font-size:2rem}
-.large .you{font-size:.62rem}.large .shout{font-size:1.1rem}.large .target span{font-size:.62rem}.large .target[data-ans="0"] span{transform:translateY(-70%)}.large .target{min-width:0}.large .plate{position:relative;bottom:0;flex-wrap:wrap}
+.large .you{font-size:.62rem}.large .shout{font-size:1.1rem}.large .target span{font-size:.62rem}.large .target[data-ans="0"] span{transform:translateY(-70%)}.large .target{min-width:0}.large .target:not([data-ans="0"]){min-width:2.75rem}.large .target:not([data-ans="0"]) span{left:calc(50% + 1rem)}.large .plate{position:relative;bottom:0;flex-wrap:wrap}
 div.whytext{display:block;padding:.6rem 1rem .5rem;font-size:1rem;line-height:1.36}.whytext>p+p{margin-top:.1rem}
 .score .n{font-variant-numeric:lining-nums}

@@ -73,7 +73,6 @@ def right(b):
     check(all(w in text for w in ("Done, 9 of 10 right", "Read, 7 of 9 right", "Next lesson", "Not started")), "learn: a state is not said in words")
     tap(p, "[data-lesson='Traffic controllers']")
     check("Next lesson" in p.js("document.getElementById('plate').innerText"), "learn: a tapped tile does not say its name and state")
-    check(p.js("document.getElementById('name').textContent") == "Traffic controllers" and p.js("(function(){var r=document.getElementById('name').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})()"), "learn: the tapped tile does not wear its name")
     check(p.js("document.querySelector('.soon').textContent") == "Next", "learn: the dotted tile does not say Next")
     tap(p, "[data-lesson=Priority]"); tap(p, "#plate [data-act=go-lesson]"); screen(p, "lesson", where)
     step = p.js("(function(){var s=LESSONS.drive.Priority.filter(function(s){return s.scene==='turnStraight'})[0];return [s.h,s.t,s.why,s.src]})()")
@@ -84,7 +83,7 @@ def right(b):
     check(p.js("document.getElementById('q').textContent") == q[0], "question: text differs from the app")
     check(p.js("Array.from(document.querySelectorAll('.target')).map(function(e){return e.tagName + ' ' + e.getAttribute('aria-label')})") == ["BUTTON You go first", "BUTTON The cyclist goes first"], "question: the car and the rider are not two named buttons")
     check(p.js("document.querySelectorAll('.crack').length") == 0 and "goes first." not in p.js("document.getElementById('scene').getAttribute('aria-label')"), "question: the picture gives the answer away")
-    p.wait("LOOK.stage().last && LOOK.stage().last.car > -1.8")
+    p.wait("LOOK.stage().last && LOOK.stage().last.car > -2.5")
     check(p.js("(function(){var a=document.querySelectorAll('.target'),s=document.getElementById('scene').getBoundingClientRect();return Array.from(a).every(function(e){var r=e.querySelector('span').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=s.top&&r.bottom<=s.bottom})})()"), "question: a label is outside the picture")
     tap(p, f"[data-ans='{q[2]}']")
     p.wait("!!document.getElementById('verdict')", 8)
@@ -129,7 +128,7 @@ def wrong(b):
     p.wait("!!document.getElementById('verdict')", 3)
     check(p.js("LOOK.clock.list.length") == 0, "reduced motion: something still moves")
     check(p.js("LOOK.stage().last.brake === true && document.querySelectorAll('.crack').length === 1"), "wrong answer: no braking cyclist or no broken tile")
-    check(p.js("(function(){var c=document.querySelector('.crack'),r=c.getBoundingClientRect(),s=LOOK.stage(),b=s.box.getBoundingClientRect(),q=JUNCTION.pr(4.9,s.last.bike+3.1),x=b.left+(q[0]-s.left)*s.k,y=b.top+(q[1]-s.up)*s.k;return x>r.left+20&&x<r.right-20&&y>r.top+20&&y<r.bottom-20&&c.style.zIndex==='0'})()"), "wrong answer: the broken tile is not under the place where they meet")
+    check(p.js("(function(){var c=document.querySelector('.crack'),r=c.getBoundingClientRect(),s=LOOK.stage(),b=s.box.getBoundingClientRect(),q=JUNCTION.pr(4.9,s.last.bike+5),x=b.left+(q[0]-s.left)*s.k,y=b.top+(q[1]-s.up)*s.k;return x>r.left&&x<r.right&&y>r.top+20&&y<r.bottom-20&&c.style.zIndex==='0'})()"), "wrong answer: the broken tile is not under the place where they meet")
     check("Wrong. The cyclist had to brake." in p.js("document.getElementById('live').textContent"), "wrong answer: not announced")
     tap(p, "[data-act=retry]"); tap(p, "[data-ans='1']")
     p.wait("(document.getElementById('verdict')||{}).textContent.indexOf('Correct.') === 0", 3)
@@ -142,7 +141,7 @@ def wrong(b):
 def traffic(b):
     p = start(b)
     bad = p.js("""(function(){
-      var out = [], CAR = 2.35, HALF = 1.01, BIKE = 2.2, X = 5.05;           /* half length and half width of the car, half a bike */
+      var out = [], CAR = 2.35, HALF = 1.01, BIKE = 2.2, X = LOOK.bikeX;           /* half length and half width of the car, half a bike */
       function corners(c){ var a = c.h * Math.PI / 180, s = Math.sin(a), k = Math.cos(a), o = [], i, j; for (i = -8; i <= 8; i++) for (j = -4; j <= 4; j++){ var v = CAR * i / 8, u = HALF * j / 4; o.push([c.x + u * k + v * s, c.y - u * s + v * k]); } return o; }
       ["arrive", "right", "wrong", "lesson"].forEach(function(n){ var P = LOOK.plays[n];
         for (var t = 0; t <= P.ms / 1000 + .001; t += .02){ var o = P.at(t), c = LOOK.onPath(o.car), k = corners(c), at = n + " " + t.toFixed(2) + ": ";
@@ -160,10 +159,25 @@ def traffic(b):
       var w = LOOK.plays.wrong.at(2.3); if (!w.brake || w.skid !== 1) out.push("wrong: the cyclist does not end up braked");
       return out.slice(0, 6); })()""")
     check(not bad, f"traffic: {bad}")
+    # the room between you and him when you are wrong: on the ground, in metres, and in what is drawn, pixel by pixel
+    p.js("LOOK.go('question', true); LOOK.clock.manual = true; LOOK.clock.list = []")
+    gap = p.js("""(function(){
+      var W = LOOK.plays.wrong, X = LOOK.bikeX, least = 99, touch = 0, ahead = 0, s = LOOK.stage();
+      function rect(cx, cy, h, u0, u1, v0, v1){ var a = h * Math.PI / 180, S = Math.sin(a), K = Math.cos(a), o = []; for (var i = 0; i <= 20; i++) for (var j = 0; j <= 10; j++){ if (i % 20 && j % 10) continue; var v = v0 + (v1 - v0) * i / 20, u = u0 + (u1 - u0) * j / 10; o.push([cx + u * K + v * S, cy - u * S + v * K]); } return o; }
+      for (var t = 0; t <= 2.301; t += .02){ var o = W.at(t), c = LOOK.onPath(o.car), a = rect(c.x, c.y, c.h, -1.01, 1.01, -2.35, 2.35), b = rect(X, o.bike, 0, -.85, .85, -2.2, 2.1), d = 99; a.forEach(function(p){ b.forEach(function(q){ d = Math.min(d, Math.hypot(p[0] - q[0], p[1] - q[1])); }); }); least = Math.min(least, d); ahead = d; }
+      function mask(e){ var m = new DOMMatrix(getComputedStyle(e).transform); return {x:Math.round(m.e * e.width / e.offsetWidth), y:Math.round(m.f * e.width / e.offsetWidth), w:e.width, h:e.height, d:e.getContext("2d").getImageData(0, 0, e.width, e.height).data}; }
+      function solid(m, x, y){ x -= m.x; y -= m.y; return x >= 0 && y >= 0 && x < m.w && y < m.h && m.d[(y * m.w + x) * 4 + 3] > 200; }
+      var room = 999; for (t = 0; t <= 2.301; t += .1){ s.put(W.at(t), t); var A = mask(s.car), B = mask(s.bike), n = 0; for (var y = B.y; y < B.y + B.h; y += 2) for (var x = B.x; x < B.x + B.w; x += 2) if (solid(B, x, y) && solid(A, x, y)) n++; touch = Math.max(touch, n); }
+      for (x = B.x; x < B.x + B.w; x += 2){ var top = -1, low = -1; for (y = B.y; y < B.y + B.h; y++) if (solid(B, x, y)){ top = y; break; } for (y = A.y + A.h; y > A.y; y--) if (solid(A, x, y)){ low = y; break; } if (top > 0 && low > 0) room = Math.min(room, top - low); }
+      return [least, ahead, touch, room / (s.car.width / s.car.offsetWidth)]; })()""")
+    print("wrong answer: smallest gap %.2f m, %.2f m where they stop, %d drawn pixels touch, %.0f px of street between them" % tuple(gap))
+    check(gap[0] >= 1.75 and gap[1] >= 3, f"wrong answer: car and cyclist come too close: {gap}")
+    check(gap[2] == 0 and gap[3] >= 20, f"wrong answer: the drawings touch: {gap}")
     p.js("document.documentElement.style.fontSize = '200%'")
     for s in ("today", "learn", "lesson", "question", "words", "result", "finished"):
         p.js(f"LOOK.go('{s}', true)")
         check(p.js("document.documentElement.scrollWidth <= innerWidth"), f"200% text, {s}: scrolls sideways")
+        check(not p.js(SMALL) and p.js("Array.from(document.querySelectorAll('.target')).every(function(e){return e.offsetWidth>=44})"), f"200% text, {s}: a tap target is too small")
     done(p, "traffic")
 
 

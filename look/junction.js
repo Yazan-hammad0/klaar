@@ -2,11 +2,11 @@
    Ground units are metres. x to the right, y the way you drive, z up. You drive up the picture, on the right.
      lanes      x -3..0 (oncoming)  0..3 (yours)
      cycle path x 3.8..5.8, one way, same direction as you; its twin on the far side runs the other way
-     side street on the right, y N..F (-1..6.6): its near half, N..M (2.95), is the lane you turn into */
+     side street on the right, y N..F (-1.6..7): its near half, N..M (3.25), is the lane you turn into */
 (function(){
 "use strict";
 var P = window.PAINT, el = P.el, poly = P.poly;
-var A = 10 * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A), N = -1, F = 6.6, M = 2.95, S = 21, K = .68, KZ = .74, X0 = 116, Y0 = 306;
+var A = 10 * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A), N = -1.6, F = 7, M = 3.25, S = 21, K = .68, KZ = .74, X0 = 116, Y0 = 306;
 function pr(x, y, z){ return [X0 + S * (x * ca + y * sa), Y0 + S * (K * (x * sa - y * ca) - KZ * (z || 0))]; }
 function g(list, r){ return poly(list.map(function(p){ return pr(p[0], p[1], p[2]); }), r); }
 function ln(){ var a = [].slice.call(arguments); return "M" + a.map(function(p){ p = pr(p[0], p[1], p[2]); return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L"); }
@@ -89,16 +89,16 @@ function ground(b0, o){
   b.wash(g([[5.8, -16], [7.3, -16], [7.3, N - 1.5], [20, N - 1.5], [20, N], [6, N], [5.8, N - .1]]), .05, {dir:1.4, streak:.2});
   b.wash(g([[-7.3, 9.6], [7.3, 9.6], [7.3, 40], [-7.3, 40]]), .06, {dir:.2, streak:.2});
   /* asphalt: straight road over the bridge, mouth with rounded kerbs, side street */
-  var road = [[-3, -16], [3, -16], [3, N - 3]].concat(arc(6, N - 3, 3, 180, 90), [[20, N], [20, F]], arc(6, F + 3, 3, 270, 180), [[3, 40], [-3, 40]]);
+  var road = [[-3, -16], [3, -16], [3, N - 3]].concat(arc(6, N - 3, 3, 180, 90), [[20, N], [20, F]], arc(5.6, F + 2.6, 2.6, 270, 180), [[3, 40], [-3, 40]]);
   b.wash(g(road), .24, {dir:1.35, bw:9, streak:.22, pool:.25});
   b.wash(g([[-3.8, -16], [-3, -16], [-3, 9.6], [-3.8, 9.6]]), .3, {dir:.3});
-  b.wash(g([[3, -16], [3.8, -16]].concat(arc(6, N - 3, 3, 137, 180))), .3, {dir:.3}); b.wash(g(arc(6, F + 3, 3, 180, 223).concat([[3.8, 9.6], [3, 9.6]])), .3, {dir:.3});
-  [[-3.8, -3, -16, 9.6], [3, 3.8, -16, N - 2.6], [3, 3.8, F + 2.6, 9.6]].forEach(function(v){ for (var y = v[2]; y < v[3]; y += .42){ var p = pr(v[0] + r() * .6, y), h = 3 + r() * 3; b.line("M" + p[0] + " " + p[1] + "Q" + (p[0] + 1) + " " + (p[1] - h) + " " + (p[0] + 3) + " " + (p[1] - h - 1), .9, {tone:r() < .4 ? .55 : .88, wob:0}); } });
+  b.wash(g([[3, -16], [3.8, -16]].concat(arc(6, N - 3, 3, 137, 180))), .3, {dir:.3}); b.wash(g(arc(5.6, F + 2.6, 2.6, 180, 226).concat([[3.8, 9.6], [3, 9.6]])), .3, {dir:.3});
+  [[-3.8, -3, -16, 9.6], [3, 3.8, -16, N - 2.6], [3, 3.8, F + 2.3, 9.6]].forEach(function(v){ for (var y = v[2]; y < v[3]; y += .42){ var p = pr(v[0] + r() * .6, y), h = 3 + r() * 3; b.line("M" + p[0] + " " + p[1] + "Q" + (p[0] + 1) + " " + (p[1] - h) + " " + (p[0] + 3) + " " + (p[1] - h - 1), .9, {tone:r() < .4 ? .55 : .88, wob:0}); } });
   /* the red of the cycle path, both ways round */
   [[3.8, 5.8], [-5.8, -3.8]].forEach(function(c){ b.wash(g([[c[0], -16], [c[1], -16], [c[1], 40], [c[0], 40]]), .2, {red:1, dir:1.35, bw:7, streak:.34, pool:.3}); });
   /* kerbs */
   b.line(ln([-3, -16], [-3, 40]), 1.1); b.line(ln.apply(null, [[3, -16], [3, N - 3]].concat(arc(6, N - 3, 3, 180, 138))), 1.1); b.line(ln.apply(null, arc(6, N - 3, 3, 94, 90).concat([[20, N]])), 1.1);
-  b.line(ln.apply(null, [[20, F]].concat(arc(6, F + 3, 3, 270, 266))), 1.1); b.line(ln.apply(null, arc(6, F + 3, 3, 222, 180).concat([[3, 40]])), 1.1);
+  b.line(ln.apply(null, [[20, F]].concat([[5.8, F]])), 1.1); b.line(ln.apply(null, arc(5.6, F + 2.6, 2.6, 225, 180).concat([[3, 40]])), 1.1);
   [-5.8, -3.8].forEach(function(x){ b.line(ln([x, -16], [x, 40]), 1); });
   b.line(ln([3.8, -16], [3.8, N - 1]), 1); b.line(ln([5.8, -16], [5.8, N - .1]), 1); b.line(ln([3.8, F + 1], [3.8, 40]), 1); b.line(ln([5.8, F + .1], [5.8, 40]), 1);
   /* bricks on the pavement */
@@ -118,11 +118,11 @@ function ground(b0, o){
   /* the corner house, a pub */
   house(b0, {x:7.8, y:7, w:5.6, h:4.4, g:2, type:"step", tone:.07, cols:3, fl:2, door:1, doorRed:1, lit:[0, 2, 4]});
   /* near corner: grass, a hedge, a heron */
-  b.wash(g([[7.3, -16], [20, -16], [20, -1.5], [7.3, -1.5]]), .13, {dir:-.4, bw:10, streak:.4});
-  for (i = 0; i < 90; i++){ var gx = 7.6 + r() * 6, gy = -13 + r() * 11, q = pr(gx, gy); b.line("M" + q[0] + " " + q[1] + "Q" + (q[0] + .6) + " " + (q[1] - 4) + " " + (q[0] + 2.4) + " " + (q[1] - 5.5), .9, {tone:r() < .5 ? .45 : .75, a:.8, wob:0}); }
-  b.line(ln([7.3, -16], [7.3, -1.5], [20, -1.5]), 1.1);
+  b.wash(g([[7.3, -16], [20, -16], [20, N - 1.5], [7.3, N - 1.5]]), .13, {dir:-.4, bw:10, streak:.4});
+  for (i = 0; i < 90; i++){ var gx = 7.6 + r() * 6, gy = -13 + r() * 9.4, q = pr(gx, gy); b.line("M" + q[0] + " " + q[1] + "Q" + (q[0] + .6) + " " + (q[1] - 4) + " " + (q[0] + 2.4) + " " + (q[1] - 5.5), .9, {tone:r() < .5 ? .45 : .75, a:.8, wob:0}); }
+  b.line(ln([7.3, -16], [7.3, N - 1.5], [20, N - 1.5]), 1.1);
   for (i = 0; i < 40; i++){ var hx = -12 + r() * 4.4, hy = -13 + r() * 21, u = pr(hx, hy); b.line("M" + u[0] + " " + u[1] + "Q" + (u[0] + .6) + " " + (u[1] - 4) + " " + (u[0] + 2.4) + " " + (u[1] - 5), .9, {tone:.6, a:.8, wob:0}); }
-  tree(b0, -7.6, 6.5, .8, 5); tree(b0, -6.9, -9.5, 1.1, 9); tree(b0, 12.6, -5.6, 1.25, 4);
+  tree(b0, -7.6, 6.5, .8, 5); tree(b0, -6.9, -9.5, 1.1, 9); tree(b0, 12.9, -7, 1.25, 4);
   /* cast-iron bollards along the pavement */
   [-12, -9, -6, .5, 3.5, 7].forEach(function(y){ var p = pr(-6.3, y); b.at(p[0], p[1], .85, function(){ b.body("M-1.8 0L-1.4 -10Q0 -13 1.4 -10L1.8 0Z", .9, .6); b.line("M-1.6 -7.5H1.6", .9, {tone:0}); }); });
 }

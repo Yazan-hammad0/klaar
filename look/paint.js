@@ -163,9 +163,9 @@ Brush.prototype = {
 /* the same drawing as an underdrawing: every line becomes dots, every wash is left out */
 function Pounce(canvas, w, h, mode, seed, color){ Brush.call(this, canvas, w, h, mode, seed); this.color = color; }
 Pounce.prototype = Object.create(Brush.prototype);
-Pounce.prototype.line = function(d, w, o){ if (o && (o.tone != null && o.tone < .5)) return this; return this.dots(d, 3.6, w && w * this.ws > 1.5 ? 1 : .75, {color:this.color}); };
+Pounce.prototype.line = function(d, w, o){ if (o && (o.tone != null && o.tone < .5)) return this; return this.dots(d, this.gap || 3.6, w && w * this.ws > 1.5 ? 1 : .75, {color:this.color}); };
 Pounce.prototype.wash = Pounce.prototype.hatch = Pounce.prototype.grain = function(){ return this; };
-Pounce.prototype.body = function(d, t, w){ if (w){ var c = this.c, s = this.subs(d); c.save(); c.globalCompositeOperation = "destination-out"; this.trace(s); c.fill(); c.restore(); this.dots(d, 3.6, .8, {color:this.color}); } return this; };
+Pounce.prototype.body = function(d, t, w){ if (w){ var c = this.c, s = this.subs(d); c.save(); c.globalCompositeOperation = "destination-out"; this.trace(s); c.fill(); c.restore(); this.dots(d, this.gap || 3.6, .8, {color:this.color}); } return this; };
 
 /* pressed into raw clay: outlines only, dark in the groove, light on its lower edge */
 function Press(canvas, w, h, mode, seed, color){ Brush.call(this, canvas, w, h, mode, seed); this.color = color; }
