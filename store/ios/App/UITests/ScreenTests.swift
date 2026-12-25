@@ -78,7 +78,7 @@ final class ScreenTests: XCTestCase {
         picture("7-mock-\(mode)")
         // leave the app: the timer goes on in the Dynamic Island, and in the notification list that is also the lock screen
         XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 3)
+        Thread.sleep(forTimeInterval: 12)   // a slow simulator needs several seconds to open the island
         picture("8-timer-outside-the-app-\(mode)")
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0)).press(forDuration: 0.1, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
