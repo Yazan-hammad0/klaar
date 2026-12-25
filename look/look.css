@@ -7,18 +7,18 @@
   --tar:#5D6164; --seal:#3F4346; --lid:#4C5053;
   --paint:#FCFBF5; --ink:#17191B; --chalk:rgba(252,251,245,.62);
   --red:#A93A2B; --redseam:#95301F; --blue:#0B4A9C; --yellow:#FFCB05; --go:#12A150;
-  --tile:#C3C0B6; --joint:#ABA89D; --kerb:#DEDBD1; --verge:#8C8B62; --tuft:#A4A277; --crown:#6E7350; --twig:#8A8F68;
+  --tile:#C3C0B6; --joint:#ABA89D; --kerb:#DEDBD1; --verge:#8C8B62; --crown:#6E7350; --twig:#8A8F68;
   --shade:rgba(18,20,24,.34); --glass:#23282E; --other:#E9E7DF; --coat:#1558B0; --hair:#3B2417; --face:#E3B08C;
-  --sky:#BFE0EE; --far:#5F7A72; --grain:.5;
+  --water:#5B97B8; --land:#8F9167; --land2:#9B9A6C; --sky:#BFE0EE; --far:#5F7A72; --later:#5D6164; --grain:.5;
   --pad:18px; --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){:root{
   --tar:#1D2125; --seal:#101215; --lid:#14171A;
   --paint:#FFFEF6; --chalk:rgba(255,254,246,.55);
   --red:#7C261B; --redseam:#661C12; --blue:#0B3270; --yellow:#FFC400; --go:#1FC46A;
-  --tile:#33383D; --joint:#292D31; --kerb:#4A5056; --verge:#23281F; --tuft:#343B2B; --crown:#141812; --twig:#262D20;
+  --tile:#33383D; --joint:#292D31; --kerb:#4A5056; --verge:#3A4431; --crown:#33412B; --twig:#5A6B49;
   --shade:rgba(0,0,0,.45); --glass:#0E1114; --other:#9BA3AA; --coat:#2E6FC4; --hair:#1F130C; --face:#B98A6B;
-  --sky:#0B1220; --far:#05080D; --grain:.28;
+  --water:#173A52; --land:#262C22; --land2:#2B3126; --sky:#0B1220; --far:#05080D; --later:#2C333A; --grain:.28;
 }}
 *{box-sizing:border-box;margin:0}
 html{height:100%;background:var(--tar);-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -32,17 +32,11 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .big{font-family:Wegdek,Overpass,sans-serif;font-weight:400;line-height:.98;font-synthesis:none}
 
-/* ---- the sign over the road ---- */
-.sign{position:relative;z-index:5;flex:none;background:var(--blue);color:#fff;padding:calc(var(--top) + 5px) 5px 5px;box-shadow:0 5px 0 var(--shade)}
-.sign-in{border:2.5px solid #fff;border-radius:7px;padding:0 12px;display:grid;font-weight:600;font-size:1.1875rem;line-height:1.25}
-.sign .row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:1.95rem}
-.sign .row b{font-weight:700;text-align:end;font-variant-numeric:tabular-nums}
-.sign .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.375rem}
-.sign .brand svg{width:27px;height:27px;flex:none}
-.sign .one{min-height:44px}
-.sign .back{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;margin-inline-start:-6px;padding-inline-end:8px}
-.sign .back svg{width:26px;height:26px;flex:none}
-.sign .plain{min-height:44px;display:flex;align-items:center}
+/* ---- painted at the top of the lane: where you are ---- */
+.row{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:48px;margin-top:var(--top);padding:2px var(--pad) 0;font-weight:600;font-size:1.125rem;line-height:1.25}
+.row b{font-weight:600;text-align:end;font-variant-numeric:tabular-nums}
+.back{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;margin-inline-start:-4px;padding-inline-end:8px}
+.back svg{width:24px;height:24px;flex:none}
 
 /* ---- the road and the camera ---- */
 .stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--sky)}
@@ -58,71 +52,93 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .moving .scr{will-change:transform}
 .wrap{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column}
 .wrap::-webkit-scrollbar{display:none}
-.foot{position:relative;flex:none}
-/* night: your own headlights, two flat steps of light on the asphalt */
-.beams,.nightlight{display:none}
-@media (prefers-color-scheme:dark){
-  .nightlight{display:inline}
-  .beams{display:block;position:absolute;inset:0;pointer-events:none}
-  .beams path:first-child{fill:#262B30}.beams path:last-child{fill:#30363C}
+.foot{position:relative;flex:none;overflow:hidden;background:var(--tar)}
+/* night: your own headlights on the road ahead of the car */
+.nightlight{display:none}
+@media (prefers-color-scheme:dark){.nightlight{display:inline}
+  .scr::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 85% 62% at 50% 100%,rgba(255,246,214,.15),rgba(255,246,214,.07) 55%,transparent)}
 }
-.seams{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--seal);stroke-width:4;stroke-linecap:round;opacity:.55}
-.rin>.p,.learn .big.p,.learn .big.w{padding:.14em 0 .12em;margin:-.14em 0 -.12em}
+.wrap,.foot{z-index:1}
+.rin>.p{padding:.14em 0 .12em;margin:-.14em 0 -.12em}
 .p{-webkit-mask:url(paint.webp) 0 0/300px;mask:url(paint.webp) 0 0/300px}
 .w{-webkit-mask:url(worn.webp) 0 0/300px;mask:url(worn.webp) 0 0/300px}
 .say{padding-inline:var(--pad);text-wrap:pretty}
 .say a,.txt{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 .txt{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 
-/* the stop line: the one thing to do */
-.stop{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:68px;padding:12px var(--pad) 10px;
-  color:var(--ink);font-weight:700;font-size:1.3125rem;line-height:1.15}
-.stop::before{content:"";position:absolute;inset:0;background:var(--paint);-webkit-mask:url(paint.webp) 0 0/300px;mask:url(paint.webp) 0 0/300px}
-.stop>*{position:relative}
-.stop svg{width:20px;height:42px;flex:none}
-.stop:active::before{background:var(--yellow)}
-.under{height:calc(10px + var(--bot))}
+/* a stop line and your car waiting at it: the one thing to do */
+.stop{position:relative;display:block;width:100%;min-height:92px;padding:30px 104px 8px var(--pad)}
+.stop .bar{position:absolute;left:0;right:0;top:0;height:18px;background:var(--paint)}
+.stop .big{font-size:2.75rem;line-height:1.02;display:block}
+.nose{position:absolute;right:22px;top:26px;width:66px}
+.mycar{display:block;width:100%;height:auto;overflow:visible}
+.stop:active .nose{transform:translateY(-8px)}
+.under{height:var(--bot)}
 
 /* the lanes under it: pick one */
-.lanes{display:grid;grid-template-columns:1fr 1fr 1fr;padding-bottom:var(--bot)}
-.lanes button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:80px;padding:7px 4px 6px;font-weight:600;font-size:1.0625rem;line-height:1.2}
+.lanes{position:relative;z-index:1;background:var(--tar);display:grid;grid-template-columns:1fr 1fr 1fr;border-top:4px solid var(--paint)}
+.lanes button{position:relative;min-height:calc(54px + var(--bot));padding:8px 2px calc(2px + var(--bot));font-size:min(1.75rem,11.5vw);line-height:1.1;text-align:center}
 .lanes button+button::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;background:var(--paint)}
-.lanes svg{height:42px;width:42px;fill:none;stroke:var(--chalk);stroke-width:1.6;stroke-linejoin:round}
-.lanes [aria-current] svg{fill:var(--paint);stroke:none}
-.lanes [aria-current]{font-weight:800}
+.lanes [aria-current]{background:var(--paint);color:var(--ink)}
+
+/* ---- the cycle path beside you, and her ---- */
+.path{position:absolute;right:0;top:0;bottom:0;width:78px;background:var(--red)}
+.path .mark{position:absolute;left:11px;width:56px;top:42%}
+.today,.score{--lane:78px;padding-inline-end:var(--lane)}
+.talk{position:relative;flex:none;display:flex;justify-content:flex-end;margin-top:10px;min-height:42px}
+.talk>svg{position:absolute;right:-78px;top:-20px;width:78px;height:auto;overflow:visible}
+.bubble{position:relative;margin-inline-end:-6px;width:max-content;max-width:100%;color:var(--ink);font-weight:700;font-size:1.0625rem;line-height:1.2}
+.bubble span{display:block;background:var(--paint);padding:9px 26px 7px 13px;clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%)}
 
 /* ---- today ---- */
-.today h1{display:block;margin:auto 0;padding-top:.09em;padding-inline-start:13px;white-space:nowrap;letter-spacing:-.012em;font-size:clamp(84px,(100vh - 478px)/2.1,44vw)}
-.today .l1{letter-spacing:.012em}
-.today .l1,.today .l2{display:block;line-height:.97}
-.turn{position:absolute;left:1.4em;top:.13em;height:1.03em;width:auto;fill:var(--paint)}
-.today .say{padding-top:18px}
-.zebra{display:grid;grid-template-columns:repeat(10,1fr);gap:3.1vw;padding:0 1.55vw;height:58px;margin:12px 0 10px;flex:none}
+.gantry{position:relative;flex:none;margin-top:var(--top);margin-inline-end:calc(-1*var(--lane));min-height:max(92px,5.4rem);padding:16px 0 0 19px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.375rem;line-height:1.25}
+.brand svg{width:27px;height:27px;flex:none}
+/* one real sign, on its two posts: how far to the exam */
+.exam{position:absolute;right:14px;top:calc(-1*var(--top));background:var(--blue);color:#fff;border-radius:0 0 8px 8px;padding:calc(var(--top) + 10px) 14px 8px;font-weight:600;font-size:min(1.0625rem,6vw);line-height:1.2;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 5px #fff,-6px 6px 0 var(--shade)}
+.exam b{display:block;font-weight:800;font-size:min(2rem,11vw);line-height:1.1}
+.today h1{display:block;margin:auto 0;padding-inline-start:13px;white-space:nowrap;font-size:clamp(52px,(100vh - 505px)/3.24,34vw);padding-bottom:.13em;line-height:1.5}
+.today .l2{display:block;position:relative;margin-right:-.62em!important;padding-right:.62em!important}
+.turn{position:absolute;left:1.36em;top:.3em;height:1.26em;width:auto;fill:var(--paint)}
+.today .say{padding-top:6px;padding-inline-end:12px}
+.zebra{display:grid;grid-template-columns:repeat(10,1fr);gap:11px;padding:0 10px 0 var(--pad);height:54px;margin-top:14px;flex:none}
 .zebra i{background:var(--paint)}
-.zebra i.off{background:none;border:2px dashed var(--chalk)}
+.zebra i.off{background:none;border:2px dashed var(--paint)}
+.zebra i.miss{clip-path:polygon(0 0,100% 0,100% 28%,72% 19%,46% 34%,22% 18%,0 27%,0 70%,30% 82%,55% 65%,78% 80%,100% 71%,100% 100%,0 100%,0 70%,0 27%)}
+.key{flex:none;padding-top:6px!important;padding-bottom:12px;font-weight:600;font-size:1rem}
 
-/* ---- learn ---- */
-.learn ol{list-style:none;padding:14px 0 30px;position:relative}
-.learn li button{position:relative;display:block;width:100%;padding:8px var(--pad) 10px 44px;min-height:64px}
-.learn li button::before{content:"";position:absolute;left:16px;top:9px;bottom:9px;width:9px;border:1.5px dashed var(--chalk)}
-.learn .done button::before,.learn .read button::before{border:0;background:var(--paint)}
-.learn .read button::before{-webkit-mask:url(worn.webp) 0 0/300px;mask:url(worn.webp) 0 0/300px}
-.learn .big{display:block;overflow-wrap:break-word;font-size:min(3.25rem,18vw);line-height:.96;text-wrap:balance}
-.learn .new .big{color:transparent;-webkit-text-stroke:1.4px var(--paint)}
-.learn small{overflow-wrap:break-word;display:block;font-size:1rem;line-height:1.35;font-weight:500;margin-top:1px}
-.learn .done button::before{background:var(--go)}
-.learn small b{font-weight:800}
-.learn .now{background:var(--paint)}
-.learn .now button{color:var(--ink);padding-block:14px 14px}
-.learn .now .big{font-size:min(32vw,8.4rem);line-height:1.08;margin-left:-3px}
-.learn .now button::before{border:0;background:var(--ink);top:18px;bottom:18px}
-.learn .now small{margin-top:8px;font-weight:600;font-size:1.0625rem}
+/* ---- learn: one road, driven upwards ---- */
+.learn{background:var(--land)}
+.learn ol{overflow:hidden;list-style:none;padding:calc(var(--top) + 46px) 0 0;display:flex;flex-direction:column-reverse}
+.learn li{position:relative;flex:none;min-height:148px;display:flex;align-items:center}
+.learn li:first-child{min-height:176px}
+.learn li:nth-child(3n){background:var(--land2)}
+.learn li:nth-child(4n+3)::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;background:var(--water)}
+.way{position:absolute;left:0;top:-1px;width:150px;height:calc(100% + 2px);overflow:visible}
+.way path{fill:none;vector-effect:non-scaling-stroke}
+.wk{stroke:var(--kerb);stroke-width:66}.wt{stroke:var(--tar);stroke-width:60}.wr{stroke:var(--red);stroke-width:17}
+.wl{stroke:var(--paint);stroke-width:4;stroke-dasharray:19 15}
+.wl.new{stroke-width:0}.wl.read{stroke-dasharray:7 14 3 10}
+.thing{position:absolute;top:50%;width:200px;height:120px;margin:-60px 0 0 -100px;overflow:visible}
+.wood{position:absolute;right:-14px;bottom:-6px;width:84px;height:84px;overflow:visible}
+.learn li button{position:relative;margin-inline-start:154px;padding:8px 12px 8px 0;min-height:64px;max-width:calc(100% - 154px);z-index:2}
+.board{display:block;width:fit-content;background:var(--blue);color:#fff;font-weight:700;font-size:1.25rem;line-height:1.16;padding:10px 13px 8px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 4px #fff;overflow-wrap:anywhere}
+.plate{display:block;width:fit-content;margin:3px 0 0 9px;background:var(--paint);color:var(--ink);font-weight:600;font-size:1rem;line-height:1.2;padding:5px 9px 3px}
+.new .board{background:none;box-shadow:inset 0 0 0 2px var(--paint);color:#fff;background:var(--later)}
+.done .plate{border-inline-start:9px solid var(--go)}
+.learn .now{min-height:250px;align-items:flex-end;padding-bottom:34px}
+.learn .now .board{font-family:Wegdek;font-weight:400;font-size:min(3.6rem,17vw);line-height:1.02;padding:11px 16px 5px}
+.here{position:absolute;bottom:14px;width:36px;margin-left:-3px}
+.her{position:absolute;bottom:176px;margin-left:27px;width:36px}
+.her>svg{width:36px}
+.her .bubble{position:absolute;max-width:none;margin:0;left:36px;top:-2px;font-size:1rem}
+.her .bubble span{padding:7px 11px 5px 24px;clip-path:polygon(15px 0,100% 0,100% 100%,15px 100%,0 50%)}
 
 /* ---- the lesson step ---- */
-.step h1{font-size:min(3.7rem,24vw);line-height:.94;padding:18px var(--pad) 10px;text-wrap:balance}
-.step .say{margin-top:14px}
+.step h1,.quad h1{font-size:min(3.4rem,22vw);line-height:1.13;padding:4px var(--pad) 10px;text-wrap:balance}
+.step .say{margin-top:12px}
 .step .why{font-weight:700}
-.step .say:last-child{padding-bottom:18px}
+.more{display:flex;flex-wrap:wrap;gap:0 24px;padding:4px var(--pad) 10px}
 
 /* ---- the junction ---- */
 .scene{position:relative;width:100%;flex:none;overflow:hidden;display:block}
@@ -130,7 +146,7 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .scene .tile{fill:var(--tile)}.scene .joint{fill:none;stroke:var(--joint);stroke-width:1}
 .scene::before{content:"";position:absolute;inset:0;z-index:1;background:url(asphalt.webp) 0 0/213px;opacity:var(--grain)}.scene .traffic{z-index:2}
 .kerb{fill:var(--kerb)}.tar{fill:var(--tar)}.seal{fill:none;stroke:var(--seal);stroke-width:2.6;stroke-linecap:round;opacity:.6}
-.red{fill:var(--red)}.redseam{fill:none;stroke:var(--redseam);stroke-width:1.500}.verge{fill:var(--verge)}.tuft{fill:none;stroke:var(--tuft);stroke-width:1.600;stroke-linecap:round}
+.red{fill:var(--red)}.redseam{fill:none;stroke:var(--redseam);stroke-width:1.500}.verge{fill:var(--verge)}
 .lid{fill:var(--lid);stroke:var(--seal);stroke-width:2}.lidline{stroke:var(--seal);stroke-width:1.600}
 .line{fill:none;stroke:var(--paint);stroke-width:5}
 .symbol{fill:none;stroke:var(--paint);stroke-width:2.600;stroke-linejoin:round;stroke-linecap:round}
@@ -139,32 +155,46 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .head{fill:#fff}.tail{fill:#8E1D12}.braking .car .tail{fill:#FF4A33;stroke:#FF4A33;stroke-width:3}
 .roof{font:400 21px Wegdek;fill:var(--ink)}
 .blink{fill:#FF8A00;stroke:var(--ink);stroke-width:1;opacity:0}.blink .ray{stroke:#FFB04D;stroke-width:2.400;stroke-linecap:round}.lit .blink{opacity:1}
-.beam{fill:#FFF6CF;opacity:0}
+.beam{opacity:0}
 .wheel{fill:none;stroke:var(--ink);stroke-width:3.600;stroke-linecap:round}.frame{fill:none;stroke:var(--paint);stroke-width:2.600}
 .bags{fill:var(--yellow);stroke:var(--ink);stroke-width:1}.crate{fill:var(--paint);stroke:var(--ink);stroke-width:1.300}.slat{stroke:var(--ink);stroke-width:1}.leek{stroke:#5B8B3A;stroke-width:2.600;stroke-linecap:round}
 .bar{fill:none;stroke:var(--ink);stroke-width:2.600;stroke-linecap:round}.arm{fill:none;stroke:var(--coat);stroke-width:4.200;stroke-linecap:round}
 .coat{fill:var(--coat);stroke:var(--paint);stroke-width:1.200}.hair{fill:var(--hair)}.face{fill:var(--face)}.rear{fill:#FF4A33}
 .leg{fill:none;stroke:#1D2733;stroke-width:5;stroke-linecap:round}.footdown{opacity:0}.stopped .footdown{opacity:1}.stopped .legR{opacity:0}
 .skid{fill:none;stroke:#1A0F0C;stroke-width:4.500;stroke-linecap:round;opacity:0}
+.wave{opacity:0}.waving .wave{opacity:1}.waving .hold{opacity:0}
 .hey{opacity:0}.hey path{fill:var(--paint);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.hey text{font:400 36px Wegdek;fill:var(--ink)}
 .routes .rt{fill:none;stroke:var(--paint);stroke-width:11}.routes .rh{fill:var(--paint)}.routes text{font:400 46px Wegdek;fill:var(--paint);stroke:var(--ink);stroke-width:0}
-@media (prefers-color-scheme:dark){.beam{opacity:.16}.car .body{fill:#E9B400}}
+@media (prefers-color-scheme:dark){.beam{opacity:1}.car .body{fill:#E9B400}}
 
-/* ---- the question: four lanes you may still change ---- */
+/* ---- the question: two lanes, yours and hers ---- */
 .ask{position:relative;flex:1;display:flex;flex-direction:column}
 .ask .say{padding-top:12px}
-.ask h1{font-size:min(17.4vw,4.9rem);line-height:1;padding:2px var(--pad) 4px;white-space:normal}
-.opts{flex:1;display:grid;grid-template-columns:repeat(4,1fr);min-height:176px;container-type:normal}
-.opts button{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:26px 7px calc(16px + var(--bot)) 9px;font-size:1rem;line-height:1.22;font-weight:600;min-width:0}
-.opts button>span{position:relative}
-.opts .tall{font-size:2.05rem;line-height:1.46;margin-bottom:4px;margin-inline:-1px -3px}
-.opts button::before{content:"";position:absolute;inset:0 2px;background:var(--paint);transform:scaleY(var(--fill,0));transform-origin:50% 100%}
-.opts button+button::after{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;background:repeating-linear-gradient(0deg,var(--paint) 0 24px,transparent 0 42px)}
+.ask h1{font-size:min(16vw,4.6rem);line-height:1.1;padding:10px var(--pad) 0}
+.ask .hint,.quad .hint{padding-top:0;padding-bottom:12px;font-weight:600}
+.opts{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:128px;border-top:4px solid var(--paint)}
+.opts button{position:relative;display:grid;place-items:center;padding:4px 6px calc(4px + var(--bot))}
+.opts button+button{background:var(--red)}
+.opts .tall{position:relative;font-size:min(5.1rem,20vw);line-height:1.5}
+.opts button::before,.rows button::before{content:"";position:absolute;inset:0;background:var(--paint);transform:scaleY(var(--fill,0));transform-origin:50% 100%}
+.opts button+button::after{content:"";position:absolute;left:-3px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(0deg,var(--paint) 0 24px,transparent 0 42px)}
 .opts.set button::after{background:var(--paint)}
-.opts .pick{color:var(--ink)}
-.rows .opts{grid-template-columns:1fr;flex:none}
-.rows .opts button{padding:14px var(--pad)}
-.rows .opts button+button::after{left:0;right:0;top:-2px;bottom:auto;width:auto;height:4px;background:repeating-linear-gradient(90deg,var(--paint) 0 24px,transparent 0 42px)}
+.opts .pick,.rows .pick{color:var(--ink)}
+.hit{fill:transparent}
+.quiz .mv.car,.quiz .mv.bike{cursor:pointer}
+
+/* ---- four worded answers: four lanes, one above the other ---- */
+.rows{border-block:4px solid var(--paint);flex:none}
+.rows button{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;width:100%;min-height:72px;padding:12px var(--pad) 9px;font-weight:700;font-size:1.25rem;line-height:1.2}
+.rows button>*{position:relative}
+.rows button::before{transform:scaleX(var(--fill,0));transform-origin:0 50%}
+.rows small{font-size:1rem;font-weight:600}
+.rows button+button::after{content:"";position:absolute;left:0;right:0;top:-2px;height:4px;background:repeating-linear-gradient(90deg,var(--paint) 0 24px,transparent 0 42px)}
+.rows.set button::after{background:var(--paint)}
+.rows.set .best small::before{content:"\2713  ";font-family:system-ui}
+.quad .after{padding:14px 0}
+.quad .long{font-size:min(2.7rem,14vw)}
+.quad .lead{font-weight:700;font-size:1.4375rem}
 
 /* ---- the verdict ---- */
 .verdict{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
@@ -175,14 +205,20 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .verdict h1{flex:none;font-size:min(31vw,8.4rem);line-height:1.58}
 .verdict .because{flex:1 1 11.5rem;padding:13px 0 6px}
 .verdict .lead{font-weight:700;font-size:1.4375rem;line-height:1.2;margin-bottom:8px}
+.said{margin-top:8px}.said b{font-weight:800}
 .verdict .more{display:flex;flex-wrap:wrap;gap:0 24px;padding-inline:var(--pad);margin-top:auto}
 
 /* ---- the score ---- */
-.score h1{font-size:clamp(130px,(100vh - 375px)/1.8,67vw);line-height:1.6;padding:6px 0 0 10px;letter-spacing:-.02em;white-space:nowrap}
-.score .lead{font-weight:700;font-size:1.625rem;line-height:1.2;margin-bottom:6px}
-.lights{position:absolute;right:14px;top:0;z-index:2;width:58px}
-.pole{display:block;width:58px;height:150px}
+.score .row{margin-inline-end:0}
+.score h1{font-size:clamp(110px,(100vh - 430px)/1.9,64vw);line-height:1.6;padding:0 0 0 8px;letter-spacing:-.02em;white-space:nowrap}
+.score .lead{font-weight:700;font-size:1.625rem;line-height:1.2;margin-bottom:4px}
+.score .say{padding-inline-end:12px}
+.score .gap{flex:1;min-height:14px}
+.lights{position:absolute;right:10px;top:var(--top);z-index:2;width:58px}
+.pole{display:block;width:58px;height:150px;overflow:visible}
 
 .roll,.rin{display:block}
 .roll{overflow:hidden;padding:.14em 0 .1em;margin:-.14em 0 -.1em}
 @media (min-width:560px){body{max-width:480px;margin-inline:auto}}
+/* a whole screen only gets focus from the script, so that a screen reader starts at the top */
+[tabindex="-1"]:focus-visible{outline:0}
