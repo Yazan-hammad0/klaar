@@ -58,4 +58,4 @@ From [Apple's upcoming requirements](https://developer.apple.com/support/upcomin
 | [Misleading claims](https://support.google.com/googleplay/android-developer/answer/17006354) | No false claim of affiliation with a government | The description says Klaar is independent and links the official sources |
 
 ### GitHub
-"Use of the standard GitHub-hosted runners is free and unlimited on public repositories." ([github/docs](https://github.com/github/docs/blob/main/content/actions/reference/runners/github-hosted-runners.md)). `store.yml` uses only `ubuntu-24.04` and `macos-26`, both on that list. If the repo becomes private, macOS minutes cost money.
+"Use of the standard GitHub-hosted runners is free and unlimited on public repositories." ([github/docs](https://github.com/github/docs/blob/main/content/actions/reference/runners/github-hosted-runners.md)). `store.yml` uses only `ubuntu-24.04` and `macos-26-intel`, both on that list. If the repo becomes private, macOS minutes cost money.

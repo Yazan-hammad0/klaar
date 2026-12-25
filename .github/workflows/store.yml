@@ -49,8 +49,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { device: "iPhone 17 Pro", tag: iphone, on: macos-26 }
-          - { device: "iPhone 17 Pro", tag: iphone-intel, on: macos-26-intel }
+          - { device: "iPhone 17 Pro", tag: iphone, on: macos-26-intel }   # macos-26 often waits too long for a free machine
           - { device: "iPad (A16)", tag: ipad, on: macos-26-intel }
     steps:
       - uses: actions/checkout@v4

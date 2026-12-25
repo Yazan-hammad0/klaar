@@ -15,6 +15,7 @@ ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; n=sys
 xcrun simctl boot "$ID" || true
 xcrun simctl bootstatus "$ID" -b >/dev/null
 for _ in $(seq 60); do xcrun simctl io "$ID" screenshot "$WORK/awake.png" >/dev/null 2>&1 && break; sleep 2; done   # ready to be photographed
+xcrun simctl openurl "$ID" "about:blank" || true; sleep 20   # a fresh simulator needs long for its first web page; our tests should time the app, not that
 xcrun simctl ui "$ID" appearance light
 xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
 CODE=0
