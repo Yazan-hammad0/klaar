@@ -14,14 +14,18 @@ ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; n=sys
 (cd ios/App && xcodegen --quiet)
 xcrun simctl boot "$ID" || true
 xcrun simctl bootstatus "$ID" -b >/dev/null
+for _ in $(seq 60); do xcrun simctl io "$ID" screenshot "$WORK/awake.png" >/dev/null 2>&1 && break; sleep 2; done   # ready to be photographed
+xcrun simctl ui "$ID" appearance light
 xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
-set +e
-xcodebuild test -project ios/App/App.xcodeproj -scheme App -destination "id=$ID" -derivedDataPath "$WORK" -resultBundlePath "$RUN.xcresult" \
-  CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO -skipPackagePluginValidation > "$OUT/build.log" 2>&1
-CODE=$?
-grep -E "error:|Test Case .*(passed|failed)|AUDIT|\*\* " "$OUT/build.log" | sort -u | head -150
-xcrun xcresulttool export attachments --path "$RUN.xcresult" --output-path "$RUN-raw" >/dev/null 2>&1
-python3 - "$RUN-raw" "$OUT" <<'PY'
+CODE=0
+run(){   # name of the pass, then xcodebuild's own words
+  local pass="$1"; shift
+  xcodebuild "$@" -project ios/App/App.xcodeproj -scheme App -destination "id=$ID" -derivedDataPath "$WORK" -resultBundlePath "$RUN-$pass.xcresult" \
+    CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO -skipPackagePluginValidation > "$OUT/$pass.log" 2>&1 || CODE=1
+  echo "--- $pass"
+  grep -E "error:|Test Case .*(passed|failed)|AUDIT|\*\* " "$OUT/$pass.log" | sort -u | head -150 || true
+  xcrun xcresulttool export attachments --path "$RUN-$pass.xcresult" --output-path "$RUN-$pass-raw" >/dev/null 2>&1 || true
+  python3 - "$RUN-$pass-raw" "$OUT" <<'PY'
 import json, re, shutil, sys
 from pathlib import Path
 raw, out = map(Path, sys.argv[1:])
@@ -32,4 +36,8 @@ for t in json.loads(m.read_text()) if m.exists() else []:
         if name.startswith(("screen-", "widget-", "timer")):
             shutil.copy(raw / a["exportedFileName"], out / name)
 PY
+}
+run light test
+xcrun simctl ui "$ID" appearance dark
+TEST_RUNNER_KLAAR_MODE=dark run dark test-without-building -only-testing:AppUITests/ScreenTests/testB_Screens -only-testing:AppUITests/ScreenTests/testC_MockExamAndItsTimer
 exit $CODE

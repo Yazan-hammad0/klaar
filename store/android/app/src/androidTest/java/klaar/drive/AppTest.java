@@ -157,7 +157,8 @@ public class AppTest {
         picture("9-notification");
         phone.pressBack();
         js("document.querySelector('[data-nt=off]').click()");
-        js("window.__n=-1;setTimeout(function(){Capacitor.Plugins.LocalNotifications.getPending().then(function(r){window.__n=r.notifications.length})},2000)");
+        // none of the app's own (7100 and up) is left. The one above has arrived, and the plugin keeps it in this list
+        js("window.__n=-1;setTimeout(function(){Capacitor.Plugins.LocalNotifications.getPending().then(function(r){window.__n=r.notifications.filter(function(n){return n.id!==1}).length})},2000)");
         until("window.__n===0");
     }
 

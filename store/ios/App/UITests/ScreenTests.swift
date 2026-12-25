@@ -43,39 +43,47 @@ final class ScreenTests: XCTestCase {
         picture("1-first-start")
     }
 
-    func testB_ScreensInLightAndDark() {
-        for (mode, look) in [("light", XCUIDevice.Appearance.light), ("dark", .dark)] {
-            XCUIDevice.shared.appearance = look
-            launch()
-            picture("2-today-\(mode)")
-            tab("Learn"); picture("3-learn-\(mode)")
-            XCTAssertTrue(text("Priority").exists)
-            tab("Practice"); picture("4-practice-\(mode)")
-            app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'A mix of what'")).firstMatch.tap()
-            Thread.sleep(forTimeInterval: 1.5); picture("5-question-\(mode)")
-            tab("Exams"); picture("6-exams-\(mode)")
-        }
-        XCUIDevice.shared.appearance = .light
+    /// store/ci/ios.sh runs the tests in light mode, then sets the simulator to dark and runs B and C again.
+    private let mode = ProcessInfo.processInfo.environment["KLAAR_MODE"] ?? "light"
+
+    /// The app really is light or dark: the page's ground, at the left edge half way down.
+    private func checkMode(line: UInt = #line) {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return XCTFail("no picture", line: line) }
+        let c = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let w = CGFloat(image.width), h = CGFloat(image.height)
+        c.draw(image, in: CGRect(x: -4, y: -h / 2, width: w, height: h))
+        let bytes = c.data!.bindMemory(to: UInt8.self, capacity: 4), pixel = [bytes[0], bytes[1], bytes[2]]
+        let bright = (Int(pixel[0]) + Int(pixel[1]) + Int(pixel[2])) / 3
+        XCTAssertTrue(mode == "dark" ? bright < 60 : bright > 200, "the phone is in \(mode) mode, but the app's ground is \(pixel)", line: line)
+    }
+
+    func testB_Screens() {
+        launch()
+        checkMode()
+        picture("2-today-\(mode)")
+        tab("Learn"); picture("3-learn-\(mode)")
+        XCTAssertTrue(text("Priority").exists)
+        tab("Practice"); picture("4-practice-\(mode)")
+        app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'A mix of what'")).firstMatch.tap()
+        Thread.sleep(forTimeInterval: 1.5); picture("5-question-\(mode)")
+        tab("Exams"); picture("6-exams-\(mode)")
     }
 
     func testC_MockExamAndItsTimer() {
-        for (mode, look) in [("light", XCUIDevice.Appearance.light), ("dark", .dark)] {
-            XCUIDevice.shared.appearance = look
-            launch()
-            tab("Exams")
-            app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Full'")).firstMatch.tap()
-            Thread.sleep(forTimeInterval: 2)
-            picture("7-mock-\(mode)")
-        }
-        XCUIDevice.shared.appearance = .light
+        launch()
+        tab("Exams")
+        app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Full'")).firstMatch.tap()
+        Thread.sleep(forTimeInterval: 2)
+        checkMode()
+        picture("7-mock-\(mode)")
         // leave the app: the timer goes on in the Dynamic Island, and in the notification list that is also the lock screen
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 3)
-        picture("8-timer-outside-the-app")
+        picture("8-timer-outside-the-app-\(mode)")
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0)).press(forDuration: 0.1, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
         Thread.sleep(forTimeInterval: 3)
-        picture("9-timer-on-the-lock-screen")
+        picture("9-timer-on-the-lock-screen-\(mode)")
     }
 
     func testD_LargeText() {
@@ -86,7 +94,11 @@ final class ScreenTests: XCTestCase {
 
     func testE_EdgeSwipeGoesBack() {
         launch()
-        app.webViews.buttons["Profile"].firstMatch.tap()
+        // it can be on or off (aria-pressed), so the phone does not list it as a plain button
+        let profile = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Profile'")).firstMatch
+        guard profile.waitForExistence(timeout: 10) else { return XCTFail("no Profile button. " + app.webViews.firstMatch.debugDescription.prefix(3000)) }
+        print("AUDIT Profile is a \(profile.elementType.rawValue), \(profile.debugDescription.prefix(200))")
+        profile.tap()
         XCTAssertTrue(text("Daily goal").waitForExistence(timeout: 5))
         picture("12-profile")
         let w = app.windows.firstMatch

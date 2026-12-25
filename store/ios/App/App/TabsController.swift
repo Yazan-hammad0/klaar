@@ -122,7 +122,9 @@ final class PageController: CAPBridgeViewController {
         webView?.scrollView.bounces = false
         webView?.allowsLinkPreview = false
         webView?.isOpaque = false
-        webView?.backgroundColor = UIColor(named: "Ground")
+        // everything behind the page follows light and dark: iOS 26 shades the edge at the tab bar with the scroll view's colour
+        for v in [webView, webView?.scrollView] { v?.backgroundColor = UIColor(named: "Ground") }
+        webView?.underPageBackgroundColor = UIColor(named: "Ground")
         watch = webView?.observe(\.isLoading, options: [.new]) { [weak self] w, _ in
             guard !w.isLoading else { return }
             DispatchQueue.main.async { self?.onLoad?() }

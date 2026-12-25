@@ -58,10 +58,10 @@ struct MediumWidget: View {
     var body: some View {
         HStack(spacing: 18) {
             SmallWidget(content: content).frame(maxWidth: .infinity)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text("Next").font(.reading(12)).foregroundStyle(Color.paint.opacity(0.75))
                 Text(content.progress?.next.isEmpty == false ? content.progress!.next : "Open Klaar to start")
-                    .font(.display(16, relativeTo: .headline)).lineLimit(2).minimumScaleFactor(0.8)
+                    .font(.display(16, relativeTo: .headline)).lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 button("10 questions", .practice, fill: .light, text: .ink)
                 button("Mock exam", .mock, fill: .inkSoft, text: .paint)
@@ -74,7 +74,7 @@ struct MediumWidget: View {
     private func button(_ title: String, _ place: Place, fill: Color, text: Color) -> some View {
         Link(destination: place.url) {
             Text(title).font(.display(14, relativeTo: .subheadline)).foregroundStyle(text)
-                .frame(maxWidth: .infinity, minHeight: 34).background(fill, in: RoundedRectangle(cornerRadius: 10))
+                .frame(maxWidth: .infinity, minHeight: 32).background(fill, in: RoundedRectangle(cornerRadius: 10))
         }
     }
 }
