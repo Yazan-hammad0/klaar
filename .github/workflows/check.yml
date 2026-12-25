@@ -39,3 +39,7 @@ jobs:
         run: python3 tests/a11y.py
       - name: Walk through as three new people
         run: python3 tests/walk.py
+      - name: Look A, the road is the app
+        run: python3 tests/look.py
+      - name: The test drive
+        run: python3 tests/drive.py

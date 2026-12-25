@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 25 December 2026: look A, drawn as a real city
+- **Look A is the look.** "The road is the app" stays; the toy town goes. The city is a modern Rotterdam, in our own style.
+- **One set of building blocks** makes every place, chosen to fit the lesson: city centre, suburb with a 30 zone, motorway, country road. More cities later.
+- **Two signature scenes:** a street that bikes and cars share, and trams. They confused the founder most.
+- **Lessons as a drive** (founder's idea, being tested): the car drives itself, you hold to drive, the world stops at a situation, you decide and see what it does. No steering, no score for speed. People choose their own mood.
+- **The app stays a light download:** only the mood you chose, and lesson packs that load ahead.
+- **The mock exam stays like the CBR exam:** 50 questions, 30 minutes, 44 to pass, no drive and no feedback in between.
+- **Advice, not decided yet:** live 3D, drawn by the phone. It replaces the first advice (scenes rendered in advance). Why, and what it costs: [LOOK-A2.md](LOOK-A2.md).
+
 ## 24 December 2026: the name
 - **The app is Klaar Drive. Klaar stays the main brand.** The app still calls itself Klaar when it speaks ("Hi, I'm Klaar"), and the logo stays `klaar`.
 - **Driving first. Inburgering comes later under its own name**, not as part of Klaar Drive. This replaces "as a bundle or extra" below.
