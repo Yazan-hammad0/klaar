@@ -107,6 +107,8 @@ def as_stills(b):
 def small(b):
     for w, h, text in ((320, 568, None), (375, 667, None), (390, 844, 23), (844, 390, None)):
         d = Drive(b, f"{w}x{h}" + (" large text" if text else ""), width=w, height=h, text=text); p = d.p
+        d.tap("#mood"); d.soon("!document.querySelector('#moods').hidden", "the light cannot be chosen")
+        check(p.js("[...document.querySelectorAll('#moods span')].every(s => { const t = document.createRange(); t.selectNodeContents(s.lastChild); const q = t.getBoundingClientRect(), r = s.getBoundingClientRect(); return s.scrollWidth <= s.clientWidth && q.left >= r.left && q.right <= r.right && r.left >= 0 && r.right <= innerWidth })"), f"{d.tag}: the name of a light does not fit its strip"); d.light("evening")
         for k in range(3):
             d.finger(True); d.until("ask"); d.finger(False); time.sleep(.4); check(d.now()["state"] == "ask", f"{d.tag}: a short hold that ends on an answer chose it")
             p.wait("!document.getAnimations().some(a => a.playState === 'running')", 20)
@@ -126,18 +128,18 @@ def whole_car(d):
 
 
 def moods_offline(b):
-    """The light is chosen in one tap, easy to change on the way, remembered, and all three work without internet."""
+    """The light is chosen in one tap, easy to change on the way, remembered, and all four work without internet."""
     d = Drive(b, "moods"); p = d.p
     p.js("navigator.serviceWorker.ready.then(() => true)"); time.sleep(1); p.open("look/a2/drive/"); p.wait("window.ready === true", 60); check(p.js("document.querySelector('#moods').hidden && document.body.dataset.mood") == "evening", "it asks again although you chose"); p.js("KlaarDrive.pixels(.25); KlaarDrive.manual(true)")
     seen = {}; look = "(() => { KlaarDrive.paint(); const c = document.createElement('canvas'); c.width = 39; c.height = 84; const x = c.getContext('2d'); x.drawImage(document.querySelector('#view'), 0, 0, 39, 84); const q = x.getImageData(0, 0, 39, 84).data; let s = 0; for (let i = 0; i < q.length; i += 4) s += q[i] + q[i + 1] + q[i + 2]; return s / q.length })()"
     d.finger(True); d.step(4); d.finger(False); at = d.now()
-    for m in ("night", "evening"):
+    for m in ("night", "morning", "misty", "evening"):
         check(p.js("document.querySelector('#mood').innerText.trim()").lower() == p.js("document.body.dataset.mood"), "the button on the road does not name the light"); d.tap("#mood"); d.soon("!document.querySelector('#moods').hidden", "the button on the road does not open the choice"); d.light(m); seen[m] = p.js(look)
     check(abs(d.now()["t"] - at["t"]) < .5 and d.now()["part"] == at["part"], "changing the light changes where you are"); check(seen["night"] < seen["evening"] * .8, f"night is not darker than evening: {seen}"); check(seen["night"] > 5, f"nothing is drawn: {seen}")
     d.tap("#pause"); d.tap("#light"); d.soon("!document.querySelector('#moods').hidden", "the pause screen does not lead to the light"); d.light("night")
     p.call("Network.emulateNetworkConditions", offline=True, latency=0, downloadThroughput=-1, uploadThroughput=-1); b.httpd.shutdown(); b.httpd.server_close()
     p.errors.clear(); p.call("Page.reload"); time.sleep(.5); p.wait("window.ready === true", 40); check(p.js("document.body.dataset.mood") == "night", "the light is not remembered"); p.js("KlaarDrive.manual(true)")
-    d.tap("#mood"); d.soon("!document.querySelector('#moods').hidden", "no choice without internet"); d.light("morning"); d.finger(True); check(d.until("ask"), "does not drive without internet")
+    d.tap("#mood"); d.soon("!document.querySelector('#moods').hidden", "no choice without internet"); d.light("misty"); d.finger(True); check(d.until("ask"), "does not drive without internet")
     check(not [e for e in p.errors if "ERR_" not in e and "Failed to load" not in e], f"offline: {p.errors[:3]}")
 
 
@@ -208,7 +210,7 @@ def speeds(p, film, math):
 
 def main():
     want = subprocess.run(["node", str(ROOT / "look/studio/questions.mjs")], capture_output=True, text=True); check(want.returncode == 0 and want.stdout == (ROOT / "look/a2/drive/questions.js").read_text(), "the questions are no longer the ones in js/content.js")
-    size = sum(f.stat().st_size for f in (ROOT / "look/a2/drive").rglob("*") if f.is_file() and "night" not in f.name and "morning" not in f.name); check(size < 1.8e6, f"the first download is {size / 1e6:.2f} MB"); said = {}
+    size = sum(f.stat().st_size for f in (ROOT / "look/a2/drive").rglob("*") if f.is_file() and "night" not in f.name and "morning" not in f.name and "misty" not in f.name); check(size < 1.8e6, f"the first download is {size / 1e6:.2f} MB"); said = {}
     def run(f):
         with Browser() as b:
             b.driven = False
@@ -216,7 +218,7 @@ def main():
             except Exception as e: failures.append(f"{f.__name__}: {type(e).__name__} {e}")
     with ThreadPoolExecutor(2) as pool: list(pool.map(run, [thumb, small, traffic, other_ways, as_stills, moods_offline]))
     if failures: print("\n".join("FAIL " + f for f in dict.fromkeys(failures))); sys.exit(1)
-    T, g = said["traffic"]; print(f"test drive: thumb, tap, keyboard, stills, small phones, three moods and offline all fine; {T:.0f} s without mistakes, nobody closer than {g:.1f} m, first download {size / 1e6:.2f} MB")
+    T, g = said["traffic"]; print(f"test drive: thumb, tap, keyboard, stills, small phones, four moods and offline all fine; {T:.0f} s without mistakes, nobody closer than {g:.1f} m, first download {size / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":

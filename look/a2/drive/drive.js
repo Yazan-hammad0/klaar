@@ -5,7 +5,7 @@
 var $ = function(s){ return document.querySelector(s); }, Q = window.DRIVE_QUESTIONS, ask = new URLSearchParams(location.search);
 var KEY = "klaarLookDrive", set = {mood:"evening", picked:false, tap:false, stills:null};
 try { Object.assign(set, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
-if (["evening", "night", "morning"].indexOf(ask.get("m")) >= 0) { set.mood = ask.get("m"); set.picked = true; }
+if (["evening", "night", "morning", "misty"].indexOf(ask.get("m")) >= 0) { set.mood = ask.get("m"); set.picked = true; }
 function keep(){ try { localStorage.setItem(KEY, JSON.stringify(set)); } catch(e){} }
 var calm = matchMedia("(prefers-reduced-motion: reduce)");
 function stills(){ return set.stills === null ? calm.matches : set.stills; }
@@ -182,8 +182,8 @@ $("#pause").onclick = function(){ menu(true); }; $("#on").onclick = function(){ 
 addEventListener("keydown", function(e){ if (e.key != "Escape" || state == "load") return; if ($("#moods").hidden) menu($("#menu").hidden); else if (set.picked) pick(false); });
 function marks(){ document.querySelectorAll("#moods [data-mood]").forEach(function(b){ b.setAttribute("aria-pressed", String(set.picked && b.dataset.mood == set.mood)); }); $("#mood span").textContent = NAME[set.mood]; $("#mood").setAttribute("aria-label", "Mood: " + NAME[set.mood] + ". Change it"); document.querySelectorAll("[data-way]").forEach(function(b){ var w = stills() ? "stills" : set.tap ? "tap" : "hold"; b.setAttribute("aria-pressed", String(b.dataset.way == w)); }); }
 
-/* ---- evening, night or morning: the same moment in three kinds of light, side by side. One tap and you are in it ---- */
-var NAME = {evening:"Evening", night:"Night", morning:"Morning"}, strip = document.querySelectorAll("#moods [data-mood]");
+/* ---- evening, night, morning or misty: the same moment in four kinds of light, side by side. One tap and you are in it ---- */
+var NAME = {evening:"Evening", night:"Night", morning:"Morning", misty:"Misty"}, strip = document.querySelectorAll("#moods [data-mood]");
 function strips(){ return Promise.all([].map.call(strip, function(b){ return moodFiles(b.dataset.mood).catch(function(){ return null; }); })).then(function(l){
   l.forEach(function(f, i){ if (!f) return; draw.setMood(f); var was = set.mood; set.mood = f.mood; paint(); set.mood = was; var c = strip[i].querySelector("canvas"); c.width = canvas.width; c.height = canvas.height; c.getContext("2d").drawImage(canvas, 0, 0); });
   if (moods[set.mood]) return moods[set.mood].then(function(f){ draw.setMood(f); paint(); }); }); }
