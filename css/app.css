@@ -191,7 +191,8 @@ html.shell .toast{bottom:auto;top:calc(var(--app-h) - var(--tabbar) - env(safe-a
 .ord-n{flex:none;display:grid;place-items:center;width:2rem;height:2rem;padding-top:3px;border:2px dashed var(--ink-soft);border-radius:var(--r);line-height:1}
 .ord-b.set{background:var(--accent)}
 .ord-b.right{background:var(--ok)}
-.ord-b.wrong{background:var(--bad)}
+.ord-b.wrong{border-inline-start:6px solid var(--bad)}
+.ord-b[data-was]::after{content:attr(data-was);margin-inline-start:auto;font-weight:400;white-space:nowrap}
 .ord-b.set .ord-n,.ord-b.right .ord-n,.ord-b.wrong .ord-n{border:2px solid var(--ink);background:var(--ink);color:var(--fg)}
 .ord-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ord-act .btn{flex:1 1 8rem}
@@ -217,7 +218,7 @@ html.shell .toast{bottom:auto;top:calc(var(--app-h) - var(--tabbar) - env(safe-a
 .fb-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .fb-actions .btn{flex:1 1 9rem}
 .src{margin:0;color:var(--muted);font-size:.875rem}
-.src a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--link)}
+.src a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--fg);text-decoration:underline}
 .rep .link{color:var(--muted);font-size:.875rem;font-weight:400}
 .rep-row{display:flex;flex-wrap:wrap;gap:8px}
 .rep-row .chip{min-height:44px;padding:10px 14px 6px;text-align:start;white-space:normal}

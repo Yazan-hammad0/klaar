@@ -133,7 +133,7 @@ def lesson(b):
     tap(p, "[data-act=gd-hint]")
     check("No signs, no lines" in text(p, ".gd-hint"), "try: the hint is not the rule")
     tap(p, "[data-try='1']"); skip(p); phase(p, "end")
-    check("Not this time" in text(p, ".gd-p") and not saved(p).get("tried"), "try: a wrong answer is not told, or saved as tried")
+    check("Not quite" in text(p, ".gd-p") and not saved(p).get("tried"), "try: a wrong answer is not told, or saved as tried")
     tap(p, "[data-act=gd-retry]"); tap(p, "[data-try='0']"); skip(p); phase(p, "end")
     s = saved(p)
     check(list(s.get("tried", {})) == ["rightFirst"], f"try: not saved as a tried step: {s.get('tried')}")

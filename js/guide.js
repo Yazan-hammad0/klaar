@@ -24,7 +24,7 @@ function youAt(path, stop, how, go){ return function(t){ var d = t <= 0 ? stop -
 function goes(wait, v, then){ return mv(0, [[wait, 0], [v / 2, v], [3, v], [2, then || v]]); }
 var NUDGE = mv(0, [[.5, 0], [1.1, 3.2], [.9, 0]]), INTO = mv(0, [[.4, 0], [1.5, 4], [1.2, 0]]), FAR = mv(0, [[.4, 0], [1.6, 4.2], [.2, 4.2], [1.2, 0]]), CUT = mv(0, [[.3, 0], [1.6, 3.8], [.5, 3.8], [1.35, 0]]), STAY = mv(0, [[9, 0]]);   /* how far you drive on by mistake: just into the path of the tram, the car or the cyclist. And waiting for nothing */
 function braked(v, at, b){ var k = mv(v, [[at, v], [v / b, 0]]); return function(t){ return k.at(t); }; }
-var CROSS = 105.4, W = XC - 1.65, E = XC + 1.65, BIKE = XC + 2.7, CORNER = L1 - 1.65, LSTOP = 52, TEETH = 60 - 10.15;
+var CROSS = 105.4, W = XC - 1.65, E = XC + 1.65, BIKE = XC + 2.7, CORNER = L1 - 1.65, LSTOP = 52, TEETH = 60 - 11.2;   /* the front stands 0.6 m before the shark teeth (their points are at x = 8.55), never on them */
 
 /* others(t, how): everybody else; how is "good", "bad" or "idle" */
 function sit(o){
@@ -39,12 +39,12 @@ function turned(p, c, sig){ return S.car(p[0], p[1], p[2], c, {sig:sig}); }
 var AT_J = {eye:[XC - 36, -1.4, 13], at:[XC, -1.4, .4]}, AT_B = {eye:[XC - 19, .6, 7.6], at:[XC + 1.6, -4.4, .4]}, AT_JR = {eye:[XC - 31, 2.4, 10.8], at:[XC + .6, -4.2, .4]}, AT_JL = {eye:[XC - 32, -5, 11], at:[XC - 1, 5, .8]};
 var WATCH = {
   rightFirst:sit({path:east, stop:CROSS, go:{good:goes(3.3, 6, 8.3), bad:INTO}, T:{good:9, bad:3.8}, look:{good:2.9}, cam:AT_JR,
-    others:function(t, how){ var b = braked(5.2, .5, 4.6); return [S.car(E, -11.5 + (how === "bad" && t > 0 ? b(t) : 5.2 * t), 0, 2)]; },
-    points:[[[E, -11.5, 1.4], "A car from your right"], [[XC - 4.6, -5.6, 0], "No signs, no lines"]],
+    others:function(t, how){ var b = braked(5.2, .3, 6.4); return [S.car(E, -9.3 + (how === "bad" && t > 0 ? b(t) : 5.2 * t), 0, 2)]; },
+    points:[[[E, -9.3, .8], "A car from your right", 62], [[XC - 4.2, -4.9, 0], "No signs, no shark teeth"]],
     good:"It drives on first. You wait, then you go.", bad:"You drove on and the other car had to brake for you."}),
   bikeFirst:sit({path:east, stop:CROSS, go:{good:goes(2.7, 6, 8.3), bad:FAR}, T:{good:8.4, bad:3.8}, look:{good:2.4}, cam:AT_B,
     others:function(t, how){ var b = braked(4.4, .3, 3.6); return [S.bike(BIKE, -8.6 + (how === "bad" && t > 0 ? b(t) : 4.4 * t), 0, -8.6 + (how === "bad" && t > 0 ? b(t) : 4.4 * t), 1)]; },
-    points:[[[BIKE, -8.6, 1.2], "A cyclist from your right"]],
+    points:[[[BIKE, -8.6, 1], "A cyclist from your right", 48]],
     good:"The cyclist rides on first. You wait, then you go.", bad:"You drove on and the cyclist had to brake for you."}),
   tramFirst:sit({path:east, stop:CROSS, go:{good:goes(4.9, 5.5, 8.3), bad:NUDGE}, T:{good:10.6, bad:4}, look:{good:2.6}, cam:AT_JL,
     others:function(t, how){ var b = braked(6.5, .35, 3.9); return [S.tram(W, 20.6 - (how === "bad" && t > 0 ? b(t) : 6.5 * t), -1)]; },
@@ -56,11 +56,11 @@ var WATCH = {
     good:"You drive on. The car waits behind the shark teeth until you have passed.", bad:"The other car drove over the shark teeth. You had to brake hard."}),
   turnStraight:sit({path:S.road, stop:CORNER, how:STOPV, turn:"R", go:{good:goes(2.2, 4, 8), bad:mv(0, [[.3, 0], [1.5, 4], [.4, 4], [1.35, 0]])}, T:{good:8.6, bad:4.4}, look:{good:2}, cam:{eye:[.4, -26.5, 7.4], at:[4.4, -2.6, .6]},
     others:function(t, how){ var b = braked(4.6, .5, 6.2), y = -10.6 + (how === "bad" && t > 0 ? b(t) : 4.6 * t); return [S.bike(6.1, y, 0, y, 1)]; },
-    points:[[[6.1, -10.6, 1.2], "She goes straight on"]],
+    points:[[[6.1, -10.6, 1.2], "She goes straight on", 48]],
     good:"She rides straight on first. Then you turn.", bad:"You turned and she had to brake for you."}),
   leftWaits:sit({path:left, stop:LSTOP, how:STOPV, turn:"L", straight:7.6, go:{good:goes(3.9, 4, 8), bad:CUT}, T:{good:10, bad:4.2}, look:{good:3.1}, cam:{eye:[-4.2, 27, 9], at:[1.6, -3.4, .4]},
     others:function(t, how){ var g = mv(7, [[2.4, 4], [3, 4], [3, 8]]), b = mv(7, [[.6, 7], [1.25, 0]]); return [turned(S.road(L1 - 12 + (t <= 0 ? 7 * t : (how === "bad" ? b : g).at(t))), 0, t < 5 ? "R" : "")]; },
-    points:[[[1.6, -18.7, 1.4], "It turns right"], [[8.6, LANE, 0], "Into the same street"]],
+    points:[[[1.6, -18.7, .8], "It turns right", 60], [[8.6, LANE, 0], "Into the same street"]],
     good:"The oncoming car turns right first. Then you turn left.", bad:"You turned and the oncoming car had to brake for you."})
 };
 
@@ -69,9 +69,9 @@ var TRY = {
   rightFirst:sit({path:east, stop:CROSS, go:{good:goes(.4, 6, 8.3), idle:STAY}, T:{good:6.4, idle:3.4}, look:{good:2.6, idle:1}, cam:AT_JL,
     others:function(t, how){ var y = 7.9 + rem(t, .3, 7, 2.4) - (how === "good" ? goes(4.4, 5).at(Math.max(0, t)) : 0); return [vehicle("van", W, y, PI, 2)]; }}),
   bikeFirst:sit({path:east, stop:CROSS, go:{good:goes(2.7, 6, 8.3), bad:FAR, idle:STAY}, T:{good:8.4, bad:3.8, idle:4.6}, look:{good:2.4, idle:4.4}, cam:AT_J,
-    others:function(t, how){ var b = braked(4.4, .3, 3.6), y = -8.6 + (how === "bad" && t > 0 ? b(t) : 4.4 * t), c = 6.7 + rem(t, .5, 7, 2.4) - (how === "good" ? goes(6.6, 5).at(Math.max(0, t)) : 0); return [S.bike(BIKE, y, 0, y, 3), S.car(W, c, PI, 3)]; }}),
+    others:function(t, how){ var b = braked(4.4, .2, 5), y = -7.4 + (how === "bad" && t > 0 ? b(t) : 4.4 * t), c = 6.7 + rem(t, .5, 7, 2.4) - (how === "good" ? goes(6.6, 5).at(Math.max(0, t)) : 0); return [S.bike(BIKE, y, 0, y, 3), S.car(W, c, PI, 3)]; }}),
   tramFirst:sit({path:east, stop:CROSS, go:{good:goes(5.6, 5.5, 8.3), bad:NUDGE}, T:{good:11.2, bad:4}, look:{good:2.4}, cam:AT_J,
-    others:function(t, how){ var b = braked(5.2, .35, 3.9), k = braked(4.4, .4, 4.2), bad = how === "bad" && t > 0; return [S.tram(W, 18 - (bad ? b(t) : 5.2 * t), -1), S.car(E, -9.8 + (bad ? k(t) : 4.4 * t), 0, 2)]; }}),
+    others:function(t, how){ var b = braked(5.2, .25, 6), k = braked(4.4, .25, 6.2), bad = how === "bad" && t > 0; return [S.tram(W, 16.3 - (bad ? b(t) : 5.2 * t), -1), S.car(E, -8.6 + (bad ? k(t) : 4.4 * t), 0, 2)]; }}),
   signsWin:sit({path:out, stop:TEETH, turn:"R", go:{good:goes(3.1, 4.5, 11), bad:mv(0, [[.4, 0], [1.5, 3.6], [1.3, 0]])}, T:{good:8.6, bad:4}, look:{good:2.3}, cam:{eye:[37, 3.6, 11.5], at:[4.6, -5, .4]},
     others:function(t, how){ var b = braked(9, .6, 7); return [S.car(1.6, -19 + (how === "bad" && t > 0 ? b(t) : 9 * t), 0, 1)]; }}),
   turnStraight:sit({path:left, stop:LSTOP, how:STOPV, turn:"L", go:{good:goes(2.9, 4, 8), bad:CUT}, T:{good:9, bad:4.2}, look:{good:1.9}, cam:{eye:[-4.2, 27, 9], at:[1.6, -4.4, .4]},
@@ -83,17 +83,17 @@ var TRY = {
    Each answer: [text, what it makes happen, one plain line about that]. The first one is right; the screen shuffles them. */
 var RVV = "https://www.government.nl/site/binaries/site-content/collections/documents/2024/02/09/road-traffic-signs-and-regulations-in-the-netherlands/Road+Traffic+Signs+and+Regulations+in+the+Netherlands.pdf#page=";
 var TRIES = [
-  {id:"try-rightFirst", rule:"rightFirst", review:true, source:RVV + 25, q:"No signs, no lines. This time a van comes from your left. You go straight on. Who goes first?",
+  {id:"try-rightFirst", rule:"rightFirst", review:true, source:RVV + 25, q:"No signs, no shark teeth. This time a van comes from your left. You go straight on. Who goes first?",
     o:[["You", "good", "You drive on. The van waits for you."], ["The van", "idle", "You both stand still. The van is waiting for you."], ["Whoever gets there first", "idle", "Nobody moves. Who was first does not decide it."]],
     e:"For the van driver, you are the one who comes from the right. So you go first."},
-  {id:"try-bikeFirst", rule:"bikeFirst", review:true, source:RVV + 25, q:"No signs, no lines. A cyclist comes from your right and a car from your left. You go straight on. Who goes first?",
+  {id:"try-bikeFirst", rule:"bikeFirst", review:true, source:RVV + 25, q:"No signs, no shark teeth. A cyclist comes from your right and a car from your left. You go straight on. Who goes first?",
     o:[["The cyclist", "good", "The cyclist rides on. Then you go, and the car on your left waits for you."], ["You", "bad", "The cyclist had to brake for you."], ["The car from your left", "idle", "The cyclist rides on, and then you wait for a car that is waiting for you."]],
     e:"A cyclist is a driver too, and comes from your right. The car on your left has you on its right, so it waits."},
-  {id:"try-tramFirst", rule:"tramFirst", review:true, source:RVV + 25, q:"No signs, no lines. A tram comes from your left and a car from your right. Who do you let go first?",
+  {id:"try-tramFirst", rule:"tramFirst", review:true, source:RVV + 25, q:"No signs, no shark teeth. A tram comes from your left and a car from your right. Who do you let go first?",
     o:[["Both of them", "good", "The tram and the car go. Then you."], ["Only the car", "bad", "The tram had to brake hard for you."], ["Only the tram", "bad", "The car from your right had to brake for you."]],
     e:"The tram goes first from any side. The car goes before you because it comes from your right."},
   {id:"try-signsWin", rule:"signsWin", review:true, source:RVV + 43, q:"Now the shark teeth are in front of you. A car comes from your left. You want to turn right. Who goes first?",
-    o:[["The car from your left", "good", "The car drives past. Then you turn."], ["You, you come from its right", "bad", "The car had to brake for you."], ["Whoever gets there first", "bad", "You drove on, and the car had to brake for you."]],
+    o:[["The car from your left", "good", "The car drives past. Then you turn."], ["You, because you come from its right", "bad", "The car had to brake for you."], ["Whoever gets there first", "bad", "You drove on, and the car had to brake for you."]],
     e:"The shark teeth beat the rule about the right. They tell you to give way to everybody on the road you come to, from both sides."},
   {id:"try-turnStraight", rule:"turnStraight", review:true, source:RVV + 26, q:"Now you come from the other side and want to turn left. A van comes towards you and goes straight on. Who goes first?",
     o:[["The van", "good", "The van drives past. Then you turn."], ["You", "bad", "The van had to brake for you."], ["Whoever signals first", "bad", "You turned, and the van had to brake for you."]],
@@ -148,7 +148,7 @@ function nextRule(){ var t = ctx.tried(); for (var i = 0; i < ORDER.length; i++)
 function top(){
   var B = [["watch", "Watch"], ["try", "Try"], ["test", "Test"]], i = ORDER.indexOf(g.rule);
   return '<div class="gd-top"><button class="gd-x" data-act="gd-leave" aria-label="Leave this lesson. Your place is kept."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><ol class="gd-beats" aria-label="The three parts of a lesson">' +
-    B.map(function(b){ return '<li' + (b[0] === g.beat ? ' aria-current="step"' : "") + '>' + b[1] + '</li>'; }).join("") + '</ol>' + (g.rule && !g.only ? '<span class="gd-n tabular">Rule ' + (i + 1) + ' of ' + ORDER.length + '</span>' : "") + '</div>';
+    B.map(function(b){ return '<li' + (b[0] === g.beat ? ' aria-current="step"' : "") + '>' + b[1] + '</li>'; }).join("") + '</ol>' + (g.rule && !g.only ? '<span class="gd-n tabular"><span>Rule </span>' + (i + 1) + ' of ' + ORDER.length + '</span>' : "") + '</div>';
 }
 function draw(mid, bottom, say){
   ctx.v.innerHTML = '<div class="gd" data-beat="' + g.beat + '">' + top() + (mid || "") + '<div class="gd-road"><div class="gd-pts" aria-hidden="true"></div></div>' + (bottom || "") + '<p class="sr-only" role="status">' + esc(say || "") + '</p></div>';
@@ -178,12 +178,12 @@ function tick(dt){
 }
 /* rings and labels on the picture, at the moment the world stops */
 function points(){
-  var box = $(".gd-pts", ctx && ctx.v); if (!box || !g) return; var P = g.beat === "watch" && g.ph === "stop" ? sit0().points || [] : [];
+  var box = $(".gd-pts", ctx && ctx.v); if (!box || !g) return; var P = g.beat === "watch" && g.ph === "stop" ? sit0().points || [] : []; if ($(".gd-road", ctx.v).clientHeight < 170) P = P.slice(0, 1);   /* a very small phone: no room for two labels */
   if (box.childElementCount !== P.length * 2) box.innerHTML = P.map(function(p){ return '<i></i><b>' + esc(p[1]) + '</b>'; }).join("");
   if (!P.length) return; var cam = frame().cam, r = $(".gd-road", ctx.v).getBoundingClientRect(), base = box.getBoundingClientRect(), k = box.children, used = [];
-  P.forEach(function(p, i){ var q = S.project(cam, p[0]), x = q[0] - base.left, y = q[1] - base.top, ring = k[i * 2], lab = k[i * 2 + 1], w = lab.offsetWidth, h = lab.offsetHeight;
-    x = Math.max(16, Math.min(r.width - 16, x)); ring.style.transform = "translate(" + (x - 17) + "px," + (y - 17) + "px)";
-    var lx = Math.max(10, Math.min(r.width - w - 10, x - w / 2)), ly = y - 26 - h; if (ly < r.top - base.top + 4 || used.some(function(u){ return Math.abs(u[1] - ly) < h && u[0] < lx + w && lx < u[0] + u[2]; })) ly = y + 24; used.push([lx, ly, w]); lab.style.transform = "translate(" + lx + "px," + ly + "px)"; });
+  P.forEach(function(p, i){ var q = S.project(cam, p[0]), x = q[0] - base.left, y = q[1] - base.top, ring = k[i * 2], lab = k[i * 2 + 1], d = p[2] || 34, w = lab.offsetWidth, h = lab.offsetHeight;
+    x = Math.max(16, Math.min(r.width - 16, x)); ring.style.transform = "translate(" + (x - d / 2) + "px," + (y - d / 2) + "px)"; ring.style.width = ring.style.height = d + "px";
+    var lx = Math.max(10, Math.min(r.width - w - 10, x - w / 2)), ly = y - d / 2 - 9 - h; if (ly < r.top - base.top + 4 || used.some(function(u){ return Math.abs(u[1] - ly) < h && u[0] < lx + w && lx < u[0] + u[2]; })) ly = y + d / 2 + 7; used.push([lx, ly, w]); lab.style.transform = "translate(" + lx + "px," + ly + "px)"; });
 }
 function holdBar(label){ return '<div class="gd-b gd-go"><button class="btn pop" data-act="gd-go">' + (label || "Hold to drive") + '</button><span>Or tap once</span></div>'; }
 /* hold the button (or the road), or tap once and it drives by itself; tap again to stop */
@@ -199,7 +199,7 @@ function wireHold(){
 }
 
 /* ---- the beats ---- */
-var NOTE = '<p class="gd-note">Practice. This does not count.</p>';
+var NOTE = '<p class="gd-note">Just trying. This does not count.</p>';
 function begin(beat, r){ g.beat = beat; g.rule = r; g.how = "good"; g.time = -PRE; g.ph = "pre"; heading = null; soft = 0; if (stillOnly()) return halt();
   draw(beat === "try" ? '<div class="gd-q gd-say">' + NOTE + '<p>Same rule, another situation. This time you decide.</p></div>' : '<div class="gd-q gd-say"><p>' + esc(NAMES[r]) + '. Nothing to answer, just look.</p></div>', holdBar(), beat === "try" ? "You drive to the next situation. Then you decide." : "You drive to a junction. Nothing is asked.");
   room(); wireHold(); show("drive-" + beat + "-" + r + "-stop"); wake(); }
@@ -218,9 +218,9 @@ function play(how){
 function arrive(){ g.ph = "end"; if (g.beat === "watch") seen(); else told(); room(); points(); wake(); }
 function seen(){
   var sc = sit0(), bad = g.how === "bad";
-  draw("", '<div class="gd-b gd-p' + (bad ? " gd-no" : " gd-yes") + '"><h2>' + (bad ? "What goes wrong" : "That is how it goes") + '</h2><p>' + esc(bad ? sc.bad : sc.good) + '</p>' +
-    '<div class="gd-two"><button class="btn ghost" data-act="gd-again">Watch again</button>' + (bad ? "" : '<button class="btn ghost" data-act="gd-bad">See it go wrong</button>') + '</div>' +
-    '<button class="btn pop" data-act="gd-try">' + (g.only ? "Back to the question" : "Now you try") + '</button></div>');
+  draw("", '<div class="gd-b gd-p' + (bad ? " gd-no" : " gd-yes") + '"><h2>' + (bad ? "What goes wrong" : "This is correct") + '</h2><p>' + esc(bad ? sc.bad : sc.good) + '</p>' +
+    '<div class="gd-two"><button class="btn ghost" data-act="gd-again">Watch again</button>' + (bad ? "" : '<button class="btn ghost" data-act="gd-bad">See a mistake</button>') + '</div>' +
+    '<button class="btn pop" data-act="gd-try">' + (g.only ? (ctx.backTo || "Back") : "Now you try") + '</button></div>');
   on("gd-again", function(){ begin("watch", g.rule); }); on("gd-bad", function(){ g.time = 0; sh = want; play("bad"); }); on("gd-try", function(){ if (g.only) leave(); else begin("try", g.rule); }); focus(".gd-p h2");
 }
 function decide(){
@@ -233,7 +233,7 @@ function decide(){
 function told(){
   var q = g.q, ok = g.a === 0, i = ORDER.indexOf(g.rule); if (ok) ctx.setTried(g.rule);
   var half = HALVES[0][2] - 1 === i, last = i === ORDER.length - 1;
-  draw("", '<div class="gd-b gd-p ' + (ok ? "gd-yes" : "gd-no") + '"><h2>' + (ok ? "Right" : "Not this time") + '</h2><p>' + esc(q.o[g.a][2]) + '</p><p>' + esc(q.e) + '</p>' + ctx.src(q.source) + (ok ? "" : NOTE) +
+  draw("", '<div class="gd-b gd-p ' + (ok ? "gd-yes" : "gd-no") + '"><h2>' + (ok ? "Correct" : "Not quite") + '</h2><p>' + esc(q.o[g.a][2]) + '</p><p>' + esc(q.e) + '</p>' + ctx.src(q.source) + (ok ? "" : NOTE) +
     (ok ? '<button class="btn pop" data-act="gd-next">' + (half || last ? "Go on" : "Next rule") + '</button>' : '<div class="gd-two"><button class="btn ghost" data-act="gd-watch">Watch the rule again</button></div><button class="btn pop" data-act="gd-retry">Try again</button>') + '</div>');
   on("gd-next", function(){ if (half) halfway(); else if (nextRule() < 0) gate(); else begin("watch", ORDER[nextRule()]); });
   on("gd-watch", function(){ begin("watch", g.rule); }); on("gd-retry", function(){ g.how = "good"; halt(); }); focus(".gd-p h2");
@@ -257,6 +257,9 @@ function open(c){
 /* the street came or went while you were in the lesson */
 S.whenReady(function(){ if (g && ctx && KLAAR_ROAD.scene() === "drive" && g.rule && g.ph === "stop") begin(g.beat, g.rule); });
 
-return {WATCH:WATCH, TRY:TRY, TRIES:TRIES, NEEDS:NEEDS, ORDER:ORDER, HALVES:HALVES, NAMES:NAMES, picture:picture, stills:stills, open:open, close:function(){ stop(); g = null; }, pause:stop, state:function(){ return g; }};
+/* the same plate above the questions of the test, so the three parts stay one lesson */
+function testTop(){ var o = g; g = {beat:"test"}; var h = top(); g = o; return h; }
+
+return {testTop:testTop, WATCH:WATCH, TRY:TRY, TRIES:TRIES, NEEDS:NEEDS, ORDER:ORDER, HALVES:HALVES, NAMES:NAMES, picture:picture, stills:stills, open:open, close:function(){ stop(); g = null; }, pause:stop, state:function(){ return g; }};
 })();
 window.KLAAR_GUIDE_LESSON = KLAAR_GUIDE_LESSON;

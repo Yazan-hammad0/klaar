@@ -37,6 +37,17 @@ jobs:
         run: python3 tests/bank.py
       - name: Accessibility
         run: python3 tests/a11y.py
+  # side by side with the tests above, so neither comes near the time limit
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHROME: /usr/bin/google-chrome
+      CHROME_FLAGS: --no-sandbox
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Walk through as three new people
         run: python3 tests/walk.py
       - name: Look A, the road is the app

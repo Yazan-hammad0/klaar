@@ -101,7 +101,7 @@ def lessons(b):
         load(p, t)
         p.js("document.querySelector('.tab[data-view=learn]').click()")
         return p.js("document.querySelector('#v-learn [data-ln=Priority] .ln-st').textContent")
-    for args, want in (((8, 2), "Done"), ((7, 3), "Read"), ((8, 0), "Read"), ((0, 0), "Read"), ((10, 0, 5), "Done")):
+    for args, want in (((8, 2), "Done"), ((7, 3), "Now practise"), ((8, 0), "Now practise"), ((0, 0), "Now practise"), ((10, 0, 5), "Done")):
         got = word(*args)
         check(got == want, f"{args} right, wrong, older wrong: Learn says {got!r}, want {want!r}")
     word(2, 8)

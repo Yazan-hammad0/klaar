@@ -55,9 +55,9 @@ The founder, 25 December 2026: people come to learn, not to guess. **Show first,
 
 | Beat | What happens | What it saves |
 |---|---|---|
-| **1. Watch** | You hold to drive (or tap once) and nothing is asked. The world stops at the moment that matters, the picture points at what to look at, and one panel gives the rule and the why, word for word from the lesson step with its source. Then you drive on and see it done right. "See it go wrong" shows somebody braking for you: nobody is ever hit. "Watch again" is always there. About 20 seconds a rule | Nothing |
-| **2. Try** | The same rule in another situation: from another side, or with another road user, so the first picture does not give the answer away. Three answers. "Show the rule" is one tap away. After an answer you see it happen. Wrong: one line about what happened, one about why, and "Try again" or "Watch the rule again". It says "Practice. This does not count" | A tried rule in `S.t.drive.tried`. Never a scored answer |
-| **3. Test** | Only after all rules of the lesson: ten questions the app already has, mixed, no hints, every rule at least once. The ten lamps fill up. 8 right turns the light green. After a mistake "Watch this rule" plays exactly that rule and brings you back | Ordinary answers |
+| **1. Watch** | You hold to drive (or tap once) and nothing is asked. The world stops at the moment that matters, the picture points at what to look at, and one panel gives the rule and the why, word for word from the lesson step with its source. Then you drive on and see it done right. "See a mistake" shows somebody braking for you: nobody is ever hit. "Watch again" is always there. About 20 seconds a rule | Nothing |
+| **2. Try** | The same rule in another situation: from another side, or with another road user, so the first picture does not give the answer away. Three answers. "Show the rule" is one tap away. After an answer you see it happen. Wrong: one line about what happened, one about why, and "Try again" or "Watch the rule again". It says "Just trying. This does not count" (the word practice belongs to the tab) | A tried rule in `S.t.drive.tried`. Never a scored answer |
+| **3. Test** | Only after all rules of the lesson: ten questions the app already has, mixed, no hints, every rule at least once. The plate stays on top and the tabs are gone, so it is clearly the last part of the lesson. The ten lamps fill up. 8 right turns the light green. After a mistake "Watch this rule" plays exactly that rule and brings you back | Ordinary answers |
 
 Rules for a lesson built this way:
 - The plate on top always says where you are: Watch, Try or Test, and which rule of how many.
@@ -104,6 +104,6 @@ Rules for a lesson built this way:
 | Two still pictures for the start | 0.10 to 0.18 MB |
 | **First download, all of it** | **about 1.8 MB** |
 | Each other mood, only when you choose it | about 0.15 MB |
-| Everything there is: all moods and all still pictures | 6.6 MB, which no phone ever downloads |
+| Everything there is: all moods and all still pictures | 6.6 MB, which no phone needs |
 
 The app itself opens first; the street follows. Without WebGL the 1.24 MB is not downloaded, only the pictures you come to.

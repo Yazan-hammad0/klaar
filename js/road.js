@@ -10,7 +10,7 @@ function calm(){ return matchMedia("(prefers-reduced-motion: reduce)").matches; 
 function scroller(){ return document.documentElement.classList.contains("shell") ? document.getElementById("main") : (document.scrollingElement || document.documentElement); }
 var scene = "", onScroll = null, onSize = null;
 /* the scene decides how much street you see; css/street.css reads it from the body */
-function set(name, scroll, size){ if (name !== "result") gone = false; if (name !== "drive") document.getElementById("street").style.removeProperty("--lift"); scene = name; onScroll = scroll || null; onSize = size || null; document.body.setAttribute("data-scene", name); }
+function set(name, scroll, size){ if (name !== "result") gone = false; document.body.classList.remove("in-test"); if (name !== "drive") document.getElementById("street").style.removeProperty("--lift"); scene = name; onScroll = scroll || null; onSize = size || null; document.body.setAttribute("data-scene", name); }
 function scrolled(){ var y = scroller().scrollTop; document.body.classList.toggle("scrolled", y > 8); if (onScroll) onScroll(y); }
 addEventListener("scroll", scrolled, {passive:true}); document.getElementById("main").addEventListener("scroll", scrolled, {passive:true});
 addEventListener("resize", function(){ if (onSize) onSize(); });
@@ -46,11 +46,13 @@ function learnFrame(){
   return {cam:high(s), clock:0, things:v.concat([S.car(-1.7, -20, Math.PI, 1), S.car(-1.7, -86, Math.PI, 0), S.tram(-8.8, -58, -1), S.car(58, 1.5, -Math.PI / 2, 2), S.car(171, 1.5, -Math.PI / 2, 3), S.bike(86, -3.72, Math.PI / 2, 86, 2), S.bike(40, 3.62, -Math.PI / 2, 41, 1), S.tram(S.XC + 1.65, 38, 1)])};
 }
 function signs(){
-  if (!learn || scene !== "learn") return; var cam = high(learn.s), box = learn.view.getBoundingClientRect(), W = box.width, H = box.height, last = -1e9, foot = learn.foot.offsetTop;
+  if (!learn || scene !== "learn") return; var cam = high(learn.s), box = learn.view.getBoundingClientRect(), W = box.width, H = box.height, put = [], foot = learn.foot.offsetTop;
   learn.li.map(function(li, i){ var d = at(i) - learn.s; return [i, li, d]; }).forEach(function(q){
     var i = q[0], li = q[1], show = q[2] > -9 && q[2] < 52, side = i % 2 ? -1 : 1; if (i === learn.here) side = 1;
     if (show){ var p = S.project(cam, beside(at(i), side, side > 0 ? 6.2 : 5.2)), y = p[1] - box.top, w = li.firstChild.offsetWidth, h = li.firstChild.offsetHeight, x = Math.max(12, Math.min(W - w - 12, p[0] - box.left - (side > 0 ? 24 : w - 24)));
-      show = y < foot - 14 && y - 26 - h > 92; if (show){ li.style.transform = "translate(" + x.toFixed(1) + "px," + (y - 26 - h).toFixed(1) + "px)"; li.style.setProperty("--post", Math.max(6, Math.min(w - 8, p[0] - box.left - x)).toFixed(0) + "px"); } }
+      /* two signs never touch: the farther one stands on a longer post */
+      var top = y - (i === learn.here ? 58 : 26) - h; put.forEach(function(u){ if (x < u[0] + u[2] + 8 && u[0] < x + w + 8 && top < u[1] + u[3] + 8 && u[1] < top + h + 8) top = u[1] - h - 8; });
+      show = y < foot - 14 && top > 92; if (show){ put.push([x, top, w, h]); li.style.setProperty("--tall", (y - h - top).toFixed(0) + "px"); li.style.transform = "translate(" + x.toFixed(1) + "px," + top.toFixed(1) + "px)"; li.style.setProperty("--post", Math.max(6, Math.min(w - 8, p[0] - box.left - x)).toFixed(0) + "px"); } }
     li.classList.toggle("away", !show); li.style.zIndex = String(100 - i);
   });
 }
