@@ -14,7 +14,7 @@
 | Screen | What it does |
 |---|---|
 | Today | The saying is the thing to do. The tram's number is the days left. Today's goal is one line at the top |
-| Your wall | 27 small tiles in the app's order and the light. Tap one: it wears its name, and its state is said in words below, with the button to open it. The dotted one says Next |
+| Your wall | 27 small tiles in the app's order and the light. Tap one: it gets a red frame, and its name and state are said in words below, with the button to open it. A lesson that is read but not done is half painted, half dotted. The dotted one says Next |
 | Lesson step | The scene plays, with First and Then you on the figures. One short line. The whole sourced rule and the why are one tap away |
 | Question | Tap the car or the rider. Both are real buttons with names |
 | Right, wrong | The scene plays out. Right: the man takes his hat off. Wrong: the heron judges, in his ruff |
@@ -58,18 +58,31 @@ The question each time: "Which parts could belong to any app? Be specific and ha
 - *The right answer and the button are the same blue bar, Stop has scrolled away, the button leaves the quiz.* The right answer is a painted tile, the button says Next question, and the top line stays in view.
 - *The result is stacked strips.* One big tile being set. The demo link is gone.
 - *The finished wall ends weakly.* One button, and he rides past the light with his hat raised.
-- *Unlabelled tiles.* A tapped tile wears its name, every tile has a name for VoiceOver, and the dotted one says Next.
+- *Unlabelled tiles.* A tapped tile wore its name (removed again in round 3), every tile has a name for VoiceOver, and the dotted one says Next.
 - *Ducks are filler.* They are only under the question now, where they cross when you are right and scatter when you are wrong, behind him at the end, and in the canal on Today.
 - *The same hat-tip everywhere.* Now a hat off for a driver who waited, a sign he points at when the signs count, and a heron for mistakes. On the bike his hands stay on the bars until he is past the car (tested).
 
 **Left after round 2:** untapped tiles on the wall still show no name, because 27 small labels would spoil it. On a 375x667 screen the mock exam button is below the fold. After an answer in words the picture scrolls partly away on every phone.
 
+**Fresh round 3 (another new agent, the last one).** What it said, and what changed:
+- *After a written answer the lit lamp is cropped away.* The picture shrinks to what is left and always keeps the whole light and the heron in view (tested on the smallest phone).
+- *The name tag covers other tiles.* The tag is gone. The red frame and the panel below do the work.
+- *The wrong answer is crowded.* One crack in one tile between car and cyclist, no loose outlines, and "Tring!" stands clear of the heron.
+- *The near wheels touch the pavement.* The side street is a little wider. The car stays in its lane with the centre line in view (tested).
+- *"The cyclist" covers the path.* The label is to his right, over the pavement.
+- *Four large, empty answer boxes.* About a third shorter, with larger text and more picture. The answers are still word for word from the question bank.
+- *The car stops against his hand.* There is now a strip of street between them, see the traffic check.
+- *The orange flash covers the scene.* Only the tile he crossed glows, at half strength, and nothing glows with reduced motion (tested).
+- *Smaller things.* An unfinished lesson is half painted and half dotted. The controller, the tandem and the snail are drawn again. The picture in the lesson fills the empty row. With 8 of 10 the rider takes his hat off. The heron gets one dry line on a wrong answer.
+
+**Left after round 3:** at 375x667 the reason after a written answer runs below the fold, and Next question stays in view. At 375x667 the result still has an empty row under its button. The small dotted controller is still the weakest drawing, because so few dots fit in 78 px. Untapped tiles show no name.
+
 **Still ordinary:** two tabs at the bottom, a line with "Question 10 of 10" and Stop, a full-width button on most screens.
 
 ## Traffic check, frame by frame
-Rule: RVV 1990 article 18, English booklet page 26, the source the app already gives. Done again after round 2 moved the side street, the walker and the car: 35 frames looked at, and `tests/look.py` checks every 0.02 s of every scene.
+Rule: RVV 1990 article 18, English booklet page 26, the source the app already gives. Done again after round 3 moved the side street, the cyclist and the car: 35 frames looked at, and `tests/look.py` checks every 0.02 s of every scene.
 - **Right:** car in the right-hand lane, right indicators front and rear, stops short of the cycle path, moves only when the cyclist is past, turns into the near lane of the side street and stays between kerb and centre line.
-- **Wrong:** car turns across the path, the cyclist stops short behind it with a skid mark. No contact in any step.
+- **Wrong:** car turns across the path, the cyclist stops short behind it with a skid mark. No contact in any step. Smallest gap 1.77 m, for a moment while the car swings past, and 3.9 m once both stand still. Look A keeps 1.9 m. The drawings never touch, and 30 px of street stays between them. Both are in `tests/look.py`.
 - **Lesson:** cyclist and walker both go before the car.
 - **Drawn simpler than life:** the walker, and in the question the cyclist, stop past the junction, there is no other traffic, and there are no shark teeth or signs.
 - **Written question:** only the amber lamp is on, as the question says.

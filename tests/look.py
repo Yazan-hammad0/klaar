@@ -86,6 +86,7 @@ def right(b):
     p.wait("LOOK.stage().last && LOOK.stage().last.car > -2.5")
     check(p.js("(function(){var a=document.querySelectorAll('.target'),s=document.getElementById('scene').getBoundingClientRect();return Array.from(a).every(function(e){var r=e.querySelector('span').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=s.top&&r.bottom<=s.bottom})})()"), "question: a label is outside the picture")
     tap(p, f"[data-ans='{q[2]}']")
+    check(p.js("document.querySelectorAll('.ember').length") <= 1, "right answer: more than one tile glows")
     p.wait("!!document.getElementById('verdict')", 8)
     text = p.js("document.getElementById('panel').textContent")
     check("Correct." in text and q[3] in text and p.js("document.querySelector('.src').href") == q[4], "right answer: no reason or source")
@@ -114,6 +115,11 @@ def right(b):
     check("Right" in p.js("document.querySelector('.ans.good').textContent") and p.js("!!document.querySelector('.ans.good svg') && !!document.querySelector('.ans.bad svg')"), "written answers: right and wrong differ by colour alone")
     check(p.js("document.elementFromPoint(document.querySelector('.back').getBoundingClientRect().left+20, 22) === document.querySelector('.back')"), "written answers: Stop has scrolled out of reach")
     check("Next question" in text, "written answers: no Next question")
+    lamp = p.js("""(function(){ var box = document.getElementById('amber').getBoundingClientRect(), n = 0;
+      document.querySelectorAll('#amber canvas').forEach(function(c){ if (n > 40 || !c.width) return; var r = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, m = 0;
+        for (var y = 0; y < c.height; y += 2) for (var x = 0; x < c.width; x += 2){ var i = (y * c.width + x) * 4, Y = r.top + y * r.height / c.height; if (d[i + 3] > 200 && d[i] > 210 && d[i + 1] > 140 && d[i + 1] < 215 && d[i + 2] < 90 && Y > Math.max(60, box.top) && Y < Math.min(innerHeight, box.bottom)) m++; } n = Math.max(n, m); });
+      return n; })()""")
+    check(lamp > 40, f"written answers: the lit amber lamp is out of the picture ({lamp})")
     tap(p, "[data-act=go-question]"); screen(p, "question", where + " next")
     done(p, where)
 
@@ -132,6 +138,7 @@ def wrong(b):
     check("Wrong. The cyclist had to brake." in p.js("document.getElementById('live').textContent"), "wrong answer: not announced")
     tap(p, "[data-act=retry]"); tap(p, "[data-ans='1']")
     p.wait("(document.getElementById('verdict')||{}).textContent.indexOf('Correct.') === 0", 3)
+    check(p.js("document.querySelectorAll('.ember, #scene .shine').length") == 0, "reduced motion: a flash over the picture")
     check("first answer" in p.js("document.getElementById('panel').textContent"), "second try: does not say that the first answer counts")
     tap(p, "[data-act=go-result]"); screen(p, "result", where)
     check("7 out of 10" in p.js("document.querySelector('h1').textContent"), "result: a second try changed the score")
