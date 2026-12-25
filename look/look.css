@@ -95,7 +95,7 @@ details summary{list-style:none;cursor:pointer;display:inline-block;min-height:2
 .drop{animation:drop .52s cubic-bezier(.2,.9,.25,1) both}
 @keyframes drop{0%{transform:translateY(-240%) rotate(-1.5deg)}70%{transform:translateY(2%) rotate(.4deg)}100%{transform:none}}
 .lift{animation:lift .34s cubic-bezier(.5,0,.8,.4) both}
-@keyframes lift{to{transform:translateY(-140%) rotate(1.2deg)}}
+@keyframes lift{to{transform:translateY(-240%) rotate(1.2deg)}}
 
 /* ---- the signpost: every plank goes somewhere ---- */
 .signpost{position:relative;display:flex;flex-direction:column;gap:.55rem;padding-top:.7rem}
