@@ -117,6 +117,7 @@ def walk(b, tag, **kw):
     s.tap(".plank.go")
     s.tap(".pick[data-k='right']", 6)
     s.tap(".plank", 6)
+    s.p.wait("document.getElementById('say').textContent.includes('8 out of 10')")
     s.at("result", "8 out of 10")
     check(s.p.js("look.state.light") == "green", f"{tag}: the light is not green at 8 out of 10")
     check(s.p.js("[...document.querySelectorAll('.plate')].map(e => e.textContent).join()") == "klaar", f"{tag}: green has no word with it")
