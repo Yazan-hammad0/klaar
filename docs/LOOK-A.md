@@ -1,10 +1,10 @@
 # Look A: the road is the app
 
 1. The app is one small Dutch town, built by us in 3D. Every screen is a camera standing somewhere in that town, and going to another screen is driving there.
-2. Nothing floats. Words live on things a street really has: a cloth banner between the houses, white paint on asphalt, blue signposts, enamel street names, a brick gable.
-3. You answer by telling your car what to do. The world stands still while you think, then it moves and you see what your choice did to the person next to you.
+2. Words live on things a street really has, and each has one job: the message board over the road asks, the chalk board on the pavement says what happened, paint on the asphalt gives numbers, signposts take you on, the gable explains.
+3. You answer in the street: tap your car or the cyclist. The world stands still while you think, then it moves and you see what your choice did to the person next to you.
 4. Learn is one road you drive up, from a quiet street to the motorway, in the real lesson order.
-5. "Klaar" means ready: the traffic light you wait at on Today is the light that turns green on the result, and its green lens is our logo.
+5. "Klaar" means ready: one traffic light measures you. Beside it are eight small lamps, one for each right answer the lesson needs. The same light is big on Today, small at the top of a question, and turns green on the result. Its green lens is our logo.
 
 ![All seven screens, light and dark](looks/look-a.jpg)
 
@@ -13,13 +13,15 @@ Open `look/index.html` from a local server (`python3 -m http.server 8765`, then 
 ## What is real
 - Seven connected screens: Today, Learn, a lesson step, a question, the right answer, the wrong answer, the result. All by tapping, in light and dark.
 - The town is drawn by our own code (`gl.js`, `kit.js`, `world.js`, `road.js`, `stage.js`), without a library or a picture file. The JavaScript and CSS are 53 KB compressed. The font is Overpass (open licence, in `look/fonts/`).
+- An ordinary question with four answers in words, as an extra state behind Practice: the same street and board, the answers as four lines on one direction sign. Its text and source also come from the app.
 - The question, the lesson step, the lesson names, their order, the step counts and both source links come from the app's own files (`js/content.js`, `js/lessons.js`).
 - The scene is worked out from the answer: the same positions draw the picture and feed the test that measures the room between road users.
 
 ## What is made up
-- One learner: 23 days to go, 4 of 10 done today, the scores in Learn, and 7 of 10 before this question. Miss the question first and you get the red result, then do it again for the green one.
-- Only this one question and this one step can be opened. Practice goes straight to the question. Exams and the other lessons say they are not in this preview.
-- The answer choices are written as actions for your car. The app has the same question with other wording, and one of its choices (you indicated early) is left out.
+- One learner: 23 days to go, on the first lesson, with 7 of the 8 right answers it needs. Miss the cyclist and you get the red result, then do it again for the green one.
+- Only this junction, this step and the fog light question can be opened. Exams and the other lessons say they are not in this preview.
+- At the junction there are two answers, "Me" and "Her", because the question is who goes first. The app has four. A screen reader gets them as two named buttons.
+- The short line on the lesson ("You turn, she goes straight on...") is a shorter version of the app's own text, which is one tap away with its source.
 
 ## Motion and touch
 - The camera drives to the next place. The town slows down and stops while you think, then plays out your answer. When it is wrong the cyclist rings, brakes, stops well clear and waves her arm. Nobody is ever hit.
@@ -28,7 +30,28 @@ Open `look/index.html` from a local server (`python3 -m http.server 8765`, then 
 - Without WebGL the signs, text and buttons stay, on plain asphalt.
 
 ## Critique log
-Asked each round, with the logo and name covered: which parts could belong to any app, and what looks broken or hard to read? These were cold looks by the same agent that built it, not by a fresh pair of eyes. That is a weak spot of this log.
+Asked each round, with the logo and name covered: which parts could belong to any app, and what looks broken or hard to read?
+
+### Fresh round 1
+By a critic who had not seen the work before.
+
+| What the critic said | What changed |
+|---|---|
+| The banner in Learn covers a lesson sign | No banner in Learn: the road has the whole screen |
+| Your car overlaps the waiting blue car, so it reads as a crash | The blue car is gone. Its stop line, the shark teeth, stays |
+| A cloud is chopped off | Clouds are whole again, and drawn flat |
+| Finished lessons lie ahead of you, and place names shout | Everything done is behind the car, and the test checks it. Place names are smaller and greyer |
+| The lower half of the lesson is any course app | One short sentence. The full rule, the why and the source are behind "The whole rule". Signs in the street say who is 1 and who is 2. The wall behind the words is plain |
+| Hard discs of light at night, the cyclist in the dark, an olive car | Light fades out softly. The car and the cyclist stand in it. The car is yellow |
+| Today says too much | The light, the days and one instruction |
+| A tick and a paragraph, bigger than the waving cyclist | The camera goes to her. A small chalk board has a mark, one word and one sentence. The reason is behind "Why?" |
+| One white banner does every job | Each job has its own carrier. The banner is kept for the green light only |
+| Three blue slabs with unclear arrows | Tap the car or the cyclist. Four worded answers share one sign |
+| The result repeats the score and grumbles | The last lamp lights, the tram clears, the light turns green, she waves and you drive off |
+| The cross and "10 of 10" are stock quiz parts | A small sign back to Today, and the light |
+
+### Cold self-critiques
+Four earlier rounds by the same agent that built it, so not by fresh eyes. Some of what they praised or added was removed in fresh round 1.
 
 | Round | What the critic said | What changed |
 |---|---|---|
@@ -43,25 +66,28 @@ Checked frame by frame at 10 frames a second, and by numbers in `tests/look.py` 
 | Check | Right answer | Wrong answer |
 |---|---|---|
 | Least room between your car and the cyclist | 3.35 m | 1.89 m |
-| Least room between your car and the waiting car | 1.08 m | 1.08 m |
 | Over a kerb, or over the middle of the road | never | never |
 | The cyclist | rides on without braking | stops before the side street |
 
-- Found and fixed: the turn clipped the kerb, the cyclist stopped too close to the car, and the waiting car stood still over the shark teeth.
-- Shark teeth point at the car in the side street, which has to give way. Your car keeps right, indicates right and turns into the near half. The oncoming car stays in its own lane.
+- Found and fixed: the turn clipped the kerb, and the cyclist stopped too close to the car.
+- The shark teeth are for traffic coming out of the side street, which has to give way. Your car keeps right, indicates right and turns into the near half. The oncoming car stays in its own lane.
 - The rule is the one the app already has: the English traffic booklet, page 26, and RVV 1990, article 18. No new rules were added.
 
 ## Measured
 - Emulation on a server without a graphics card, so the frame rate says nothing about a phone: 18 to 29 frames a second at the junction and in Learn, 5 on Today, where software has to draw every pixel.
 - Our own code per frame, which does carry over: about 1 ms, and 3 to 5.4 ms (at worst 10) with the processor slowed down four times. A frame at 60 a second has 16.7 ms.
-- If a phone is slow, the picture gets less sharp by itself, down to normal resolution.
+- If a phone is slow, the picture first gets less sharp by itself. If it is still under about 22 frames a second, every next screen is a still picture, the same as with reduced motion. The test forces this and answers a question. When it switches on a real phone is not tested.
 - Contrast, lowest measured: 6.0 for text on the red path, 6.3 for paint on asphalt, 6.5 for text on brick, 8.4 for white on blue, 9.2 for ink on yellow.
 
 ## Not tested
-A real iPhone or Android phone: frame rate, battery, heat, the buzz, VoiceOver. Safari has not been tried at all.
+A real iPhone or Android phone, and Safari on any device. Before anyone builds on this look, a phone has to prove:
+- a steady 50 to 60 frames a second at the junction, on an iPhone of about four years old and on a cheap Android phone;
+- how much battery a 15-minute session costs, and whether the phone gets warm;
+- that tapping a moving cyclist is easy with a thumb, and that VoiceOver reads the two answers in order.
 
 ## Weak spots
 - Every new question needs its own staged scene. This one took hand work. The app has hundreds, so most would need a kit of junctions that builds them from the existing map specs.
 - Today is the heaviest scene to draw.
 - At double text size the signs cover most of the street.
-- At the junction by night your own car is darker than on the other screens.
+- The light counts one lesson. Whether it should count the lesson or the whole exam is still a choice.
+- Tapping in the scene only works for questions about who or where. All others use the sign with four lines.

@@ -40,7 +40,8 @@ function church(M, x, z){
   M.tube([0,21.5,0],[0,25.5,0],2.3,2.1,C.white,8); for (var i = 0; i < 8; i++){ var a = (i + .5) / 8 * 6.283; M.disc([Math.cos(a) * 2.13, 23.6, Math.sin(a) * 2.13], [Math.cos(a), 0, Math.sin(a)], .62, C.dark, MAT.lit, 10); }
   M.tube([0,25.5,0],[0,27.4,0],2.6,1.2,"#5B8374",8); M.tube([0,27.4,0],[0,33,0],1.1,.05,"#5B8374",8); M.ball([0,33.2,0],.28,.28,.28,"#E9B53A",0,8); M.box(-4.4, 0, 3, 4.4, 11, 18, b, MAT.brick, "u"); M.poly([[-4.8,10.8,3],[-4.8,10.8,18],[0,16,18],[0,16,3]], "#59616C", MAT.roof, [-1,1,0]); M.poly([[4.8,10.8,3],[4.8,10.8,18],[0,16,18],[0,16,3]], "#59616C", MAT.roof, [1,1,0]); M.pop();
 }
-function clouds(M, list){ list.forEach(function(c, i){ for (var k = 0; k < 4; k++) M.ball([c[0] + (k - 1.5) * c[3] * .62, c[1] + (k % 2) * c[3] * .18, c[2] + k], c[3] * (.62 - Math.abs(k - 1.5) * .12), c[3] * .3, c[3] * .3, "#FFFFFF", MAT.cloud, 12); }); }
+/* clouds: a few round heaps on one straight bottom, as in a poster */
+function clouds(M, list){ list.forEach(function(c){ [[-1.12,.46],[-.42,.86],[.42,.7],[1.12,.42]].forEach(function(l, k){ var p = [], r = l[1] * c[3] * .62, x = c[0] + l[0] * c[3] * .62; for (var i = 0; i <= 18; i++){ var a = i / 18 * Math.PI; p.push([x - Math.cos(a) * r, c[1] + Math.sin(a) * r, c[2] + k * .1]); } M.poly(p, "#FFFFFF", MAT.cloud, [0, .3, -1]); }); }); }
 function rails(M, z, x0, x1){ [-.72, .72].forEach(function(d){ M.flat(x0, z + d - .10, x1, z + d + .10, .013, "#3C424B", 0); M.flat(x0, z + d - .045, x1, z + d + .045, .018, "#C9CED2", MAT.paint); }); }
 
 /* ---- place 1: the lights on the tram street. Today, and the result ---- */
@@ -85,7 +86,7 @@ function buildLights(){
   /* poles for the light you wait at, on your right just past the stop line, and its twin on an arm */
   M.tube([4.15,0,S + 1.1],[4.15,4.6,S + 1.1],.085,.075,C.steel,8); M.tube([4.15,0,S+1.1],[4.15,1,S+1.1],.13,.13,C.steel,8);
   M.tube([-4.15,0,7],[-4.15,4.2,7],.085,.075,C.steel,8);
-  clouds(M, [[-30, 44, 120, 15], [26, 52, 130, 19], [4, 66, 140, 13]]);
+  clouds(M, [[-17, 30, 120, 9], [15, 30, 130, 10], [40, 48, 140, 11]]);
   return M;
 }
 
@@ -149,8 +150,6 @@ function line(list){ var p = []; list.forEach(function(k){ if (k.length === 2) p
 /* you: straight ahead in your own lane, a tight right turn, into the near half of the side street */
 var TR = 3.8, mine = route(line([[LANE, -40], [LANE + TR, -1.42 - TR, TR, Math.PI, Math.PI / 2], [80, -1.42]]));
 var S0 = 40 - 8.4 + AX;           /* where your front wheels are while the town waits for your answer */
-/* the car in the side street: waits behind the shark teeth, then turns right */
-var side = route(line([[30, 1.5], [LANE + 3.6, 1.5 + 3.6, 3.6, -Math.PI / 2, -Math.PI], [LANE, 100]]));
 
 /* how far something has gone after t seconds, from a list of [until, speed at that moment] (speeds join in straight lines) */
 function gone(prof, t){ var d = 0, t0 = 0, v0 = prof[0][1]; if (t < 0) return v0 * t;
@@ -158,26 +157,25 @@ function gone(prof, t){ var d = 0, t0 = 0, v0 = prof[0][1]; if (t < 0) return v0
 function speed(prof, t){ if (t < 0) return prof[0][1]; for (var i = 1; i < prof.length; i++) if (t <= prof[i][0]) return lerp(prof[i-1][1], prof[i][1], (t - prof[i-1][0]) / (prof[i][0] - prof[i-1][0])); return prof[prof.length-1][1]; }
 var PLAN = {
   /* wait: roll up to the corner, let her pass, then turn */
-  right:{you:[[0,4],[.9,0],[1.95,0],[2.9,4.4],[4.6,5],[8,9]], bike:[[0,4.4],[9,4.4]], side:[[0,0],[5.1,0],[6.6,4.2],[9,8]], end:9, show:4.75, still:1.9},
+  right:{you:[[0,4],[.9,0],[1.95,0],[2.9,4.4],[4.6,5],[8,9]], bike:[[0,4.4],[9,4.4]], end:9, show:4.75, still:1.9},
   /* turn now: she sees you come across and brakes hard, well short of you */
-  wrong:{you:[[0,4],[.5,4.2],[2.4,5],[3.5,0]], bike:[[0,4.4],[.5,4.4],[1.25,0]], side:[[0,0]], end:4.2, show:4.2, still:4.2}
+  wrong:{you:[[0,4],[.5,4.2],[2.4,5],[3.5,0]], bike:[[0,4.4],[.5,4.4],[1.25,0]], end:4.2, show:4.2, still:4.2}
 };
 /* everything that matters at the junction, w seconds after you answered (below 0: before) */
 function turnState(kind, w){
-  var p = PLAN[kind] || PLAN.right, y = mine(S0 + gone(p.you, w)), v = speed(p.you, w), v2 = speed(p.you, w + .12), b = gone(p.bike, w), s = side(30 - 9.75 + gone(p.side, w)), wrong = kind === "wrong";
+  var p = PLAN[kind] || PLAN.right, y = mine(S0 + gone(p.you, w)), v = speed(p.you, w), v2 = speed(p.you, w + .12), b = gone(p.bike, w), wrong = kind === "wrong";
   return {you:{x:y.x, z:y.z, dir:y.dir, brake:w > 0 && (v < .05 || v2 < v - .15) ? 1 : 0, blink:!(y.dir > 1.4 && v > 3)},
-    bike:{x:BIKE, z:-9.5 + b, dir:0, far:b, stand:wrong ? ease((w - 1.1) / .45) : 0, brake:wrong ? ease((w - .47) / .2) * (1 - ease((w - 1.25) / .35)) : 0, arm:wrong ? ease((w - 1.5) / .35) : 0, skid:wrong ? clamp((gone(p.bike, w) - gone(p.bike, .57)), 0, 9) : 0},
-    side:{x:s.x, z:s.z, dir:s.dir, brake:speed(p.side, w) < .05 ? 1 : 0}};
+    bike:{x:BIKE, z:-9.5 + b, dir:0, far:b, stand:wrong ? ease((w - 1.1) / .45) : 0, brake:wrong ? ease((w - .47) / .2) * (1 - ease((w - 1.25) / .35)) : 0, arm:wrong ? ease((w - 1.5) / .35) : ease((w - 1.0) / .4) * (1 - ease((w - 3.0) / .5)), skid:wrong ? clamp((gone(p.bike, w) - gone(p.bike, .57)), 0, 9) : 0}};
 }
 
 /* room between two road users at a moment, in metres, and whether you stay on the asphalt you belong on. Used by tests/look.py */
 function box(c, half, wide){ var s = Math.sin(c.dir), k = Math.cos(c.dir), p = []; for (var i = -4; i <= 4; i++) for (var j = -1; j <= 1; j++) if (Math.abs(i) === 4 || j) p.push([c.x + s * half * i / 4 + k * wide * j, c.z + k * half * i / 4 - s * wide * j]); return p; }
 function room(a, b){ var m = 99; a.forEach(function(p){ b.forEach(function(q){ m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1])); }); }); return m; }
 function check(kind){
-  var o = {bike:99, side:99, sideBike:99, over:-9, kerb:0, centre:0}, end = PLAN[kind].end + 1;
-  for (var w = -1.7; w <= end; w += .04){ var q = turnState(kind, w), y = box(q.you, 2.03, .85), b = box(q.bike, .9, .3), s = box(q.side, 2.03, .85);
-    o.bike = Math.min(o.bike, room(y, b)); o.side = Math.min(o.side, room(y, s)); o.sideBike = Math.min(o.sideBike, room(s, b));
-    y.concat(s).forEach(function(p, i){ var x = p[0], z = p[1], corner = z < 0 ? -z : z, e = (x - PATH0) / 1.8, f = (corner - 6.9) / 3.6; if (i < y.length){ if (x < 0) o.centre++; if (x > 6.8) o.over = Math.max(o.over, z); } else if (x < 0 || x > 6.8 && z < 0) o.centre++;
+  var o = {bike:99, over:-9, kerb:0, centre:0}, end = PLAN[kind].end + 1;
+  for (var w = -1.7; w <= end; w += .04){ var q = turnState(kind, w), y = box(q.you, 2.03, .85), b = box(q.bike, .9, .3);
+    o.bike = Math.min(o.bike, room(y, b));
+    y.forEach(function(p){ var x = p[0], z = p[1], corner = Math.abs(z), e = (x - PATH0) / 1.8, f = (corner - 6.9) / 3.6; if (x < 0) o.centre++; if (x > 6.8) o.over = Math.max(o.over, z);
       if (corner > SIDE && (x > PATH0 || x > ROAD && !(corner < 6.9 && e * e + f * f > 1))) o.kerb++; }); }
   o.bikeEnd = turnState(kind, end).bike.z; return o;
 }

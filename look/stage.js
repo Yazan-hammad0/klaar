@@ -23,7 +23,10 @@ function Stage(canvas){
     M.coatA = mesh("coatA", function(){ return K.torso("#2A6F97", "#F2C230"); }); M.coatB = mesh("coatB", function(){ return K.torso("#D9D2C0", "#A8322B"); }); M.coatC = mesh("coatC", function(){ return K.torso("#2F6E52"); });
     M.headA = mesh("headA", function(){ return K.headModel("#E2AE88", "#5B3422", true); }); M.headB = mesh("headB", function(){ return K.headModel("#8A5A3E", "#1D1A1C", false, "#C2503A"); }); M.headC = mesh("headC", function(){ return K.headModel("#F0C6A2", "#C9A25A", false); });
     M.tram = mesh("tram", function(){ return K.tram("#1E6B66"); });
-    M.lights = mesh("lights", function(){ var m = new G.Mesh(); m.push(m4.move(4.15, 4.35, -7.9)); K.lightHead(m, 1.75); m.pop(); return m; });
+    M.lights = mesh("lights", function(){ var m = new G.Mesh(); m.push(m4.move(4.15, 4.35, -7.9)); K.lightHead(m, 1.75); m.box(-1.36, -1.72, -.16, -.86, 1.72, .1, "#202A38"); m.box(-1.40, -1.76, -.1, -.82, 1.76, .06, K.C.white, G.MAT.paint); m.pop(); return m; });
+    /* eight small lamps beside it: one for every right answer you need. Borrowed from the waiting lights on Dutch cycle crossings */
+    M.dotOn = mesh("dotOn", function(){ var m = new G.Mesh(); m.disc([0, 0, 0], [0,0,-1], .155, "#FFE9A8", G.MAT.glow2, 18); return m; }); M.dotOff = mesh("dotOff", function(){ var m = new G.Mesh(); m.disc([0, 0, 0], [0,0,-1], .155, "#3B4757", 0, 18); return m; });
+    M.ring = mesh("ring", function(){ var m = new G.Mesh(), n = 48; for (var i = 0; i < n; i++){ if (i % 4 === 3) continue; var a = i / n * 6.2832, b = (i + 1) / n * 6.2832; m.ground([[Math.cos(a), Math.sin(a)], [Math.cos(b), Math.sin(b)], [Math.cos(b) * .88, Math.sin(b) * .88], [Math.cos(a) * .88, Math.sin(a) * .88]], .035, K.C.paint, G.MAT.paint); } return m; });
     M.farlight = mesh("farlight", function(){ var m = new G.Mesh(); m.push(m4.mul(m4.move(-4.15, 4.1, 7), m4.turn(Math.PI))); K.lightHead(m, 1.1); m.pop(); return m; });
     M.blade = mesh("blade", function(){ var m = new G.Mesh(); m.poly([[-.12,.3,0],[.42,1.6,0],[.10,7.4,0],[-.06,7.4,0]], "#F1EFE8", 0, [0,0,-1]); m.poly([[-.12,.3,.1],[.42,1.6,.1],[.10,7.4,.1],[-.06,7.4,.1]], "#F1EFE8", 0, [0,0,1]); return m; });
     M.line = mesh("line", function(){ var m = new G.Mesh(); m.flat(-.08, 0, .08, 1, .018, K.C.paint, G.MAT.paint); return m; });
@@ -89,29 +92,29 @@ function Stage(canvas){
     if (!M.you) parts();
     var P = place(s.place), list = [], c = s.cam, env = Object.assign({}, s.night ? NIGHT : DAY), t = s.t || 0;
     P.parts.forEach(function(p){ if (p.z0 == null || (p.z1 > c.at[2] - (c.back || 30) && p.z0 < c.at[2] + (c.front || 90))) list.push({g:p.g}); });
-    env.t = t; env.head = null; tintYou = s.night ? [1.75, 1.6, 1.3] : null; if (s.night && c.map){ env.shade = env.shade.map(function(v){ return v * 1.3; }); env.light = env.light.map(function(v){ return v * 1.3; }); }
+    env.t = t; env.head = null; tintYou = s.night ? [1.65, 1.12, 1.0] : null; if (s.night && c.map){ env.shade = env.shade.map(function(v){ return v * 1.3; }); env.light = env.light.map(function(v){ return v * 1.3; }); }
     if (s.place === "lights") lights(list, s, env); else if (s.place === "turn") junction(list, s, env); else s.mills = P.lamps.mills, window.TownRoad.life(list, s, env, {M:M, rider:rider, walker:walker, carItem:carItem});
     view.vp = c.map ? mapView(c) : lookAt(c); view.eye = c.eye || [c.at[0], 60, c.at[2] - 40];
     env.eye = view.eye; env.haze = c.map ? [0, 0] : c.haze || [45, 170]; env.focus = c.focus || c.at; env.span = c.span || 34;
     env.dir = s.night ? [.45, .8, -.35] : c.sun || [-.62, .78, -.42];
     env.lamps = P.lamps.slice().sort(function(a, b){ return Math.hypot(a[0] - env.focus[0], a[2] - env.focus[2]) - Math.hypot(b[0] - env.focus[0], b[2] - env.focus[2]); });
-    if (s.place === "lights") env.lamps.unshift([4.15, s.light === "green" ? 3.3 : 5.3, -9.2, 4.6, s.light === "green" ? [.12, .95, .48] : [.95, .20, .14]]);
+    if (env.pools) env.lamps = env.pools.concat(env.lamps);
+    if (s.place === "lights") env.lamps.unshift([1.7, 5, -12.5, 6.5], [4.15, s.light === "green" ? 3.3 : 5.3, -9.2, 4.6, s.light === "green" ? [.12, .95, .48] : [.95, .20, .14]]);
     R.draw(list, view.vp, env);
   }
   function hump(z){ return z > 12 && z < 29 ? Math.sin((z - 12) / 17 * Math.PI) : 0; }
   function lights(out, s, env){
     var t = s.t, g = s.light === "green", since = g ? s.since : -1, sig = new Float32Array(9); sig[0] = g ? 0 : 1; sig[2] = g ? 1 : 0;
-    out.push({g:M.lights, sig:sig}, {g:M.farlight, sig:sig});
-    /* the centre line is today's work: the part you did is freshly painted, the rest still worn */
-    out.push({g:M.line, flat:true, m:m4.mul(m4.move(0, 0, -20.6), m4.scale(1, 1, 12.05 * (s.line == null ? 1 : .12 + .88 * s.line)))});
+    out.push({g:M.lights, sig:sig}, {g:M.farlight, sig:sig}); for (var d = 0; d < 8; d++) out.push({g:d < (s.lamps || 0) ? M.dotOn : M.dotOff, flat:true, m:m4.move(4.15 - 1.11, 4.35 - 1.47 + d * .42, -8.08)});
+    out.push({g:M.line, flat:true, m:m4.mul(m4.move(0, 0, -20.6), m4.scale(1, 1, 12.05))});
     /* you drive off, over the bridge */
-    var far = since > 1.0 ? T.gone([[0,0],[2.6,6],[20,6]], since - 1.0) : 0, z = -11.25 + far, far2 = since > .8 ? T.gone([[0,0],[1.6,4.2],[20,4.2]], since - .8) : 0;
-    if (s.gone) { far = 24.4; z = -11.25 + far; far2 = 19; }
+    var far = since > 1.0 ? T.gone([[0,0],[2.6,6],[20,6]], since - 1.0) : 0, z = -11.25 + far, far2 = since > 2.6 ? T.gone([[0,0],[1.8,3.6],[20,4]], since - 2.6) : 0;
+    if (s.gone) { far = 14.4; z = -11.25 + far; far2 = 1.2; }
     var y = hump(z), nose = Math.atan2(hump(z - 1.2) - hump(z + 1.2), 2.4);
     out.push(carItem(M.you, {x:D.LANE, z:z, y:y, dir:0, nose:nose, brake:!g || since < .8 && !s.gone})); env.head = [D.LANE, z + 2, 0, 1];
-    var bz = -10.0 + far2; rider(out, "anna", D.BIKE, bz, 0, {far:far2, stand:1 - ease(far2 / .8), t:t, look:g ? 0 : .5 * Math.sin(t * .4)}, hump(bz));
+    var bz = -10.0 + far2; if (s.her) rider(out, "anna", D.BIKE, bz, 0, {far:far2, stand:1 - ease(far2 / .8), t:t, arm:g ? s.gone ? 1 : ease((since - .9) / .4) : 0, look:g ? -.5 : .5 * Math.sin(t * .4)}, hump(bz));
     /* trams run while you wait: near track to the right, far track to the left */
-    if (!g){ var a = (t * 7.5 + (s.tram == null ? 30 : s.tram)) % 170 - 70, b = (t * 7 + 95) % 230 - 85; out.push({g:M.tram, m:m4.mul(m4.move(a, 0, -1.9), m4.turn(Math.PI / 2))}); if (Math.abs(b) < 74) out.push({g:M.tram, m:m4.mul(m4.move(-b, 0, 1.9), m4.turn(-Math.PI / 2))}); }
+    if (!g || since < 3){ var a = (t * 7.5 + (s.tram == null ? 30 : s.tram)) % 170 - 70, b = (t * 7 + 95) % 230 - 85; out.push({g:M.tram, m:m4.mul(m4.move(a, 0, -1.9), m4.turn(Math.PI / 2))}); if (Math.abs(b) < 74) out.push({g:M.tram, m:m4.mul(m4.move(-b, 0, 1.9), m4.turn(-Math.PI / 2))}); }
     walker(out, "sam", 10.6, 9.5, Math.PI * .9, t, true); walker(out, "kees", -8.3, -18 + (t * 1.25) % 9, 0, t);
     /* the people across the junction get green too */
     if (!s.gone){ var d1 = since > 1.3 ? T.gone([[0,0],[1.8,4]], since - 1.3) : 0, d2 = since > 1.8 ? T.gone([[0,0],[2.8,6]], since - 1.8) : 0;
@@ -122,7 +125,8 @@ function Stage(canvas){
     out.push(carItem(M.you, you, {3:you.blink && on ? 1 : 0})); env.head = [you.x + Math.sin(you.dir) * 2, you.z + Math.cos(you.dir) * 2, Math.sin(you.dir), Math.cos(you.dir)];
     q.bike.t = s.t; q.bike.look = s.kind === "wrong" ? .7 * ease((s.w - 1.2) / .5) : 0; rider(out, "anna", q.bike.x, q.bike.z, 0, q.bike);
     if (q.bike.skid > .05) out.push({g:M.skid, flat:true, m:m4.mul(m4.move(q.bike.x, 0, q.bike.z - .53 - q.bike.skid), m4.scale(1, 1, q.bike.skid))});
-    out.push(carItem(M.blue, q.side, {3:s.kind === "right" && s.w > 4 && on ? 1 : on ? 1 : 0}));
+    if (s.rings) out.push({g:M.ring, flat:true, m:m4.mul(m4.move(you.x, 0, you.z), m4.scale(1.75 * s.rings, 1, 2.75 * s.rings))}, {g:M.ring, flat:true, m:m4.mul(m4.move(q.bike.x, 0, q.bike.z), m4.scale(1.0 * s.rings, 1, 1.5 * s.rings))});
+    env.pools = [[q.bike.x, 5, q.bike.z + .6, 6], [you.x, 5, you.z, 6.5]];
     walker(out, "kees", 21 + (s.t * 1.1) % 16, -4.4, Math.PI / 2, s.t);
     /* the other way: traffic on the left half, coming towards you */
     var z = 75 - ((s.t * 7.5 + 20) % 150); out.push(carItem(M.white, {x:-D.LANE, z:z, dir:Math.PI}));

@@ -130,7 +130,7 @@ function lightHead(M, s, check){
   var w = .30 * s, h = .92 * s, k = [0, 1, 2], r = .185 * s;
   function rr(hw, hh, z, col, mat){ var c = .1 * s; M.poly([[-hw+c,-hh,z],[hw-c,-hh,z],[hw,-hh+c,z],[hw,hh-c,z],[hw-c,hh,z],[-hw+c,hh,z],[-hw,hh-c,z],[-hw,-hh+c,z]], col, mat || 0, [0,0,-1]); }
   rr(w + .11 * s, h + .11 * s, 0, C.white, MAT.paint); rr(w + .055 * s, h + .055 * s, -.012 * s, C.ink); 
-  M.poly([[-w-.1*s,-h-.1*s,.02],[w+.1*s,-h-.1*s,.02],[w+.1*s,h+.1*s,.02],[-w-.1*s,h+.1*s,.02]], C.dark, 0, [0,0,1]);
+  M.poly([[-w,-h-.1*s,.02],[w,-h-.1*s,.02],[w+.1*s,-h,.02],[w+.1*s,h,.02],[w,h+.1*s,.02],[-w,h+.1*s,.02],[-w-.1*s,h,.02],[-w-.1*s,-h,.02]], C.dark, 0, [0,0,1]);
   M.box(-w * .86, -h * .97, -.13 * s, w * .86, h * .97, -.012 * s, "#202A38"); M.box(-w * .7, -h * .9, .02, w * .7, h * .9, .22 * s, C.dark);
   k.forEach(function(i){ var y = (.585 - i * .585) * s, col = ["#E8372C", "#F5A61D", "#19B35C"][i];
     M.disc([0, y, -.135 * s], [0,0,-1], r * 1.12, "#0E1620", 0, 24); M.disc([0, y, -.15 * s], [0,0,-1], r, col, 16 + i, 28);

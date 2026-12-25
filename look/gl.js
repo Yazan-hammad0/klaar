@@ -26,7 +26,7 @@ function lerp(a, b, t){ return a + (b - a) * t; }
 
 /* what a surface is made of; the shader draws the pattern */
 var MAT = {plain:0, brick:1, asphalt:2, tiles:3, water:4, grass:5, clinker:6, glass:7, glow:8, paint:9, roof:10, lit:11, red:12, leaf:13, sign:14, cloud:15,
-           lensR:16, lensA:17, lensG:18, check:19, indR:20, indL:21, brake:22, head:23, tail:24};
+           lensR:16, lensA:17, lensG:18, check:19, indR:20, indL:21, brake:22, head:23, tail:24, glow2:25};
 
 var hexes = {};
 function rgb(h){
@@ -185,6 +185,7 @@ void main(){
     if (m == 20 || m == 21) { c = mix(vC, vec3(1., .50, .04), s); glow = max(glow, s); }
     glow = max(s, m >= 22 ? uNight : 0.);
   }
+  if (m == 25){ c = vC; glow = 1.; }
   if (m == 8) glow = uNight;
   float ndl = dot(n, uDir);
   float sh = 1.;
@@ -200,11 +201,11 @@ void main(){
     if (m == 14) col = mix(col, c * .85, .8);
     vec3 add = vec3(0.);
     for (int i = 0; i < uLamps; i++){ vec4 l = uLamp[i]; vec3 d = l.xyz - vW; float r = length(d * vec3(1., .45, 1.)) / l.w, f = dot(n, normalize(d));
-      float w = fwidth(r) + .004; add += uLampK[i] * (.50 * (1. - smoothstep(1. - w, 1. + w, r)) + .50 * (1. - smoothstep(.58 - w, .58 + w, r))) * smoothstep(-.05, .22, f); }
+      float k = 1. - smoothstep(.0, 1., r); add += uLampK[i] * 1.15 * k * smoothstep(-.05, .22, f); }
     if (m < 16){ vec3 lc = c * min(add, vec3(1.3)); col += mix(vec3(dot(lc, vec3(.35, .5, .15))) * vec3(1.12, 1., .8), lc, .62) * .92; }
     if (uHead.z != 0. || uHead.w != 0.){
-      vec2 v = g - uHead.xy; float f = dot(v, uHead.zw), s = abs(dot(v, vec2(uHead.w, -uHead.z))), k = s / (.75 + max(f, 0.) * .30), w = fwidth(k) + .01;
-      float b = step(0., f) * (1. - smoothstep(1. - w, 1. + w, k)) * (.6 * (1. - smoothstep(6.9, 7.1, f)) + .4 * (1. - smoothstep(12.8, 13.2, f)));
+      vec2 v = g - uHead.xy; float f = dot(v, uHead.zw), s = abs(dot(v, vec2(uHead.w, -uHead.z))), k = s / (.85 + max(f, 0.) * .32);
+      float b = smoothstep(-.1, .5, f) * (1. - smoothstep(.45, 1.1, k)) * (1. - smoothstep(2., 14., f));
       col += c * vec3(1.05, .98, .78) * b * (n.y > .5 ? 1. : max(0., dot(n.xz, -uHead.zw))) * (1. - smoothstep(1., 2.2, vW.y));
     }
   }
