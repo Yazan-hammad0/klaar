@@ -22,7 +22,7 @@ Four things nobody else has, so a covered logo does not matter:
 | Place blue | `#1B4C9B` | A lesson: a place on the road |
 | Green, red | `#4CC38A`, `#FF7A59` | Right and wrong. The lamps: `#2FE07F`, `#FFB020`, `#FF4A35` |
 
-There is no light and dark version any more. The mood does that: evening, night or morning, picked in the last step of the setup or with the button on Today. The panels are the same in all three.
+There is no light and dark version any more. The mood does that: evening, night, morning or misty, picked in the setup or on Today. The panels are the same in all four.
 
 ## Letters
 Overpass, made for road signs, for everything (one file, 39 KB, it replaces two fonts of 53 KB together). Reading text 17 px with a line height of 1.5, headings 600, buttons 600, nothing smaller than 14 px, nothing in capitals, no italics. All sizes follow the phone's text size.
@@ -41,7 +41,7 @@ Overpass, made for road signs, for everything (one file, 39 KB, it replaces two 
 | Today | Your street. The car waits at the light. One panel: what to do now, one button. Exam date, daily goal, the route to a licence and news lie below, on ink | |
 | Today, exchange steps | The same steps on solid ink over the street | Its own scene |
 | Learn | One road seen from above. You scroll, you drive. Each lesson is a blue place sign: done has a check, here has your car, next is next. The road ends at the exam | Landmarks per lesson |
-| Lesson: Priority | A guided drive with all six steps of the lesson, in their own order, and four decisions | The other lessons |
+| Lesson: Priority | A guided drive with all six rules of the lesson in three beats: watch, try, test | The other lessons |
 | Other lessons | The same steps and drawings on a panel | Guided drives |
 | Question in words | The question on a plate at the top, the street behind it, answers at the thumb | |
 | Question with a drawing | The present drawing inside the same panel | The situation in the street |
@@ -91,7 +91,19 @@ Rules for a lesson built this way:
 | File | What it does |
 |---|---|
 | `js/street.js` | The one street behind the app: loading, moods, camera places, the traffic light, stills |
-| `js/road.js` | Learn as a road |
+| `js/road.js` | What each screen shows in the street, and Learn as a road |
 | `js/guide.js` | The guided lesson: who is where at every moment, and its screen |
 | `css/street.css` | Today, Learn, the lesson, questions and results. `css/app.css` has everything else |
 | `look/a2/drive/draw.js`, `look/a2/drive/data/` | The drawing code and the street of the test drive. The app uses these very files, so a better street there is a better street here |
+
+## Size (25 December 2026, compressed as sent)
+| What | Size |
+|---|---|
+| The app: every script, style, letter and icon it keeps | 0.44 MB |
+| The street: buildings, cars, bicycle, tram, surfaces, and one mood | 1.24 MB |
+| Two still pictures for the start | 0.10 to 0.18 MB |
+| **First download, all of it** | **about 1.8 MB** |
+| Each other mood, only when you choose it | about 0.15 MB |
+| Everything there is: all moods and all still pictures | 6.6 MB, which no phone ever downloads |
+
+The app itself opens first; the street follows. Without WebGL the 1.24 MB is not downloaded, only the pictures you come to.

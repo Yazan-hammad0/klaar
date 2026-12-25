@@ -29,7 +29,12 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | File | What it holds |
 |---|---|
 | `index.html` | Page markup: header (current goal, profile button), four tabs (Today, Learn, Practice, Exams) |
-| `css/app.css` | All styles, light and dark |
+| `css/app.css` | Colours, letters, panels, buttons and every screen on plain ink |
+| `css/street.css` | The screens that stand in the street: Today, Learn, the guided lesson, a question in words, the result |
+| `js/street.js` | Loads the street once, in your mood, and draws it only when something moves. Without WebGL: still pictures |
+| `js/road.js` | What each screen shows in the street, and the road with the lessons |
+| `js/guide.js` | The guided lesson: who is where at every moment, the questions to try, and the screen |
+| `street/stills/` | The still pictures, made by `look/studio/stills.mjs` |
 | `js/content.js` | Question banks, road-sign drawings, glossaries. `EXTRA` holds the sourced questions added in Nov 2026, one question per line; the block right under it adds more, each checked on its page of the RVV booklet |
 | `tests/` | `all.py` runs everything below that is safe to run, and `walk.py`: a walk through the app as three new people that saves a picture of every screen in `screenshots/`. `smoke.py`, `exam.py` (a running mock exam is never lost), `setup.py` (setup, exam dates, a new day, offline reports), `learning.py`, `security.py`, `pwa.py`, `exchange.py` (licence exchange), `bank.py` (question bank) and `a11y.py` (accessibility) run in headless Chrome on every push; `links.py` checks by hand that source links still open (it skips wetten.overheid.nl) |
 | `js/lessons.js` | Topic lessons: short steps with an animated scene, the rule and why. Shown once before a topic's first questions. Driving: Priority, Signs, Bikes, plates and bridges, Road markings, Speed limits, Distances, Lane use, Stopping & parking, Lights & visibility, Railway crossings, Motorway, Seatbelts, Mobile phones, Alcohol limit, Vehicle condition, Safety, Hazard perception. |

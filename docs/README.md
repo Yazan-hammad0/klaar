@@ -7,6 +7,7 @@ Start here. This folder is the written side of the project: what is true now, wh
 | [STATUS.md](STATUS.md) | Where the project stands today |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the app is put together, and the rules that protect saved progress |
 | [RUNBOOK.md](RUNBOOK.md) | Domain, mail, database, company and payment setup, in order |
+| [LOOK-APP.md](LOOK-APP.md) | The look: colours, letters, panels, the street, and the pattern for every lesson |
 | [DECISIONS.md](DECISIONS.md) | What was decided, and the long-term ambition |
 | [CONTENT.md](CONTENT.md) | Coverage per topic, what is still held back, and which answers are judgement |
 | [LAUNCH.md](LAUNCH.md) | The checklist before strangers use Klaar |
@@ -25,7 +26,7 @@ This repo is public. No personal details and no secrets in any of these files.
 | Path | What it is | Change with care because |
 |---|---|---|
 | `index.html`, `sw.js`, `manifest.webmanifest` | The app's front door | Installed apps depend on these paths |
-| `js/`, `css/`, `fonts/`, `icons/` | The app (file by file in [../README.md](../README.md)) | No build step: file names are loaded directly |
+| `js/`, `css/`, `fonts/`, `icons/`, `street/`, `look/a2/drive/` | The app (file by file in [../README.md](../README.md)) | No build step: file names are loaded directly |
 | `welcome/`, `privacy/`, `terms/` | Public pages | Claims must match the app |
 | `news.json` | In-app news | Goes live on push |
 | `release.py` | Stamps a new version | Without it installed apps never update |

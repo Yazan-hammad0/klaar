@@ -2,6 +2,12 @@
 
 Newest first.
 
+## The new look first (25 December 2026)
+The founder drove the test drive and chose its look for the whole app. The look goes live together with the bug fixes of `fix/lost-progress`, not before. Nobody uses the app yet, so quality comes before speed. The first stage is on `look/app`: he plays it before the rest is built. The test drive replaces the green light look of before.
+
+## Show first, then test (25 December 2026)
+People come to learn, not to guess. Every lesson gets three beats: watch, try, test. Trying never counts. Only the test at the end does. See [LOOK-APP.md](LOOK-APP.md).
+
 ## 25 December 2026: look A, drawn as a real city
 - **Look A is the look.** "The road is the app" stays; the toy town goes. The city is a modern Rotterdam, in our own style.
 - **One set of building blocks** makes every place, chosen to fit the lesson: city centre, suburb with a 30 zone, motorway, country road. More cities later.
