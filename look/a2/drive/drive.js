@@ -14,7 +14,7 @@ function stills(){ return set.stills === null ? calm.matches : set.stills; }
 var R = 5.4, BEND = -6.75, LANE = BEND + R, L1 = 130, L2 = R * Math.PI / 2, Y0 = BEND - L1, XC = 112, SIGN = 17, BAY = -5.42;
 function road(s){ if (s < L1) return [1.6, Y0 + s, 0]; if (s < L1 + L2){ var a = (s - L1) / R; return [1.6 + R - R * Math.cos(a), BEND + R * Math.sin(a), a]; } return [1.6 + R + s - L1 - L2, LANE, Math.PI / 2]; }
 function atX(x){ return L1 + L2 + x - 1.6 - R; }
-var X2 = 60, S1 = L1 - 1.65, S2 = atX(X2), S3 = atX(XC - 6.6), S4 = atX(154);
+var X2 = 60, S1 = L1 - 1.65, S2 = atX(X2), S3 = atX(XC - 6.6), S4 = atX(151.5);
 function mix(a, b, k){ return a + (b - a) * k; }
 function ease(k){ k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
 
@@ -41,17 +41,19 @@ var over = trip(NOSE, function(){ return BENDS; }, 2.4, 5), aside = trip(10, fun
 var B2 = trip(S2 - S1 - NOSE, toStreet(NOSE), 2.2, 2.3), C2 = trip(S3 - S2 - 10, function(){ return V30; }, 2, 2.3), D2 = trip(S4 - S3 - 3.1, function(d){ return d < 8 ? RAILS : d > S4 - S3 - 16.1 ? 5.2 : V30; }, 2.2, 2.05);
 function stopAfter(v, b, t0){ return function(t){ if (t < t0) return v * t; var u = Math.min(t - t0, v / b); return v * t0 + v * u - b * u * u / 2; }; }
 var her1 = stopAfter(4.6, 6.2, .5), her2 = stopAfter(4.4, 5.2, 1.15), tram3 = stopAfter(6.5, 3.9, .35);
-var PATH = 6.1, IN_LANE = -3.72, TRACK = XC - 1.65, D3 = 20.6, HER = X2 - 5.6, W0 = 2, W1 = .8, CLEAR = 3.4, W2 = 4.2;      /* W: how long you wait, or she needs to ride on */
+var PATH = 6.1, IN_LANE = -3.72, TRACK = XC - 1.65, D3 = 20.6, HER = X2 - 5.6, W0 = 2, W1 = .8, CLEAR = 3.4, W2 = 4.2, W3 = 1;      /* W: how long you wait, or she needs to ride on */
+/* the cyclist of the second question: she stands on the pavement, lets you pass, joins the cycle lane, and at the question she is just behind you. left: seconds until that question */
+var WAITS = 22; function joins(left){ var x = WAITS + run((HER - WAITS + 6.05) / 4.4 - left, 4.4, 1.6); return [x, mix(-7.4, IN_LANE, ease((x - WAITS) / 6)), 1, 1]; }
 function run(t, v, a){ return t <= 0 ? 0 : t < v / a ? a * t * t / 2 : v * t - v * v / a / 2; }
 
 var PARTS = {
-  start:{T:A.T, f:function(t){ return {s:A.at(t), brake:A.slows(t), blink:t > A.T - 6, bikes:[[PATH, -10.6 - 4.6 * (A.T - t), 0, 1]], cam:ease((t - A.T + 4) / 3.8), at:0}; }},
-  ok0:{T:B.T + W0, f:function(t){ var u = t - W0; return {s:S1 + B.at(u), brake:u < 0 || B.slows(u), blink:u < 4.4, bikes:[[PATH, -10.6 + 4.6 * t, 0, 1], [HER - 4.4 * (B.T + W0 - t), IN_LANE, 1, 1]], cam:u < 6 ? 1 - ease((u - .6) / 3.4) : ease((t - B.T - W0 + 3.4) / 3), at:u < 6 ? 0 : 1}; }},
-  bad0:{T:over.T + .8, f:function(t){ return {s:S1 + over.at(t), brake:over.slows(t) || t > over.T, blink:true, bikes:[[PATH, -10.6 + her1(t), 0, t < 1.1]], cam:1, at:0}; }},
-  on0:{T:B2.T + W1, f:function(t){ var y0 = -10.6 + her1(9), y = y0 + run(t - CLEAR, 4.6, 1.6), u = t - W1; return {s:S1 + NOSE + B2.at(u), brake:u < 0 || B2.slows(u), blink:u < 3, bikes:[[PATH, y, 0, t > CLEAR], [HER - 4.4 * (B2.T + W1 - t), IN_LANE, 1, 1]], cam:u < 6 ? 1 - ease((u - .4) / 3.2) : ease((t - B2.T - W1 + 3.4) / 3), at:u < 6 ? 0 : 1}; }},
-  ok1:{T:C.T, f:function(t){ return {s:S2 + C.at(t), side:.3 * (ease(C.at(t) / 10) - ease((C.at(t) - 24) / 12)), brake:C.slows(t), bikes:[[HER + 4.4 * t, IN_LANE, 1, 1]], tram:D3 + 6.5 * (C.T - t), cam:t < 4 ? 1 - ease((t - .3) / 3.2) : ease((t - C.T + 3.6) / 3.4), at:t < 4 ? 1 : 2}; }},
-  bad1:{T:aside.T + .9, f:function(t){ var d = aside.at(t); return {s:S2 + d, side:ease(d / 8.6) * (IN_LANE + .15 - LANE), brake:aside.slows(t) || t > aside.T, blink:true, bikes:[[HER + her2(t), IN_LANE, 1, t < 2]], cam:1, at:1}; }},
-  on1:{T:C2.T, f:function(t){ var d = C2.at(t); return {s:S2 + 10 + d, side:(1 - ease(d / 10)) * (IN_LANE + .15 - LANE), brake:C2.slows(t), bikes:[[HER + her2(9) + run(t - 1.6, 4.4, 1.3), IN_LANE, 1, t > 1.6]], tram:D3 + 6.5 * (C2.T - t), cam:t < 4 ? 1 - ease((t - .3) / 3.4) : ease((t - C2.T + 3.4) / 3.2), at:t < 4 ? 1 : 2}; }},
+  start:{T:A.T, f:function(t){ return {s:A.at(t), brake:A.slows(t), blink:t > A.T - 6, bikes:[[PATH, -10.6 - 4.6 * (A.T - t), 0, 1], joins(99)], cam:ease((t - A.T + 4) / 3.8), at:0}; }},
+  ok0:{T:B.T + W0, f:function(t){ var u = t - W0; return {s:S1 + B.at(u), brake:u < 0 || B.slows(u), blink:u < 4.4, bikes:[[PATH, -10.6 + 4.6 * t, 0, 1], joins(B.T + W0 - t)], cam:u < 6 ? 1 - ease((u - .6) / 3.4) : ease((t - B.T - W0 + 3.4) / 3), at:u < 6 ? 0 : 1}; }},
+  bad0:{T:over.T + .8, f:function(t){ return {s:S1 + over.at(t), brake:over.slows(t) || t > over.T, blink:true, bikes:[[PATH, -10.6 + her1(t), 0, t < 1.1], joins(99)], cam:1, at:0}; }},
+  on0:{T:B2.T + W1, f:function(t){ var y0 = -10.6 + her1(9), y = y0 + run(t - CLEAR, 4.6, 1.6), u = t - W1; return {s:S1 + NOSE + B2.at(u), brake:u < 0 || B2.slows(u), blink:u < 3, bikes:[[PATH, y, 0, t > CLEAR], joins(B2.T + W1 - t)], cam:u < 6 ? 1 - ease((u - .4) / 3.2) : ease((t - B2.T - W1 + 3.4) / 3), at:u < 6 ? 0 : 1}; }},
+  ok1:{T:C.T, f:function(t){ return {s:S2 + C.at(t), side:.15 * (ease(C.at(t) / 10) - ease((C.at(t) - 24) / 12)), brake:C.slows(t), bikes:[[HER + 4.4 * t, IN_LANE, 1, 1]], tram:D3 + 6.5 * (C.T - t), cam:t < 4 ? 1 - ease((t - .3) / 3.2) : ease((t - C.T + 3.6) / 3.4), at:t < 4 ? 1 : 2}; }},
+  bad1:{T:aside.T + .9, f:function(t){ var d = aside.at(t); return {s:S2 + d, side:ease(d / 8.6) * (IN_LANE + .35 - LANE), brake:aside.slows(t) || t > aside.T, blink:true, bikes:[[HER + her2(t), IN_LANE, 1, t < 2]], cam:1, at:1}; }},
+  on1:{T:C2.T + W3, f:function(t){ var u = t - W3, d = C2.at(u); return {blink:d < 10 ? -1 : 0, s:S2 + 10 + d, side:(1 - ease(d / 10)) * (IN_LANE + .35 - LANE), brake:u < 0 || C2.slows(u), bikes:[[HER + her2(9) + run(t - W3 - 1.6, 4.4, 1.3), IN_LANE, 1, t > 2.6]], tram:D3 + 6.5 * (C2.T + W3 - t), cam:t < 5 ? 1 - ease((u - .3) / 3.4) : ease((u - C2.T + 3.4) / 3.2), at:t < 5 ? 1 : 2}; }},
   ok2:{T:D.T + W2, f:function(t){ var u = t - W2; var d = D.at(u); return {s:S3 + d, side:park(d), blink:d > S4 - S3 - 38, brake:u < 0 || D.slows(u), bikes:[], tram:D3 - 6.5 * t, cam:1 - ease((u - .2) / 3.4), at:2}; }},
   bad2:{T:out.T + 1.6, f:function(t){ return {s:S3 + out.at(t), brake:out.slows(t) || t > out.T, bikes:[], tram:D3 - tram3(t), cam:1, at:2}; }},
   on2:{T:D2.T, f:function(t){ var d = 3.1 + D2.at(t); return {s:S3 + d, side:park(d), blink:d > S4 - S3 - 38, brake:D2.slows(t), bikes:[], tram:D3 - tram3(9) - run(t - 2.6, 6.5, 1.2), cam:1 - ease((t - .2) / 3.4), at:2}; }}
@@ -60,7 +62,7 @@ var WHY = ["She had to brake for you.", "The cyclist had to stop behind you.", "
 var SAY = {start:"You drive along a wide avenue. A cyclist rides on the red cycle path to your right.", ok0:"You wait. She rides on. Then you turn right, into a street with a cycle lane on each side.", on0:"You clear the cycle path and she rides on. You are now into a street with a cycle lane on each side.", ok1:"You drive on. At the end of the street tram rails cross the road.", on1:"You drive on. At the end of the street tram rails cross the road.", ok2:"You wait. The tram passes from left to right. Then you drive on.", on2:"You clear the rails and drive on. The tram goes on behind you."};
 
 /* ---- where the camera is ---- */
-var SPOT = [{eye:[2.0, -22.2, 4.9], at:[4.6, -1, 1.7]}, {eye:[X2 - 16.8, -.2, 5.2], at:[X2 + 4, -2.9, .9]}, {eye:[XC - 31, -3.6, 7.2], at:[XC - 3, 5.2, .9]}];
+var SPOT = [{eye:[2.0, -22.2, 4.9], at:[4.6, -1, 1.7]}, {eye:[X2 - 16.8, -.2, 5.2], at:[X2 + 4, -2.9, .9]}, {eye:[XC - 35.5, -3.6, 7.6], at:[XC - 3, 3.5, .9], fov:66}];
 /* the drive ends in a free parking place */
 function park(d, T){ return -ease((d - (S4 - S3 - 12.5)) / 11.5) * (LANE - BAY); }
 function follow(s){ var h = 0, n = 12; for (var i = 0; i < n; i++) h += road(Math.max(0, s - 10 + i))[2] / n; var p = road(s), d = [Math.sin(h), Math.cos(h)]; return {eye:[p[0] - d[0] * 11.2 + d[1] * .5, p[1] - d[1] * 11.2 - d[0] * .5, 4.3], at:[p[0] + d[0] * 9 + d[1] * .7, p[1] + d[1] * 9 - d[0] * .7, 1.5]}; }
@@ -71,7 +73,7 @@ function pace(part, t){ var a = spot(part, t - .05), b = spot(part, t + .05), h 
 function limit(part, t){ return spot(part, t)[0] < SIGN ? 50 : 30; }         /* from the zone sign on it is 30 */
 /* everybody else. They have their own time, which goes on from part to part, so nobody jumps */
 var PAINTS = [[.05, .08, .16], [.30, .31, .32], [.62, .62, .60], [.10, .02, .02], [.05, .07, .06]], WHO = [[.03, .05, .10], [.32, .12, .05], [.10, .13, .08], [.38, .30, .14]];
-var late = false;                              /* after the second mistake the others are somewhere else than without it */
+var HERS = [.05, .15, .36], late = false;                              /* after the second mistake the others are somewhere else than without it */
 /* a cyclist who comes to the rails, waits for the tram and rides on at `go` */
 function waits(x, stop, t, go){ var b = 4.4 * 4.4 / 2 / 1.7, free = (stop - b - x) / 4.4, u = Math.min(Math.max(0, t - free), 4.4 / 1.7); return x + 4.4 * Math.min(t, free) + 4.4 * u - 1.7 * u * u / 2 + run(t - go, 4.4, 1.3); }
 function others(part, t){
@@ -88,8 +90,8 @@ function others(part, t){
   if (part == "start" || part[2] == "0" || part[3] == "0"){ x = part == "ok0" || part == "on0" ? Math.max(26.5, 82 - 4.4 * (T - t)) : 26.5; rider(x, mix(-7.4, IN_LANE, ease((x - 26.5) / 5.5)), Math.PI / 2, 2); }      /* stands on the pavement first, then rides on ahead of you */
   a = part == "ok2" || part == "bad2" ? t : part == "on2" ? P.bad2.T + t : 99;
   if (a < 99){                                                 /* the ones from before ride on, also after a mistake */
-    var gone = late ? P.bad1.T + P.on1.T : P.ok1.T; x = late ? HER + her2(9) + run(P.on1.T - 1.6, 4.4, 1.3) : HER + 4.4 * P.ok1.T; var go = part == "ok2" ? 5.6 : P.bad2.T + 8.6;
-    rider(82 + 4.4 * (gone + a), IN_LANE, Math.PI / 2, 2); l.push({mesh:"bike" + ((Math.floor(waits(x, 106.2, a, go) * 1.15 * 8 / 6.283) % 8 + 8) % 8), x:waits(x, 106.2, a, go), y:IN_LANE, z:.006, turn:Math.PI / 2, half:.2, len:.8, dark:.6});
+    var gone = late ? P.bad1.T + P.on1.T : P.ok1.T; x = late ? HER + her2(9) + run(P.on1.T - W3 - 1.6, 4.4, 1.3) : HER + 4.4 * P.ok1.T; var go = part == "ok2" ? 5.6 : P.bad2.T + 8.6;
+    rider(82 + 4.4 * (gone + a), IN_LANE, Math.PI / 2, 2); l.push({mesh:"bike" + ((Math.floor(waits(x, 106.2, a, go) * 1.15 * 8 / 6.283) % 8 + 8) % 8), x:waits(x, 106.2, a, go), y:IN_LANE, z:.006, turn:Math.PI / 2, half:.2, len:.8, dark:.6, coat:HERS});
     o = 148 - 7.8 * (late ? P.on1.T : P.ok1.T) - 7.8 * a; if (o > 14) car(o, 1.5, -Math.PI / 2, 2, true);
     if (part != "bad2"){ o = 232 - 7.8 * t; if (o > 14) car(o, 1.5, -Math.PI / 2, 0); } }
   draw.walks.forEach(function(w, i){                          /* people walk up and down the pavement */
@@ -99,11 +101,11 @@ function others(part, t){
 function frame(part, t){
   var r = spot(part, t), p = r[3], turn = r[2], x = r[0], y = r[1];
   if (p.side){ var q = PARTS[part].f(Math.max(0, t - .05)), dx = p.s - q.s, dy = p.side - q.side; if (Math.abs(dx) > .002) turn -= Math.atan2(dy, dx); }
-  var nt = set.mood == "night", th = [{mesh:"car", x:x, y:y, z:0, turn:turn, half:.92, len:2.0, dark:.86, brake:p.brake, blink:p.blink && Math.floor(clock / .36) % 2 == 0, beam:nt ? 1.1 : 0}];
-  p.bikes.forEach(function(b){ if (b[0] < -5 || b[2] && b[0] < 20) return; var along = b[2] ? b[0] : b[1], k = ((Math.floor(along * 1.15 * 8 / 6.283) % 8) + 8) % 8; th.push({mesh:"bike" + k, x:b[0], y:b[1], z:.006, turn:b[2] ? Math.PI / 2 : 0, half:.2, len:.8, dark:.6}); });
+  var nt = set.mood == "night", th = [{mesh:"car", x:x, y:y, z:0, turn:turn, half:.92, len:2.0, dark:.86, brake:p.brake, blink:Math.floor(clock / .36) % 2 == 0 ? +p.blink || 0 : 0, beam:nt ? 1.1 : 0}];
+  p.bikes.forEach(function(b){ if (b[0] < -5 || b[2] && b[0] < 20) return; var along = b[2] ? b[0] : b[1], k = ((Math.floor(along * 1.15 * 8 / 6.283) % 8) + 8) % 8; th.push({mesh:"bike" + k, x:b[0], y:b[1], z:.006, turn:b[2] ? Math.PI / 2 : 0, half:.2, len:.8, dark:.6, coat:b[2] ? HERS : null}); });
   if (p.tram !== undefined && p.tram < 75) th.push({mesh:"tram", x:TRACK, y:p.tram, z:.02, turn:0, half:1.15, len:11.8, dark:.8, front:-1, beam:nt ? 1.1 : 0});
   others(part, t, p).forEach(function(q){ th.push(q); });
-  var a = follow(p.s), b = SPOT[p.at], k = p.cam, cam = {eye:[], at:[], fov:60, shift:.05};
+  var a = follow(p.s), b = SPOT[p.at], k = p.cam, cam = {eye:[], at:[], fov:mix(60, b.fov || 60, k), shift:.05};
   for (var i = 0; i < 3; i++){ cam.eye[i] = mix(a.eye[i], b.eye[i], k); cam.at[i] = mix(a.at[i], b.at[i], k); }
   if (part.slice(1) == "k2" || part == "on2"){ var g = -(p.side || 0) * .8; cam.eye[1] -= g; cam.at[1] -= g; }
   cam.shift = mix(.02, .085, k);

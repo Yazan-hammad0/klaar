@@ -93,16 +93,21 @@ def live():
     c = {**cached("car", car.build, "car.py", "shapes.py"), **cached("wheels%.2f" % 0, lambda: car.wheels(0.), "car.py", "shapes.py")}; c = {k: ((m if k != "plate" else cast.plate())[0] * cast.WIDER, *(m if k != "plate" else cast.plate())[1:3]) for k, m in c.items() if k not in ("inside", "person", "groove")}
     def slim(d, n, hem=0.):
         tot = sum(len(m[2]) for m in d.values()); return [(k, m if len(m[2]) < 150 else drive.thin(m, max(30, int(n * (len(m[2]) / tot) ** .75 / sum((len(q[2]) / tot) ** .75 for q in d.values()))), hem)) for k, m in d.items()]
-    out = [("car", slim(c, LIVE["car"], .012))]
+    W = {k: (m[0] * cast.WIDER, *m[1:3]) for k, m in homes.wheels().items()}; own = cached("car", car.build, "car.py", "shapes.py")
+    for k in ("rubber", "alloy", "dark", "steel"): c.pop(k, None)
+    for k in ("dark", "steel"):
+        if k in own: c[k] = (own[k][0] * cast.WIDER, *own[k][1:3])
+    turn = lambda d: [(k, m) for k, m in d if k not in ("rubber", "alloy")] + [(k, m) for k, m in W.items() if k != "dark"] + [("trim", W["dark"])]
+    out = [("car", turn(slim(c, LIVE["car"], .012)))]
     for i in range(8):
         a = i / 8 * 2 * np.pi; r = {**cached("drive-anna%d" % i, lambda: rider.person(a, .15, 0.), "rider.py", "shapes.py"), **cached("drive-bike%d" % i, lambda: rider.bike(0, .3, a), "rider.py", "shapes.py")}; out.append(("bike%d" % i, slim(r, LIVE["bike"])))
     out.append(("tram", list(tram.build().items())))
     # what stands or drives there many times, near and far away
     flat_ = lambda d: [(k, m[:3]) for k, m in d.items()]; other = {k: m for k, m in c.items() if k not in ("lboard", "letter", "plate", "steel", "dark", "seam", "blinkL", "blinkR", "reflector")}; other["platey"] = c["plate"]
-    out += [("other", slim(other, 5200, .012)), ("otherfar", flat_(homes.hatch())), ("van", flat_(homes.van()))]
+    out += [("other", turn(slim(other, 5200, .012))), ("otherfar", flat_(homes.hatch())), ("van", flat_(homes.van()))]
     for i in range(2): out += [("tree%d" % i, flat_(homes.tree(3 + i))), ("tree%dfar" % i, flat_(homes.tree(3 + i, True)))]
     b = cached("bike-parked", lambda: rider.bike(0, .1, 1.2), "rider.py", "shapes.py"); b = {k: move(m, (0, 0, 0), 0, roll=.1) for k, m in b.items() if k != "bag"}; out += [("pbike", slim(b, 1500)), ("pbikefar", slim({k: m for k, m in b.items() if k not in ("spoke", "chrome", "headlight")}, 330))]
-    for k, u in (("who", False), ("whou", True)): w = cached("walker-" + k, lambda: city.walker(0., umbrella=u, seed=1), "city.py", "rider.py", "shapes.py"); out += [(k, slim(w, 1900)), (k + "far", slim(w, 420))]
+    for k, u in (("who", False), ("whou", True)): w = cached("walker-" + k, lambda: city.walker(0., umbrella=u, seed=1), "city.py", "rider.py", "shapes.py"); top = [("umbrella", homes.dome()), ("chrome", w["chrome"][:3])] if u else []; w = {q: m for q, m in w.items() if q not in ("umbrella", "chrome")}; out += [(k, slim(w, 1900) + top), (k + "far", slim(w, 420) + top)]
     return out
 
 

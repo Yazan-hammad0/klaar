@@ -41,7 +41,15 @@ Joined houses of 3 to 6 floors that all differ: red and brown brick, white frame
 ### Compared with the version the founder drove
 | | Then | Now |
 |---|---|---|
-@@TABLE@@
+| First download, one mood | 1.51 MB | 1.33 MB |
+| Triangles per picture in the evening, average / most | 326,000 / 407,000 | 301,000 / 375,000 |
+| The same at night | 134,000 / 202,000 | 149,000 / 204,000 |
+| The same in the morning | 134,000 / 202,000 | 149,000 / 204,000 |
+| Draw calls in the evening, average / most | 32 / 39 | 32 / 37 |
+| The same at night | 15 / 20 | 19 / 22 |
+| The same in the morning | 13 / 19 | 18 / 21 |
+| A drive without mistakes | 57 seconds | 57 seconds |
+
 Things that stand there many times (parked cars, trees, bikes, people) are now drawn in one go, and simpler when they are far away. That is why a fuller street is not heavier. **It was not measured on a real phone.**
 
 ## Which way to draw: live 3D
