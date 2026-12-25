@@ -89,6 +89,17 @@ final class AppTests: XCTestCase {
         await fulfillment(of: [stayed], timeout: 10)
     }
 
+    func testBackWorksWithoutAPictureOfTheOldScreen() async throws {
+        let usual = tabs.picture
+        defer { tabs.picture = usual }
+        tabs.picture = { _ in nil }
+        _ = try await js("KLAAR.start('learn'); document.getElementById('prof-btn').click()")
+        let went = expectation(description: "went back")
+        tabs.goBack { ok in XCTAssertTrue(ok); went.fulfill() }
+        await fulfillment(of: [went], timeout: 10)
+        try await until("document.body.getAttribute('data-view') === 'learn'")
+    }
+
     func testWidgetsGetTheProgress() async throws {
         Learned.clear()
         _ = try await js("KLAAR.finish('drive', 50)")

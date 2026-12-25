@@ -71,15 +71,21 @@ final class TabsController: UITabBarController, UITabBarControllerDelegate, UIGe
         goBack()
     }
 
+    var picture: (UIView) -> UIView? = { $0.snapshotView(afterScreenUpdates: false) }   // the tests take it away
+
     func goBack(done: ((Bool) -> Void)? = nil) {
-        guard let page = web.view, let old = page.snapshotView(afterScreenUpdates: false) else { return }
-        old.frame = page.bounds
-        old.layer.shadowOpacity = 0.25
-        old.layer.shadowRadius = 12
-        page.addSubview(old)
+        guard let page = web.view else { done?(false); return }
+        // The phone has no picture of a screen it has only just drawn. Then the page goes back without the slide.
+        let old = picture(page)
+        if let old {
+            old.frame = page.bounds
+            old.layer.shadowOpacity = 0.25
+            old.layer.shadowRadius = 12
+            page.addSubview(old)
+        }
         web.webView?.evaluateJavaScript("!!(window.KLAAR_NATIVE && KLAAR_NATIVE.back())") { result, _ in
             let went = result as? Bool ?? false
-            guard went else { old.removeFromSuperview(); done?(false); return }
+            guard went, let old else { old?.removeFromSuperview(); done?(went); return }
             let still = UIAccessibility.isReduceMotionEnabled
             UIView.animate(withDuration: still ? 0.2 : 0.38, delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 0) {
                 if still { old.alpha = 0 } else { old.transform = CGAffineTransform(translationX: page.bounds.width + 20, y: 0) }
