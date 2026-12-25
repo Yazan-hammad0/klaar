@@ -13,12 +13,12 @@ Last updated: 25 December 2026.
 | R3 | hello@useklaar.nl works | Not set up |
 | R4 | Privacy, terms, Supabase agreement | Drafts live with open placeholders. Not signed |
 | R5 | Tested on a real iPhone | Not done. The test is written |
-| R6 | A look nobody else has | Three looks finished on their own branches. **You choose** |
+| R6 | A look nobody else has | You chose look A. New graphics are being tried on `look/a2`: one scene in three moods. **You pick the mood** |
 | R7 | On Google Play, then the App Store | Test apps build and run on simulators. Not tried on a real phone, nothing submitted |
 
 ## The founder's next steps, in order
 
-1. Choose a look (R6) and say whether `fix/walkthrough` may be merged (R1).
+1. Pick the mood for look A (R6) and say whether `fix/walkthrough` may be merged (R1).
 2. Do the [iPhone test](IPHONE-TEST.md), 15 minutes. It fits the live version, so do it before the merge or wait for the updated guide.
 3. Answer the [questions](LAUNCH-QUESTIONS.md). Start with the ones that need no company yet: 4 to 9 and 13.
 4. Register with the KVK. The company name, the Supabase agreement and the store accounts may depend on it.
@@ -102,8 +102,11 @@ Status: `look/a` (the street), `look/b` (painted on the road) and `look/c` (Delf
 
 | Left | Who |
 |---|---|
-| Choose one | Founder |
-| Try the chosen one on an older real phone, for speed and battery | Founder |
+| Look A is chosen (25 December 2026). Its drawing is replaced: a modern Rotterdam street instead of a toy town, on `look/a2` (`docs/LOOK-A2.md`) | Done |
+| Pick the mood: golden evening, rainy night or grey windy morning | Founder |
+| Then the two signature scenes, the things that confused the founder most: a street that bikes and cars share, and trams | Claude Code |
+| Places that fit the lesson, from one set of building blocks: city centre, suburb with a 30 zone, motorway, country road. Later a second city | Claude Code |
+| Try it on an older real phone, for speed and battery | Founder |
 | Bring the chosen look to every screen, test it, update the rules in CLAUDE.md, the store pictures and the iPhone test | Claude Code |
 
 ## R7. On Google Play, then the App Store
