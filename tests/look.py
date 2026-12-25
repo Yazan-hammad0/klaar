@@ -166,6 +166,10 @@ def traffic(b):
       var w = LOOK.plays.wrong.at(2.3); if (!w.brake || w.skid !== 1) out.push("wrong: the cyclist does not end up braked");
       return out.slice(0, 6); })()""")
     check(not bad, f"traffic: {bad}")
+    spill = p.js("""(function(){ var s = LOOK.stage(), P = LOOK.plays.arrive, bad = []; LOOK.go('question', true); LOOK.clock.manual = true; LOOK.clock.list = []; s = LOOK.stage();
+      for (var t = 0; t <= P.ms / 1000; t += .05){ s.put(P.at(t), t); var low = s.box.getBoundingClientRect().bottom; document.querySelectorAll('.target span').forEach(function(e){ if (getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().bottom > low + 1) bad.push(e.textContent + ' ' + t.toFixed(2)); }); }
+      return bad.concat(Array.from(document.querySelectorAll('.target span')).filter(function(e){ return getComputedStyle(e).visibility === 'hidden'; }).map(function(e){ return e.textContent + ' stays hidden'; })); })()""")
+    check(not spill, f"question: a label lies over the question text: {spill}")
     # the room between you and him when you are wrong: on the ground, in metres, and in what is drawn, pixel by pixel
     p.js("LOOK.go('question', true); LOOK.clock.manual = true; LOOK.clock.list = []")
     gap = p.js("""(function(){
