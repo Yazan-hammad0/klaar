@@ -17,10 +17,10 @@ window.DRIVE_QUESTIONS = [
   "t": "Stopping & parking",
   "q": "May you stop on a cycle lane (fietsstrook) to let a passenger out?",
   "o": [
-   "Yes, at any time",
-   "No, that is not allowed",
+   "Yes, if you are quick",
+   "No, not even for a moment",
    "Yes, if no cyclist is close",
-   "Yes, for up to three minutes"
+   "No, only taxis may do that"
   ],
   "c": 1,
   "e": "You may not stop on a cycle lane. The exception for letting passengers out applies only at bus stops.",

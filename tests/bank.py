@@ -1,6 +1,6 @@
 """Question bank integrity: python3 tests/bank.py
 
-Loads the real bank in the app and checks ids, sources, answers, duplicates, answer balance,
+Loads the real bank in the app and checks ids, sources, answers, duplicates, answer balance and form,
 pictures, the held-back list (js/untaught.js), that practice only asks about signs its lesson shows, and lesson sources. It does not open any link
 (tests/links.py does) and cannot tell whether an answer is true.
 """
@@ -137,6 +137,18 @@ def balance(qs):
         check(share <= most, f"the right answer is too often the {name} option: {share:.0%}")
 
 
+def form(qs):
+    """The right answer may not stand out by its first word: the only No against two times Yes, or the only one that does not start with "Only"."""
+    for q in qs:
+        if q["kind"] not in ("mc", "hazard") or len(q["o"]) < 3:
+            continue
+        first = [re.split(r"\W+", x.strip().lower())[0] for x in q["o"]]
+        right, rest = first[q["c"]], [f for n, f in enumerate(first) if n != q["c"]]
+        other = {"yes": "no", "no": "yes"}.get(right)
+        check(not other or right in rest or rest.count(other) < 2, f"{q['id']}: the right answer is the only one with {right!r}: {q['o']}")
+        check(right in rest or len(set(rest)) > 1 or rest[0] in ("a", "the", "you"), f"{q['id']}: all wrong answers start with {rest[0]!r}, the right one does not: {q['o']}")
+
+
 SIGN_CODE = re.compile(r"\b[A-HJ-L]\d{1,2}\b")
 
 
@@ -246,6 +258,7 @@ def main():
         seen[key] = i
 
     balance(qs)
+    form(qs)
     pictures(qs)
     signs_taught(qs, held, d["lessons"])
 
