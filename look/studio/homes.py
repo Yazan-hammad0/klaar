@@ -300,6 +300,24 @@ def boat(seed):
     out["late%d" % (seed % 2)] = join([box(w - .3, y, 1.35, w - .27, y + 1.1, 2.4) for y in np.arange(-c + .5, c - 1.3, 1.9)]); out["lead"] = join([box(-.12, c - 1.2, .9 + h, .12, c - .96, 1.6 + h), box(w - .06, -L, 1.5, w, -c, 1.55), box(w - .06, -L, .75, w, -L + .05, 1.5)]); out["plant"] = join([box(w - .3 + .0, -c - .9, .75, w - .02, -c - .4, 1.2), box(-.5, c + .4, .75, .3, c + .8, 1.25)]); return out
 
 
+def wheels(x0=.80, y0=1.27, r=.33):
+    """Four plain round wheels with five spokes. Thinning the detailed ones left torn edges."""
+    T, A, D = [], [], []; k = r / .33
+    for s in (-1, 1):
+        for y in (-y0, y0):
+            put = lambda m: move(m[:3], (s * x0, y, r)); T.append(put(lathe([(-.11, .2 * k), (-.11, .29 * k), (-.075, r), (.075, r), (.11, .29 * k), (.11, .2 * k)], 28, "x"))); D.append(put(lathe([(s * .03, .001), (s * .03, .22 * k)], 20, "x")))
+            A.append(put(lathe([(s * .075, .215 * k), (s * .112, .225 * k), (s * .112, .19 * k), (s * .05, .185 * k)], 28, "x"))); A.append(put(lathe([(s * .085, .001), (s * .085, .045 * k), (s * .04, .06 * k)], 10, "x")))
+            for i in range(5):
+                v, n, t = box(min(s * .05, s * .085), -.024, .03 * k, max(s * .05, s * .085), .024, .2 * k)[:3]; a = i * 1.2566; R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]); A.append(put((v @ R.T, n @ R.T, t)))
+    return {"rubber": join(T), "alloy": join(A), "dark": join(D)}
+
+
+def dome(n=12, r=.52):
+    """An umbrella: a closed dome with eight ribs of cloth, held above the head."""
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False); e = np.column_stack([np.cos(a), np.sin(a)]); rings = [(.004, 2.10), (.20 * r / .52, 2.07), (.38 * r / .52, 1.98), (r, 1.85)]; v = np.vstack([np.column_stack([e * q + [.10, .12], np.full(n, z)]) for q, z in rings]); m = np.vstack([np.column_stack([e * s, np.full(n, c)]) for s, c in ((0, 1), (.2, .98), (.5, .87), (.62, .78))])
+    t = [k for j in range(3) for i in range(n) for k in ((j * n + i, j * n + n + i, j * n + n + (i + 1) % n), (j * n + i, j * n + n + (i + 1) % n, j * n + (i + 1) % n))]; return v, m, np.array(t)
+
+
 def hatch():
     """A plain hatchback for further away: smooth sections from nose to tail, no make. Looks to +y, 4.1 m long like the full one."""
     # y, half the width, sill, shoulder, glass line, top of the body or roof, half the roof

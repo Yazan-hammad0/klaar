@@ -16,7 +16,7 @@ h2:focus{outline:none}
 #limit{width:38px;height:38px;flex:none}#limit text{font:700 18px Overpass,system-ui,sans-serif;fill:#111}
 #mood{display:flex;align-items:center;gap:6px;background:#0E141BE6;padding:4px 14px 0 12px}
 .sky{width:22px;height:22px;margin-top:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#mood .sky{display:none;color:#FFC845}[data-mood=evening] #mood .evening,[data-mood=night] #mood .night,[data-mood=morning] #mood .morning{display:block}
+#mood .sky{display:none;color:#FFC845}[data-mood=evening] #mood .evening,[data-mood=night] #mood .night,[data-mood=morning] #mood .morning,[data-mood=misty] #mood .misty{display:block}
 #bar{position:absolute;inset:54px 0 auto;height:5px;background:#0E141BB3;border-radius:3px;overflow:hidden}
 #done{display:block;height:100%;background:#FFF8EA;transform:scaleX(0);transform-origin:0 50%}
 #ask,#why{position:absolute;inset:calc(env(safe-area-inset-top) + 78px) 16px auto;background:#0E141BF0;border-radius:3px;padding:14px 16px 12px;max-width:640px;margin-inline:auto}
@@ -50,14 +50,14 @@ h2{font-size:20px;line-height:1.3;font-weight:600}
 #light{display:block;width:100%;background:#26303B;margin-top:22px;padding-top:4px}
 #on{margin-top:18px}#again{display:block;width:100%;background:none;text-decoration:underline;margin-top:8px}
 #load{display:flex;align-items:center;justify-content:center;background:#0E141B;padding:30px;text-align:center}
-/* one street in three kinds of light: tap the strip you want */
+/* one street in four kinds of light: tap the strip you want */
 #moods{background:#0E141B;overflow:hidden}
 #moods button{position:absolute;inset:0;width:100%;padding:0;border-radius:0;background:none;transition:clip-path .38s cubic-bezier(.2,.8,.3,1)}
-#moods button:nth-of-type(1){clip-path:inset(0 66.8% 0 0)}#moods button:nth-of-type(2){clip-path:inset(0 33.5% 0 33.5%)}#moods button:nth-of-type(3){clip-path:inset(0 0 0 66.8%)}
+#moods button:nth-of-type(1){clip-path:inset(0 75.2% 0 0)}#moods button:nth-of-type(2){clip-path:inset(0 50.2% 0 25.2%)}#moods button:nth-of-type(3){clip-path:inset(0 25.2% 0 50.2%)}#moods button:nth-of-type(4){clip-path:inset(0 0 0 75.2%)}
 #moods button.go{clip-path:inset(0);z-index:1}
-#moods span{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:6px;width:calc(33.4% - 12px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;border-radius:3px;background:#FFF8EA;color:#0E141B;font-weight:600;transition:opacity .15s}
+#moods span{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:4px;width:calc(25% - 8px);font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;border-radius:3px;background:#FFF8EA;color:#0E141B;font-weight:600;transition:opacity .15s}
 #moods span .sky{margin:0;width:26px;height:26px}
-#moods button:nth-of-type(2) span{left:calc(33.3% + 6px)}#moods button:nth-of-type(3) span{left:calc(66.6% + 6px)}
+#moods button:nth-of-type(2) span{left:calc(25% + 4px)}#moods button:nth-of-type(3) span{left:calc(50% + 4px)}#moods button:nth-of-type(4) span{left:calc(75% + 4px)}
 #moods [aria-pressed=true] span{background:#FFC845}
 #moods .go span{opacity:0}
 #moods button:focus-visible{outline:none}#moods button:focus-visible span{outline:3px solid #FFC845;outline-offset:2px;box-shadow:0 0 0 2px #0E141B}

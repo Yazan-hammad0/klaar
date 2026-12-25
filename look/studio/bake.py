@@ -1,5 +1,5 @@
 """Packs everything the phone needs: the shapes and surfaces, and per mood the mirror pictures, the sky and the colours.
-python3 bake.py shared evening night morning   writes to look/a2/drive/data (sizes are printed). still.py makes the rendered pictures."""
+python3 bake.py shared evening night morning misty   writes to look/a2/drive/data (sizes are printed). still.py makes the rendered pictures."""
 import gzip, json, os, sys, time
 import numpy as np
 from draw import *
@@ -17,8 +17,8 @@ sky.MOODS["evening"]["sun"] = (-82, 12)                 # the evening sun shines
 def air(mood): return cached("sky-drive2-" + mood, lambda: sky.make(mood, 1024), "sky.py", "ground.py")
 
 
-ROOM = {"evening": .85, "night": .55, "morning": .8}
-LATE = {"evening": (1, 0, 0), "night": (1, 1, .8), "morning": (0, 1, 0)}      # which rooms have their light on
+ROOM = {"evening": .85, "night": .55, "morning": .5, "misty": .8}
+LATE = {"evening": (1, 0, 0), "night": (1, 1, .8), "morning": (0, 0, 0), "misty": (0, 1, 0)}      # which rooms have their light on
 
 
 def lookup_(k, mood, F, X):
@@ -93,16 +93,21 @@ def live():
     c = {**cached("car", car.build, "car.py", "shapes.py"), **cached("wheels%.2f" % 0, lambda: car.wheels(0.), "car.py", "shapes.py")}; c = {k: ((m if k != "plate" else cast.plate())[0] * cast.WIDER, *(m if k != "plate" else cast.plate())[1:3]) for k, m in c.items() if k not in ("inside", "person", "groove")}
     def slim(d, n, hem=0.):
         tot = sum(len(m[2]) for m in d.values()); return [(k, m if len(m[2]) < 150 else drive.thin(m, max(30, int(n * (len(m[2]) / tot) ** .75 / sum((len(q[2]) / tot) ** .75 for q in d.values()))), hem)) for k, m in d.items()]
-    out = [("car", slim(c, LIVE["car"], .012))]
+    W = {k: (m[0] * cast.WIDER, *m[1:3]) for k, m in homes.wheels().items()}; own = cached("car", car.build, "car.py", "shapes.py")
+    for k in ("rubber", "alloy", "dark", "steel"): c.pop(k, None)
+    for k in ("dark", "steel"):
+        if k in own: c[k] = (own[k][0] * cast.WIDER, *own[k][1:3])
+    turn = lambda d: [(k, m) for k, m in d if k not in ("rubber", "alloy")] + [(k, m) for k, m in W.items() if k != "dark"] + [("trim", W["dark"])]
+    out = [("car", turn(slim(c, LIVE["car"], .012)))]
     for i in range(8):
         a = i / 8 * 2 * np.pi; r = {**cached("drive-anna%d" % i, lambda: rider.person(a, .15, 0.), "rider.py", "shapes.py"), **cached("drive-bike%d" % i, lambda: rider.bike(0, .3, a), "rider.py", "shapes.py")}; out.append(("bike%d" % i, slim(r, LIVE["bike"])))
     out.append(("tram", list(tram.build().items())))
     # what stands or drives there many times, near and far away
     flat_ = lambda d: [(k, m[:3]) for k, m in d.items()]; other = {k: m for k, m in c.items() if k not in ("lboard", "letter", "plate", "steel", "dark", "seam", "blinkL", "blinkR", "reflector")}; other["platey"] = c["plate"]
-    out += [("other", slim(other, 5200, .012)), ("otherfar", flat_(homes.hatch())), ("van", flat_(homes.van()))]
+    out += [("other", turn(slim(other, 5200, .012))), ("otherfar", flat_(homes.hatch())), ("van", flat_(homes.van()))]
     for i in range(2): out += [("tree%d" % i, flat_(homes.tree(3 + i))), ("tree%dfar" % i, flat_(homes.tree(3 + i, True)))]
     b = cached("bike-parked", lambda: rider.bike(0, .1, 1.2), "rider.py", "shapes.py"); b = {k: move(m, (0, 0, 0), 0, roll=.1) for k, m in b.items() if k != "bag"}; out += [("pbike", slim(b, 1500)), ("pbikefar", slim({k: m for k, m in b.items() if k not in ("spoke", "chrome", "headlight")}, 330))]
-    for k, u in (("who", False), ("whou", True)): w = cached("walker-" + k, lambda: city.walker(0., umbrella=u, seed=1), "city.py", "rider.py", "shapes.py"); out += [(k, slim(w, 1900)), (k + "far", slim(w, 420))]
+    for k, u in (("who", False), ("whou", True)): w = cached("walker-" + k, lambda: city.walker(0., umbrella=u, seed=1), "city.py", "rider.py", "shapes.py"); top = [("umbrella", homes.dome()), ("chrome", w["chrome"][:3])] if u else []; w = {q: m for q, m in w.items() if q not in ("umbrella", "chrome")}; out += [(k, slim(w, 1900) + top), (k + "far", slim(w, 420) + top)]
     return out
 
 
@@ -115,13 +120,13 @@ def gname(n, k): return ("g:" if n[0] == "g" and n[1:].isdigit() else "") + k
 def pal(names, mood):
     """What each material looks like in this mood: colour, roughness, metal, coat, layer, own light, and the windows of far fronts."""
     from cast import rider_materials
-    X = {"evening": .10, "night": .78, "morning": .40}[mood]; F = {**street.finishes(mood)}; night = mood == "night"; C = car_materials(night=night, blink=1.); R = rider_materials(night=night); far = {v: k for k, v in drive.FAR.items()}; out = []
-    WALL = {"brick": "#7C483A", "brick2": "#52413D", "brick3": "#9B7D60", "concrete": "#8F9190", "white": "#C9CBC9", "darkmetal": "#33393E", "bronze": "#6A5846"}; room = {"evening": .85, "night": .55, "morning": .8}[mood]
+    X = {"evening": .10, "night": .78, "morning": .04, "misty": .40}[mood]; F = {**street.finishes(mood)}; night = mood == "night"; C = car_materials(night=night, blink=1.); R = rider_materials(night=night); far = {v: k for k, v in drive.FAR.items()}; out = []
+    WALL = {"brick": "#7C483A", "brick2": "#52413D", "brick3": "#9B7D60", "concrete": "#8F9190", "white": "#C9CBC9", "darkmetal": "#33393E", "bronze": "#6A5846"}; room = {"evening": .85, "night": .55, "morning": .5, "misty": .8}[mood]
     for n in names:
         g = n.startswith("g:"); k = n[2:] if g else n.split(".")[-1]; r = [0, 0, 0, .7, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, int(g)]
         if k[:4] == "wall": l, c = homes.WALLS[int(k[4])]; r[0:4] = [*c, .85]; r[6] = LAYERS.index(l)
         elif k[:4] == "late" or k == "shoplit":
-            on = {"evening": 1.1, "night": .75, "morning": 1.1}[mood] if k == "shoplit" else LATE[mood][int(k[4])]; r[0:4] = srgb("#141B20" if not on else "#201A10") + [.04 if not on else .1]
+            on = {"evening": 1.1, "night": .75, "morning": .8, "misty": 1.1}[mood] if k == "shoplit" else LATE[mood][int(k[4])]; r[0:4] = srgb("#141B20" if not on else "#201A10") + [.04 if not on else .1]
             if on: r[7:10] = [x * ROOM[mood] * .75 * on for x in srgb(("#FFC98A", "#FFE2BC", "#FFB870")[int(k[4])] if k != "shoplit" else "#FFDDAE")]; r[14] = 2.
         elif k == "bark": r[0:4] = srgb("#8F8468") + [.9]; r[14] = 5.
         elif k == "leaf": r[0:4] = srgb("#8A5A24") + [.8]
@@ -137,7 +142,7 @@ def pal(names, mood):
             else: r[0:6] = list(b["base_color"]["value"]) + [b["roughness"], b["metallic"], b.get("clearcoat", 0)]
             if len(d) > 1 and d[1]: v = d[1]["radiance"]["value"]; r[7:10] = [min(float(x), 14) for x in v]
             if k in ("lit0", "lit1", "lit2", "lit3"): r[7:10] = [x * room * .75 for x in srgb(("#FFC98A", "#FFE2BC", "#FFB870", "#DCE8F2")[int(k[-1])])]; r[14] = 2.
-        if k == "tramglass": r[7:10] = [x * {"evening": .16, "night": .17, "morning": .20}[mood] for x in srgb("#FFE2B8")]; r[14] = 4.
+        if k == "tramglass": r[7:10] = [x * {"evening": .16, "night": .17, "morning": .10, "misty": .20}[mood] for x in srgb("#FFE2B8")]; r[14] = 4.
         out.append([round(float(x), 4) for x in r])
     return out
 
@@ -169,7 +174,7 @@ def shared():
         else: c = [np.load(x) if isinstance(x, str) else x for x in cached("tx-" + l, lambda: ground.clinkers(2048), "ground.py")][0]; q_ = c.shape[0] // 512; c = c.reshape(512, q_, 512, q_, 3).mean((1, 3))
         strip.append(np.where(c < .0031308, 12.92 * c, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055))
     Image.fromarray((np.vstack(strip) * 255).clip(0, 255).astype("u1")).save(f"{OUT}/surfaces.webp", quality=72, method=6); size["surfaces"] = os.path.getsize(f"{OUT}/surfaces.webp")
-    for mood in ("evening", "night", "morning"): json.dump(pal(info["mats"], mood), open(f"{OUT}/{mood}-mats.json", "w"), separators=(",", ":"))
+    for mood in ("evening", "night", "morning", "misty"): json.dump(pal(info["mats"], mood), open(f"{OUT}/{mood}-mats.json", "w"), separators=(",", ":"))
     print("shared", {k: round(x / 1024) for k, x in size.items()}, "KB together", round(sum(size.values()) / 1024), "| street", len(t), "triangles,", {k: x["i"] // 3 for k, x in info["live"].items() if k in ("car", "bike0", "tram", "other", "otherfar", "tree0", "tree0far", "who", "whofar", "van")}, len(info["mats"]), "materials")
 
 

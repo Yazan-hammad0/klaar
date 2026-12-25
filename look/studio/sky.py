@@ -1,9 +1,9 @@
-"""Three skies, painted by numbers: evening, night, grey wind. Light and picture in one."""
+"""Four skies, painted by numbers: evening, night, clear morning, grey wind. Light and picture in one."""
 import numpy as np
 from scipy.ndimage import map_coordinates
 from ground import noise, lin
 
-MOODS = {"evening": dict(sun=(-60, 11)), "night": dict(sun=(-46, -20)), "morning": dict(sun=(70, 28))}
+MOODS = {"evening": dict(sun=(-60, 11)), "night": dict(sun=(-46, -20)), "morning": dict(sun=(-94, 20)), "misty": dict(sun=(70, 28))}
 
 
 def toward(az, el):
@@ -26,6 +26,11 @@ def make(mood, h=1024):
     elif mood == "night":
         glow = np.exp(-up / .16)[..., None]; side = np.clip(d[..., 1] * .5 + .5, 0, 1)[..., None]; c = lin("#141B2B") * .16 + glow * (lin("#C98B5A") * .085 * side + lin("#3C5A78") * .05)
         n = layer(.09, .4, .1) + .5 * layer(.28, .1, .7, B); c = c * (1 + .40 * np.clip(n, -1, 1.5))[..., None]; ground = lin("#20242C") * .05
+    elif mood == "morning":
+        c = lin("#3E7FC4") * .95 * g(up, .7) + lin("#9CC4E8") * .9 * (1 - g(up, .5)); low = np.exp(-up / .12)[..., None]
+        c = c * (1 - low * .6) + low * lin("#E4EEF4") * .95; c += lin("#FFF0D4") * .7 * np.exp((mu - 1) * 30)[..., None] + lin("#FFF6E4") * 3 * np.exp((mu - 1) * 600)[..., None]
+        n = layer(.12, .6, .4, stretch=(1, .4)) + .5 * layer(.36, .2, .8, B, (1, .45)); den = np.clip((n - .25) * .9, 0, 1) * np.clip(up / .08, 0, 1); c = c * (1 - den[..., None] * .6) + lin("#F4F5F6") * 1.05 * den[..., None] * .6
+        c += lin("#FFF1DE") * 8000 * (mu > np.cos(np.radians(.75)))[..., None]; ground = lin("#77746C") * .28
     else:
         c = lin("#AEB6BC") * .95 * (1 - .35 * g(up, .8)) + lin("#D9DAD6") * .35 * np.exp(-up / .10)[..., None]
         n = layer(.13, .7, .2, stretch=(.55, 1)) + .55 * layer(.37, .3, .9, B, (.55, 1)); v = np.clip(.5 + .42 * n, 0, 1)[..., None]; c = c * (.52 + .85 * v) * (1 - .06 * v * np.array([1, .3, -.4])); c += lin("#F1EBDD") * .9 * np.exp((mu - 1) * 9)[..., None] * v; ground = lin("#7C7F80") * .3

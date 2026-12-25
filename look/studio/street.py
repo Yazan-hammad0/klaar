@@ -106,7 +106,7 @@ def tracks(J, L0=-60, L1=190):
 
 # ---------- what things are made of ----------
 def surfaces(mood):
-    wetness = {"evening": .10, "night": .78, "morning": .40}[mood]; out = {}
+    wetness = {"evening": .10, "night": .78, "morning": .04, "misty": .40}[mood]; out = {}
     pud = cached("wet", lambda: ground.wet(1024), "ground.py")
     def make(name, f, size, bump, w=wetness, calm=1.):
         c, r, h = cached("tx-" + name, f, "ground.py"); n = c.shape[0]; p = np.tile(pud, (2, 2))[:n, :n] if n > 1024 else pud[:n, :n]
@@ -114,7 +114,7 @@ def surfaces(mood):
         out[name] = {"type": "bumpmap", "scale": bump / size, "arbitrary": tex(h * 1., True), "bsdf": {"type": "principled", "base_color": tex(c), "roughness": tex(r, True), "specular": .5}}
     # colours are already linear, so tell the renderer to leave them alone
     make("asphalt", lambda: ground.asphalt(2048), 4., 1.); make("redasphalt", lambda: ground.asphalt(2048, True, 3), 4., 1., calm=.7); make("tiles", lambda: ground.tiles(2048), 2.4, 1.); make("clinkers", lambda: ground.clinkers(2048), 1.6, 1.)
-    room = cached("rooms", ground.rooms, "ground.py"); k = {"evening": .85, "night": .55, "morning": .8}[mood]
+    room = cached("rooms", ground.rooms, "ground.py"); k = {"evening": .85, "night": .55, "morning": .5, "misty": .8}[mood]
     for i, c in enumerate(("#FFC98A", "#FFE2BC", "#FFB870", "#DCE8F2")):
         out["lit%d" % i] = (pbr("#0A0C0E", .05, 0, .6), {"type": "area", "radiance": tex((np.roll(room, 311 * i, 1) * np.array(srgb(c)) * k * (.9, .8, .6, .6)[i]).astype(np.float32), True)})
     g = ground.noise(1024, 6, 90, 7, .7)[..., None]; g2 = ground.noise(1024, 160, 91, 2)[..., None]
@@ -129,25 +129,25 @@ SIZE = {**{"lit%d" % i: (16., 3.6) for i in range(4)}, "brick": (2.2, 2.), "bric
 
 
 def finishes(mood):
-    n = mood == "night"; wet = mood != "evening"; k = {"evening": .9, "night": .55, "morning": 1.1}[mood]
+    n = mood == "night"; wet = wet_(mood); k = {"evening": .9, "night": .55, "morning": .6, "misty": 1.1}[mood]
     return {"glass": (pbr("#141B20", .03, .35, .8),), "blind": (pbr("#B4B0A6", .35, 0, .7, .6),), "tramscreen": (pbr("#0C1114", .04, .3, .8),), "tramsign": (pbr("#201505", .4), lamp("#FFB040", 2.2 if n else 1.6)), "frame": (pbr("#1D2226", .35),), "frame2": (pbr("#C9CCCB", .4),), "stone": (pbr("#A9A59C", .65),), "concrete": (pbr("#8F9190", .7),), "white": (pbr("#C9CBC9", .5),), "darkmetal": (pbr("#33393E", .35, .6),), "bronze": (pbr("#6A5846", .35, .6),),
             "roof": (pbr("#4A4C4E", .8),), "rail": (pbr("#30363A", .2, .3),), "steel": (pbr("#666D71", .7),), "signred": (pbr("#B3161B", .3), lamp("#B3161B", .35) if n else None), "signwhite": (pbr("#EFEFEA", .3), lamp("#EFEFEA", .3) if n else None), "signink": (pbr("#111111", .4),),
             "lit0": (pbr("#201A10", .1), lamp("#FFC98A", k)), "lit1": (pbr("#201A10", .1), lamp("#FFE2BC", k * .8)), "lit2": (pbr("#201A10", .1), lamp("#FFB870", k * .6)), "lit3": (pbr("#201A10", .1), lamp("#DCE8F2", k * .55)),
             "bark": (pbr("#4B4038", .9),), "pole": (pbr("#3A4146", .4, .5),), "lamplight": (pbr("#EEEEEE", .3), lamp("#FFD9A6", 190. if n else (12. if mood == "evening" else 1.))), "kerb": (pbr("#9D9C97", .45 if wet else .75),), "grass": (pbr("#4C6032", .9),), "rails": (pbr("#A2A5A6", .22, 1.),),
-            "paint": (pbr("#EFEEE8", .45), lamp("#EFEEE8", {"evening": .02, "night": .035, "morning": .10}[mood])), "awning": (pbr("#23594F", .8),), "shopsign": (pbr("#E9E2D0", .5), lamp("#FFE3B8", 2. if n else 1.)), "red": (pbr("#A32018", .3),),
+            "paint": (pbr("#EFEEE8", .45), lamp("#EFEEE8", {"evening": .02, "night": .035, "morning": .02, "misty": .10}[mood])), "awning": (pbr("#23594F", .8),), "shopsign": (pbr("#E9E2D0", .5), lamp("#FFE3B8", 2. if n else 1.)), "red": (pbr("#A32018", .3),),
             "tramglass": (pbr("#0C1114", .04, .3, .8),) if not n else (pbr("#0C1114", .04, .3, .8), lamp("#FFE6C0", .09)), "tramdark": (pbr("#15181A", .5),), "tramline": (pbr("#74386A", .3, 0, .5, .8),), "tramdoor": (pbr("#74386A", .35, 0, .5, .6),), "tramtail": (pbr("#7A0D0B", .2), lamp("#FF150A", 6. if n else 1.2)), "trambody": (pbr("#E9E4D8", .25, 0, .5, .8),), "tramlamp": (pbr("#FFFFFF", .2), lamp("#FFF3DC", 60. if n else 30.)), "trampan": (pbr("#30353A", .4),),
             "umbrella": (pbr("#8E2A2F", .5),), "chrome": (pbr("#A9AEB2", .2, 1.),), "bridge": (pbr("#DADCDB", .5),), "bollard": (pbr("#7E1B16", .4),), "quay": (pbr("#7B766C", .8),)}
 
 
-LAWN = {"evening": ("#93A24C", "#ABA95C", "#74883C"), "night": ("#7F9150", "#939A5C", "#687C42"), "morning": ("#8B9E55", "#9FA262", "#718845")}
-def wet_(m): return m != "evening"
-LEAVES = {"evening": ("#8C7A22", "#A8661E", "#66702A"), "night": ("#5C6A2A", "#77602A", "#46562A"), "morning": ("#77802E", "#9A7428", "#55682C")}
+LAWN = {"evening": ("#93A24C", "#ABA95C", "#74883C"), "night": ("#7F9150", "#939A5C", "#687C42"), "morning": ("#86B44A", "#97BC55", "#6A9A40"), "misty": ("#8B9E55", "#9FA262", "#718845")}
+def wet_(m): return m not in ("evening", "morning")
+LEAVES = {"evening": ("#8C7A22", "#A8661E", "#66702A"), "night": ("#5C6A2A", "#77602A", "#46562A"), "morning": ("#6E9430", "#8FA032", "#4C7A2E"), "misty": ("#77802E", "#9A7428", "#55682C")}
 
 
 # ---------- a place: a set of buildings and things round a junction ----------
 def centre_rotterdam(J, mood):
     """City centre: brick corner with shops, slabs of the fifties, towers, tram on grass, water with a bridge far away."""
-    Q = city.Quads(); lit = {"evening": .07, "night": .30, "morning": .07}[mood]; s, w1 = J["side"], J["walk"][1]; y = s + 4.2
+    Q = city.Quads(); lit = {"evening": .07, "night": .30, "morning": .03, "misty": .07}[mood]; s, w1 = J["side"], J["walk"][1]; y = s + 4.2
     # far corner: shops below, five floors of brick above
     city.block(Q, w1, y, w1 + 24, y + 21, 3.9, 3, z0=.12, bay=3.5, floor=3.9, win=(3.0, 3.1), sill=.35, deep=.35, wall="darkmetal", frame="frame", mull=1, lit=.92, top=0, faces="WSE")
     city.block(Q, w1, y, w1 + 24, y + 21, 16.5, 2, z0=4.02, bay=3.5, floor=3.3, win=(2.1, 2.05), sill=.7, deep=.28, wall="brick", frame="frame", mull=1, lit=lit, balcony=.30)
@@ -177,7 +177,7 @@ def centre_rotterdam(J, mood):
 
 def build(spec, mood):
     """The whole scene as Mitsuba parts."""
-    J = spec["junction"]; P = junction(J); S = surfaces(mood); F = finishes(mood); D = {}; night = mood == "night"; wind = {"evening": .15, "night": .2, "morning": .9}[mood]
+    J = spec["junction"]; P = junction(J); S = surfaces(mood); F = finishes(mood); D = {}; night = mood == "night"; wind = {"evening": .15, "night": .2, "morning": .25, "misty": .9}[mood]
     count = [0]
     def put(name, m, mat=None):
         mat = mat or name; count[0] += 1; size = SIZE.get(mat)
@@ -241,7 +241,7 @@ def look(spec, mood, size=(390, 844), spp=32, view=VIEW, limit=None, part=None):
     sc = mi.load_dict(build(spec, mood)); return render(sc, camera(view["eye"], view["at"], view["vfov"], size, view["shift"]), spp, 7, limit=limit)
 
 
-GRADE = {"evening": dict(ev=1.75, haze=("#E3BE9C", 760, .74), bloom=.10, tint=((1.03, 1., .95), (.98, 1., 1.05))), "night": dict(ev=6.5, haze=("#5B5768", 260, .035), bloom=.16, tint=((1.02, 1., .97), (.95, 1., 1.08))), "morning": dict(ev=2.6, haze=("#C6CDD0", 420, .50), bloom=.07, tint=((1., 1., .99), (.97, 1., 1.03)))}
+GRADE = {"evening": dict(ev=1.75, haze=("#E3BE9C", 760, .74), bloom=.10, tint=((1.03, 1., .95), (.98, 1., 1.05))), "night": dict(ev=6.5, haze=("#5B5768", 260, .035), bloom=.16, tint=((1.02, 1., .97), (.95, 1., 1.08))), "morning": dict(ev=1.7, haze=("#CFDDE8", 1500, .6), bloom=.07, tint=((1.03, 1., .97), (1.015, 1., .985))), "misty": dict(ev=2.6, haze=("#C6CDD0", 420, .50), bloom=.07, tint=((1., 1., .99), (.97, 1., 1.03)))}
 
 
 def grade(light, dist, mood, seed=1):

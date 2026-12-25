@@ -15,7 +15,7 @@ Asked by the founder on 25 December: a lesson is a drive. Open it with `python3 
 
 About 57 seconds of driving without mistakes, three decisions: the right turn with the cyclist beside you, the cycle lane painted on the street, the tram from the left. At the end the car parks in a free parking place. The questions, answers, explanations and sources are copied word for word from `js/content.js` by `look/studio/questions.mjs`; a test fails if they differ.
 
-- **Choose the light first:** evening, night or morning is part of the first screen, one tap. The choice is remembered. During the drive the button at the top right changes it.
+- **Choose the light first:** evening, night, morning or misty is part of the first screen, one tap. The choice is remembered. During the drive the button at the top right changes it.
 - **Hold your thumb anywhere and the car drives; let go and the whole world slows to a stop.** At a decision the car stops by itself, the question is at the top, the four answers slide up at the bottom where the thumb is. Letting go never chooses an answer: a touch counts only if it also began on that answer.
 - **A wrong answer plays out:** the cyclist or the tram has to brake. Nobody is touched. The car stops by itself, and one line says why, with the official rule. There is no score for speed and no steering.
 - **Other ways to drive:** tap to drive and tap to stop; a real button for a keyboard and a screen reader; still pictures, which come by themselves when a phone asks for less movement. The way of driving is in the pause screen and is remembered.
@@ -38,10 +38,21 @@ Joined houses of 3 to 6 floors that all differ: red and brown brick, white frame
 - **All extra traffic goes through the same test as the rest:** own half of the road, never in each other's way, no car crosses the rails just before the tram, people stay on the pavement, parked cars stay inside their places and away from junctions.
 - The tram's torn windows came from the shape: the front was cut from the side without its own direction, so the glass and the body crossed each other. The tram is now built with clean window, door and front pieces. Its form and colours are our own.
 
+### Morning and Misty
+The first morning was grey mist, which is not what morning promises. **Morning** is now clear: a low sun, a blue sky, long shadows. The sun shines along the second street, so the lane stays in the light, and lines inside a shadow stay readable. The old one stays as **Misty** and costs 52 KB. The sun of the morning stands on the same side as that of the evening. That is not how a real day goes, but only from there both streets are in the sun.
+
 ### Compared with the version the founder drove
 | | Then | Now |
 |---|---|---|
-@@TABLE@@
+| First download, one mood | 1.51 MB | 1.33 MB |
+| Triangles per picture in the evening, average / most | 326,000 / 407,000 | 301,000 / 375,000 |
+| The same at night | 134,000 / 202,000 | 149,000 / 204,000 |
+| The same in the morning | 134,000 / 202,000 | 149,000 / 204,000 |
+| Draw calls in the evening, average / most | 32 / 39 | 32 / 37 |
+| The same at night | 15 / 20 | 19 / 22 |
+| The same in the morning | 13 / 19 | 18 / 21 |
+| A drive without mistakes | 57 seconds | 57 seconds |
+
 Things that stand there many times (parked cars, trees, bikes, people) are now drawn in one go, and simpler when they are far away. That is why a fuller street is not heavier. **It was not measured on a real phone.**
 
 ## Which way to draw: live 3D
