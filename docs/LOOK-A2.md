@@ -61,6 +61,21 @@ The clear morning costs about as much as the evening, because it has a sun and s
 
 Things that stand there many times (parked cars, trees, bikes, people) are now drawn in one go, and simpler when they are far away. That is why a fuller street is not heavier. **It was not measured on a real phone.**
 
+## More places, as small packs
+`look/a2/places/` holds places for the lessons that come next. Only the places, no questions yet. Open `look/a2/places/` to look at them in the four lights.
+
+- **A pack holds only what is new:** the street, its list, and per mood the mirror pictures, colours and light. Cars, people, surfaces and skies are the ones the drive already has. It loads when it is needed: `KLAAR_PLACE.load(name)` and `KLAAR_PLACE.mood(name, mood)` in `place.js` give exactly what `KlaarDraw` and `setMood` take in `js/street.js` on `look/app`.
+- **To make one:** `look/studio/place_<name>.py` describes it, `python3 look/studio/place.py <name> shared evening night morning misty` packs it. After a change to the drive's own data, pack the places again.
+- **Measures are our own ordinary ones.** 3DBAG, the BGT and Rotterdam 3D could not be reached from the building session, so no open data is in here and no credit line is needed yet.
+
+| Place | Pack with one mood | All four moods | Triangles in sun / without sun | Draw calls, most |
+|---|---|---|---|---|
+| Roundabout with a cycle path around it | 0.28 MB | 0.38 MB | up to 254,000 / 139,000 | 22 |
+
+Signs and markings, from [Road Traffic Signs and Regulations in the Netherlands](https://www.government.nl/site/binaries/site-content/collections/documents/2024/02/09/road-traffic-signs-and-regulations-in-the-netherlands/Road+Traffic+Signs+and+Regulations+in+the+Netherlands.pdf) (page numbers of the PDF):
+- Roundabout: B6 give way (page 7), D1 roundabout and D2 keep this side (page 9), shark teeth (article 80, page 46). No parking within 5 metres of a junction (article 24, page 29).
+- The booklet does not give the sizes of markings. Those are ordinary sizes, **not checked** against the official text on wetten.overheid.nl, which refuses automatic visitors.
+
 ## Which way to draw: live 3D
 **Decided on 25 December, after the founder's test.** The text and numbers below are from the comparison before that decision, with the first, emptier street. The mix is no longer in the code.
 

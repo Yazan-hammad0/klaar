@@ -39,3 +39,5 @@ jobs:
         run: python3 tests/look.py
       - name: The test drive
         run: python3 tests/drive.py
+      - name: The new places
+        run: python3 tests/places.py
