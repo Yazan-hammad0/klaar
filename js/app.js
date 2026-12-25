@@ -2434,6 +2434,21 @@ window.KLAAR.dayKey = dayKey;
 applyTrack();
 renderSync();
 setView(view);
+/* An app left open overnight must not keep yesterday's count on Today. Nobody is interrupted: with a sheet, the setup
+   or the date field open it waits, and tries again. */
+var drawnDay = dayKey(), homeStale = false;
+function freshDay(){
+  if (dayKey() !== drawnDay) homeStale = true;
+  if (!homeStale || document.hidden || view !== "home" || $("#setup") || $("#onb") || $("#ov")) return;
+  var v = $("#v-home"), d = $("#plan-date", v); if (d && !d.hidden) return;
+  homeStale = false; drawnDay = dayKey();
+  var sc = scroller(), y = sc.scrollTop, open = $$("details", v).map(function(x){ return x.open; });
+  renderHome();
+  $$("details", v).forEach(function(x, i){ if (open[i]) x.open = true; });
+  sc.scrollTop = y;
+}
+document.addEventListener("visibilitychange", function(){ if (!document.hidden){ homeStale = true; freshDay(); } });
+setInterval(freshDay, 30000);
 window.addEventListener("klaar-lang", function(){ renderSync(); renderAll(); });
 initSample();
 initCloud();
