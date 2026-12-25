@@ -150,7 +150,7 @@ canvas{display:block}
 
 /* very large text (200%) */
 .large .act.half{grid-column:span 4}.large .why,.large .score .paint,.large .big .paint{display:none}.large .whytext{grid-column:span 4}
-.large .ans{grid-column:span 4}.large .soon{font-size:.62rem}.large .mark{flex-wrap:wrap}.large .score{display:block}.large .score .n{font-size:9rem;margin:0 0 .5rem}.large .big h1{max-width:none;font-size:3.4rem}.large .text h1,.large .verdict h1{font-size:2rem}
+.large .ans{grid-column:span 4}.large .nonav .mark{flex-wrap:nowrap;font-size:.8rem}.large .nonav .brand span{display:none}.large .nonav .mark .where{font-size:.72rem;margin-inline-end:.4rem}.large .soon{font-size:.62rem}.large .mark{flex-wrap:wrap}.large .score{display:block}.large .score .n{font-size:9rem;margin:0 0 .5rem}.large .big h1{max-width:none;font-size:3.4rem}.large .text h1,.large .verdict h1{font-size:2rem}
 .large .you{font-size:.62rem}.large .shout{font-size:1.1rem}.large .target span{font-size:.62rem}.large .target[data-ans="0"] span{transform:translateY(-70%)}.large .target{min-width:0}.large .plate{position:relative;bottom:0;flex-wrap:wrap}
 div.whytext{display:block;padding:.6rem 1rem .5rem;font-size:1rem;line-height:1.36}.whytext>p+p{margin-top:.1rem}
 .score .n{font-variant-numeric:lining-nums}

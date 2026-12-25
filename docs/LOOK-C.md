@@ -2,7 +2,7 @@
 
 1. The app is a wall of old Delft-blue tiles, painted by hand, that knows everything about 2026 traffic: a Golden Age burgher in ruff and wide hat on a city bike, hatchbacks, and tram 23 to your exam.
 2. A lesson starts as raw clay with its picture pressed in, becomes a dotted underdrawing, then pale paint, and gets its full colour after 8 of 10 right.
-3. A question is one big picture across twenty tiles, and you answer by tapping someone in it. Wrong: he brakes, loses his feather and shakes his fist, and one tile breaks. Right: he takes his hat off to you, and the kiln light passes.
+3. A question is one big picture across twenty tiles, and you answer by tapping someone in it. Wrong: he brakes, loses his feather and shakes his fist, and the tile under them breaks. Right: he takes his hat off to you, and the kiln light passes.
 4. Every corner carries a quarter of a bicycle wheel, so wherever four tiles meet, a whole wheel appears. That is how real tile walls work, with our own ornament.
 5. One traffic light over eight tiles stands on the wall from the first day, as dots. When all 27 lessons are done its pieces go in and it turns green.
 
@@ -14,12 +14,12 @@
 | Screen | What it does |
 |---|---|
 | Today | The saying is the thing to do. The tram's number is the days left. Today's goal is one line at the top |
-| Your wall | 27 small tiles in the app's order and the light. Tap one: its name and state are said in words below, with the button to open it |
+| Your wall | 27 small tiles in the app's order and the light. Tap one: it wears its name, and its state is said in words below, with the button to open it. The dotted one says Next |
 | Lesson step | The scene plays, with First and Then you on the figures. One short line. The whole sourced rule and the why are one tap away |
 | Question | Tap the car or the rider. Both are real buttons with names |
-| Right, wrong | The scene plays out. The man himself gives the reason |
-| Written answers | Extra state for an ordinary question: one long tile per answer. Reached from the result |
-| Result, finished wall | The tile drops into its place. The finished wall is marked Preview |
+| Right, wrong | The scene plays out. Right: the man takes his hat off. Wrong: the heron judges, in his ruff |
+| Written answers | An ordinary question, shown as question 9 of the run: four bare tiles. The right one gets painted, a wrong one breaks, each with a mark and a word. Open `look/index.html#words` |
+| Result, finished wall | The new tile is nine times the size of the others and is pressed into the wall. One tile short, it slumps in its gap and the heron looks at it. On the finished wall, marked Preview, he rides past the green light, and the button starts a mock exam (not in this sample) |
 
 ## Patterns to reuse
 - **One measure:** `--t`, a quarter of the wall's width. Square corners, 2 px grout, no shadows that lift.
@@ -50,18 +50,32 @@ The question each time: "Which parts could belong to any app? Be specific and ha
 - *Finished wall: 28 or 27, peeking or go, a tiny light.* 27 tiles and one light over eight, marked Preview.
 - *He is a stamp, not a character.* He tips his hat, or loses his feather and shakes his fist. Never hurt.
 
+**Fresh round 2 (another new agent, same way).** What it said, and what changed:
+- *Written answers: four identical rows and an empty sky.* Four tiles that get painted or break, always with a check or a cross and a word. The light and the houses fill the picture.
+- *The tile breaks where nothing happened.* It breaks where car and cyclist meet, drawn under them. Brake mark and "Tring!" stay clear.
+- *The walker is cut off, faces us and stands still.* Drawn again from behind, in full stride, in line with the pavement and off the red path. "First" sits above his hat.
+- *After the turn the car covers the centre line and touches the pavement.* The side street is wider and the car sits lower in its lane. The line shows, the wheels are clear of the kerb.
+- *The right answer and the button are the same blue bar, Stop has scrolled away, the button leaves the quiz.* The right answer is a painted tile, the button says Next question, and the top line stays in view.
+- *The result is stacked strips.* One big tile being set. The demo link is gone.
+- *The finished wall ends weakly.* One button, and he rides past the light with his hat raised.
+- *Unlabelled tiles.* A tapped tile wears its name, every tile has a name for VoiceOver, and the dotted one says Next.
+- *Ducks are filler.* They are only under the question now, where they cross when you are right and scatter when you are wrong, behind him at the end, and in the canal on Today.
+- *The same hat-tip everywhere.* Now a hat off for a driver who waited, a sign he points at when the signs count, and a heron for mistakes. On the bike his hands stay on the bars until he is past the car (tested).
+
+**Left after round 2:** untapped tiles on the wall still show no name, because 27 small labels would spoil it. On a 375x667 screen the mock exam button is below the fold. After an answer in words the picture scrolls partly away on every phone.
+
 **Still ordinary:** two tabs at the bottom, a line with "Question 10 of 10" and Stop, a full-width button on most screens.
 
 ## Traffic check, frame by frame
-Rule: RVV 1990 article 18, English booklet page 26, the source the app already gives. Done again after the camera and the starting places changed: 30 frames looked at, and `tests/look.py` checks every 0.02 s of every scene.
-- **Right:** car in the right-hand lane, right indicators front and rear, stops short of the cycle path, moves only when the cyclist is past, turns into the near lane of the side street.
+Rule: RVV 1990 article 18, English booklet page 26, the source the app already gives. Done again after round 2 moved the side street, the walker and the car: 35 frames looked at, and `tests/look.py` checks every 0.02 s of every scene.
+- **Right:** car in the right-hand lane, right indicators front and rear, stops short of the cycle path, moves only when the cyclist is past, turns into the near lane of the side street and stays between kerb and centre line.
 - **Wrong:** car turns across the path, the cyclist stops short behind it with a skid mark. No contact in any step.
 - **Lesson:** cyclist and walker both go before the car.
-- **Drawn simpler than life:** the cyclist and the walker stop past the junction, there is no other traffic, and there are no shark teeth or signs.
+- **Drawn simpler than life:** the walker, and in the question the cyclist, stop past the junction, there is no other traffic, and there are no shark teeth or signs.
 - **Written question:** only the amber lamp is on, as the question says.
 
 ## Measured
-- **Frame rate:** headless Chromium at 390x844@2x on a shared machine, an emulation and not a phone. Normal: 59 to 60 fps in every movement. With the processor slowed 4 times: 57 to 60 fps, 95% of frames within 17 ms, the odd frame up to 83 ms. Opening the question then blocks for about 270 ms if its figures were made ready first; opened cold, before that, it took about 2 seconds in an earlier run.
+- **Frame rate:** headless Chromium at 390x844@2x on a shared machine, an emulation and not a phone. Normal: 60 fps in every movement. With the processor slowed 4 times: 58 to 60 fps, 95% of frames within 17 ms, the odd frame up to 50 ms. Opening the question then blocks for about 120 ms and the finished wall for about 260 ms, if the figures of the question were made ready first; opened cold, before that, it took about 2 seconds in an earlier run.
 - **Contrast:** text colours on their tiles, worked out from the colour values: lowest 5.7 to 1. The pictures pressed in clay are fainter; their names and states are in words.
 - **Sizes:** 375x667, 390x844, 430x932 and text at 200%: no sideways scroll, no tap target under 44 px. At 200% the drawing beside the reason goes away, and the labels in the picture do not grow with the text.
 
