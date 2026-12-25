@@ -34,22 +34,22 @@ function trip(d, lim, a, b){
 }
 
 /* ---- the parts of the film. Each: how long, and where everybody is at time t ---- */
-var NOSE = 6.1, aft = L2 + 1.65, near = S2 - S1 - 38;                        /* near: from here a cyclist is close by */
+var NOSE = 7.3, aft = L2 + 1.65, near = S2 - S1 - 38;                        /* near: from here a cyclist is close by */
 function toStreet(gone){ return function(d){ d += gone; return d < aft + 1 ? BENDS : d > near ? BESIDE : V30; }; }
 var A = trip(S1, function(){ return V50; }, 2.7, 2.5), B = trip(S2 - S1, toStreet(0), 2.2, 2.3), C = trip(S3 - S2, function(){ return V30; }, 2.2, 2.3), D = trip(S4 - S3, function(d){ return d < 11 ? RAILS : d > S4 - S3 - 13 ? 5.2 : V30; }, 2.2, 2.05);
 var over = trip(NOSE, function(){ return BENDS; }, 2.4, 5), aside = trip(10, function(){ return 4.6; }, 1.8, 2.6), out = trip(3.1, function(){ return 3.4; }, 2.2, 5);
 var B2 = trip(S2 - S1 - NOSE, toStreet(NOSE), 2.2, 2.3), C2 = trip(S3 - S2 - 10, function(){ return V30; }, 2, 2.3), D2 = trip(S4 - S3 - 3.1, function(d){ return d < 8 ? RAILS : d > S4 - S3 - 16.1 ? 5.2 : V30; }, 2.2, 2.05);
 function stopAfter(v, b, t0){ return function(t){ if (t < t0) return v * t; var u = Math.min(t - t0, v / b); return v * t0 + v * u - b * u * u / 2; }; }
-var her1 = stopAfter(4.6, 6.2, .5), her2 = stopAfter(4.4, 5.2, 1.15), tram3 = stopAfter(6.5, 3.4, .35);
-var PATH = 6.1, IN_LANE = -3.72, TRACK = XC - 1.65, D3 = 21.6, HER = X2 - 5.6, W0 = 2, W1 = 4.1, W2 = 4.2;      /* W: how long you wait, or she needs to ride on */
+var her1 = stopAfter(4.6, 6.2, .5), her2 = stopAfter(4.4, 5.2, 1.15), tram3 = stopAfter(6.5, 3.9, .35);
+var PATH = 6.1, IN_LANE = -3.72, TRACK = XC - 1.65, D3 = 20.6, HER = X2 - 5.6, W0 = 2, W1 = .8, CLEAR = 3.4, W2 = 4.2;      /* W: how long you wait, or she needs to ride on */
 function run(t, v, a){ return t <= 0 ? 0 : t < v / a ? a * t * t / 2 : v * t - v * v / a / 2; }
 
 var PARTS = {
   start:{T:A.T, f:function(t){ return {s:A.at(t), brake:A.slows(t), blink:t > A.T - 6, bikes:[[PATH, -10.6 - 4.6 * (A.T - t), 0, 1]], cam:ease((t - A.T + 4) / 3.8), at:0}; }},
   ok0:{T:B.T + W0, f:function(t){ var u = t - W0; return {s:S1 + B.at(u), brake:u < 0 || B.slows(u), blink:u < 4.4, bikes:[[PATH, -10.6 + 4.6 * t, 0, 1], [HER - 4.4 * (B.T + W0 - t), IN_LANE, 1, 1]], cam:u < 6 ? 1 - ease((u - .6) / 3.4) : ease((t - B.T - W0 + 3.4) / 3), at:u < 6 ? 0 : 1}; }},
   bad0:{T:over.T + .8, f:function(t){ return {s:S1 + over.at(t), brake:over.slows(t) || t > over.T, blink:true, bikes:[[PATH, -10.6 + her1(t), 0, t < 1.1]], cam:1, at:0}; }},
-  on0:{T:B2.T + W1, f:function(t){ var y0 = -10.6 + her1(9), y = y0 + run(t - .3, 4.6, 1.6), u = t - W1; return {s:S1 + NOSE + B2.at(u), brake:u < 0 || B2.slows(u), blink:u < 3, bikes:[[PATH + .45 * ease((y - y0) / 3) * (1 - ease((y - 2.5) / 5)), y, 0, t > .3], [HER - 4.4 * (B2.T + W1 - t), IN_LANE, 1, 1]], cam:u < 6 ? 1 - ease((u - .4) / 3.2) : ease((t - B2.T - W1 + 3.4) / 3), at:u < 6 ? 0 : 1}; }},
-  ok1:{T:C.T, f:function(t){ return {s:S2 + C.at(t), brake:C.slows(t), bikes:[[HER + 4.4 * t, IN_LANE, 1, 1]], tram:D3 + 6.5 * (C.T - t), cam:t < 4 ? 1 - ease((t - .3) / 3.2) : ease((t - C.T + 3.6) / 3.4), at:t < 4 ? 1 : 2}; }},
+  on0:{T:B2.T + W1, f:function(t){ var y0 = -10.6 + her1(9), y = y0 + run(t - CLEAR, 4.6, 1.6), u = t - W1; return {s:S1 + NOSE + B2.at(u), brake:u < 0 || B2.slows(u), blink:u < 3, bikes:[[PATH, y, 0, t > CLEAR], [HER - 4.4 * (B2.T + W1 - t), IN_LANE, 1, 1]], cam:u < 6 ? 1 - ease((u - .4) / 3.2) : ease((t - B2.T - W1 + 3.4) / 3), at:u < 6 ? 0 : 1}; }},
+  ok1:{T:C.T, f:function(t){ return {s:S2 + C.at(t), side:.3 * (ease(C.at(t) / 10) - ease((C.at(t) - 24) / 12)), brake:C.slows(t), bikes:[[HER + 4.4 * t, IN_LANE, 1, 1]], tram:D3 + 6.5 * (C.T - t), cam:t < 4 ? 1 - ease((t - .3) / 3.2) : ease((t - C.T + 3.6) / 3.4), at:t < 4 ? 1 : 2}; }},
   bad1:{T:aside.T + .9, f:function(t){ var d = aside.at(t); return {s:S2 + d, side:ease(d / 8.6) * (IN_LANE + .15 - LANE), brake:aside.slows(t) || t > aside.T, blink:true, bikes:[[HER + her2(t), IN_LANE, 1, t < 2]], cam:1, at:1}; }},
   on1:{T:C2.T, f:function(t){ var d = C2.at(t); return {s:S2 + 10 + d, side:(1 - ease(d / 10)) * (IN_LANE + .15 - LANE), brake:C2.slows(t), bikes:[[HER + her2(9) + run(t - 1.6, 4.4, 1.3), IN_LANE, 1, t > 1.6]], tram:D3 + 6.5 * (C2.T - t), cam:t < 4 ? 1 - ease((t - .3) / 3.4) : ease((t - C2.T + 3.4) / 3.2), at:t < 4 ? 1 : 2}; }},
   ok2:{T:D.T + W2, f:function(t){ var u = t - W2; var d = D.at(u); return {s:S3 + d, side:park(d), blink:d > S4 - S3 - 38, brake:u < 0 || D.slows(u), bikes:[], tram:D3 - 6.5 * t, cam:1 - ease((u - .2) / 3.4), at:2}; }},
@@ -57,10 +57,10 @@ var PARTS = {
   on2:{T:D2.T, f:function(t){ var d = 3.1 + D2.at(t); return {s:S3 + d, side:park(d), blink:d > S4 - S3 - 38, brake:D2.slows(t), bikes:[], tram:D3 - tram3(9) - run(t - 2.6, 6.5, 1.2), cam:1 - ease((t - .2) / 3.4), at:2}; }}
 };
 var WHY = ["She had to brake for you.", "The cyclist had to stop behind you.", "The tram had to brake hard for you."], GOOD = ["Right. She rides on, then you turn.", "Right. You drive on and the lane stays free.", "Right. The tram goes, then you."];
-var SAY = {start:"You drive along a wide avenue. A cyclist rides on the red cycle path to your right.", ok0:"You wait. She rides on. Then you turn right, into a street with a cycle lane on each side.", on0:"She rides on. Then you turn right, into a street with a cycle lane on each side.", ok1:"You drive on. At the end of the street tram rails cross the road.", on1:"You drive on. At the end of the street tram rails cross the road.", ok2:"You wait. The tram passes from left to right. Then you drive on.", on2:"You clear the rails and drive on. The tram goes on behind you."};
+var SAY = {start:"You drive along a wide avenue. A cyclist rides on the red cycle path to your right.", ok0:"You wait. She rides on. Then you turn right, into a street with a cycle lane on each side.", on0:"You clear the cycle path and she rides on. You are now into a street with a cycle lane on each side.", ok1:"You drive on. At the end of the street tram rails cross the road.", on1:"You drive on. At the end of the street tram rails cross the road.", ok2:"You wait. The tram passes from left to right. Then you drive on.", on2:"You clear the rails and drive on. The tram goes on behind you."};
 
 /* ---- where the camera is ---- */
-var SPOT = [{eye:[2.0, -22.2, 4.9], at:[4.6, -1, 1.7]}, {eye:[X2 - 16.8, -.2, 5.2], at:[X2 + 4, -2.9, .9]}, {eye:[XC - 27.4, -3.6, 7.2], at:[XC - 3, 3.9, .9]}];
+var SPOT = [{eye:[2.0, -22.2, 4.9], at:[4.6, -1, 1.7]}, {eye:[X2 - 16.8, -.2, 5.2], at:[X2 + 4, -2.9, .9]}, {eye:[XC - 31, -3.6, 7.2], at:[XC - 3, 5.2, .9]}];
 /* the drive ends in a free parking place */
 function park(d, T){ return -ease((d - (S4 - S3 - 12.5)) / 11.5) * (LANE - BAY); }
 function follow(s){ var h = 0, n = 12; for (var i = 0; i < n; i++) h += road(Math.max(0, s - 10 + i))[2] / n; var p = road(s), d = [Math.sin(h), Math.cos(h)]; return {eye:[p[0] - d[0] * 11.2 + d[1] * .5, p[1] - d[1] * 11.2 - d[0] * .5, 4.3], at:[p[0] + d[0] * 9 + d[1] * .7, p[1] + d[1] * 9 - d[0] * .7, 1.5]}; }
@@ -84,13 +84,13 @@ function others(part, t){
   if (a < 99){ var y = -78 + 13.5 * a; if (y < 188) car(1.65, y, 0, 4); y = -10.6 - 4.6 * (P.start.T - a) + 31; if (y < 110) rider(PATH, y, 0, 1); y = 3 - 4.4 * (a - P.start.T); }
   if (part == "ok0" || part == "on0"){ var o = 95 - 7.8 * (t - T + 9); if (o > 14 && o < 170) car(o, 1.5, -Math.PI / 2, 1); o = 88 - 4.4 * (t - T + 6); if (o > 14 && o < 98) rider(o, 3.62, -Math.PI / 2, 3); }
   a = part == "ok1" || part == "bad1" ? t : part == "on1" ? P.bad1.T + t : 99;
-  if (a < 99){ rider(82 + 4.4 * a, IN_LANE, Math.PI / 2, 2); o = 61.6 - 4.4 * a; if (o > 14) rider(o, 3.62, -Math.PI / 2, 3); if (part != "bad1"){ o = 157 - 7.8 * t; if (o > 14) car(o, 1.5, -Math.PI / 2, 2, true); } }
+  if (a < 99){ rider(82 + 4.4 * a, IN_LANE, Math.PI / 2, 2); o = 61.6 - 4.4 * a; if (o > 14) rider(o, 3.62, -Math.PI / 2, 3); if (part != "bad1"){ o = 148 - 7.8 * t; if (o > 14) car(o, 1.5, -Math.PI / 2, 2, true); } }
   if (part == "start" || part[2] == "0" || part[3] == "0"){ x = part == "ok0" || part == "on0" ? Math.max(26.5, 82 - 4.4 * (T - t)) : 26.5; rider(x, mix(-7.4, IN_LANE, ease((x - 26.5) / 5.5)), Math.PI / 2, 2); }      /* stands on the pavement first, then rides on ahead of you */
   a = part == "ok2" || part == "bad2" ? t : part == "on2" ? P.bad2.T + t : 99;
   if (a < 99){                                                 /* the ones from before ride on, also after a mistake */
     var gone = late ? P.bad1.T + P.on1.T : P.ok1.T; x = late ? HER + her2(9) + run(P.on1.T - 1.6, 4.4, 1.3) : HER + 4.4 * P.ok1.T; var go = part == "ok2" ? 5.6 : P.bad2.T + 8.6;
     rider(82 + 4.4 * (gone + a), IN_LANE, Math.PI / 2, 2); l.push({mesh:"bike" + ((Math.floor(waits(x, 106.2, a, go) * 1.15 * 8 / 6.283) % 8 + 8) % 8), x:waits(x, 106.2, a, go), y:IN_LANE, z:.006, turn:Math.PI / 2, half:.2, len:.8, dark:.6});
-    o = 157 - 7.8 * (late ? P.on1.T : P.ok1.T) - 7.8 * a; if (o > 60) car(o, 1.5, -Math.PI / 2, 2, true);
+    o = 148 - 7.8 * (late ? P.on1.T : P.ok1.T) - 7.8 * a; if (o > 14) car(o, 1.5, -Math.PI / 2, 2, true);
     if (part != "bad2"){ o = 232 - 7.8 * t; if (o > 14) car(o, 1.5, -Math.PI / 2, 0); } }
   draw.walks.forEach(function(w, i){                          /* people walk up and down the pavement */
     var dx = w[2] - w[0], dy = w[3] - w[1], d = Math.hypot(dx, dy), s = (clock + w[5]) * w[4] % (2 * d), back = s > d; if (back) s = 2 * d - s; l.push({mesh:"who", x:w[0] + dx * s / d, y:w[1] + dy * s / d, z:.12, turn:Math.atan2(dx, dy) + (back ? Math.PI : 0), half:.16, len:.12, dark:.45, coat:w[6], high:w[7], step:.001 + (clock + w[5]) * w[4] * 4.2}); });

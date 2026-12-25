@@ -1660,24 +1660,20 @@ function licenceRoute(t, P){
   ];
   return {stops:stops, at:at, done:Math.min(1, done), licence:licence, by:!!D};
 }
-function driveHomeHtml(t, P){
-  var st = readyState(t, P.ready), ex = P.exam, today = rightToday(), sk = streak();
-  var R = licenceRoute(t, P), r = 58, C = 364.4;
-  var html = '<section class="rc" aria-label="Your readiness"><div class="rc-top">' +
-    '<div class="rc-ring rs-' + st + '" data-ready="' + P.ready + '"><i class="rc-glow"></i><svg viewBox="0 0 140 140" role="img" aria-label="' + P.ready + '% ready, pass mark ' + PASS_PCT[t] + '%"><circle class="rc-track" cx="70" cy="70" r="' + r + '"/><circle class="rc-arc" cx="70" cy="70" r="' + r + '" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + (C * (1 - P.ready / 100)).toFixed(1) + '"/></svg>' +
-    '<div class="rc-num"><b class="tabular"><span class="rc-n">' + P.ready + '</span><small>%</small></b><span>ready</span></div></div>' +
-    '<div class="rc-side"><span class="rc-pill rs-' + st + '">' + READY_WORD[st] + '</span>' +
-    (ex ? '<div><b class="rc-days tabular">' + ex.n + '</b><span class="rc-cap">' + (ex.n === 1 ? "day" : "days") + ' to your theory exam' + (ex.exact ? "" : ", roughly") + '</span></div>' :
-      '<div><span class="rc-cap">No theory exam date yet</span></div>') +
-    '<span class="rc-today">' + today + ' of ' + S.goal + ' today' + (sk > 1 ? ", " + sk + "-day streak" : "") + '</span>' +
-    '<button class="link rc-date" data-act="plan-date-edit">' + (ex && ex.exact ? "Change date" : "Add exam date") + '</button></div></div>' +
-    '<button class="link rc-what" data-act="ready-what">What does ' + P.ready + '% ready mean?</button>' +
+/* Today: your car at the light. The light and the plate under it are how ready you are; the panel is the one thing to do next. */
+function driveHomeHtml(t, P, hi){
+  var st = readyState(t, P.ready), ex = P.exam, today = rightToday(), sk = streak(), R = licenceRoute(t, P);
+  return '<div class="td"><div class="td-hi"><h1 class="td-h">' + hi + '</h1><p>' + (ex ? ex.n + (ex.n === 1 ? " day" : " days") + ' to your theory exam' + (ex.exact ? "" : ", roughly") : "No theory exam date yet") + '</p></div>' +
+    '<button class="rl rs-' + st + '" data-act="ready-what" data-ready="' + P.ready + '"><b class="tabular"><i class="rl-n">' + P.ready + '</i>%</b><span>' + (st === "strong" ? "ready" : "ready, green at " + PASS_PCT[t] + "%") + '</span></button>' + nextHtml(P) + '</div>' +
+    '<div class="td-more"><section class="td-part" aria-label="Your day"><h2 class="rc-today">' + today + ' of ' + S.goal + ' today' + (sk > 1 ? ", " + sk + "-day streak" : "") + '</h2>' +
+    '<p>' + esc(P.status) + '</p><button class="link rc-date" data-act="plan-date-edit">' + (ex && ex.exact ? "Change exam date" : "Add exam date") + '</button>' +
     '<div class="plan-date" hidden id="plan-date"><label for="plan-date-in">Theory exam date</label><div class="hero-row"><input type="date" class="inp" id="plan-date-in" value="' + esc((((prof().exam || {})[t]) || {}).date || "") + '"><button class="btn" data-act="plan-date-ok">Save</button></div></div>' +
-    (P.raise ? '<button class="rc-raise" data-act="plan-raise" data-n="' + P.raise + '">You need about ' + P.pace + ' a day to be ready. <b>Make my goal ' + P.raise + '</b></button>' : "") +
-    '<div class="rc-route"><div class="rc-route-h"><span>' + (canSwap() ? "You can usually swap your licence" : (R.licence ? (R.by ? "Licence by " : "Licence around ") + monthName(R.licence, true) : "Your route to a licence")) + '</span><button class="link" data-act="your-plan">' + (canSwap() ? "The steps" : "Your plan") + ' ›</button></div>' + (canSwap() ? "" :
+    (P.raise ? '<button class="rc-raise" data-act="plan-raise" data-n="' + P.raise + '">You need about ' + P.pace + ' a day to be ready. <b>Make my goal ' + P.raise + '</b></button>' : "") + '</section>' +
+    '<section class="td-part" aria-label="Your licence"><h2>' + (canSwap() ? "You can usually swap your licence" : (R.licence ? (R.by ? "Licence by " : "Licence around ") + monthName(R.licence, true) : "Your route to a licence")) + '</h2>' + (canSwap() ? "" :
     '<div class="rc-road"><i style="width:' + Math.round(R.done * 100) + '%"></i></div><ol class="rc-stops">' +
-    R.stops.map(function(s, i){ return '<li class="' + (i < R.at ? "done" : (i === R.at ? "now" : "")) + '"><b>' + s.name + '</b><span>' + esc(s.when) + '</span></li>'; }).join("") + '</ol>') + '</div></section>';
-  return nextHtml(P) + html;
+    R.stops.map(function(s, i){ return '<li class="' + (i < R.at ? "done" : (i === R.at ? "now" : "")) + '"><b>' + s.name + '</b><span>' + esc(s.when) + '</span></li>'; }).join("") + '</ol>') +
+    '<button class="link" data-act="your-plan">' + (canSwap() ? "The steps" : "Your plan") + '</button></section>' +
+    '<section class="td-part" aria-label="Your street"><h2>Your street</h2>' + KLAAR_ROAD.moodHtml() + '</section>' + newsHtml() + '</div>';
 }
 function tilesHtml(t, ts){
   var rank = {weak:0, going:1, "new":2, strong:3};
@@ -1715,16 +1711,14 @@ function readySheet(t){
     '<p>The line to aim for is ' + PASS_PCT[t] + '%, the same share as the real pass mark. Mock exams are not part of this number.</p>' +
     '<p><b>It is a study figure.</b> It does not predict or promise that you will pass.</p></div>');
 }
-/* the ring fills and the number counts up, only when the number changed since you last saw it */
+/* the number under the light counts up, and the light follows, only when it changed since you last saw it */
 function animateRing(v, t){
-  var el = $(".rc-ring", v); if (!el) return;
-  var to = +el.getAttribute("data-ready"), from = ringShown[t] == null ? 0 : ringShown[t]; ringShown[t] = to;
-  if (from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var arc = $(".rc-arc", el), num = $(".rc-n", el), C = 364.4, t0 = null, dur = 1300;
-  function paint(p){ arc.style.strokeDashoffset = (C * (1 - p / 100)).toFixed(1); num.textContent = Math.round(p); el.className = "rc-ring rs-" + readyState(t, Math.round(p)); }
+  var el = $(".rl", v); if (!el) return;
+  var to = +el.getAttribute("data-ready"), from = ringShown[t] == null ? to : ringShown[t], num = $(".rl-n", el), t0 = null; ringShown[t] = to;
+  function paint(p){ num.textContent = Math.round(p); KLAAR_ROAD.lamp(KLAAR_ROAD.LAMP[readyState(t, Math.round(p))]); }
+  if (from === to || reduced()) return;
   paint(from);
-  function tick(ts){ if (t0 == null) t0 = ts; var k = Math.min(1, (ts - t0 - 200) / dur), e = k < 0 ? 0 : 1 - Math.pow(1 - k, 3); paint(from + (to - from) * e); if (k < 1) requestAnimationFrame(tick); }
-  requestAnimationFrame(tick);
+  requestAnimationFrame(function tick(ts){ if (t0 == null) t0 = ts; var k = Math.min(1, Math.max(0, (ts - t0 - 200) / 1300)); paint(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1 && el.isConnected) requestAnimationFrame(tick); });
 }
 
 /* ---------------- your licence plan: is your date realistic, what it takes, and where to go (the official sites) ---------------- */
@@ -2136,7 +2130,7 @@ function renderHome(){
   if (homeSub === "route" && S.track === "civic") return renderCivicRoute();
   var v = $("#v-home"), today = rightToday(), st = streak(), hr = new Date().getHours();
   if (swapFirst()){
-    renderProgress(swapHomeHtml() + newsHtml()); wireNews(v);
+    renderProgress(swapHomeHtml() + newsHtml()); wireNews(v); KLAAR_ROAD.strip();
     $('[data-act="sw-anyway"]', v).addEventListener("click", function(){ KLAAR_EXCHANGE.anyway(true); renderHome(); scrollTop0(); });
     return;
   }
@@ -2144,11 +2138,12 @@ function renderHome(){
   var nm = String(prof().name || "").trim();
   var line = today === 0 ? "Nothing yet today. Your goal is " + S.goal + " right answers." : (today < S.goal ? today + " of " + S.goal + " right today." : "Daily goal done. Anything now is bonus.");
   if (st > 1) line += " " + st + "-day streak.";
-  var t = S.track, html = '<h1 class="td-h">' + hi + (nm ? ", " + esc(nm.split(/\s+/)[0]) : "") + '</h1>';
-  if (t === "drive") html += driveHomeHtml(t, plan(t));
-  else html += civicHomeHtml(t, plan(t));
-  html += newsHtml();
+  var t = S.track, P = plan(t), html = "";
+  hi += nm ? ", " + esc(nm.split(/\s+/)[0]) : "";
+  if (t === "drive") html = driveHomeHtml(t, P, hi);
+  else html = '<h1 class="td-h">' + hi + '</h1>' + civicHomeHtml(t, P) + newsHtml();
   renderProgress(html);
+  if (t === "drive"){ KLAAR_ROAD.today(KLAAR_ROAD.LAMP[readyState(t, P.ready)]); KLAAR_ROAD.wireMoods(v, function(ok){ if (!ok) toast("That street did not load. Try again with internet."); }); } else KLAAR_ROAD.strip();
   wirePlan(v, t);
   var mk = $('[data-act="mistakes"]', v); if (mk) mk.addEventListener("click", function(){ practiseMistakes(t); });
   var og = $('[data-act="other-goal"]', v); if (og) og.addEventListener("click", function(){ var o = t === "drive" ? "civic" : "drive"; if (!confirmLeave()) return; S.prof = S.prof || {}; S.prof.goals = [o]; setTrack(o); setView("home"); toast(o === "drive" ? "Now on driving theory." : "Now on inburgering. Switch back in your profile."); });
@@ -2347,6 +2342,7 @@ function setView(v){
   var flip = window.I18N && I18N.rtl() ? -1 : 1, ind = $(".tab-ind"); if (ind){ ind.style.transform = "translateX(" + (flip * Math.max(0, ORDER.indexOf(v)) * 100) + "%)"; ind.style.opacity = ORDER.indexOf(v) < 0 ? "0" : ""; }
   var pb = $("#prof-btn"); if (pb) pb.setAttribute("aria-pressed", String(v === "profile"));
   if (changed){ var sec = $("#v-" + v); sec.style.setProperty("--dir", dir * flip); sec.classList.remove("v-in"); void sec.offsetWidth; sec.classList.add("v-in"); }
+  if (v !== "home") KLAAR_ROAD.strip();   /* Learn, a question, a drive and a mock exam then pick their own place in the street */
   if (v === "feed") showPractice();
   if (v === "learn") renderLearn();
   if (v === "exams" && !run) renderExams();
@@ -2454,6 +2450,7 @@ window.addEventListener("klaar-lang", function(){ renderSync(); renderAll(); });
 initSample();
 initCloud();
 resumeExam();
+setTimeout(KLAAR_STREET.load, 60);   /* the app first, then the street */
 try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 })();
 

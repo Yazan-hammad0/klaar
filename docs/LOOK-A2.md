@@ -1,6 +1,6 @@
 # Look A2: the same idea, a real city
 
-25 December 2026. The founder chose look A, but its drawing felt like Minecraft: blocky, flat colours, a toy car. This branch tries a new way of drawing. The idea, the screens, the cyclist and the clear traffic stay. **Built: one scene in three moods, and one test drive of about a minute with three decisions. Nothing else, until the founder has tried it.**
+25 December 2026. The founder chose look A, but its drawing felt like Minecraft: blocky, flat colours, a toy car. This branch tries a new way of drawing. The idea, the screens, the cyclist and the clear traffic stay. **Built: one scene in three moods, and one test drive of about a minute with three decisions. The founder has tried the drive and chose this way of drawing.**
 
 | Golden evening | Rainy night | Grey windy morning |
 |---|---|---|
@@ -11,16 +11,43 @@ These are real output at iPhone size (390 by 844 points), with the question as r
 ## The test drive
 Asked by the founder on 25 December: a lesson is a drive. Open it with `python3 -m http.server 8765`, then `/look/a2/drive/` (add `?m=night` or `?m=morning`).
 
-About 57 seconds of driving without mistakes, 300 metres of street, three decisions: the right turn with the cyclist beside you, the cycle lane painted on the street, the tram from the left. The questions, answers, explanations and sources are copied word for word from `js/content.js` by `look/studio/questions.mjs`; a test fails if they differ.
+**The founder drove it on his iPhone on 25 December: it runs smoothly, and seeing what happens after a wrong answer is what makes it work.** After that four things changed: real speeds, choosing the light at the start, a new tram, and an ordinary neighbourhood instead of towers.
 
+About 57 seconds of driving without mistakes, three decisions: the right turn with the cyclist beside you, the cycle lane painted on the street, the tram from the left. At the end the car parks in a free parking place. The questions, answers, explanations and sources are copied word for word from `js/content.js` by `look/studio/questions.mjs`; a test fails if they differ.
+
+- **Choose the light first:** evening, night or morning is part of the first screen, one tap. The choice is remembered. During the drive the button at the top right changes it.
 - **Hold your thumb anywhere and the car drives; let go and the whole world slows to a stop.** At a decision the car stops by itself, the question is at the top, the four answers slide up at the bottom where the thumb is. Letting go never chooses an answer: a touch counts only if it also began on that answer.
 - **A wrong answer plays out:** the cyclist or the tram has to brake. Nobody is touched. The car stops by itself, and one line says why, with the official rule. There is no score for speed and no steering.
-- **Other ways to drive:** tap to drive and tap to stop; a real button for a keyboard and a screen reader; still pictures, which come by themselves when a phone asks for less movement. Pause button, mood and way of driving are in the pause screen and are remembered.
+- **Other ways to drive:** tap to drive and tap to stop; a real button for a keyboard and a screen reader; still pictures, which come by themselves when a phone asks for less movement. The way of driving is in the pause screen and is remembered.
 - **Offline:** the street, the cars and the mood you chose are kept on the phone. Another mood is kept once you have opened it.
 - **Seen from just behind the car, not from the driver's seat.** The cyclist who matters is beside you and a little behind. From the seat she is only in the mirror or over your shoulder; from behind the car you see her, your own car, the indicator and the lines together. The real exam shows a driver's view, so the clips for the mock exam should use that one.
 
-## Which way to draw: advice
-**Live 3D: the phone draws the street, the car and the people itself.** Our computer only works out small mirror pictures and the colour of the light in advance, about 45 KB per street and mood. This replaces the earlier advice of rendered pictures and clips.
+### Speeds
+| Where | Speed | Why |
+|---|---|---|
+| Avenue | up to 50 km/h | 50 is the limit inside a built-up area: RVV article 20, [page 26](https://www.government.nl/binaries/government/documents/leaflets/2013/09/24/road-traffic-signs-and-regulations-in-the-netherlands/road-traffic-signs-and-regulations-in-the-netherlands.pdf#page=26) |
+| Neighbourhood street | up to 30 km/h | Zone sign 30 on both sides of the street: sign A1 (page 7) and zone signs, article 66 (page 43) |
+| The turn, beside the cyclist, over the rails, parking | about 14, 23, 20 and 19 km/h, then to a stop | Our choice of careful driving, not a rule |
+
+The meter shows the speed the car really has in the scene, measured from how far it moves, with the limit of the street as a round sign next to it. A test checks both, and that the car never goes over the limit or brakes harder than 3 m/s2. The avenue got longer so the car has room to reach 50.
+
+### The neighbourhood
+Joined houses of 3 to 6 floors that all differ: red and brown brick, white frames and bay windows, some white plaster, some grey sixties blocks, shops on corners. Two towers are left, far away. The street has a red cycle lane with a broken line and bike symbols on both sides, a brick strip in the middle, parking places beside the lane, bare plane trees, people, bikes, bins, a tram stop, wires, and cars, cyclists and a tram that drive.
+
+- Rules behind it, all from the same booklet: no parking within 5 metres of a junction (article 24, page 29), bikes may stand on the pavement (article 27, page 30), no stopping on a cycle lane (article 23, page 29).
+- **All extra traffic goes through the same test as the rest:** own half of the road, never in each other's way, no car crosses the rails just before the tram, people stay on the pavement, parked cars stay inside their places and away from junctions.
+- The tram's torn windows came from the shape: the front was cut from the side without its own direction, so the glass and the body crossed each other. The tram is now built with clean window, door and front pieces. Its form and colours are our own.
+
+### Compared with the version the founder drove
+| | Then | Now |
+|---|---|---|
+@@TABLE@@
+Things that stand there many times (parked cars, trees, bikes, people) are now drawn in one go, and simpler when they are far away. That is why a fuller street is not heavier. **It was not measured on a real phone.**
+
+## Which way to draw: live 3D
+**Decided on 25 December, after the founder's test.** The text and numbers below are from the comparison before that decision, with the first, emptier street. The mix is no longer in the code.
+
+**The phone draws the street, the car and the people itself.** Our computer only works out small mirror pictures and the colour of the light in advance, about 45 KB per street and mood. This replaces the earlier advice of rendered pictures and clips.
 
 Why: you can stop at any moment, every decision can have two endings, it is by far the smallest download, a new situation costs no computer time, and side by side it holds up. The first live test looked like a phone game because its light was simple; this one has real sun shadows, haze, mirror pictures and an exposure like an eye.
 
@@ -28,7 +55,7 @@ The same moment three ways, same street, same camera. More: [cycle lane](looks/a
 
 ![Live 3D, the mix, and a picture rendered in advance](looks/a2/drive-1.jpg)
 
-| | **Live 3D (advised)** | Mix: the street's light worked out in advance | Clips rendered in advance |
+| | **Live 3D (chosen)** | Mix: the street's light worked out in advance | Clips rendered in advance |
 |---|---|---|---|
 | Beauty | Clear sun and shadow. Night is clear, but without the rich wet reflections | Softer corners, a little richer fronts. Most people will not see the difference | Best: grass blades, true reflections, soft shadows |
 | Stop at any moment, two endings | Yes | Yes | Yes, but every ending is its own film |
@@ -42,7 +69,7 @@ The same moment three ways, same street, same camera. More: [cycle lane](looks/a
 | Computer time for a new street | about 1 minute per mood | 6 to 11 minutes per mood | about 8 hours per drive and mood |
 | Computer time for a new situation in a street that exists | none | none | the same again: a new film |
 
-The page can still show the mix: `?light=mix`. If the evening is too slow on an older phone, there are two ways out without drawing anything again: work out the street's shadows once instead of for every picture (they do not move), or the mix.
+If the evening is too slow on an older phone: work out the street's shadows once instead of for every picture. They do not move.
 
 How to read the numbers:
 - **Measured here:** every file of this drive. Street 788 KB (all moods share it), mirrors, sky and colours 37 to 50 KB per mood, car, cyclist, tram, surfaces and lists 623 KB once for the whole app, code 21 KB. The mix adds 611 to 622 KB of light per mood. Compressed as sent.
@@ -52,7 +79,7 @@ How to read the numbers:
 - **Lesson packs:** a drive is one pack of about 0.8 MB. Loading the next two lessons ahead on wifi is less than 2 MB. An iPhone does not tell a web page whether it is on wifi, so there it has to be a button ("Download the next lessons") or be done by the store app.
 - **AVIF or WebP:** it matters for pictures, hardly for live 3D, where pictures are only about 0.17 MB of 1.5. The three mood pictures (780 by 1688): AVIF at quality 60 is 62 to 69 KB, WebP at 75 is 58 to 71 KB, so there is no clear winner. They come from the WebP files in this branch, not from the originals. 160 still pictures in one mood are about 10 MB, in three about 31 MB; with a right and a wrong ending for each, three times that.
 - **Work for a new situation in a street that exists:** 10 to 15 lines that say who drives where and when, both endings, a question from the bank, the traffic test, and a look by eye in every mood. **A new street:** a plan of its road, lines and houses (this one is `look/studio/drive.py`), then the mirrors. Roundabouts, motorways, traffic lights, lorries, buses and children still have to be made once.
-- **An older phone:** when pictures take too long, the page draws fewer pixels, not fewer pictures per second. That was not tried on a real phone. **This is the largest open question. Try it on yours before more is built.** If it is too slow, still pictures of the same street are the way back.
+- **An older phone:** when pictures take too long, the page draws fewer pixels, not fewer pictures per second. The founder's own iPhone ran the first version smoothly; an older phone was not tried. If it is too slow, still pictures of the same street are the way back.
 
 The first comparison, with one very detailed corner (850,000 triangles, 11 MB compressed), is in [this picture](looks/a2/live-3d-left-prerendered-right.jpg). The test drive has a far lighter street.
 
@@ -76,7 +103,7 @@ Asked by the founder on 25 December: more cities later, and places that fit the 
 ## Is the traffic right?
 The road, the paint and the positions come from look A, which was checked before: right-hand traffic, the red cycle path goes on over the side street with white blocks, shark teeth point at the traffic that comes out of the side street, their give-way sign faces them (we see its back), the car indicates right, the cyclist goes straight on and goes first. The tram has its own grass track on the other side of the road and does not cross anybody. She stands 1.1 m further back than in look A, so she does not hide the shark teeth. Three critics looked for traffic mistakes and found none. That is not a check by a driving instructor.
 
-**In the test drive** a test follows everybody through every moment, right and wrong: nobody comes closer than 0.8 metre, the one with priority goes first, your car stays on its own half, and the tram junction has no signs or priority markings. The cycle lanes there have a broken line and a bicycle symbol, and stop before the junction.
+**In the test drive** a test follows everybody through every moment, right and wrong: your car comes no closer than 0.5 metre to anybody, the one with priority goes first, your car stays on its own half, and the tram junction has no signs or priority markings. The cycle lanes there have a broken line and a bicycle symbol, and stop before the junction.
 
 The camera is a compromise: about 4.9 metres high. Really low, like in a city game, the shark teeth become a line and the question unclear.
 
@@ -115,9 +142,9 @@ Blender was not used. The number plate letters come from the font inside Pillow.
 pip install mitsuba==3.10.0 pyoidn==2.5.1.0 numpy scipy scikit-image shapely mapbox_earcut pillow
 python3 look/studio/street.py evening 780 48     # or night, morning: one picture, a few minutes the first time
 ```
-The test drive: `python3 look/studio/bake.py shared evening night morning` writes `look/a2/drive/data/`, `python3 look/studio/still.py evening 1 780 48` renders one of its three moments, and `?light=mix` shows it with the light worked out in advance.
+The test drive: `python3 look/studio/bake.py shared evening night morning` writes `look/a2/drive/data/`, `python3 look/studio/still.py evening 1 780 48` renders one of its three moments.
 
 The result is in `$KLAAR_CACHE` (default `/tmp/klaar-look`). `live.py` and `live.mjs` are the live 3D side, `clip.py` the movement.
 
 ## Not tested
-A real phone, Safari, how smooth or warm the drive is on any phone, a screen reader used by a person, and vibration. `tests/drive.py` plays the drive in Chrome: thumb, tap, keyboard, still pictures, four screen sizes, all three moods and without internet. The buttons of the first page (`/look/a2/`) do nothing: it shows a look. No critic has seen the test drive.
+This version on a real phone or in Safari (the founder's iPhone ran the one before it smoothly), an older phone, how warm a phone gets, a screen reader used by a person, and vibration. `tests/drive.py` plays the drive in Chrome: thumb, tap, keyboard, still pictures, four screen sizes, all three moods and without internet. The buttons of the first page (`/look/a2/`) do nothing: it shows a look. The traffic was not checked by a driving instructor.

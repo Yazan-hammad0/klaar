@@ -76,7 +76,7 @@ def bake(mood):
         w = np.sin(th).ravel() * (np.pi / h) ** 2; cubes.append([[float(q) for q in ((np.minimum(e, 12) * (np.maximum(d @ a, 0) * w)[:, None]).sum(0) / np.pi)] for a in axes]); at.append(clean(e.reshape(h, 2 * h, 3).astype(np.float32), np.ones((h, 2 * h, 3), np.float32) * .5, d.reshape(h, 2 * h, 3).astype(np.float32)))
     at = np.vstack(at); Image.fromarray(enc(at, top)).save(f"{OUT}/{mood}-mirror.webp", quality=86, method=6); size["mirror"] = os.path.getsize(f"{OUT}/{mood}-mirror.webp"); print("  mirrors", round(time.time() - t0), "s", flush=True)
     e = air(mood); dirs = sky.toward(*sky.MOODS[mood]["sun"]); thr = np.where(e[..., 0] > 1000, 1, 0); sr = np.sin((np.arange(1024) + .5) / 1024 * np.pi)[:, None] * (np.pi / 1024) ** 2; sun = (e * (thr * sr)[..., None]).sum((0, 1)) / np.pi
-    s2 = np.minimum(e[:560].reshape(560, 1024, 2, 3).mean(2), 6); Image.fromarray(enc(s2, top)).save(f"{OUT}/{mood}-sky.webp", quality=80, method=6); size["sky"] = os.path.getsize(f"{OUT}/{mood}-sky.webp")
+    s2 = np.minimum(e[:560].reshape(560, 1024, 2, 3).mean(2), 6); Image.fromarray(enc(s2, top)).save(f"{OUT}/{mood}-sky.webp", quality=93, method=6); size["sky"] = os.path.getsize(f"{OUT}/{mood}-sky.webp")
     g = street.GRADE[mood]; F = street.finishes(mood); json.dump({"top": top, "sun": [float(x) for x in sun], "sunDir": [float(x) for x in dirs], "ev": g["ev"], "haze": [list(map(float, srgb(g["haze"][0]))), g["haze"][1], g["haze"][2]], "tint": g["tint"], "leaves": [srgb(c) for c in street.LEAVES[mood]], "cubes": np.round(cubes, 4).tolist()}, open(f"{OUT}/{mood}.json", "w"), separators=(",", ":"))
     size["numbers"] = os.path.getsize(f"{OUT}/{mood}.json"); print(mood, {k: round(q / 1024) for k, q in size.items()}, "KB together", round(sum(size.values()) / 1024), round(time.time() - t0), "s", flush=True)
 
@@ -84,22 +84,22 @@ def bake(mood):
 # ---------- what all moods share: shapes, surfaces, the car, the cyclist, the tram ----------
 LAYERS = ["asphalt", "redasphalt", "tiles", "brick", "brick2", "clinkers", "grass", "plate"]
 METRES = [4., 4., 2.4, 1., 1., 1.6, 1.6, 1.]                 # the fronts already count in whole stones
-LIVE = {"car": 15000, "bike": 4600}
+LIVE = {"car": 24000, "bike": 4600}
 
 
 def live():
     """Moving things, thinned out: [(name, [(part, mesh)])]. The cyclist in eight positions of her feet."""
     import car, rider, cast
     c = {**cached("car", car.build, "car.py", "shapes.py"), **cached("wheels%.2f" % 0, lambda: car.wheels(0.), "car.py", "shapes.py")}; c = {k: ((m if k != "plate" else cast.plate())[0] * cast.WIDER, *(m if k != "plate" else cast.plate())[1:3]) for k, m in c.items() if k not in ("inside", "person", "groove")}
-    def slim(d, n):
-        tot = sum(len(m[2]) for m in d.values()); return [(k, m if len(m[2]) < 150 else drive.thin(m, max(30, int(n * (len(m[2]) / tot) ** .75 / sum((len(q[2]) / tot) ** .75 for q in d.values()))))) for k, m in d.items()]
-    out = [("car", slim(c, LIVE["car"]))]
+    def slim(d, n, hem=0.):
+        tot = sum(len(m[2]) for m in d.values()); return [(k, m if len(m[2]) < 150 else drive.thin(m, max(30, int(n * (len(m[2]) / tot) ** .75 / sum((len(q[2]) / tot) ** .75 for q in d.values()))), hem)) for k, m in d.items()]
+    out = [("car", slim(c, LIVE["car"], .012))]
     for i in range(8):
         a = i / 8 * 2 * np.pi; r = {**cached("drive-anna%d" % i, lambda: rider.person(a, .15, 0.), "rider.py", "shapes.py"), **cached("drive-bike%d" % i, lambda: rider.bike(0, .3, a), "rider.py", "shapes.py")}; out.append(("bike%d" % i, slim(r, LIVE["bike"])))
     out.append(("tram", list(tram.build().items())))
     # what stands or drives there many times, near and far away
     flat_ = lambda d: [(k, m[:3]) for k, m in d.items()]; other = {k: m for k, m in c.items() if k not in ("lboard", "letter", "plate", "steel", "dark", "seam", "blinkL", "blinkR", "reflector")}; other["platey"] = c["plate"]
-    out += [("other", slim(other, 5200)), ("otherfar", flat_(homes.hatch())), ("van", flat_(homes.van()))]
+    out += [("other", slim(other, 5200, .012)), ("otherfar", flat_(homes.hatch())), ("van", flat_(homes.van()))]
     for i in range(2): out += [("tree%d" % i, flat_(homes.tree(3 + i))), ("tree%dfar" % i, flat_(homes.tree(3 + i, True)))]
     b = cached("bike-parked", lambda: rider.bike(0, .1, 1.2), "rider.py", "shapes.py"); b = {k: move(m, (0, 0, 0), 0, roll=.1) for k, m in b.items() if k != "bag"}; out += [("pbike", slim(b, 1500)), ("pbikefar", slim({k: m for k, m in b.items() if k not in ("spoke", "chrome", "headlight")}, 330))]
     for k, u in (("who", False), ("whou", True)): w = cached("walker-" + k, lambda: city.walker(0., umbrella=u, seed=1), "city.py", "rider.py", "shapes.py"); out += [(k, slim(w, 1900)), (k + "far", slim(w, 420))]
@@ -121,7 +121,7 @@ def pal(names, mood):
         g = n.startswith("g:"); k = n[2:] if g else n.split(".")[-1]; r = [0, 0, 0, .7, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, int(g)]
         if k[:4] == "wall": l, c = homes.WALLS[int(k[4])]; r[0:4] = [*c, .85]; r[6] = LAYERS.index(l)
         elif k[:4] == "late" or k == "shoplit":
-            on = 1.5 if k == "shoplit" else LATE[mood][int(k[4])]; r[0:4] = srgb("#141B20" if not on else "#201A10") + [.04 if not on else .1]
+            on = {"evening": 1.1, "night": .75, "morning": 1.1}[mood] if k == "shoplit" else LATE[mood][int(k[4])]; r[0:4] = srgb("#141B20" if not on else "#201A10") + [.04 if not on else .1]
             if on: r[7:10] = [x * ROOM[mood] * .75 * on for x in srgb(("#FFC98A", "#FFE2BC", "#FFB870")[int(k[4])] if k != "shoplit" else "#FFDDAE")]; r[14] = 2.
         elif k == "bark": r[0:4] = srgb("#8F8468") + [.9]; r[14] = 5.
         elif k == "leaf": r[0:4] = srgb("#8A5A24") + [.8]

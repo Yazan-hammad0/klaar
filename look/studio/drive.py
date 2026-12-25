@@ -44,7 +44,7 @@ def ground():
     kerb = verge.difference(verge.buffer(-.13)).union(walk.difference(walk.buffer(-.16))); inner = walk.buffer(-.16); P += [("kerb", kerb, .12, .13), ("grass", verge.buffer(-.13), .105, 0), ("clinkers", inner.difference(walk.buffer(-.56)), .119, 0), ("tiles", walk.buffer(-.56), .118, 0)]
     xs = J["tram"]["tracks"]; a, e = min(xs) - 1.9, max(xs) + 1.85; rl = lambda x, w, y0, y1: [rect(x + k * .7175 - w, y0, x + k * .7175 + w, y1) for k in (-1, 1)]; slab = so.unary_union(sum((rl(x, .16, -205, 200) for x in xs), []))
     P += [("kerb", rect(-3.36, -205, -3.2, 200), .12, .13), ("tiles", rect(e, -205, -3.36, 200).union(rect(a - 3.2, -205, a, 200)), .118, 0), ("grass", rect(a, -205, e, 200).difference(slab), .10, 0), ("kerb", slab, .108, 0), ("rails", so.unary_union(sum((rl(x, .035, -205, 200) for x in xs), [])), .116, 0), ("quay", rect(a - 3.7, -205, a - 3.2, 200), .32, 3.)]
-    P += [("rails", so.unary_union(sum((rl(XC + x, .035, -125, 130) for x in (-1.65, 1.65)), [])), .008, 0), ("kerb", so.unary_union(sum((rl(XC + x, .075, -125, 130) for x in (-1.65, 1.65)), [])), .004, 0)]
+    P += [("railhead", so.unary_union(sum((rl(XC + x, .045, -125, 130) for x in (-1.65, 1.65)), [])), .008, 0), ("groove", so.unary_union(sum((rl(XC + x, .075, -125, 130) for x in (-1.65, 1.65)), [])), .004, 0)]
     P += [("quay", rect(-58.6, -205, -58.1, 200), .32, 3.), ("clinkers", rect(-66, -205, -58.6, 200), .118, 0), ("water", rect(-58.2, -205, a - 3.6, 200), -1.3, 0)]
     P += [("soil", so.unary_union([rect(x - .55, y - .55, x + .55, y + .55) for x, y, *_ in TREES if x > 6]), .128, 0)]
     free = paint.buffer(.12); lie = lambda area, n, z, k: P.append(("fallen%d" % k, (area.difference(free), n), z, "leaves"))
@@ -69,7 +69,7 @@ def town(Q):
     row(Q, (XC + 83, -FRONT), N, 76, 26, ends=(0, 1), shops=(-1,), lo=3, hi=5); row(Q, (XE, -FRONT), N, XE - XC - 83, 27, near=False, plain=3)
     row(Q, (XE + 12, 46), W, 92, 28, near=False, lo=3, hi=5)
     row(Q, (XC - 7, 34), E, 60, 29, near=False); row(Q, (XC - 7, -80), E, 80 - 19.1, 30, near=False); row(Q, (XC + 7, 100), W, 100 - 19.1, 31, lo=3, hi=5); row(Q, (XC + 7, -19.1), W, 61, 32, near=False); row(Q, (XC - 24, 130), S_, 48, 33, near=False); row(Q, (XC + 24, -125), N, 48, 35, near=False)
-    row(Q, (-66, -205), E, 405, 36, near=False, lo=2, hi=3, depth=8.); row(Q, (-16, 206), S_, 40, 37, near=False, lo=4, hi=5); row(Q, (30, -207), N, 60, 38, near=False)
+    row(Q, (-66, -205), E, 405, 36, near=False, lo=3, hi=3, depth=8.); row(Q, (-16, 206), S_, 40, 37, near=False, lo=4, hi=5); row(Q, (30, -207), N, 60, 38, near=False)
     for x, y, a, b, H, w, i in ((-46, 272, 22, 22, 58, "white", 1), (312, 12, 20, 24, 46, "bronze", 2)): city.block(Q, x, y, x + a, y + b, H, 380 + i, bay=3.2, floor=3.3, win=(2.5, 2.0), sill=.6, wall=w, frame="frame", mull=0, lit=.1, faces="WSN", z0=.12)
 
 
@@ -90,6 +90,8 @@ def items(mood, web=False):
         for k, m in street.zone_sign((SIGN, y), np.pi * 1.5).items(): put("sign", m, k)
     for x, y, t in LAMPS:
         for k, m in city.lamp().items(): put("lamp", move(thin(m, 60), (x, y, .12), t), k)
+    for i, y in enumerate((-172, -146, -121, -99, -74, -52, -27, -4, 22, 47, 71, 100, 128)):
+        for k, m in homes.boat(i).items(): put("boat", move(m[:3], ((-55.6, -24.5, -55.6)[i % 3], y, -1.3), .02 * (i % 3 - 1)), k)
     each("stop", homes.shelter(), (-12.9, -64)); each("stop", homes.stop_post(), (-11.3, -58))
     for y in range(-190, 190, 27): each("mast", homes.mast((-1.6, 1.6)), (-7.2, y))
     for y in (-100, -72, -44, -16, 15, 42, 70, 98): each("mast", homes.mast((-2.95, -6.25)), (XC + 4.6, y))
@@ -123,11 +125,14 @@ def props():
     out["walks"] = [w + [who[i % 8], [1., .95, 1.03, .98][i % 4]] for i, w in enumerate(walks)]; return out
 
 
-def thin(m, n):
-    """The same shape with about n triangles."""
+def thin(m, n, hem=0.):
+    """The same shape with about n triangles. hem: a strip this wide, folded inwards along every loose edge. It holds the edge in place, or the edges of windows and seams fray."""
     import fast_simplification as fs; from scipy.spatial import cKDTree
     v, nn, t = m[:3]
     if len(t) <= n: return v, nn, t
+    if hem:
+        e = np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); _, i, c = np.unique(np.sort(e, 1), axis=0, return_index=True, return_counts=True); e = e[i[c == 1]]; b, q = np.unique(e, return_inverse=True); q = q.reshape(-1, 2) + len(v)
+        v = np.vstack([v, v[b] - nn[b] * hem]); nn = np.vstack([nn, nn[b]]); t = np.vstack([t, np.column_stack([e[:, 1], e[:, 0], q[:, 0]]), np.column_stack([e[:, 1], q[:, 0], q[:, 1]])])
     q, f = fs.simplify(v.astype(np.float32), t.astype(np.int32), target_reduction=1 - n / len(t)); _, i = cKDTree(v).query(q); return q.astype(float), nn[i], f
 
 

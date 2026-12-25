@@ -13,7 +13,7 @@ UP = np.array([0, 0, 1.])
 FINISH = {"paintwork": ("#E6E4DC", .5), "plaster0": ("#D8D3C6", .8), "plaster1": ("#C9C6BE", .8), "plinth": ("#4B4845", .8), "stone": ("#B5B0A5", .7), "concrete": ("#A3A39E", .8), "grey": ("#8D8E8B", .85), "lead": ("#4A4F53", .6), "brass": ("#B08A42", .35),
           "panel0": ("#6E7F86", .6), "panel1": ("#5E6B62", .6), "panel2": ("#A79F8E", .6), "tile0": ("#8A4A35", .8), "tile1": ("#3F4143", .7), "roof": ("#4A4C4E", .85), "rail": ("#24282B", .5), "plant": ("#3D5232", .9), "wood": ("#7B5E42", .8),
           "door0": ("#1F4A3B", .35), "door1": ("#23395A", .35), "door2": ("#6E1F22", .35), "door3": ("#1C1E20", .3), "door4": ("#B98A2E", .4), "shop0": ("#1E3B34", .45), "shop1": ("#2A2C2E", .45), "shop2": ("#54282A", .45), "awning0": ("#8E3A2E", .8), "awning1": ("#2F5547", .8), "awning2": ("#C9BFA5", .8),
-          "binbody": ("#3E5A46", .5), "shelterglass": ("#5F6E72", .1), "soil": ("#3A3128", .95), "fallen0": ("#9A6A2A", .8), "fallen1": ("#6E4424", .8), "fallen2": ("#B08C3C", .8), "water": ("#1A2A2C", .06), "wire": ("#1E2022", .6), "platey": ("#E2AE1E", .45), "darkglass": ("#0C1013", .3)}
+          "binbody": ("#3E5A46", .5), "shelterglass": ("#5F6E72", .1), "soil": ("#3A3128", .95), "fallen0": ("#9A6A2A", .8), "fallen1": ("#6E4424", .8), "fallen2": ("#B08C3C", .8), "water": ("#1A2A2C", .06), "wire": ("#1E2022", .6), "platey": ("#E2AE1E", .45), "darkglass": ("#0C1013", .3), "railhead": ("#C4C8C9", .5), "groove": ("#26282A", .8)}
 WALLS = [("brick", (.95, .90, .88)), ("brick", (.66, .52, .50)), ("brick2", (1., .95, .9)), ("brick2", (1.35, 1.08, .95)), ("brick", (1.12, 1., .82)), ("brick2", (.72, .66, .64))]
 
 
@@ -88,7 +88,18 @@ def shop(F, r, near, W, H, wall):
     for i in range(n):
         a, b = .15 + i * w + .07, .15 + (i + 1) * w - .07
         if i == dr: F.flat("glass", a + .08, .15, b - .08, 2.3, -.0 + .05); F.flat("shoplit", a + .16, .9, b - .16, 2.2, .07)
-        else: F.flat("shoplit", a, .55, b, H - .62, .05)
+        else:
+            z1 = H - .62; F.flat("shoplit", a, .55, b, z1, .05); F.flat(WHITE, a - .05, z1 - .02, b + .05, z1 + .06, .09); F.flat(WHITE, a - .05, .47, b + .05, .56, .09)
+            if near:                                                             # what is for sale: a counter, shelves with things on them, a lamp
+                F.flat("wood", a, .56, b, .80, .06); m = r.integers(0, 3); hues = ("door0", "door1", "door2", "door4", "awning2", "plant", "panel2", "tile0", "concrete", "shop1")
+                for z in ((.80, 1.32, 1.82) if m < 2 else (.80,)):
+                    if z > .9: F.flat("wood", a + .06, z - .05, b - .06, z, .062)
+                    u = a + .12
+                    while u < b - .3:
+                        v = r.uniform(.10, .34) if m < 2 else r.uniform(.25, .5); h = r.uniform(.14, .36) if m < 2 else r.uniform(.5, 1.0)
+                        if r.random() < .8: F.flat(hues[r.integers(0, 10)], u, z, u + v, min(z + h, z1 - .1), .064)
+                        u += v + r.uniform(.03, .16)
+                for u in np.linspace(a, b, 4)[1:-1]: F.flat("lead", u - .01, z1 - .22, u + .01, z1, .066); F.flat("brass", u - .09, z1 - .3, u + .09, z1 - .2, .066)
     if near and r.random() < .75:
         c = ("awning0", "awning1", "awning2")[r.integers(0, 3)]; z = H - .35; F.Q.add(c, F.p(.2, z - .75, 1.25), F.a * (W - .4), -F.n * 1.2 + UP * .72, (0, 0)); F.Q.add(c, F.p(.2, z - .03, .05), F.a * (W - .4), F.n * 1.2 - UP * .74, (0, 0)); F.flat(c, .2, z - .95, W - .2, z - .75, 1.25)
 
@@ -140,7 +151,9 @@ def house(Q, x, along, W, seed, floors, near=True, kind="brick", ground="home", 
         F.slab(WHITE, 0, H, W, H + .22, 0, .38); rise = 2.3; tile = "tile%d" % r.integers(0, 2); Q.add(tile, F.p(0, H + .22, .1), F.a * W, UP * rise - F.n * 1.6, (0, 0)); Q.add("roof", F.p(0, H + .22 + rise, -1.5), F.a * W, -F.n * (depth - 1.5)); k = 1 if W < 6 else int(r.integers(1, 3))
         for i in range(k):
             c = W * (i + 1) / (k + 1); F.slab(WHITE, c - .72, H + .55, c + .72, H + 2.05, -1.5, -.18, "b"); q = "late0" if r.random() < .5 else "glass"; F.flat(q, c - .6, H + .72, c - .04, H + 1.9, -.15); F.flat(q, c + .04, H + .72, c + .6, H + 1.9, -.15); F.slab("lead", c - .84, H + 2.05, c + .84, H + 2.17, -1.6, -.06, "b")
-        for u, s in ((0, -1), (W, 1)): Q.add(wall, F.p(u, H, -1.55 if s < 0 else -.0), F.n * (1.55 if s < 0 else -1.55), UP * (rise + .2))
+        top_ = H + .22 + rise; Q.add(wall, F.p(W, H, -depth), -F.a * W, UP * (top_ - H), (0, H))
+        for u, s in ((0, -1), (W, 1)):                                       # the sides under the slope: closed, up to the next house
+            D = depth - 1.5; Q.add(wall, F.p(u, H, -depth if s < 0 else -1.5), F.n * D * -s, UP * (top_ - H), (0, H)); a, b, c = F.p(u, H, .1), F.p(u, top_, -1.5), F.p(u, H, -1.5); v = np.array([a, b, c, c]); Q.d.setdefault(wall, []).append((v, np.tile(F.a * s, (4, 1)), np.array([(0, H), (1.6, top_), (1.6, H), (1.6, H)])))
         tall = H + .22
     box_(Q, F, W, depth, H if top == "roof" else tall, wall, ends, r, g, fh, floors, near, ground)
     if near:
@@ -279,6 +292,12 @@ def van():
     out["trim"] = join([quad([(-.84, 1.10, 2.02), (-.84, 1.72, 1.27), (.84, 1.72, 1.27), (.84, 1.10, 2.02)]), quad([(-w, 1.62, 1.28), (-w, 1.0, 2.0), (-w, .2, 2.0), (-w, .2, 1.28)]), quad([(w, .2, 1.28), (w, .2, 2.0), (w, 1.0, 2.0), (w, 1.62, 1.28)]), quad([(-.80, -2.612, 1.35), (-.06, -2.612, 1.35), (-.06, -2.612, 1.95), (-.80, -2.612, 1.95)]), quad([(.06, -2.612, 1.35), (.80, -2.612, 1.35), (.80, -2.612, 1.95), (.06, -2.612, 1.95)])])
     out["plastic"] = join([box(-.99, -2.68, .30, .99, -2.55, .58), box(-.99, 2.55, .30, .99, 2.68, .62), box(-1.17, 1.32, 1.25, -.97, 1.44, 1.55), box(.97, 1.32, 1.25, 1.17, 1.44, 1.55), box(-.95, -2.5, .25, .95, 2.5, .43)]); out["tail"] = join([box(s * .90 - .06, -2.64, .85, s * .90 + .06, -2.60, 1.35) for s in (-1, 1)]); out["headlamp"] = join([box(s * .78 - .14, 2.50, .76, s * .78 + .14, 2.635, .94) for s in (-1, 1)]); out["platey"] = box(-.26, -2.70, .40, .26, -2.68, .51)
     out["rubber"] = join([move(lathe([(-.11, .001), (-.11, .33), (.11, .33), (.11, .001)], 14, "x"), (x, y, .33)) for x in (-.88, .88) for y in (-1.6, 1.65)]); out["alloy"] = join([move(lathe([(-.115, .001), (-.115, .2), (.115, .2), (.115, .001)], 8, "x"), (x, y, .33)) for x in (-.88, .88) for y in (-1.6, 1.65)]); return out
+
+
+def boat(seed):
+    """A houseboat at the quay: a dark hull, a light cabin with windows, a flat roof. Lies along y."""
+    r = np.random.default_rng(seed); L = r.uniform(6.5, 9.); c = L - r.uniform(1.5, 2.4); h = r.uniform(2.1, 2.7); w = 2.1; out = {("door1", "plinth", "shop2", "door0")[seed % 4]: box(-w, -L, -.2, w, L, .75), ("paintwork", "wood", "panel0", "plaster1")[(seed // 2) % 4]: box(-w + .3, -c, .75, w - .3, c, .75 + h), "roof": box(-w + .1, -c - .2, .75 + h, w - .1, c + .2, .9 + h)}
+    out["late%d" % (seed % 2)] = join([box(w - .3, y, 1.35, w - .27, y + 1.1, 2.4) for y in np.arange(-c + .5, c - 1.3, 1.9)]); out["lead"] = join([box(-.12, c - 1.2, .9 + h, .12, c - .96, 1.6 + h), box(w - .06, -L, 1.5, w, -c, 1.55), box(w - .06, -L, .75, w, -L + .05, 1.5)]); out["plant"] = join([box(w - .3 + .0, -c - .9, .75, w - .02, -c - .4, 1.2), box(-.5, c + .4, .75, .3, c + .8, 1.25)]); return out
 
 
 def hatch():
