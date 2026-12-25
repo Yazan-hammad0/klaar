@@ -2,13 +2,13 @@
    Sizes in rem, so larger text on the phone makes the signs larger too. */
 @font-face{font-family:"Overpass";src:url(fonts/overpass-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{
-  --ink:#14202E; --cloth:#FFF4D8; --cloth-fold:#EFE0BA; --rope:#5B4A3C;
+  --ink:#14202E; --cloth:#FFFEF8; --cloth-fold:#DCE3E6; --pane:#27414E; --rope:#5B4A3C;
   --blue:#0A4C97; --blue-low:#083C78; --paint:#F7F4EA; --yellow:#F6B719; --red:#AE3C2A; --steel:#7D868F; --steel-low:#5E666E;
   --brick:#8A4232; --brick-line:#743526; --sky:#BCE0EB; --kerb:#C9C5BB;
   --col:min(100vw,30rem); --side:max(1rem,env(safe-area-inset-left));
 }
 @media (prefers-color-scheme:dark){:root{
-  --cloth:#F3E3B8; --cloth-fold:#D9C592; --rope:#8D7B69; --blue:#0D55A8; --blue-low:#093E7C; --red:#8E2F22; --steel:#5C656F; --steel-low:#444C55;
+  --cloth:#ECEAE0; --cloth-fold:#C3C8CC; --pane:#F0B653; --rope:#8D7B69; --blue:#0D55A8; --blue-low:#093E7C; --red:#8E2F22; --steel:#5C656F; --steel-low:#444C55;
   --brick:#5B2B26; --brick-line:#4A211D; --sky:#111E37; --kerb:#5B6470;
 }}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -48,7 +48,10 @@ main:focus,h1:focus{outline:none}
 .banner .rope{position:absolute;width:6rem;height:2.4rem;overflow:visible;stroke:var(--rope);stroke-width:2.5;fill:none}
 .banner .rope.l{right:calc(100% - .55rem)} .banner .rope.r{left:calc(100% - .55rem)}
 .banner .rope.up{bottom:calc(100% - .6rem)} .banner .rope.dn{top:calc(100% - .9rem)}
+.banner .ring{position:absolute;width:.62rem;height:.62rem;border:2px solid #8A939B;border-radius:50%;background:var(--rope)}
 .banner .txt{position:relative}
+.pane{fill:var(--pane)}
+.move{width:1.9rem;height:1.9rem;flex:none;margin-top:-.15rem;fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:round} .move .f{fill:#fff;stroke:none}
 .banner h1{font-size:1.55rem}
 .banner.ask h1{font-size:1.28rem;font-weight:680;line-height:1.26;text-wrap:pretty}
 .banner p,.wall p{text-wrap:pretty}

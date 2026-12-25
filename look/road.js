@@ -109,6 +109,12 @@ function build(){
   /* ---- the end of the road: the exam centre, and grass beyond ---- */
   M = part(END, END + 60); grass(M, END, END + 110); viaduct(M, {zh:END + 4.5, up:5.6}, 9.4); asphalt(M, END, END + 10, -half, half, -3.2, 3.2); M.flat(-3.2, END + 10, 3.2, END + 34, 0, C.asphalt, MAT.asphalt); M.flat(-12, END + 26, 16, END + 34, .002, C.asphalt, MAT.asphalt);
   M.box(-14, 0, END + 36, 16, 7, END + 48, "#D9D2C0", 0, "u"); M.flat(-14.3, END + 35.7, 16.3, END + 48.3, 7.02, "#8C949C"); T.front(M, 1, END + 35.95, 180, function(M){ for (var i = 0; i < 9; i++){ K.windowAt(M, -13 + i * 3.2, 1, 2.6, 2, true, true); K.windowAt(M, -13 + i * 3.2, 4.2, 2.6, 1.9, i % 2 === 0, true); } });
+  /* the light you have been driving to, painted on the roof */
+  M.flat(-5.2, END + 38, 13.2, END + 46, 7.05, C.white, MAT.paint); M.flat(-4.8, END + 38.4, 12.8, END + 45.6, 7.07, C.ink);
+  [["#E8372C", -1.9], ["#F5A61D", 4], ["#19B35C", 9.9]].forEach(function(k){ M.disc([k[1], 7.1, END + 42], [0, 1, 0], 2.35, k[0], 0, 32); });
+  (function(){ function bar(a, b){ var dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), nx = -dz / l * .32, nz = dx / l * .32; M.poly([[a[0]+nx,7.14,a[1]+nz],[b[0]+nx,7.14,b[1]+nz],[b[0]-nx,7.14,b[1]-nz],[a[0]-nx,7.14,a[1]-nz]], C.white, MAT.paint, [0, 1, 0]); } var y = END + 42; bar([8.75, y], [9.6, y - .95]); bar([9.45, y - .95], [11.15, y + 1.05]); })();
+  for (var bay = 0; bay < 5; bay++) M.flat(4.2 + bay * 2.9, END + 26.2, 4.32 + bay * 2.9, END + 30.6, .014, C.paint, MAT.paint);
+  [[19, 29, 1.2], [21.5, 36, 1.4], [20, 43, 1.1], [8, 20, 1], [12.5, 18, 1.2], [-6, 19, 1.1]].forEach(function(k, i){ K.tree(M, k[0], END + k[1], k[2], 300 + i); }); K.rack(M, 17.8, END + 34, 4, 1.57);
   M.flat(.1, END + 24.5, 3.1, END + 24.95, .014, C.paint, MAT.paint); M.flat(-.07, END + 11, .07, END + 24.9, .012, C.paint, MAT.paint);
   parts.lamps = lamps;
   return {parts:parts, lamps:lamps};
@@ -125,7 +131,7 @@ function life(out, s, env, X){
   p = by.zone; X.walker(out, "sam", -4.8, p.zl + 24 - (t * 1.1) % 22, Math.PI, t); X.walker(out, "anna", 4.2, p.zl + 2 + (t * 1.2) % 22, 0, t);
   p = by.town; X.rider(out, "anna", 5.5, p.z0 + 2 + (t * 4) % (p.z1 - p.z0 - 4), 0, {far:t * 4}, 0); X.rider(out, "sam", -5.5, p.z1 - 2 - (t * 3.6 + 20) % (p.z1 - p.z0 - 4), Math.PI, {far:t * 3.6}, 0);
   /* parked along the quiet street and at the service area */
-  one("blue", 1.75, -15, 0); one("white", -1.75, 21, Math.PI); var q = by.motor.zl + STEP * 2.2; one("redcar", 12.3, q + 15.5, 0); one("white", 17.5, q + 15.5, 0); one("blue", 15.6, q + 4.6, 0);
+  one("blue", 1.75, -15, 0); one("white", -1.75, 21, Math.PI); var q = by.motor.zl + STEP * 2.2; one("redcar", 12.3, q + 15.5, 0); one("white", 17.5, q + 15.5, 0); one("blue", 15.6, q + 4.6, 0); one("white", 5.8, END + 28.4, Math.PI); one("redcar", 11.5, END + 28.4, Math.PI);
   function flow(z0, z1, xs, v, list){ var L = z1 - z0; list.forEach(function(k, i){ var up = k[1] > 0, x = xs[Math.abs(k[1]) - 1], d = (t * (v + (Math.abs(k[1]) === 1 ? 2.2 : 0)) + k[2] * L) % L; one(k[0], up ? x : -x, up ? z0 + d : z1 - d, up ? 0 : Math.PI); }); }
   flow(by.ring.zh, by.ring.z1 - 15, [2.3, 5.2], 8, [["redcar", 2, .1], ["white", 2, .55], ["blue", 1, .8], ["white", -2, .3], ["redcar", -2, .75], ["blue", -1, .1]]);
   flow(by.motor.zh, END + 4.5, [2.5, 5.5], 13, [["white", 2, .05], ["redcar", 2, .33], ["blue", 1, .5], ["blue", 2, .72], ["white", 1, .9], ["redcar", -2, .2], ["white", -2, .55], ["blue", -1, .4], ["blue", -2, .8]]);

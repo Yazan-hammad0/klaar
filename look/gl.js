@@ -172,7 +172,7 @@ void main(){
   else if (m == 2 || m == 12) c *= 1. + (noise(g * 1.3) - .5) * .07 + (hash(floor(g * 26.)) - .5) * .09 * (1. - smoothstep(.2, .8, fwidth(g.x * 26.)));
   else if (m == 3) c *= bricks(g, vec2(.6, .6), .05, .09);
   else if (m == 6) c *= bricks(g.yx, vec2(.34, .16), .06, .15);
-  else if (m == 5) c *= .95 + .1 * step(.5, noise(g * .9)) + .05 * step(.6, noise(g * 5.));
+  else if (m == 5) { vec2 t = g * vec2(3.1, 2.4), q = floor(t), h = abs(fract(t) - vec2(.5, .42)); c *= .98 + .05 * step(.5, fract((g.x + g.y * .3) * .21)) - .13 * step(.86, hash(q)) * step(h.x, .1 + .05 * hash(q + 7.)) * step(h.y, .32); }
   else if (m == 10) c *= bricks(vec2(wall.x, vW.y), vec2(.42, .3), .06, .12);
   else if (m == 4){ float a = sin(g.x * .8 + sin(g.y * .5 + uT * .25) * 1.6 + uT * .3) * sin(g.y * 3.1 + sin(g.x * .35) + uT * .5); c *= 1. + .16 * step(.72, a) - .07 * step(a, -.6); }
   else if (m == 7 || m == 11){ float d = fract((wall.x + wall.y) * .23); c = mix(c, vec3(.82, .93, .96), .32 * (step(d, .22) + step(.32, d) * step(d, .4))); }
@@ -201,7 +201,7 @@ void main(){
     vec3 add = vec3(0.);
     for (int i = 0; i < uLamps; i++){ vec4 l = uLamp[i]; vec3 d = l.xyz - vW; float r = length(d * vec3(1., .45, 1.)) / l.w, f = dot(n, normalize(d));
       float w = fwidth(r) + .004; add += uLampK[i] * (.50 * (1. - smoothstep(1. - w, 1. + w, r)) + .50 * (1. - smoothstep(.58 - w, .58 + w, r))) * smoothstep(-.05, .22, f); }
-    if (m < 16) col += c * min(add, vec3(1.3));
+    if (m < 16){ vec3 lc = c * min(add, vec3(1.3)); col += mix(vec3(dot(lc, vec3(.35, .5, .15))) * vec3(1.12, 1., .8), lc, .62) * .92; }
     if (uHead.z != 0. || uHead.w != 0.){
       vec2 v = g - uHead.xy; float f = dot(v, uHead.zw), s = abs(dot(v, vec2(uHead.w, -uHead.z))), k = s / (.75 + max(f, 0.) * .30), w = fwidth(k) + .01;
       float b = step(0., f) * (1. - smoothstep(1. - w, 1. + w, k)) * (.6 * (1. - smoothstep(6.9, 7.1, f)) + .4 * (1. - smoothstep(12.8, 13.2, f)));

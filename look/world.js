@@ -158,15 +158,15 @@ function gone(prof, t){ var d = 0, t0 = 0, v0 = prof[0][1]; if (t < 0) return v0
 function speed(prof, t){ if (t < 0) return prof[0][1]; for (var i = 1; i < prof.length; i++) if (t <= prof[i][0]) return lerp(prof[i-1][1], prof[i][1], (t - prof[i-1][0]) / (prof[i][0] - prof[i-1][0])); return prof[prof.length-1][1]; }
 var PLAN = {
   /* wait: roll up to the corner, let her pass, then turn */
-  right:{you:[[0,4],[.9,0],[1.95,0],[2.9,4.4],[4.6,5],[8,9]], bike:[[0,4.4],[9,4.4]], side:[[0,0],[4.1,0],[5.4,4],[8,7]], end:5.4, still:1.9},
+  right:{you:[[0,4],[.9,0],[1.95,0],[2.9,4.4],[4.6,5],[8,9]], bike:[[0,4.4],[9,4.4]], side:[[0,0],[5.1,0],[6.6,4.2],[9,8]], end:9, show:4.75, still:1.9},
   /* turn now: she sees you come across and brakes hard, well short of you */
-  wrong:{you:[[0,4],[.5,4.2],[2.4,5],[3.5,0]], bike:[[0,4.4],[.65,4.4],[1.45,0]], side:[[0,0]], end:4.2, still:4.2}
+  wrong:{you:[[0,4],[.5,4.2],[2.4,5],[3.5,0]], bike:[[0,4.4],[.5,4.4],[1.25,0]], side:[[0,0]], end:4.2, show:4.2, still:4.2}
 };
 /* everything that matters at the junction, w seconds after you answered (below 0: before) */
 function turnState(kind, w){
   var p = PLAN[kind] || PLAN.right, y = mine(S0 + gone(p.you, w)), v = speed(p.you, w), v2 = speed(p.you, w + .12), b = gone(p.bike, w), s = side(30 - 9.75 + gone(p.side, w)), wrong = kind === "wrong";
   return {you:{x:y.x, z:y.z, dir:y.dir, brake:w > 0 && (v < .05 || v2 < v - .15) ? 1 : 0, blink:!(y.dir > 1.4 && v > 3)},
-    bike:{x:BIKE, z:-9.5 + b, dir:0, far:b, stand:wrong ? ease((w - 1.3) / .45) : 0, brake:wrong ? ease((w - .62) / .2) * (1 - ease((w - 1.45) / .35)) : 0, arm:wrong ? ease((w - 1.7) / .35) : 0, skid:wrong ? clamp((gone(p.bike, w) - gone(p.bike, .72)), 0, 9) : 0},
+    bike:{x:BIKE, z:-9.5 + b, dir:0, far:b, stand:wrong ? ease((w - 1.1) / .45) : 0, brake:wrong ? ease((w - .47) / .2) * (1 - ease((w - 1.25) / .35)) : 0, arm:wrong ? ease((w - 1.5) / .35) : 0, skid:wrong ? clamp((gone(p.bike, w) - gone(p.bike, .57)), 0, 9) : 0},
     side:{x:s.x, z:s.z, dir:s.dir, brake:speed(p.side, w) < .05 ? 1 : 0}};
 }
 
@@ -177,8 +177,8 @@ function check(kind){
   var o = {bike:99, side:99, sideBike:99, over:-9, kerb:0, centre:0}, end = PLAN[kind].end + 1;
   for (var w = -1.7; w <= end; w += .04){ var q = turnState(kind, w), y = box(q.you, 2.03, .85), b = box(q.bike, .9, .3), s = box(q.side, 2.03, .85);
     o.bike = Math.min(o.bike, room(y, b)); o.side = Math.min(o.side, room(y, s)); o.sideBike = Math.min(o.sideBike, room(s, b));
-    y.forEach(function(p){ var x = p[0], z = p[1]; if (x < 0) o.centre++; if (x > 6.8) o.over = Math.max(o.over, z);
-      var e = (x - PATH0) / 1.8, f = (z + 6.9) / 3.6; if (x > ROAD && x < PATH0 && z < -SIDE && !(z > -6.9 && e * e + f * f > 1)) o.kerb++; if (x > PATH0 && z < -SIDE) o.kerb++; if (x > ROAD && z > SIDE) o.kerb++; }); }
+    y.concat(s).forEach(function(p, i){ var x = p[0], z = p[1], corner = z < 0 ? -z : z, e = (x - PATH0) / 1.8, f = (corner - 6.9) / 3.6; if (i < y.length){ if (x < 0) o.centre++; if (x > 6.8) o.over = Math.max(o.over, z); } else if (x < 0 || x > 6.8 && z < 0) o.centre++;
+      if (corner > SIDE && (x > PATH0 || x > ROAD && !(corner < 6.9 && e * e + f * f > 1))) o.kerb++; }); }
   o.bikeEnd = turnState(kind, end).bike.z; return o;
 }
 window.Town = {check:check, buildLights:buildLights, buildTurn:buildTurn, turnState:turnState, PLAN:PLAN, clamp:clamp, ease:ease, out3:out3, gone:gone, dashes:dashes, dashesX:dashesX, slabs:slabs, island:island, arc:arc, front:front, row:row, church:church, rails:rails, clouds:clouds,

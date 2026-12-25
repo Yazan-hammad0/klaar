@@ -34,10 +34,12 @@ var NO = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 
 var HALF = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#14202E" stroke-width="4"/><path d="M16 3a13 13 0 0 0 0 26z" fill="#14202E"/></svg>';
 var RIDER = '<svg viewBox="0 0 54 61" aria-hidden="true"><g class="ride" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="wheel"><circle cx="12" cy="47" r="9.500" stroke="#14202E" stroke-width="2.600"/><path d="M12 38v18M3 47h18" stroke="#C9CED1" stroke-width="1"/></g><g class="wheel"><circle cx="42" cy="47" r="9.500" stroke="#14202E" stroke-width="2.600"/><path d="M42 38v18M33 47h18" stroke="#C9CED1" stroke-width="1"/></g>' +
   '<path d="M12 47l8-15h15l7 15M20 32l5 15h-13M25 47l10-15-1.500-6h-4" stroke="#F6B719" stroke-width="2.600"/><path d="M16.500 30.500h7" stroke="#14202E" stroke-width="3.600"/><path d="M22 28l7 7-3 11M22 28l3 9-3 8" stroke="#1D2A3A" stroke-width="4.600"/><path d="M21.500 27c0-6 1-11 3.500-13" stroke="#5FB0D8" stroke-width="8.500"/><path d="M25.500 16l3 7 5 2" stroke="#4A97BE" stroke-width="3.600"/><path d="M24 11.500l-7 3" stroke="#F6B719" stroke-width="3.600"/><circle cx="27" cy="6.500" r="4.700" fill="#EDC09B"/><path d="M22.500 7c-.5-5 3-6.500 5.500-5.700 2 .6 3 1.800 3.200 2.700-3 .3-5 .3-5.500 4z" fill="#4A2A1E" stroke="#4A2A1E" stroke-width="1"/></g></svg>';
-var CAT = '<svg class="attic" viewBox="0 0 84 92" aria-hidden="true"><rect x="2" y="2" width="80" height="82" fill="#F7F4EA"/><rect x="9" y="9" width="66" height="68" fill="#27414E"/><path d="M22 77V56c0-8 4-13 9-15l-1-10 7 5h8l7-5-1 10c5 3 8 8 8 14l1 22z" fill="#E08A3C"/><path d="M59 77c9 0 12-6 11-15" fill="none" stroke="#E08A3C" stroke-width="5" stroke-linecap="round"/><path d="M36 45v2M46 45v2M39 50.500l2 1.500 2-1.500" stroke="#14202E" stroke-width="2.400" stroke-linecap="round" fill="none"/><path d="M42 9v20M9 29h66" stroke="#F7F4EA" stroke-width="4"/><rect x="0" y="82" width="84" height="8" fill="#F7F4EA"/></svg>';
+var CAT = '<svg class="attic" viewBox="0 0 84 92" aria-hidden="true"><rect x="2" y="2" width="80" height="82" fill="#F7F4EA"/><rect class="pane" x="9" y="9" width="66" height="68"/><path d="M22 77V56c0-8 4-13 9-15l-1-10 7 5h8l7-5-1 10c5 3 8 8 8 14l1 22z" fill="#E08A3C"/><path d="M59 77c9 0 12-6 11-15" fill="none" stroke="#E08A3C" stroke-width="5" stroke-linecap="round"/><path d="M36 45v2M46 45v2M39 50.500l2 1.500 2-1.500" stroke="#14202E" stroke-width="2.400" stroke-linecap="round" fill="none"/><path d="M42 9v20M9 29h66" stroke="#F7F4EA" stroke-width="4"/><rect x="0" y="82" width="84" height="8" fill="#F7F4EA"/></svg>';
 function banner(html, cls, delay){
   return '<div class="banner ' + (cls || "") + '"' + (delay ? ' style="animation-delay:' + delay + 's"' : "") + '><svg class="rope l up" viewBox="0 0 96 38" preserveAspectRatio="none" aria-hidden="true"><path d="M96 36Q50 26 0 2"/></svg><svg class="rope r up" viewBox="0 0 96 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36Q46 26 96 2"/></svg><svg class="rope l dn" viewBox="0 0 96 38" preserveAspectRatio="none" aria-hidden="true"><path d="M96 4L0 34"/></svg><svg class="rope r dn" viewBox="0 0 96 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4L96 34"/></svg>' +
-    '<svg class="cloth" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 5 100 0Q99.300 50 100 98Q50 103 0 98Q.7 50 0 0Z" fill="var(--cloth)"/><path d="M0 0Q3 1 5.500 .6Q2.600 50 4 98.600L0 98Q.7 50 0 0ZM100 0Q97 1 94.500 .6Q97.400 50 96 98.600L100 98Q99.300 50 100 0Z" fill="var(--cloth-fold)"/></svg><div class="txt">' + html + '</div></div>'; }
+    '<svg class="cloth" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 5 100 0Q99.300 50 100 98Q50 103 0 98Q.7 50 0 0Z" fill="var(--cloth)"/><path d="M0 0Q6 7 9.500 17Q4 9 0 6ZM100 0Q94 7 90.500 17Q96 9 100 6ZM0 98Q6 92 9 84Q4 90 0 93ZM100 98Q94 92 91 84Q96 90 100 93Z" fill="var(--cloth-fold)"/></svg><i class="ring" style="left:.42rem;top:.5rem"></i><i class="ring" style="right:.42rem;top:.5rem"></i><i class="ring" style="left:.42rem;bottom:.6rem"></i><i class="ring" style="right:.42rem;bottom:.6rem"></i><div class="txt">' + html + '</div></div>'; }
+/* what the car does, as a driver would draw it: turn, wait at a line, turn with speed */
+var MOVES = ['<path d="M9 29V17q0-6 6-6h8"/><path d="M20 4l9 7-9 7z" class="f"/>', '<path d="M4 6h24" stroke-width="4.500"/><path d="M16 29V17"/><path d="M9 20l7-9 7 9z" class="f"/>', '<path d="M12 29V17q0-6 6-6h5"/><path d="M20 4l9 7-9 7z" class="f"/><path d="M4 12v5M4 22v7" stroke-width="3"/>'].map(function(d){ return '<svg class="move" viewBox="0 0 32 32" aria-hidden="true">' + d + '</svg>'; });
 function plank(act, text, cls, small, delay){ return '<button class="plank ' + (cls || "") + '" data-act="' + act + '"' + (delay ? ' style="animation-delay:' + delay + 's"' : "") + '><span>' + text + (small ? '<small>' + small + '</small>' : "") + '</span></button>'; }
 function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
@@ -63,7 +65,8 @@ var CAMS = {
   learn:function(){ var s = mapScale(); return {map:true, at:[0, 0, (learnH() - learnPad() - screen.scrollTop - H * .8) / (s * .8)], cx:W / 2 - col / 2 + 7.7 * s * (rem > 20 ? .4 : 1), cy:H * .8, scale:s, focus:null, span:Math.max(44, H / s * .72), back:40, front:H / s * 1.25 + 20, sun:[.5, .8, -.42]}; }
 };
 CAMS.play = function(){ return {eye:[-6.4, 15, -29], at:[4.2, 0, -2.6], zoom:2.28, cx:W / 2, cy:H * .50, focus:[4, 0, 0], span:34, haze:[60, 200]}; };
-CAMS.right = CAMS.wrong = function(){ var f = free(), c = CAMS.play(); c.cy = lerp(f[0], f[1], .52); c.at = [6.0, 0, -2.6]; c.zoom = 2.75; return c; };
+CAMS.wrong = function(){ var f = free(), c = CAMS.play(); c.cy = lerp(f[0], f[1], .56); c.at = [6.2, 0, -3.4]; c.zoom = 3.2; return c; };
+CAMS.right = function(){ var f = free(), c = CAMS.play(); c.cy = lerp(f[0], f[1], .60); c.at = [7.5, 0, .4]; c.zoom = 2.6; return c; };
 function blend(a, b, t){ if (!a || a.map || b.map || t >= 1) return b; var o = Object.assign({}, b); ["eye", "at", "focus"].forEach(function(k){ o[k] = b[k].map(function(v, i){ return lerp(a[k][i], v, t); }); }); ["zoom", "cx", "cy"].forEach(function(k){ o[k] = lerp(a[k], b[k], t); }); return o; }
 function camTo(name, secs){ S.camFrom = S.camNow || null; S.cam = name; S.camAt = clock.t; S.camLong = calm.matches ? 0 : secs || 0; }
 
@@ -91,7 +94,7 @@ function tick(dt, unseen){
   clock.jobs.slice().sort(function(a, b){ return a.at - b.at; }).forEach(function(j){ if (j.at <= clock.t && !j.gone){ j.gone = true; j.fn(); } }); clock.jobs = clock.jobs.filter(function(j){ return !j.gone; });
   var rate = calm.matches ? 0 : 1;
   if (S.name === "question" && !S.kind){ var u = clamp((clock.t - S.from) / 1.7, 0, 1); S.w = calm.matches ? 0 : -1.7 * Math.pow(1 - u, 2.2); rate *= 1 - u; }   /* the town slows down and holds still while you think */
-  else if (S.kind){ var end = T.PLAN[S.kind].end; S.w = S.held != null ? S.held : Math.min(clock.t - S.from, end); if (S.loop && clock.t - S.from > end + 1.1) S.from = clock.t + 1.5; if (S.loop && S.w < 0) S.w = Math.max(S.w, -1.5); if (S.w >= end && !S.loop) rate = 0; }
+  else if (S.kind){ var end = T.PLAN[S.kind].end; S.w = S.held != null ? S.held : Math.min(clock.t - S.from, end); if (S.loop && clock.t - S.from > end + 1.1) S.from = clock.t + 1.5; if (S.loop && S.w < 0) S.w = Math.max(S.w, -1.5); if (S.w >= end && S.kind === "wrong") rate = 0; }
   S.t += dt * rate; if (!unseen) render();
   if (clock.manual) document.getAnimations().forEach(function(a){ a.pause(); var e = a.effect.getComputedTiming().endTime; a.currentTime = (a.currentTime || 0) + dt * 1000; if (a.currentTime >= e) a.finish(); });
 }
@@ -121,7 +124,7 @@ var SCREENS = {
     screen.innerHTML = '<section class="scr tabs lights"><div class="top"><span class="brand">' + LOGO + 'klaar</span></div>' +
       banner('<h1 tabindex="-1">' + (after ? "Next: roundabouts. Fewer signs than you think." : "Next: turn right without cutting off a cyclist.") + '</h1>', "drop") +
       '<div class="gap"></div><p class="sr">' + ME.days + ' days to your exam. ' + ME.today + ' of ' + ME.goal + ' questions done today. The light is red: not klaar yet.</p><div class="signpost">' +
-      plank(after ? "learn" : "lesson", after ? "See the road" : "Drive on", "go in", after ? ORDER[1] : "Priority, step " + (stepNo + 1) + " of " + STEPS.length) + '</div></section>';
+      plank(after ? "learn" : "lesson", after ? "See the road" : "Practise while you wait", "go in", after ? ORDER[1] : "Priority, step " + (stepNo + 1) + " of " + STEPS.length) + '</div></section>';
     mark("<b style='font-size:7rem;line-height:.8'>" + ME.days + "</b><span style='font-size:2.1rem;margin-top:.7rem'>days to go</span>", 1.66, -16.9, 2.45, 1.6);
     mark("<b style='font-size:2.6rem'>" + ME.today + " of " + ME.goal + "</b><span style='font-size:2rem;margin-top:.4rem'>done today</span>", -1.6, -16.9, 2.45, 1.75); S.line = ME.today / ME.goal;
     note("Not klaar yet", "plate", function(){ return [4.15, 2.45, -7.9]; }, "-50%", "0");
@@ -148,7 +151,7 @@ var SCREENS = {
   question:function(){
     S.place = "turn"; S.from = clock.t; S.w = calm.matches ? 0 : -1.7;
     screen.innerHTML = '<section class="scr">' + top("10 of 10", "Question") + banner('<h1 tabindex="-1">' + esc(Q.q) + '</h1>', "ask drop") + '<div class="gap"></div><div class="signpost" role="group" aria-label="What does your car do?">' +
-      ACTS.map(function(a, i){ return plank("answer", a.t, "in", null, .12 + i * .07).replace("<button", '<button data-i="' + i + '"'); }).join("") + '</div></section>';
+      ACTS.map(function(a, i){ return plank("answer", a.t, "in", null, .12 + i * .07).replace("<button", '<button data-i="' + i + '"').replace("<span>", MOVES[i] + "<span>"); }).join("") + '</div></section>';
     camTo("question", 1.1);
   },
   right:function(){ verdict("right"); }, wrong:function(){ verdict("wrong"); },
@@ -175,18 +178,18 @@ function answer(i, btn){
   if (q){ go(a.k); return; }
   camTo("play", 1.2);
   if (a.k === "wrong"){
-    after(.7, function(){ haptic("wrong"); note("<i>Tring!</i>", "shout", function(){ var p = T.turnState("wrong", S.w).bike; return [p.x + 1.0, 2.1, p.z]; }, "0"); });
-    after(1.95, function(){ notes.textContent = ""; S.notes = []; note("<i>Hé!</i>", "shout", function(){ var p = T.turnState("wrong", S.w).bike; return [p.x + 1.0, 2.1, p.z]; }, "0"); });
+    after(.5, function(){ haptic("wrong"); note("<i>Tring!</i>", "shout", function(){ var p = T.turnState("wrong", S.w).bike; return [p.x + .55, 2.2, p.z]; }, "0"); });
+    after(1.75, function(){ notes.textContent = ""; S.notes = []; note("<i>Hé!</i>", "shout", function(){ var p = T.turnState("wrong", S.w).bike; return [p.x + 1.4, 1.2, p.z - .7]; }, "0"); });
     after(2.9, function(){ go("wrong"); });
   } else { after(2.3, function(){ haptic("right"); }); after(3.5, function(){ go("right"); }); }
 }
 /* the same street, a moment later, with the reason on the banner */
 function verdict(kind){
   var ok = kind === "right", live = S.kind === kind && !calm.matches; S.place = "turn";
-  if (!live){ S.kind = kind; S.held = T.PLAN[kind][calm.matches ? "still" : "end"]; }
+  if (!live){ S.kind = kind; S.held = T.PLAN[kind][calm.matches ? "still" : "show"]; }
   if (ok) ME.score = ME.missed ? 7 : 8;
   screen.innerHTML = '<section class="scr">' + top("10 of 10", "Question") + banner('<div class="verdict">' + (ok ? OK : NO) + '<div><h1 tabindex="-1">' + (ok ? "Correct. She rode on, nobody braked." : "Wrong. She had to brake for you.") + '</h1><p>' +
-    (ok ? "You turn, she goes straight on, so she goes first. Separate path or not." : "You turn, she goes straight on. Straight on goes first, separate path or not.") + '</p><a class="src" href="' + esc(Q.source) + '" target="_blank" rel="noopener">The rule: traffic booklet, page ' + tail + '</a></div></div>', "drop") + '<div class="gap"></div><div class="signpost">' +
+    "You turn, she goes straight on, so she goes first. Separate path or not." + '</p><a class="src" href="' + esc(Q.source) + '" target="_blank" rel="noopener">The rule: traffic booklet, page ' + tail + '</a></div></div>', "drop") + '<div class="gap"></div><div class="signpost">' +
     (ok ? plank("result", "How did I do?", "go in", null, .25) : plank("retry", "Try that again", "go in", null, .25)) + '</div></section>';
   S.solid = true;
   if (!ok){ notes.textContent = ""; S.notes = []; }

@@ -119,7 +119,7 @@ def nobody_touches(b):
     s = Look(b, "traffic")
     for kind in ("right", "wrong"):
         r = json.loads(s.p.js(f"JSON.stringify(Town.check('{kind}'))"))
-        check(r["bike"] >= 1, f"{kind}: your car comes within {r['bike']:.2f} m of the cyclist")
+        check(r["bike"] >= 1.5, f"{kind}: your car comes within {r['bike']:.2f} m of the cyclist")
         check(r["side"] >= .8 and r["sideBike"] >= 1, f"{kind}: the waiting car gets too close {r}")
         check(r["kerb"] == 0, f"{kind}: your car drives over the kerb")
         check(r["centre"] == 0 and r["over"] < 0, f"{kind}: your car crosses the middle of the road {r}")
