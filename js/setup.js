@@ -221,7 +221,7 @@ var SCREENS = {
         var lt = $("#su-later", el); if (lt) lt.addEventListener("click", function(){ try{ sessionStorage.setItem("klaarSetupLater", "1"); }catch(e){} close(); }); }};
   },
   name:function(){
-    return {html:'<h1>' + (existing ? "Two minutes, and Klaar fits you better" : "Hi, I'm Klaar. What should I call you?") + '</h1>' + (existing ? '<p class="sub">Your progress stays. First, what should I call you?</p>' : '<p class="sub">Only for this app. It stays on your phone.</p>') +
+    return {html:'<h1>' + (existing ? "Two minutes, and Klaar fits you better" : "Hi, I'm Klaar. What should I call you?") + '</h1>' + (existing ? '<p class="sub">Your progress stays. First, what should I call you?</p>' : '<p class="sub">Only for this app. It stays on your phone, unless you make an account. Then it is saved in your account too.</p>') +
         '<input class="inp su-name" id="su-name" maxlength="30" autocomplete="given-name" placeholder="Your name" aria-label="Your name" value="' + esc(a.name || "") + '">' +
         '<div class="su-foot"><button class="btn su-main" id="su-next">Continue</button><button class="onb-link" id="su-skip">Skip</button></div>',
       wire:function(el){

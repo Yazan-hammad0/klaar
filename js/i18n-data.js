@@ -253,7 +253,7 @@ window.I18N_DATA = {rows: [
 ["Two minutes, and Klaar fits you better","دقيقتان، ويناسبك Klaar أكثر"],
 ["Hi, I'm Klaar. What should I call you?","مرحبًا، أنا Klaar. ماذا أناديك؟"],
 ["Your progress stays. First, what should I call you?","يبقى تقدّمك كما هو. أولًا، ماذا أناديك؟"],
-["Only for this app. It stays on your phone.","لهذا التطبيق فقط، ويبقى على هاتفك."],
+["Only for this app. It stays on your phone, unless you make an account. Then it is saved in your account too.","لهذا التطبيق فقط. يبقى على هاتفك، إلا إذا أنشأت حسابًا، فيُحفظ عندئذ في حسابك أيضًا."],
 ["Continue","متابعة"],
 ["Skip","تخطٍّ"],
 ["Let's set things up. What are you working towards?","لنبدأ الإعداد. ما هدفك؟"],
