@@ -31,8 +31,8 @@ def state(**drive):
 
 
 def small(p):
-    """A quarter of the pixels: without a graphics card the live street is slow to draw."""
-    p.call("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=1, mobile=True)
+    """Far fewer pixels, the same layout: without a graphics card the live street is slow to draw (GitHub: one or two pictures a second)."""
+    p.call("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=0.4, mobile=True)
     return p
 
 
@@ -81,11 +81,11 @@ def drives(b):
 
 def skip(p):
     """To just before the end of this piece of road: the drive itself is only longer, not different."""
-    p.js("(function(){ var G = KLAAR_GUIDE_LESSON, g = G.state(); g.time = g.ph === 'pre' ? -.4 : G[g.beat === 'try' ? 'TRY' : 'WATCH'][g.rule].run[g.how].T - .4; })()")
+    p.js("(function(){ var G = KLAAR_GUIDE_LESSON, g = G.state(); g.time = g.ph === 'pre' ? -.1 : G[g.beat === 'try' ? 'TRY' : 'WATCH'][g.rule].run[g.how].T - .1; })()")
 
 
 def phase(p, ph):
-    p.wait(f"(KLAAR_GUIDE_LESSON.state()||{{}}).ph === '{ph}'", 25)
+    p.wait(f"(KLAAR_GUIDE_LESSON.state()||{{}}).ph === '{ph}'", 60)
 
 
 def beat(p):
@@ -107,12 +107,18 @@ def lesson(b):
     t0 = p.js("KLAAR_GUIDE_LESSON.state().time")
     p.js(ev)
     time.sleep(0.5)
-    p.wait(f"KLAAR_GUIDE_LESSON.state().time > {t0} + .3 || KLAAR_GUIDE_LESSON.state().ph === 'stop'", 20)
+    p.wait(f"KLAAR_GUIDE_LESSON.state().time > {t0} + .3 || KLAAR_GUIDE_LESSON.state().ph === 'stop'", 60)
     p.js("dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))")
-    time.sleep(1.5)
-    a, n = p.js("[KLAAR_GUIDE_LESSON.state().time, KLAAR_STREET.drawn]")
-    time.sleep(1.0)
-    c, m = p.js("[KLAAR_GUIDE_LESSON.state().time, KLAAR_STREET.drawn]")
+    let_go = p.js("KLAAR_GUIDE_LESSON.state().time")
+    # the car slows down in a few pictures, so on a slow computer that takes longer. After that nothing moves and nothing is drawn
+    for _ in range(12):
+        time.sleep(1.5)
+        a, n = p.js("[KLAAR_GUIDE_LESSON.state().time, KLAAR_STREET.drawn]")
+        time.sleep(1.5)
+        c, m = p.js("[KLAAR_GUIDE_LESSON.state().time, KLAAR_STREET.drawn]")
+        if n == m:
+            break
+    check(a - let_go < 0.8, f"after letting go it drives on for {a - let_go:.1f} s")
     check(a == c and p.js("KLAAR_GUIDE_LESSON.state().ph") == "pre", f"letting go does not stop the drive: {a} to {c}")
     check(n == m, f"standing still, the street is drawn {m - n} times a second")
     p.js("document.querySelector('[data-act=gd-go]').click()")   # keyboard and screen reader: once is enough
@@ -271,18 +277,24 @@ def big(b):
     print("big: every main button can be reached with letters twice as large")
 
 
+LIVE_PARTS = ("lesson", "result", "offline")
+
+
 def main():
     want = sys.argv[1:] or ["drives", "kept", "big", "lesson", "result", "offline"]
 
     def one(name):
         try:
-            with Browser(webgl=name in ("lesson", "result", "offline")) as b:
+            with Browser(webgl=name in LIVE_PARTS) as b:
                 globals()[name](b)
         except Exception as e:
             failures.append(f"{name}: stopped: {type(e).__name__}: {str(e)[:400]}")
 
+    live = [n for n in want if n in LIVE_PARTS]
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
-        list(pool.map(one, want))
+        list(pool.map(one, [n for n in want if n not in LIVE_PARTS]))
+    for n in live:      # the live street needs the whole computer
+        one(n)
     for f in failures:
         print("FAIL", f)
     print("OK" if not failures else f"{len(failures)} failure(s)")
