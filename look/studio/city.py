@@ -9,7 +9,7 @@ class Quads:
     def add(self, mat, p, a, b, uv=None):
         p, a, b = np.broadcast_arrays(*(np.atleast_2d(np.asarray(k, float)) for k in (p, a, b)))
         n = np.cross(a, b); n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); la, lb = np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1)
-        ua, ub = a / np.maximum(la, 1e-9)[:, None], b / np.maximum(lb, 1e-9)[:, None]; o = np.stack([(p * ua).sum(1), (p * ub).sum(1)], 1) if uv is None else np.broadcast_to(uv, (len(p), 2))
+        ua, ub = a / np.maximum(la, 1e-9)[:, None], b / np.maximum(lb, 1e-9)[:, None]; o = np.stack([(p * ua).sum(1), (p * ub).sum(1)], 1) if uv is None else np.broadcast_to(uv, (len(p), 2)) + 0.
         z = np.zeros(len(p)); v = np.stack([p, p + a, p + a + b, p + b], 1); t = np.stack([o, o + np.stack([la, z], 1), o + np.stack([la, lb], 1), o + np.stack([z, lb], 1)], 1)
         self.d.setdefault(mat, []).append((v.reshape(-1, 3), np.repeat(n, 4, 0), t.reshape(-1, 2)))
     def box(self, mat, lo, hi):
@@ -28,11 +28,11 @@ def facade(Q, o, along, W, H, z0=0., bay=3.6, floor=3.3, win=(2.4, 2.0), sill=.7
     Q.add(wall, c, a * m, up * fh); Q.add(wall, c + a * (m + ww), a * m, up * fh); Q.add(wall, c + a * m, a * ww, up * sl); Q.add(wall, c + a * m + up * (sl + wh), a * ww, up * (fh - sl - wh))
     w = c + a * m + up * sl; inn = -out * deep
     Q.add(wall, w + inn, -inn, up * wh); Q.add(wall, w + a * ww, inn, up * wh); Q.add("stone", w, inn * 1.0, a * ww) if False else Q.add("stone", w + inn, a * ww, -inn); Q.add(wall, w + up * wh, a * ww, inn)
-    tilt = r.normal(0, .004, (len(i), 2)); g = w + inn; mask = r.random(len(i)) < lit; k = r.integers(0, 4, len(i))
+    tilt = r.normal(0, .004, (len(i), 2)); g = w + inn; mask = r.random(len(i)) < lit * r.choice([.25, .7, 1.6], nf, p=[.45, .3, .25])[j[:, 0]] if nf > 9 else r.random(len(i)) < lit; k = r.integers(0, 4, len(i))
     Q.add("glass", g[~mask], a * ww + out * tilt[~mask, :1] * ww, up * wh + out * tilt[~mask, 1:] * wh) if (~mask).any() else None
     for q in range(4):
         s = mask & (k == q)
-        if s.any(): Q.add("lit%d" % q, g[s], a * ww, up * wh)
+        if s.any(): Q.add("lit%d" % q, g[s], a * ww, up * wh, np.column_stack([r.uniform(0, 16, s.sum()), 0 * g[s][:, 0]]))
     f = .055
     def bar(p, x, z): e = np.abs(a) ; lo = p; Q.add(frame, lo + out * .05, a * x, up * z); Q.add(frame, lo, out * .05, up * z); Q.add(frame, lo + a * x + out * .05, -out * .05, up * z); Q.add(frame, lo + up * z + out * .05, a * x, -out * .05)
     bar(g, f, wh); bar(g + a * (ww - f), f, wh); bar(g, ww, f); bar(g + up * (wh - f), ww, f)

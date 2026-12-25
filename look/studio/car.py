@@ -51,7 +51,7 @@ def wheel():
     return {"rubber": join([tyre]), "groove": join(groove), "alloy": join([sp, hub, rim[0]]), "dark": rim[1], "steel": disc}
 
 
-def build(step=.0125):
+def build(step=.0085):
     v, n, t = surface(body, (-1.02, -2.12, .12), (1.02, 2.12, 1.56), step)
     out = {}
 

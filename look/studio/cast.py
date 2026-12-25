@@ -22,7 +22,7 @@ def put_car(at, turn=0, steer=0, **k):
     return out
 
 
-def rider_materials(night=False, coat="#1F5E66"):
+def rider_materials(night=False, coat="#2F9088"):
     return {"coat": (pbr(coat, .62, 0, .35),), "trousers": (pbr("#23272F", .85),), "shoes": (pbr("#E9E6DF", .5),), "skin": (pbr("#C98F6B", .48),), "hair": (pbr("#4A2A1B", .42),), "scarf": (pbr("#D8B15A", .9),),
             "tyre": (pbr("#141414", .8),), "chrome": (pbr("#A9AEB2", .2, 1.),), "spoke": (pbr("#B9BEC2", .25, 1.),), "frame": (pbr("#161A1D", .25, 0, .5, 1.),), "rack": (pbr("#1A1D20", .4),), "grip": (pbr("#5A3A26", .6),),
             "guard": (pbr("#15181B", .22, 0, .5, 1.),), "bag": (pbr("#7C4A2C", .7),), "taillight": (pbr("#7A0D0B", .2), lamp("#FF150A", 40.) if night else lamp("#FF150A", 1.5)), "headlight": (pbr("#EEEEEE", .1), lamp("#FFF1D8", 60. if night else 2.))}

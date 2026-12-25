@@ -41,7 +41,7 @@ def person(pedal=.35, wind=0., look=0., lean=.17):
     c, s_ = np.cos(look), np.sin(look)
 
     def folds(x, y, z, f=1.):
-        a = np.sin(44 * z + 8 * np.sin(9 * x + 2) + 26 * np.abs(x) + 10 * y); b = np.sin(71 * z - 40 * x + 5 * np.sin(19 * y) + 1); return .0042 * f * (np.sign(a) * np.abs(a) ** 1.6 + .55 * b)
+        a = np.sin(44 * z + 8 * np.sin(9 * x + 2) + 26 * np.abs(x) + 10 * y); b = np.sin(71 * z - 40 * x + 5 * np.sin(19 * y) + 1); return .0021 * f * (np.sign(a) * np.abs(a) ** 1.6 + .55 * b)
 
     def f_legs(x, y, z):
         p = (x, y, z); d = 9.

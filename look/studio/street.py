@@ -93,6 +93,9 @@ def surfaces(mood):
         out[name] = {"type": "bumpmap", "scale": bump / size, "arbitrary": tex(h * 1., True), "bsdf": {"type": "principled", "base_color": tex(c), "roughness": tex(r, True), "specular": .5}}
     # colours are already linear, so tell the renderer to leave them alone
     make("asphalt", lambda: ground.asphalt(2048), 4., 1.); make("redasphalt", lambda: ground.asphalt(2048, True, 3), 4., 1.); make("tiles", lambda: ground.tiles(2048), 2.4, 1.); make("clinkers", lambda: ground.clinkers(2048), 1.6, 1.)
+    room = cached("rooms", ground.rooms, "ground.py"); k = {"evening": 1.0, "night": 1.0, "morning": 1.3}[mood]
+    for i, c in enumerate(("#FFC98A", "#FFE2BC", "#FFB870", "#DCE8F2")):
+        out["lit%d" % i] = (pbr("#0A0C0E", .05, 0, .6), {"type": "area", "radiance": tex((np.roll(room, 311 * i, 1) * np.array(srgb(c)) * k * (.9, .8, .6, .6)[i]).astype(np.float32), True)})
     g = ground.noise(1024, 6, 90, 7, .7)[..., None]; g2 = ground.noise(1024, 160, 91, 2)[..., None]
     out["grass"] = pbr(tex(np.clip(np.array(srgb("#56642F")) * (1 + .35 * g + .35 * g2) + np.array([.02, .008, 0]) * np.clip(g, 0, 1), .004, 1).astype(np.float32)), .95, 0, .2)
     for n in ("brick", "brick2", "brick3"):
@@ -101,7 +104,7 @@ def surfaces(mood):
     return out
 
 
-SIZE = {"brick": (2.2, 2.), "brick2": (2.2, 2.), "brick3": (2.2, 2.)}
+SIZE = {**{"lit%d" % i: (16., 3.6) for i in range(4)}, "brick": (2.2, 2.), "brick2": (2.2, 2.), "brick3": (2.2, 2.)}
 
 
 def finishes(mood):
@@ -125,7 +128,7 @@ def centre_rotterdam(J, mood):
     """City centre: brick corner with shops, slabs of the fifties, towers, tram on grass, water with a bridge far away."""
     Q = city.Quads(); lit = {"evening": .07, "night": .30, "morning": .07}[mood]; s, w1 = J["side"], J["walk"][1]; y = s + 2.4
     # far corner: shops below, five floors of brick above
-    city.block(Q, w1, y, w1 + 24, y + 21, 3.9, 1, z0=.12, bay=3.5, floor=3.9, win=(3.0, 3.1), sill=.35, deep=.35, wall="darkmetal", frame="frame", mull=1, lit=min(1, .35 + lit), top=0, faces="WSE")
+    city.block(Q, w1, y, w1 + 24, y + 21, 3.9, 1, z0=.12, bay=3.5, floor=3.9, win=(3.0, 3.1), sill=.35, deep=.35, wall="darkmetal", frame="frame", mull=1, lit=min(1, .55 + lit), top=0, faces="WSE")
     city.block(Q, w1, y, w1 + 24, y + 21, 16.5, 2, z0=4.02, bay=3.5, floor=3.3, win=(2.1, 2.05), sill=.7, deep=.28, wall="brick", frame="frame", mull=1, lit=lit, balcony=.30)
     Q.box("shopsign", (w1 - .05, y + 1.2, 3.62), (w1 + .02, y + 6.0, 3.80)); Q.box("stone", (w1 - .10, y - .10, 4.0), (w1 + 24, y + 21, 4.22))
     # further along: other houses, a slab, then towers
@@ -155,7 +158,7 @@ def build(spec, mood):
     def put(name, m, mat=None):
         mat = mat or name; count[0] += 1; size = SIZE.get(mat)
         if len(m) > 3 and size: m = (*m[:3], m[3] / np.array(size))
-        b = S.get(mat); D["%s-%d" % (name, count[0])] = mesh(m, two(b)) if b else mesh(m[:3], two(F[mat][0]), F[mat][1] if len(F[mat]) > 1 else None)
+        b = S.get(mat); D["%s-%d" % (name, count[0])] = mesh(m, two(b[0]), b[1]) if isinstance(b, tuple) else mesh(m, two(b)) if b else mesh(m[:3], two(F[mat][0]), F[mat][1] if len(F[mat]) > 1 else None)
     # roads
     put("road", sheet(P["road"], 0, 4.), "asphalt"); put("path", sheet(P["path"], .006, 4.), "redasphalt"); put("paint", sheet(P["paint"], .011, 1.))
     kerb = P["verge"]; put("kerb", sheet(kerb.difference(kerb.buffer(-.13)), .12, 1., .13)); put("grass", sheet(kerb.buffer(-.13), .105, 2.5));
@@ -171,7 +174,7 @@ def build(spec, mood):
     D["land"] = {"type": "rectangle", "to_world": T().translate([600, 300, -.05]).scale([612, 900, 1]), "bsdf": pbr("#4A4C4B", .8)}; D["bank"] = {"type": "rectangle", "to_world": T().translate([-600, 600, -.4]).scale([500, 900, 1]), "bsdf": pbr("#4A4C4B", .8)}
     # sign, lamps, trees, bollards
     for k, m in give_way((9.05, 3.45), np.radians(74)).items(): put(k, m)
-    for x, y, t in ((7.55, 16.5, 0), (7.55, 44, 0), (-3.75, 4, np.pi), (-3.75, 32, np.pi), (-3.75, 60, np.pi), (7.55, -24.5, 0), (7.6, -5.4, 0), (-3.75, -14, np.pi)):
+    for x, y, t in ((7.55, 16.5, 0), (7.55, 44, 0), (-3.75, 4, np.pi), (-3.75, 32, np.pi), (-3.75, 60, np.pi), (7.55, -24.5, 0), (9.1, -4.6, 0), (9.15, -13.5, 0), (-3.75, -14, np.pi)):
         for k, m in city.lamp().items(): put(k, move(m, (x, y, .12), t))
     L = LEAVES[mood]
     for i, (x, y, h) in enumerate(((4.1, 13, 9.), (4.1, 24, 10.), (4.1, 35, 9.4), (4.1, 47, 10), (4.1, 60, 10), (4.1, 74, 10), (-12.3, 20, 8.5), (-12.3, 44, 9), (-12.3, 70, 9), (-12.3, 98, 9))):
@@ -233,7 +236,7 @@ def grade(light, dist, mood, seed=1):
             rain += gaussian_filter(m, (w * .0010 * s, w * .0006 * s)) * a * 2.2
         x = x + rain[..., None] * (glow * 1.1 + .02)
     v = np.hypot((np.arange(w) / w - .5)[None], (np.arange(h) / h - .5)[:, None] * 1.1); x = x * (1 - .32 * np.clip(v - .30, 0, 1) ** 1.3)[..., None]
-    y_ = film(x); l = y_.mean(-1, keepdims=True); hi, lo = (np.array(q) for q in g["tint"]); y_ = y_ * (lo * (1 - l) + hi * l); n = gaussian_filter(r.standard_normal((h, w)), w / 1400); return np.clip(y_ + (n / n.std() * .010)[..., None], 0, 1)
+    y_ = film(x); l = y_.mean(-1, keepdims=True); hi, lo = (np.array(q) for q in g["tint"]); y_ = y_ * (lo * (1 - l) + hi * l); n = gaussian_filter(r.standard_normal((h, w)), w / 1400); return np.clip(y_ + (n / n.std() * .006)[..., None], 0, 1)
 
 
 if __name__ == "__main__":
