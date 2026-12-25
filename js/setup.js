@@ -57,10 +57,9 @@ function go(id, back){
   if (hist.length === 1 && !fromProf && window.KLAAR_SYNC && KLAAR_SYNC.on() && !KLAAR_SYNC.signedIn()){
     var hb = document.createElement("button"); hb.className = "onb-link su-have"; hb.textContent = "I already have an account";
     $(".su-body", el).appendChild(hb);
+    /* the setup stays behind the sign-in form, so closing the form, or reloading with it open, leaves it there */
     hb.addEventListener("click", function(){
-      try{ sessionStorage.setItem("klaarSetupLater", "1"); }catch(e){}
-      close();
-      KLAAR_SYNC.signInFirst(function(){ try{ sessionStorage.removeItem("klaarSetupLater"); }catch(e){} if (window.KLAAR && KLAAR.needsSetup()) open(false); });
+      KLAAR_SYNC.signInFirst(function(ok){ if (!ok) return; if (K.needsSetup()) open(false); else { close(); K.today(); } });
     });
   }
   el.scrollTop = 0;

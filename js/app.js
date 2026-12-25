@@ -367,7 +367,7 @@ function mark(t, s){ return LIBS[t].markGlossary(s); }
 function optText(t, s){ return mark(t, s).replace(/<span class="term"[^>]*>([^<]*)<\/span>/g, "$1"); }
 function openSheet(html, noClose){
   var root = $("#overlay-root");
-  root.innerHTML = '<div class="overlay" id="ov" role="dialog" aria-modal="true"><div class="sheet">' + html + (noClose ? "" : '<button class="btn" id="sheet-close">Got it</button>') + '</div></div>';
+  root.innerHTML = '<div class="overlay' + ($("#setup") ? " front" : "") + '" id="ov" role="dialog" aria-modal="true"><div class="sheet">' + html + (noClose ? "" : '<button class="btn" id="sheet-close">Got it</button>') + '</div></div>';
   if (!noClose) $("#sheet-close").addEventListener("click", closeSheet);
   $("#ov").addEventListener("click", function(e){ if (e.target.id === "ov") closeSheet(); });
 }
@@ -2413,6 +2413,7 @@ function adoptState(m){
 }
 window.KLAAR = {plan:plan, topicOf:function(id){ return (INDEX[id] || {}).topic; }, poolIds:function(t){ return pool(t).map(function(q){ return q.id; }); }, replace:function(raw){ S = mergeState(raw); cur = null; lesson = null; focus = null; lastId = null; lsSet(LS, S); applyTrack(); renderAll(); }, track:function(){ return S.track; }, state:function(){ return S; }, adopt:adoptState, sheet:openSheet, closeSheet:closeSheet, toast:toast, needsSetup:function(){ return !(S.prof && S.prof.v >= 2); }, placementPool:placementPool, placementSave:placementSave, poolSize:function(t){ return pool(t).length; }, seenCount:function(t){ return Object.keys(S.t[t].seen).length; },
   isProfiled:function(){ return !!(S.prof && S.prof.at); }, hasProgress:function(){ return S.t.drive.ans + S.t.civic.ans; }, profile:function(){ return S.prof || null; }, applyProfile:applyProfile, isOnboarded:function(){ return !!S.onboarded; }, goal:function(){ return S.goal; }, finish:function(t, g){ if (t === 'drive' || t === 'civic') setTrack(t); if (g) S.goal = g; S.onboarded = true; save(); renderAll(); }};
+window.KLAAR.today = function(){ setView("home"); };
 applyTrack();
 renderSync();
 setView(view);
