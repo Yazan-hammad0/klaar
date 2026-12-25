@@ -3,7 +3,7 @@ import json, sys, os
 import numpy as np
 import shapely.geometry as sg, shapely.ops as so, mapbox_earcut as earcut
 from draw import *
-import city, ground, sky
+import city, ground, sky, tram
 from cast import put_car, put_rider
 from shapes import *
 
@@ -135,7 +135,7 @@ def finishes(mood):
             "lit0": (pbr("#201A10", .1), lamp("#FFC98A", k)), "lit1": (pbr("#201A10", .1), lamp("#FFE2BC", k * .8)), "lit2": (pbr("#201A10", .1), lamp("#FFB870", k * .6)), "lit3": (pbr("#201A10", .1), lamp("#DCE8F2", k * .55)),
             "bark": (pbr("#4B4038", .9),), "pole": (pbr("#3A4146", .4, .5),), "lamplight": (pbr("#EEEEEE", .3), lamp("#FFD9A6", 190. if n else (12. if mood == "evening" else 1.))), "kerb": (pbr("#9D9C97", .45 if wet else .75),), "grass": (pbr("#4C6032", .9),), "rails": (pbr("#A2A5A6", .22, 1.),),
             "paint": (pbr("#EFEEE8", .45), lamp("#EFEEE8", {"evening": .02, "night": .035, "morning": .10}[mood])), "awning": (pbr("#23594F", .8),), "shopsign": (pbr("#E9E2D0", .5), lamp("#FFE3B8", 2. if n else 1.)), "red": (pbr("#A32018", .3),),
-            "tramglass": (pbr("#0C1114", .04, .3, .8),) if not n else (pbr("#0C1114", .04, .3, .8), lamp("#FFE6C0", .09)), "tramdark": (pbr("#1D2124", .6),), "tramline": (pbr("#2F8F86", .3),), "trambody": (pbr("#E6E3DA", .25, 0, .5, .8),), "tramlamp": (pbr("#FFFFFF", .2), lamp("#FFF3DC", 60. if n else 30.)), "trampan": (pbr("#30353A", .4),),
+            "tramglass": (pbr("#0C1114", .04, .3, .8),) if not n else (pbr("#0C1114", .04, .3, .8), lamp("#FFE6C0", .09)), "tramdark": (pbr("#15181A", .5),), "tramline": (pbr("#74386A", .3, 0, .5, .8),), "tramdoor": (pbr("#74386A", .35, 0, .5, .6),), "tramtail": (pbr("#7A0D0B", .2), lamp("#FF150A", 6. if n else 1.2)), "trambody": (pbr("#E9E4D8", .25, 0, .5, .8),), "tramlamp": (pbr("#FFFFFF", .2), lamp("#FFF3DC", 60. if n else 30.)), "trampan": (pbr("#30353A", .4),),
             "umbrella": (pbr("#8E2A2F", .5),), "chrome": (pbr("#A9AEB2", .2, 1.),), "bridge": (pbr("#DADCDB", .5),), "bollard": (pbr("#7E1B16", .4),), "quay": (pbr("#7B766C", .8),)}
 
 
@@ -214,7 +214,7 @@ def build(spec, mood):
         for k, m in cached("bike-parked", lambda: rider.bike(0, .1, 1.2), "rider.py", "shapes.py").items():
             if k not in ("bag", "spoke"): D["pb%d-%s" % (i, k)] = mesh(move(m, (x, y, .12), 1.35 + tn, roll=.10), two(pbr({"frame": ("#24433F", "#5C1F1C", "#22252A")[i], "guard": "#15181B", "chrome": "#A0A5A8", "taillight": "#7A0D0B", "headlight": "#CCCCCC"}.get(k, "#17191B"), .35)))
     # people and traffic
-    tr = cached("tram", city.tram, "city.py", "shapes.py")
+    tr = tram.build()
     for f in spec.get("far", []):
         if f["kind"] == "tram":
             for k, m in tr.items(): put(k, move(m, (*f["at"], .02), np.radians(180 - f["heading"])))

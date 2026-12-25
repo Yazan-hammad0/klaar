@@ -77,6 +77,8 @@ void main(){
   vec3 L = col * E * (1. - metal); vec3 r = reflect(view, N); float f5 = pow(1. - max(dot(-view, N), 0.), 5.); vec3 F0 = mix(vec3(.04), col, metal);
   L += mirrorAt(r, w.xy, rough) * (F0 + (1. - F0) * f5 * (1. - rough)) * mix(.4, 1., clamp(w.z * 2., 0., 1.)); if (b.y > .1) { L *= 1. - .04 - .5 * f5; L += mirrorAt(r, w.xy, .04) * (.045 + .9 * f5) * b.y; L += sun * 20. * pow(max(dot(r, sunDir), 0.), 900.) * lit; }
   vec3 own = vec3(b.w, c.xy); if (id == lampId.x) own = own * lampOn.x + vec3(0.); else if (id == lampId.y) own *= lampOn.y;
+  if (mat(id, 3).z > 3.5) {                             /* the tram's windows: a lit inside with seats and a few people */
+    float i = floor(p.y / .82), h = hash(vec2(i, 3.)), y = fract(p.y / .82) - .5, seat = step(p.z, 1.42) * step(abs(y), .36), head = step(length(vec2(y * .82 + .1 - h * .2, (p.z - 1.62) * .85)), .13), body = step(p.z, 1.52) * step(abs(y * .82 + .1 - h * .2), .2); own *= mix(1.25, .7, smoothstep(2.5, 1.2, p.z)) * (1. - .55 * seat) * (1. - .7 * max(head, body) * step(.5, h)); }
   o = vec4(finish(L + own, d), 1.);
 }`;
 
@@ -185,7 +187,7 @@ window.KlaarDraw = function(canvas, files){
       var g = [], nt = mood == "night"; if (nt) BULBS.forEach(function(q){ g.push(q[0], q[1], 7.28, 3.2, 1, .80, .52, .5); });
       things.forEach(function(q){ var s = Math.sin(q.turn), c = Math.cos(q.turn); function at(x, y, z, r, col, k){ g.push(q.x + x * c + y * s, q.y - x * s + y * c, z, r, col[0], col[1], col[2], k); }
         if (q.mesh == "car"){ if (q.blink) at(.98, -2.12, .84, 1.3, [1, .55, .08], nt ? .8 : .5); if (nt || q.brake) [-.75, .75].forEach(function(x){ at(x, -2.12, .84, q.brake ? 1.2 : .8, [1, .08, .04], nt ? .7 : .35); }); if (nt) [-.7, .7].forEach(function(x){ at(x, 2.05, .68, 1.6, [1, .92, .78], .6); }); }
-        else if (q.mesh == "tram"){ [-.72, .72].forEach(function(x){ at(x, q.front * 12.1, .96, 2.2, [1, .95, .85], nt ? .9 : .5); }); } else if (nt) at(0, -1, .75, .5, [1, .1, .05], .8); });
+        else if (q.mesh == "tram"){ [-.8, .8].forEach(function(x){ at(x, q.front * 11.7, .9, 2.0, [1, .95, .85], nt ? .9 : .5); }); } else if (nt) at(0, -1, .75, .5, [1, .1, .05], .8); });
       if (g.length){ gl.useProgram(P.dot.p); gl.uniformMatrix4fv(P.dot.u.vp, false, vp); gl.uniform1f(P.dot.u.px, f * H / 2); gl.bindVertexArray(dots); gl.bindBuffer(gl.ARRAY_BUFFER, dotBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g), gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, g.length / 8); calls++;
         if (nt){ gl.useProgram(P.rain.p); gl.uniform1f(P.rain.u.t, time); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(rain); gl.drawArrays(gl.LINES, 0, 840); gl.enable(gl.DEPTH_TEST); calls++; } gl.depthMask(true); gl.disable(gl.BLEND); }
       gl.bindVertexArray(null);

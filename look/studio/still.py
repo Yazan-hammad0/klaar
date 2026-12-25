@@ -12,7 +12,7 @@ def things(m, mood):
     if "bike" in m: D |= put_rider((*m["bike"][:2], .006), np.radians(m["bike"][2]), wind=.15, night=n)
     if "tram" in m:
         F = street.finishes(mood)
-        for k, q in cached("tram", city.tram, "city.py", "shapes.py").items(): D["tr-" + k] = mesh(move(q, (148.35, m["tram"], .02)), two(F[k][0]), F[k][1] if len(F[k]) > 1 else None)
+        for k, q in tram.build().items(): D["tr-" + k] = mesh(move(q, (148.35, m["tram"], .02)), two(F[k][0]), F[k][1] if len(F[k]) > 1 else None)
     if n: x, y, a = m["car"]; a = np.radians(a); f = np.array([-np.sin(a), np.cos(a)]); D["beam"] = {"type": "spot", "to_world": T().look_at(origin=[x + f[0] * 2.2, y + f[1] * 2.2, .7], target=[x + f[0] * 17, y + f[1] * 17, 0], up=[0, 0, 1]), "intensity": rgb("#FFF1DC", 270.), "cutoff_angle": 34, "beam_width": 12}
     return D
 

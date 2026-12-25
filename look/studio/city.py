@@ -80,20 +80,6 @@ def tree(seed, h=9., leaves=9000, wind=0., size=.075, spread=1.):
     return out
 
 
-def tram(length=24.):
-    """A low-floor tram of our own design. Faces -y, stands on the rails."""
-    L = length / 2
-    def f(x, y, z):
-        nose = np.clip((np.abs(y) - (L - 2.6)) / 2.6, 0, 1); w = 1.2 - .17 * nose ** 2.2 - .05 * np.clip((z - 1.6) / 1.8, 0, 1) ** 2; top = 3.42 - .45 * nose ** 2
-        lean = L - .75 * np.clip((z - 1.05) / 2.2, 0, 1) ** 1.5 - .10 * np.clip((.9 - z) / .6, 0, 1); d = smax(np.abs(x) - w, np.maximum(z - top, .28 - z), .16); d = smax(d, np.abs(y) - lean, .22)
-        joint = np.abs(np.abs(y) - L * .36); return np.maximum(d, .07 - joint) if False else smax(d, -(np.hypot(joint, 0) - .10) if False else d - 1, .001)
-    m = surface(f, (-1.3, -L - .1, .2), (1.3, L + .1, 3.5), .05, 2); out = {}
-    X, Y, Z = m[0].T; side = np.maximum(.8 - np.abs(X), np.abs(Y) - (L - 1.5)); band = np.maximum(np.maximum(1.22 - Z, Z - 2.62), side); post = .055 - np.abs((Y + .8) % 1.6 - .8); gl, m = split(*m, np.maximum(band, post))
-    X, Y, Z = m[0].T; fr = np.maximum(np.maximum(1.18 - Z, Z - 2.75), (L - 1.42) - np.abs(Y)); g2, m = split(*m, fr); out["tramglass"] = gl; out["tramscreen"] = g2; out["tramsign"] = join([box(-.62, s * (L - .55) - .30, 2.93, .62, s * (L - .55) + .02 * s + .0, 3.13) for s in (-1, 1)])
-    X, Y, Z = m[0].T; lo, m = split(*m, Z - .62); out["tramdark"] = lo; X, Y, Z = m[0].T; st, m = split(*m, np.maximum(np.abs(Z - .80) - .075, .3 - np.abs(X))); out["tramline"] = st; out["trambody"] = m
-    lamps = [box(k * .72 - .16, s * (L - .06) - .03, .92, k * .72 + .16, s * (L - .06) + .03, 1.0) for k in (-1, 1) for s in (-1, 1)]; out["tramlamp"] = join(lamps[0::2]); out["trampan"] = join([tube([(-.7, 0, 3.4), (0, .5, 4.1), (0, -.3, 5.2)], .03), tube([(.7, 0, 3.4), (0, .5, 4.1)], .03), tube([(-.8, -.3, 5.2), (.8, -.3, 5.2)], .03)]); return out
-
-
 def walker(phase=.6, coat=None, umbrella=False, seed=0):
     """Someone walking towards +y."""
     from rider import cone, blob, bend

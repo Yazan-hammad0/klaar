@@ -3,7 +3,7 @@ python3 bake.py shared evening night morning   writes to look/a2/drive/data (siz
 import gzip, json, os, sys, time
 import numpy as np
 from draw import *
-import drive, drjit as dr, sky, street, ground, city
+import tram, drive, drjit as dr, sky, street, ground, city
 from cast import car_materials
 from shapes import move
 from PIL import Image
@@ -72,7 +72,7 @@ def bake(mood):
 # ---------- what all moods share: shapes, surfaces, the car, the cyclist, the tram ----------
 LAYERS = ["asphalt", "redasphalt", "tiles", "brick", "brick2", "brick3", "grass", "plate"]
 METRES = [4., 4., 2.4, 1., 1., 1., 1.6, 1.]                 # the fronts already count in whole stones
-LIVE = {"car": 15000, "bike": 4600, "tram": 5200}
+LIVE = {"car": 15000, "bike": 4600}
 
 
 def live():
@@ -84,7 +84,7 @@ def live():
     out = [("car", slim(c, LIVE["car"]))]
     for i in range(8):
         a = i / 8 * 2 * np.pi; r = {**cached("drive-anna%d" % i, lambda: rider.person(a, .15, 0.), "rider.py", "shapes.py"), **cached("drive-bike%d" % i, lambda: rider.bike(0, .3, a), "rider.py", "shapes.py")}; out.append(("bike%d" % i, slim(r, LIVE["bike"])))
-    out.append(("tram", slim(cached("tram", city.tram, "city.py", "shapes.py"), LIVE["tram"]))); return out
+    out.append(("tram", list(tram.build().items()))); return out
 
 
 def gname(n, k): return ("g:" if n[0] == "g" and n[1:].isdigit() else "") + k
@@ -108,6 +108,7 @@ def pal(names, mood):
             else: r[0:6] = list(b["base_color"]["value"]) + [b["roughness"], b["metallic"], b.get("clearcoat", 0)]
             if len(d) > 1 and d[1]: v = d[1]["radiance"]["value"]; r[7:10] = [min(float(x), 14) for x in v]
             if k in ("lit0", "lit1", "lit2", "lit3"): r[7:10] = [x * room * .75 for x in srgb(("#FFC98A", "#FFE2BC", "#FFB870", "#DCE8F2")[int(k[-1])])]; r[14] = 2.
+        if k == "tramglass": r[7:10] = [x * {"evening": .16, "night": .17, "morning": .20}[mood] for x in srgb("#FFE2B8")]; r[14] = 4.
         out.append([round(float(x), 4) for x in r])
     return out
 
