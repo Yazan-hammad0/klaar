@@ -50,19 +50,35 @@ Overpass, made for road signs, for everything (one file, 39 KB, it replaces two 
 | Mock exam | Solid ink, no street, no drive, nothing that tells you if you are right. The rules do not change | Driver's view pictures |
 | Setup, install page | Solid ink, cream choices, and the mood as last step | Setup in the street |
 
-## The guided lesson: Priority
-The six steps of the lesson, word for word from `js/lessons.js`, in their own order. The questions, answers and explanations come from `js/content.js` by their id. Nothing is written new about a rule.
+## The guided lesson: watch, try, test
+The founder, 25 December 2026: people come to learn, not to guess. **Show first, then test.** This is the pattern for every lesson. Priority is the first one built with it.
 
-| Step | Where | Decision | Right | Wrong |
-|---|---|---|---|---|
-| 1 Right goes first | The junction with the tram rails: no signs, no lines, a 30 zone | A car from your right | It drives on, you wait | You roll forward, it has to brake |
-| 2 Cyclists count too | Same place, a cyclist comes from the right | Shown, not asked | | |
-| 3 Trams, even from the left | Same place | A tram from your left | The tram goes, then you | The tram has to brake hard |
-| 4 Signs beat the rule | The avenue. A car waits at the shark teeth on your right | Shown, not asked | | |
-| 5 Turning: straight on goes first | The same corner, a cyclist beside you | You turn right | She rides on, then you turn | She has to brake |
-| 6 Turning left | The same corner, from the other side | An oncoming car turns right | It turns first, then you | It has to brake |
+| Beat | What happens | What it saves |
+|---|---|---|
+| **1. Watch** | You hold to drive (or tap once) and nothing is asked. The world stops at the moment that matters, the picture points at what to look at, and one panel gives the rule and the why, word for word from the lesson step with its source. Then you drive on and see it done right. "See it go wrong" shows somebody braking for you: nobody is ever hit. "Watch again" is always there. About 20 seconds a rule | Nothing |
+| **2. Try** | The same rule in another situation: from another side, or with another road user, so the first picture does not give the answer away. Three answers. "Show the rule" is one tap away. After an answer you see it happen. Wrong: one line about what happened, one about why, and "Try again" or "Watch the rule again". It says "Practice. This does not count" | A tried rule in `S.t.drive.tried`. Never a scored answer |
+| **3. Test** | Only after all rules of the lesson: ten questions the app already has, mixed, no hints, every rule at least once. The ten lamps fill up. 8 right turns the light green. After a mistake "Watch this rule" plays exactly that rule and brings you back | Ordinary answers |
 
-Nobody is ever touched. A test follows everybody at every moment. The four answers count as the first four questions of the set; the others follow in words and drawings.
+Rules for a lesson built this way:
+- The plate on top always says where you are: Watch, Try or Test, and which rule of how many.
+- Three rules, a place to stop, three rules. Your place is kept, also when you close the app.
+- "I know this, take the test" is on the first screen. It marks the lesson as skipped, as the old "I know this" did.
+- A TRY question is new text, so it is written only from the source page of its rule, and has `review: true` until a person who knows the rules has read it.
+- The test never asks a rule the lesson has not shown. `NEEDS` in `js/guide.js` says which rules each question needs; `tests/bank.py` checks that all of them are in the lesson, and that every drive belongs to a lesson step.
+- Everybody's place follows from one clock. `tests/guide.py` walks through every run and checks that nobody comes closer than 70 cm to anybody.
+- With reduced motion, or without WebGL, the same three beats are still pictures: the moment, and what came of it.
+
+### The six rules of Priority
+| Rule | Watch | Try |
+|---|---|---|
+| Right goes first | A car from your right | A van from your left: now you go first |
+| Cyclists count too | A cyclist from your right | A cyclist from your right and a car from your left |
+| Trams go first | A tram from your left | A tram from your left and a car from your right |
+| Signs beat the rule | You pass, a car waits behind shark teeth | You stand behind the shark teeth |
+| Turning: straight on goes first | You turn right, a cyclist beside you rides on | You turn left, a van comes towards you |
+| Turning left | You turn left, an oncoming car turns right first | You turn right, an oncoming car wants to turn left |
+
+"What's different here" in the exchange plan uses the same lesson steps, but still as cards.
 
 ## Movement and battery
 - One canvas and one copy of the street for the whole app. Only the chosen mood is loaded.

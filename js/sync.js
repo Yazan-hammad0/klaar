@@ -25,7 +25,7 @@ function mergeTrack(a, b){
   r.combo = num(big.combo);
   r.recent = arr(big.recent).slice(-20);
   r.aiOk = !!(a.aiOk || b.aiOk);
-  ["seen", "primers", "days", "right", "drill"].forEach(function(k){ r[k] = maxMap(a[k], b[k]); });
+  ["seen", "primers", "days", "right", "drill", "tried"].forEach(function(k){ r[k] = maxMap(a[k], b[k]); });
   /* last answer per question: from whichever phone saw it most recently */
   var sa = obj(a.seen), sb = obj(b.seen), la = obj(a.last), lb = obj(b.last), last = {};
   Object.keys(la).concat(Object.keys(lb)).forEach(function(id){

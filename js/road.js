@@ -10,7 +10,7 @@ function calm(){ return matchMedia("(prefers-reduced-motion: reduce)").matches; 
 function scroller(){ return document.documentElement.classList.contains("shell") ? document.getElementById("main") : (document.scrollingElement || document.documentElement); }
 var scene = "", onScroll = null, onSize = null;
 /* the scene decides how much street you see; css/street.css reads it from the body */
-function set(name, scroll, size){ scene = name; onScroll = scroll || null; onSize = size || null; document.body.setAttribute("data-scene", name); }
+function set(name, scroll, size){ if (name !== "result") gone = false; scene = name; onScroll = scroll || null; onSize = size || null; document.body.setAttribute("data-scene", name); }
 function scrolled(){ var y = scroller().scrollTop; document.body.classList.toggle("scrolled", y > 8); if (onScroll) onScroll(y); }
 addEventListener("scroll", scrolled, {passive:true}); document.getElementById("main").addEventListener("scroll", scrolled, {passive:true});
 addEventListener("resize", function(){ if (onSize) onSize(); });
@@ -71,14 +71,26 @@ api.toHere = function(){ if (scene !== "learn" || !learn) return false; scroller
 /* ---- the other tabs: the same street, in a strip above the page ---- */
 var STRIP = {eye:[-1.9, -77, 2.5], at:[1.9, -62, 1.2], fov:60, shift:.33};
 api.strip = function(){ set("strip"); S.show(function(){ return S.crossing(STRIP, {on:lampNow || "red"}); }, "strip"); };
-/* a question in words: the same place, from the driver's seat */
+/* a question in words: you wait at the same light */
+var WORDS = {eye:[-3.4, -78, 4.6], at:[1.9, -63.5, 1.5], fov:56, shift:.1};
+api.WORDS = WORDS;
+api.words = function(){ set("words"); S.show(function(){ return S.crossing(WORDS, {on:lampNow || "red"}); }, "words"); };
+/* the result: the light turns green and you drive off, or it stays red. go: play it once */
+var DONE = {eye:[1.0, -79, 3.6], at:[2.5, -61.5, 1.2], fov:56, shift:.29}, gone = false;
+api.result = function(on, go){
+  if (scene === "result" && gone === on) return; gone = on;
+  var y = S.WAIT, l = go && !calm() ? "red" : on, t = 0, clock = 0; set("result");
+  S.show(function(){ return S.crossing(DONE, {on:l, y:y, brake:l !== "green"}); }, "result-" + on);
+  if (!go || calm()) return; if (!S.live()){ l = on; return; }
+  S.play(function(dt){ if (scene !== "result") return false; t += dt; if (t > .7) l = "green"; if (t > 1.3){ var u = t - 1.3; y = S.WAIT + (u < 3 ? 1.1 * u * u : 9.9 + 6.6 * (u - 3)); } return t < 6.5; });
+};
 api.none = function(){ set("none"); S.off(); };
 
 /* ---- the mood ---- */
 api.moodHtml = function(){ return '<div class="moods" role="group" aria-label="When do you want to drive?">' + S.moods.map(function(m){ return '<button data-mood-pick="' + m + '" aria-pressed="' + (m === S.mood()) + '"><img src="street/stills/mood-' + m + '.webp" alt="" width="240" height="150"><span>' + S.names[m] + '</span></button>'; }).join("") + '</div>'; };
 api.wireMoods = function(v, after){ $$("[data-mood-pick]", v).forEach(function(b){ b.addEventListener("click", function(){ var m = b.getAttribute("data-mood-pick"); b.setAttribute("aria-busy", "true"); S.setMood(m).then(function(ok){ b.removeAttribute("aria-busy"); $$("[data-mood-pick]", v).forEach(function(x){ x.setAttribute("aria-pressed", String(x.getAttribute("data-mood-pick") === S.mood())); }); if (after) after(ok, m); }); }); }); };
 /* every picture that is made in advance (look/studio/stills.mjs): [name, what to draw]. The guided lesson adds its own */
-api.stills = function(m){ return [["today", S.crossing(TODAY)], ["strip", S.crossing(STRIP)]].concat(window.KLAAR_GUIDE_LESSON ? KLAAR_GUIDE_LESSON.stills(m) : []); };
+api.stills = function(m){ return [["today", S.crossing(TODAY)], ["strip", S.crossing(STRIP)], ["words", S.crossing(WORDS)], ["result-red", S.crossing(DONE)], ["result-green", S.crossing(DONE, {on:"green", brake:false})]].concat(window.KLAAR_GUIDE_LESSON ? KLAAR_GUIDE_LESSON.stills(m) : []); };
 api.plate = plate; api.scene = function(){ return scene; }; api.set = set; api.LAMP = LAMP; api.calm = calm; api.esc = esc;
 return api;
 })();

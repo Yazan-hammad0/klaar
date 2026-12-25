@@ -25,6 +25,8 @@ var PAINTS = [[.05, .08, .16], [.30, .31, .32], [.62, .62, .60], [.10, .02, .02]
 function you(x, y, turn, o){ return Object.assign({mesh:"car", x:x, y:y, z:0, turn:turn, half:.92, len:2, dark:.86, beam:mood === "night" ? 1.1 : 0}, o); }
 function car(x, y, turn, c, o){ return Object.assign({mesh:"other", x:x, y:y, z:0, turn:turn, half:.92, len:2, dark:.84, coat:PAINTS[c || 0], high:1 + .02 * (c || 0)}, o); }
 function bike(x, y, turn, along, c){ var k = ((Math.floor(along * 1.15 * 8 / 6.283) % 8) + 8) % 8, b = {mesh:"bike" + k, x:x, y:y, z:.006, turn:turn, half:.2, len:.8, dark:.6}; if (c != null) b.coat = WHO[c]; return b; }
+/* people walk up and down the pavements; the places are in the street file */
+function walkers(clock){ return !draw || !draw.walks ? [] : draw.walks.map(function(w){ var dx = w[2] - w[0], dy = w[3] - w[1], d = Math.hypot(dx, dy), s = (clock + w[5]) * w[4] % (2 * d), back = s > d; if (back) s = 2 * d - s; return {mesh:"who", x:w[0] + dx * s / d, y:w[1] + dy * s / d, z:.12, turn:Math.atan2(dx, dy) + (back ? Math.PI : 0), half:.16, len:.12, dark:.45, coat:w[6], high:w[7], step:.001 + (clock + w[5]) * w[4] * 4.2}; }); }
 function tram(x, y, front){ return {mesh:"tram", x:x, y:y, z:Math.abs(x) < 20 ? .11 : .02, turn:0, half:1.15, len:11.8, dark:.8, front:front, beam:mood === "night" ? 1.1 : 0}; }
 
 /* ---- our own additions: a traffic light, paint, the shadow of the pole. Drawn after the street, with its depth ---- */
@@ -75,7 +77,7 @@ void main(){ vec3 N = normalize(n), q = N * N; vec3 E = q.x * cube[N.x > 0. ? 0 
 
 /* ---- the camera as numbers, the same as in draw.js: also used to put a sign at a place in the street ---- */
 function matrix(cam){
-  var W = canvas.width || innerWidth, H = canvas.height || innerHeight, f = 1 / Math.tan(cam.fov * Math.PI / 360), n = .3, r = 1600, sub = function(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }, norm = function(a){ var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = function(a, b){ return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }, dot = function(a, b){ return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+  var on = state === "live", W = (on ? canvas.width : box.clientWidth) || innerWidth, H = (on ? canvas.height : box.clientHeight) || innerHeight, f = 1 / Math.tan(cam.fov * Math.PI / 360), n = .3, r = 1600, sub = function(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }, norm = function(a){ var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = function(a, b){ return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }, dot = function(a, b){ return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
   var a = [f * H / W, 0, 0, 0, 0, f, 0, 0, 2 * (cam.side || 0), -2 * (cam.shift || 0), -(r + n) / (r - n), -1, 0, 0, -2 * r * n / (r - n), 0], z = norm(sub(cam.eye, cam.at)), x = norm(cross([0, 0, 1], z)), y = cross(z, x), b = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, cam.eye), -dot(y, cam.eye), -dot(z, cam.eye), 1], o = new Float32Array(16);
   for (var c = 0; c < 4; c++) for (var i = 0; i < 4; i++) o[c * 4 + i] = a[i] * b[c * 4] + a[4 + i] * b[c * 4 + 1] + a[8 + i] * b[c * 4 + 2] + a[12 + i] * b[c * 4 + 3]; return o;
 }
@@ -119,7 +121,7 @@ function load(){
   }).catch(function(e){ console.warn("street: " + (e && e.message)); fallback(); });
 }
 /* a picture made in advance: the first thing you see, and all there is without WebGL */
-function picture(name){ shown = name; if (state === "live") return; var u = STILLS + name + "-" + mood + ".webp"; if (still.getAttribute("src") !== u) still.src = u; }
+function picture(name){ shown = name; if (state === "live") return; var u = STILLS + name + "-" + (name.indexOf("drive-") ? mood : "morning") + ".webp"; if (still.getAttribute("src") !== u) still.src = u; }
 still.addEventListener("load", function(){ box.classList.add("pic"); });
 function setMood(m){
   if (MOODS.indexOf(m) < 0) return Promise.resolve(false);
@@ -143,6 +145,6 @@ var API = window.KLAAR_STREET = {load:load, moods:MOODS, names:NAME, drawn:0, mo
   /* f: what to draw (or a function that says so). name: the picture that stands in for it */
   show:function(f, name){ off = false; loop = null; box.hidden = false; frame = f; picture(name || "today"); need(); }, off:function(){ off = true; loop = null; box.hidden = true; }, need:need, play:play, stop:function(){ loop = null; }, now:paint,
   whenReady:function(f){ if (state === "live" || state === "still") f(); else waiting.push(f); }, picture:picture, still:function(name){ return STILLS + name + "-" + mood + ".webp"; },
-  project:project, matrix:matrix, road:road, atX:atX, mix:mix, ease:ease, between:between, you:you, car:car, bike:bike, tram:tram, crossing:crossing, LIGHT:LIGHT, WAIT:WAIT, L1:L1, L2:L2, Y0:Y0, XC:XC, LANE:LANE,
+  project:project, matrix:matrix, road:road, atX:atX, mix:mix, ease:ease, between:between, you:you, car:car, bike:bike, tram:tram, walkers:walkers, crossing:crossing, LIGHT:LIGHT, WAIT:WAIT, L1:L1, L2:L2, Y0:Y0, XC:XC, LANE:LANE,
   stats:function(){ return draw ? draw.stats() : null; }, quality:function(){ return quality; }, frame:function(){ return typeof frame === "function" ? frame() : frame; }};
 })();

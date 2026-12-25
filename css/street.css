@@ -103,3 +103,83 @@ html.shell .lr-view{top:0}
 .lr.flat .lr-road li.here::before{content:"";position:absolute;left:-46px;top:calc(50% - 17px);width:18px;height:34px;border-radius:3px;background:#FFC845;box-shadow:inset 0 9px 0 -2px #0E141B,inset 0 -5px 0 -2px #FF4A35;z-index:1}
 .lr.flat .lr-foot{position:static;order:1;padding:0 0 16px}
 .lr.flat .lr-road{order:2}
+
+/* ---- the guided lesson: the street fills the screen ---- */
+[data-scene="drive"] .top,[data-scene="drive"] .tabbar,[data-scene="drive"] main > .install{display:none}
+.gd{position:fixed;inset:0;height:100%;height:100svh;z-index:22;display:flex;flex-direction:column;gap:8px;max-width:620px;margin:0 auto;box-sizing:border-box;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);touch-action:none;-webkit-user-select:none;user-select:none}
+html.shell .gd{height:var(--app-h)}
+.gd-top{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap}
+.gd-x{width:44px;height:44px;border:0;border-radius:3px;background:#0E141B;color:#FFF8EA;padding:0;cursor:pointer}
+.gd-x svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.5}
+.gd-beats{list-style:none;margin:0;padding:0;display:flex;gap:2px;border-radius:3px;overflow:hidden}
+.gd-beats li{min-height:44px;box-sizing:border-box;padding:13px 12px 8px;background:#0E141B;color:#BDBCB4;font-size:1rem;line-height:1.4}
+.gd-beats li[aria-current]{background:#FFC845;color:#0E141B;font-weight:600}
+.gd-n{margin-inline-start:auto;min-height:44px;box-sizing:border-box;padding:13px 10px 8px;border-radius:3px;background:#0E141B;font-size:.9375rem;line-height:1.5;white-space:nowrap}
+.gd-road{position:relative;flex:1 1 170px;min-height:130px;margin:0 -12px;cursor:pointer}
+.gd-pts i{position:absolute;left:0;top:0;width:34px;height:34px;box-sizing:border-box;border:4px solid #FFC845;border-radius:50%;outline:2px solid #0E141B;outline-offset:0}
+.gd-pts b{position:absolute;left:0;top:0;max-width:62%;background:#FFC845;color:#0E141B;border-radius:3px;padding:8px 10px 4px;font-size:1rem;font-weight:600;line-height:1.25}
+.gd-q,.gd-b.gd-p{background:#0E141B;border-radius:3px;padding:14px 14px 12px;min-height:0;overflow-y:auto;touch-action:pan-y;flex:0 1 auto}
+.gd-q{padding-bottom:8px;flex-shrink:.6}
+.gd-q h2,.gd-p h1,.gd-p h2{margin:0 0 6px;font-size:1.25rem;line-height:1.3;font-weight:600;outline:0}
+.gd-q h2{font-size:1.125rem}
+.gd-q p,.gd-p p{margin:0 0 8px;line-height:1.45}
+.gd-say p{margin:0}
+.gd-p .src{margin:0 0 10px}
+.gd-note{color:#FFC845;font-size:.9375rem}
+.gd-q .gd-note{margin-bottom:4px}
+.gd-hint{border-inline-start:4px solid #FFC845;padding:4px 0 0 12px}
+.gd-b{flex:none}
+.gd-p .btn{width:100%;margin:0;flex:none}
+.gd-p .btn + .btn,.gd-two + .btn,.gd-pick + .btn{margin-top:8px}
+.gd-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:8px}
+.gd-two .btn{padding-inline:6px}
+.gd-pick{display:grid;gap:8px}
+.gd-yes{border-top:6px solid #4CC38A}
+.gd-no{border-top:6px solid #FF7A59}
+.gd-go{position:relative;text-align:center}
+.gd-go .btn{width:100%;min-height:72px;touch-action:none;font-size:1.25rem}
+.gd-go .btn.held{background:#FFC845}
+.gd-go span{display:inline-block;margin-top:6px;background:#0E141B;border-radius:3px;padding:7px 10px 3px;font-size:.9375rem}
+.gd-b.opts{display:grid;gap:6px;margin:0}
+.gd-b .opt{margin:0}
+.gd-list{list-style:none;margin:0 0 12px;padding:0}
+.gd-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0 3px;border-top:1px solid rgba(255,248,234,.16)}
+.gd-list span{color:#4CC38A;font-weight:600}
+
+/* ---- ten questions, ten lamps ---- */
+.lamps{display:flex;gap:6px;align-self:flex-start;margin:0 0 12px;padding:8px 10px;border-radius:3px;background:#0E141B;max-width:100%;box-sizing:border-box}
+.lamps i{flex:0 1 auto;width:20px;aspect-ratio:1;min-width:8px;box-sizing:border-box;border-radius:50%;background:#33404D}
+.lamps .ok{background:#4CC38A}
+.lamps .no{background:none;border:4px solid #FF7A59}
+.lamps .now{background:#FFC845}
+
+/* ---- a question in words: it stands in your street. The question on a plate, the answers at your thumb ---- */
+[data-scene="words"] #v-feed,[data-scene="result"] #v-feed{display:flex;flex-direction:column;min-height:var(--stage);padding-block:4px 12px;box-sizing:border-box}
+[data-scene="words"] #v-feed[hidden],[data-scene="result"] #v-feed[hidden]{display:none}
+[data-scene="words"] .qcard{flex:1;padding:0;background:none}
+[data-scene="words"] .lamps{margin-bottom:0;border-radius:3px 3px 0 0}
+[data-scene="words"] .eyebrow{background:#0E141B;margin:0;padding:12px 14px 0;border-radius:0 3px 0 0}
+[data-scene="words"] .qtext{background:#0E141B;margin:0;padding:10px 14px 10px;border-radius:0 0 3px 3px}
+[data-scene="words"] .opts,[data-scene="words"] .inrow{margin-top:auto;padding-top:24px}
+[data-scene="words"] .fb{background:#0E141B;margin-top:8px;padding:14px;border-radius:0 3px 3px 0}
+[data-scene="words"] .opts:has(+ .fb){padding-top:12px;margin-top:0}
+[data-scene="words"] .qcard > .hint{display:none}
+[data-scene="words"] .nextbar{background:#0E141B;margin-top:-3px;border-radius:0 0 3px 3px}
+
+/* ---- the result ---- */
+.res{background:#0E141B}
+[data-scene="result"] .res{margin-top:auto}
+[data-scene="result"] #v-feed{padding-top:30svh}
+.res h2{margin:0 0 10px;font-size:1.75rem;line-height:1.2;font-weight:600}
+.res h3{margin:6px 0 2px;font-size:1rem;font-weight:600}
+.res .lamps{padding-inline:0;margin-bottom:6px}
+.res-n{margin:0 0 6px}
+.res-l{list-style:none;margin:0;padding:0}
+.res-l li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 6px;border-top:1px solid rgba(255,248,234,.16);line-height:1.35}
+.res-l li > span:only-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.res-l .small{flex:none;min-height:44px;min-width:72px}
+
+.unit-done.res .fb-actions{flex-flow:row wrap}
+.unit-done.res .fb-actions .btn{flex:1 1 8rem;width:auto;padding-inline:8px}
+.unit-done.res .fb-actions .btn.pop{flex-basis:100%}
