@@ -147,12 +147,12 @@ def traffic(b):
     """Everybody through every moment: distances, no jumps, and who goes first."""
     d = Drive(b, "traffic"); p = d.p
     film = p.js("""(() => { const out = {}; for (const name of [...Object.keys(KlaarDrive.parts), 'ok2 late']) { const k = name.split(' ')[0]; KlaarDrive.late(/late|bad2|on2/.test(name)); const T = KlaarDrive.parts[k].T, l = []; for (let t = 0; t < T; t += .05) l.push([t, KlaarDrive.frame(k, t)]); l.push([T, KlaarDrive.frame(k, T)]);
-        out[name] = l.map(([t, f]) => [t, f.cam.eye, f.things.map(q => [q.mesh.slice(0, 4), q.x, q.y, q.turn, q.half, q.len])]) } KlaarDrive.late(false); return out })()""")
+        out[name] = l.map(([t, f]) => [t, f.cam.eye, f.things.map(q => [q.mesh.slice(0, 4), q.x, q.y, q.turn, q.half, q.len, q.part ? 1 : 0])]) } KlaarDrive.late(false); return out })()""")
     import math
     def corners(q, n=9):
-        _, x, y, a, h, l = q; s, c = math.sin(a), math.cos(a); return [(x + c * u * h + s * v * l, y - s * u * h + c * v * l) for u in (-1, -.33, .33, 1) for v in [i / (n - 1) * 2 - 1 for i in range(n)]]
+        _, x, y, a, h, l = q[:6]; s, c = math.sin(a), math.cos(a); return [(x + c * u * h + s * v * l, y - s * u * h + c * v * l) for u in (-1, -.33, .33, 1) for v in [i / (n - 1) * 2 - 1 for i in range(n)]]
     def gap(a, b):       # how far the points of a are outside b
-        _, x, y, t, h, l = b; s, c = math.sin(t), math.cos(t); best = 99
+        _, x, y, t, h, l = b[:6]; s, c = math.sin(t), math.cos(t); best = 99
         for px, py in corners(a): dx, dy = px - x, py - y; u, v = abs(dx * c - dy * s) - h, abs(dx * s + dy * c) - l; best = min(best, math.hypot(max(u, 0), max(v, 0)) + min(max(u, v), 0))
         return best
     least = {}; street = p.js("KlaarDrive.street()"); still = [("parked", x, y, t, .97 if k == "van" else .92, 2.65 if k == "van" else 2.05) for k in ("car", "van") for x, y, _, t, *_ in street["props"][k]]
@@ -163,6 +163,7 @@ def traffic(b):
                 if abs(q[1] - me[1]) + abs(q[2] - me[2]) < 24: g = min(gap(me, q), gap(q, me)); least[k, q[0]] = min(least.get((k, q[0]), 99), g)
     for (k, who), g in least.items(): check(g > {"bike": .55, "tram": .55}.get(who, .5), f"{k}: your car and the {who} come within {g:.2f} m")
     others(film, still, street, gap)
+    people(p, street)
     for a, z in (("start", "ok0"), ("start", "bad0"), ("bad0", "on0"), ("ok0", "ok1"), ("on0", "bad1"), ("bad1", "on1"), ("ok1", "ok2"), ("on1", "ok2 late"), ("on1", "bad2"), ("bad2", "on2")):
         e, s = film[a][-1], film[z][0]; check(math.dist(e[1], s[1]) < .15, f"the camera jumps {math.dist(e[1], s[1]):.2f} m from {a} to {z}")
         for x, there in [(x, s[2]) for x in e[2]] + [(x, e[2]) for x in s[2]]:              # nobody appears or disappears where you can see it
@@ -181,18 +182,54 @@ def others(film, still, street, gap):
     import math
     for k, l in film.items():
         for t, eye, th in l[::4]:
-            cars = [q for q in th if q[0] in ("othe", "van")]; ride = [q for q in th[1:] if q[0] != "who"]; tram = [q for q in th if q[0] == "tram" and q[1] > 50]
+            cars = [q for q in th if q[0] in ("othe", "van")]; tram = [q for q in th if q[0] == "tram" and q[1] > 50]; owner = None; own = set()
+            for q in th[1:]:                                    # what somebody has with them comes right after them, and stays in the same place beside them
+                if len(q) < 7 or not q[6]: owner = q; continue
+                dx, dy = q[1] - owner[1], q[2] - owner[2]; s, c = math.sin(owner[3]), math.cos(owner[3]); right, ahead = dx * c - dy * s, dx * s + dy * c; side, fwd = {"chil": (0, 0), "cour": (0, 0), "bakf": (0, .43), "roll": (0, .55), "dog": (.55, .6)}[q[0]]
+                check(abs(right - side) < .01 and abs(ahead - fwd) < .01 and abs(q[3] - owner[3]) < .01, f"{k} at {t:.1f} s: the {q[0]} does not follow its {owner[0]}"); own.add((id(owner), id(q)))
+            ride = [q for q in th[1:] if q[0] not in ("who", "roll", "dog", "chil", "cour")]
             for i, a in enumerate(ride):
                 for b in ride[i + 1:] + still:
-                    if abs(a[1] - b[1]) + abs(a[2] - b[2]) < 26: g = min(gap(a, b), gap(b, a)); check(g > .3, f"{k} at {t:.1f} s: {a[0]} and {b[0]} come within {g:.2f} m at {a[1]:.0f}, {a[2]:.0f}")
+                    if (id(a), id(b)) not in own and abs(a[1] - b[1]) + abs(a[2] - b[2]) < 26: g = min(gap(a, b), gap(b, a)); check(g > .3, f"{k} at {t:.1f} s: {a[0]} and {b[0]} come within {g:.2f} m at {a[1]:.0f}, {a[2]:.0f}")
             for q in cars:
                 right = q[1] * math.cos(q[3]) - q[2] * math.sin(q[3]); check(right - q[4] > .3, f"{k} at {t:.1f} s: a car is on the wrong half at {q[1]:.1f}, {q[2]:.1f}")
                 if tram and abs(q[1] - 112) < 5.5: check(abs(tram[0][2] - q[2]) - 11.8 > 18, f"{k} at {t:.1f} s: a car crosses the rails just before the tram")
             for q in th:
-                if q[0] == "who": x, y = q[1:3]; check(7.2 < x < 9.4 and abs(y) > 9 or x > 15 and 6.6 < abs(y) < 9.1 and abs(x - 112) > 6 or 86 < x < 105 and 9 < y < 24 or -13.9 < x < -10.7, f"{k}: somebody walks on the road at {x:.1f}, {y:.1f}")
+                if q[0] in ("who", "dog", "roll"): x, y = q[1:3]; check(7.2 < x < 9.4 and abs(y) > 9 or x > 15 and 6.6 < abs(y) < 9.1 and abs(x - 112) > 6 or 86 < x < 105 and 9 < y < 24 or -13.9 < x < -10.7, f"{k}: somebody walks on the road at {x:.1f}, {y:.1f}")
     bays = street["bays"]
     for _, x, y, t, h, l in still:
         check(any(a + .3 < x - l and x + l < e - .3 and y * s > 0 for a, e, s in bays) and 4.4 < abs(y) - h and abs(y) + h < 6.55, f"a car is parked outside its bay at {x:.1f}, {y:.1f}"); check(x - l > 7.2 + 5 and min(abs(x - l - 115.4), abs(x + l - 108.6), abs(x - l - 108.6), abs(x + l - 115.4)) > 5, f"a car is parked within 5 m of a junction at {x:.1f}")
+
+
+def people(p, street):
+    """People through two minutes of walking: on the pavement, not through each other, and at a question nobody new between you and what it is about."""
+    import math
+    sweep = p.js("(() => { const out = []; for (let c = 0; c <= 120; c += .25) { KlaarDrive.clock(c); out.push(KlaarDrive.frame('start', 0).things.filter(q => ['who', 'dog', 'rollator'].includes(q.mesh)).map(q => [q.mesh, q.x, q.y, q.turn, q.group || 0])) } return out })()")
+    stands = [["who", x, y, t, 0] for x, y, z, t, *_ in street["props"]["stands"]]; run = {}; longest = {}
+    def walk(x, y): return 7.2 < x < 9.4 and abs(y) > 9 or x > 15 and 6.6 < abs(y) < 9.1 and abs(x - 112) > 6 or 86 < x < 105 and 9 < y < 24 or -13.9 < x < -10.7
+    for i, now in enumerate(sweep):
+        whole = []; group = None
+        for n, q in enumerate(now):                              # a dog and a rollator belong to whoever is listed just before them
+            if q[0] == "who": group = q[4] or f"w{n}"
+            whole.append((q, group))
+            check(walk(q[1], q[2]), f"somebody or their {q[0]} is on the road at {q[1]:.1f}, {q[2]:.1f}")
+            for _, x, y, *_ in street["props"]["pbike"]: check(math.dist((x, y), q[1:3]) > .25, f"somebody walks through a parked bike at {x:.1f}, {y:.1f}")
+        whole += [(q, f"s{n}") for n, q in enumerate(stands)]; close = set()
+        for n, (a, ga) in enumerate(whole):
+            for m, (b, gb) in enumerate(whole[n + 1:], n + 1):
+                if ga != gb and math.dist(a[1:3], b[1:3]) < .25: close.add((n, m))
+        run = {k: run.get(k, 0) + .25 for k in close}
+        for k, v in run.items(): longest[k] = max(longest.get(k, 0), v)
+    stuck = {k: v for k, v in longest.items() if v > 1.25}; check(not stuck, f"people walk in each other for {stuck} s (numbers: place in the list)")
+    seen = p.js("""(() => { const P = KlaarDrive.parts, out = []; for (const [k, before] of [['start', 0], ['ok0', P.start.T], ['ok0', P.start.T], ['ok1', P.start.T + P.ok0.T], ['ok1', P.start.T + P.bad0.T + P.on0.T]]) for (const d of [-1, 0, 1]) { KlaarDrive.clock(before + P[k].T + d); const f = KlaarDrive.frame(k, P[k].T); out.push([k, f.cam.eye, f.things.map(q => [q.mesh.slice(0, 4), q.x, q.y, q.turn, q.half, q.len])]) } return out })()""")
+    for k, eye, th in seen:
+        if k == "ok1": t = next(q for q in th if q[0] == "tram"); goal = (t[1], t[2] - t[5])
+        else: goal = min((q for q in th if q[0] == "bike"), key=lambda q: math.dist(q[1:3], (6.1, -10.6) if k == "start" else (54.4, -3.72)))[1:3]
+        ax, ay = goal[0] - eye[0], goal[1] - eye[1]; far = math.hypot(ax, ay)
+        for q in th[1:] + [["who", x, y, t, .16, .12] for _, x, y, t, _ in stands]:
+            if q[0] == "tram" or math.dist(q[1:3], goal) < .5: continue
+            u = ((q[1] - eye[0]) * ax + (q[2] - eye[1]) * ay) / far ** 2
+            if 0 < u < 1: off = abs((q[1] - eye[0]) * ay - (q[2] - eye[1]) * ax) / far; check(off > .6 + q[4], f"{k}: a {q[0]} at {q[1]:.1f}, {q[2]:.1f} is between you and what the question is about")
 
 
 def speeds(p, film, math):

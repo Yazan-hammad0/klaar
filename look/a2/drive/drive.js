@@ -76,26 +76,34 @@ var PAINTS = [[.05, .08, .16], [.30, .31, .32], [.62, .62, .60], [.10, .02, .02]
 var HERS = [.05, .15, .36], late = false;                              /* after the second mistake the others are somewhere else than without it */
 /* a cyclist who comes to the rails, waits for the tram and rides on at `go` */
 function waits(x, stop, t, go){ var b = 4.4 * 4.4 / 2 / 1.7, free = (stop - b - x) / 4.4, u = Math.min(Math.max(0, t - free), 4.4 / 1.7); return x + 4.4 * Math.min(t, free) + 4.4 * u - 1.7 * u * u / 2 + run(t - go, 4.4, 1.3); }
+/* something a person has with them: its own shape, so far to their right and ahead of them, turning with them */
+function beside(q, mesh, side, ahead, half, len, more){ var s = Math.sin(q.turn), c = Math.cos(q.turn); return Object.assign({mesh:mesh, part:true, x:q.x + side * c + ahead * s, y:q.y - side * s + ahead * c, z:q.z, turn:q.turn, half:half, len:len, dark:.02}, more); }
+/* who rides. The look is skin + 8 * hair + 64 * trousers, the extras are bits (draw.js). A parent with a child behind, someone delivering food, and a cargo bike */
+var PARENT = {look:1 + 8 * 2 + 64 * 1, extra:2, part:"childseat", kid:[.55, .13, .05], kidLook:1 + 8 * 3}, COURIER = {look:4 + 8 * 0 + 64 * 1, extra:16, part:"courier"}, CARGO = {look:3 + 8 * 0 + 64 * 3, extra:1 + 512, part:"bakfiets", ahead:.43, half:.31, len:1.33, kid:[.07, .2, .22], kidLook:2 + 8 * 1}, AHEAD = COURIER;
 function others(part, t){
   var l = [], P = PARTS, T = P[part].T, x; function car(x, y, turn, c, van){ l.push({mesh:van ? "van" : "other", x:x, y:y, z:0, turn:turn, half:van ? .97 : .92, len:van ? 2.65 : 2, dark:.84, coat:PAINTS[c], high:van ? 1 : 1 + .02 * c}); }
-  function rider(x, y, turn, c){ var k = ((Math.floor((turn ? x * Math.sin(turn) : y) * 1.15 * 8 / 6.283) % 8) + 8) % 8; l.push({mesh:"bike" + k, x:x, y:y, z:.006, turn:turn, half:.2, len:.8, dark:.6, coat:WHO[c]}); }
+  function rider(x, y, turn, c, who){ var k = ((Math.floor((turn ? x * Math.sin(turn) : y) * 1.15 * 8 / 6.283) % 8) + 8) % 8, q = {mesh:"bike" + k, x:x, y:y, z:.006, turn:turn, half:.2, len:.8, dark:.6, coat:WHO[c], look:who.look, extra:who.extra}; l.push(q); if (who.part) l.push(beside(q, who.part, 0, who.ahead || 0, who.half || .2, who.len || .8, {coat:who.kid, look:who.kidLook})); }
   if (part == "start"){                                       /* the avenue: traffic from the other side, somebody far ahead, the tram on its own track */
     [58, 104, 171, 188].forEach(function(y, i){ y -= 13.6 * t; if (y > -165) car(-1.7, y, Math.PI, i, i == 2); });
     l.push({mesh:"tram", x:-8.8, y:46 - 11 * t, z:.11, turn:0, half:1.15, len:11.8, dark:.8, front:-1}); }
   var a = part == "start" ? t : part == "ok0" || part == "bad0" ? P.start.T + t : part == "on0" ? P.start.T + P.bad0.T + t : 99;
-  if (a < 99){ var y = -78 + 13.5 * a; if (y < 188) car(1.65, y, 0, 4); y = -10.6 - 4.6 * (P.start.T - a) + 31; if (y < 110) rider(PATH, y, 0, 1); y = 3 - 4.4 * (a - P.start.T); }
-  if (part == "ok0" || part == "on0"){ var o = 95 - 7.8 * (t - T + 9); if (o > 14 && o < 170) car(o, 1.5, -Math.PI / 2, 1); o = 88 - 4.4 * (t - T + 6); if (o > 14 && o < 98) rider(o, 3.62, -Math.PI / 2, 3); }
+  if (a < 99){ var y = -78 + 13.5 * a; if (y < 188) car(1.65, y, 0, 4); y = -10.6 - 4.6 * (P.start.T - a) + 31; if (y < 110) rider(PATH, y, 0, 1, PARENT); y = 3 - 4.4 * (a - P.start.T); }
+  if (part == "ok0" || part == "on0"){ var o = 95 - 7.8 * (t - T + 9); if (o > 14 && o < 170) car(o, 1.5, -Math.PI / 2, 1); o = 88 - 4.4 * (t - T + 6); if (o > 14 && o < 98) rider(o, 3.62, -Math.PI / 2, 3, CARGO); }
   a = part == "ok1" || part == "bad1" ? t : part == "on1" ? P.bad1.T + t : 99;
-  if (a < 99){ rider(82 + 4.4 * a, IN_LANE, Math.PI / 2, 2); o = 61.6 - 4.4 * a; if (o > 14) rider(o, 3.62, -Math.PI / 2, 3); if (part != "bad1"){ o = 148 - 7.8 * t; if (o > 14) car(o, 1.5, -Math.PI / 2, 2, true); } }
-  if (part == "start" || part[2] == "0" || part[3] == "0"){ x = part == "ok0" || part == "on0" ? Math.max(26.5, 82 - 4.4 * (T - t)) : 26.5; rider(x, mix(-7.4, IN_LANE, ease((x - 26.5) / 5.5)), Math.PI / 2, 2); }      /* stands on the pavement first, then rides on ahead of you */
+  if (a < 99){ rider(82 + 4.4 * a, IN_LANE, Math.PI / 2, 2, AHEAD); o = 61.6 - 4.4 * a; if (o > 14) rider(o, 3.62, -Math.PI / 2, 3, CARGO); if (part != "bad1"){ o = 148 - 7.8 * t; if (o > 14) car(o, 1.5, -Math.PI / 2, 2, true); } }
+  if (part == "start" || part[2] == "0" || part[3] == "0"){ x = part == "ok0" || part == "on0" ? Math.max(26.5, 82 - 4.4 * (T - t)) : 26.5; rider(x, mix(-7.4, IN_LANE, ease((x - 26.5) / 5.5)), Math.PI / 2, 2, AHEAD); }      /* stands on the pavement first, then rides on ahead of you */
   a = part == "ok2" || part == "bad2" ? t : part == "on2" ? P.bad2.T + t : 99;
   if (a < 99){                                                 /* the ones from before ride on, also after a mistake */
     var gone = late ? P.bad1.T + P.on1.T : P.ok1.T; x = late ? HER + her2(9) + run(P.on1.T - W3 - 1.6, 4.4, 1.3) : HER + 4.4 * P.ok1.T; var go = part == "ok2" ? 5.6 : P.bad2.T + 8.6;
-    rider(82 + 4.4 * (gone + a), IN_LANE, Math.PI / 2, 2); l.push({mesh:"bike" + ((Math.floor(waits(x, 106.2, a, go) * 1.15 * 8 / 6.283) % 8 + 8) % 8), x:waits(x, 106.2, a, go), y:IN_LANE, z:.006, turn:Math.PI / 2, half:.2, len:.8, dark:.6, coat:HERS});
+    rider(82 + 4.4 * (gone + a), IN_LANE, Math.PI / 2, 2, AHEAD); l.push({mesh:"bike" + ((Math.floor(waits(x, 106.2, a, go) * 1.15 * 8 / 6.283) % 8 + 8) % 8), x:waits(x, 106.2, a, go), y:IN_LANE, z:.006, turn:Math.PI / 2, half:.2, len:.8, dark:.6, coat:HERS});
     o = 148 - 7.8 * (late ? P.on1.T : P.ok1.T) - 7.8 * a; if (o > 14) car(o, 1.5, -Math.PI / 2, 2, true);
     if (part != "bad2"){ o = 232 - 7.8 * t; if (o > 14) car(o, 1.5, -Math.PI / 2, 0); } }
-  draw.walks.forEach(function(w, i){                          /* people walk up and down the pavement */
-    var dx = w[2] - w[0], dy = w[3] - w[1], d = Math.hypot(dx, dy), s = (clock + w[5]) * w[4] % (2 * d), back = s > d; if (back) s = 2 * d - s; l.push({mesh:"who", x:w[0] + dx * s / d, y:w[1] + dy * s / d, z:.12, turn:Math.atan2(dx, dy) + (back ? Math.PI : 0), half:.16, len:.12, dark:.45, coat:w[6], high:w[7], step:.001 + (clock + w[5]) * w[4] * 4.2}); });
+  draw.walks.forEach(function(w, i){                          /* people walk up and down the pavement. Alone they keep to their right, so two who meet pass each other */
+    var dx = w[2] - w[0], dy = w[3] - w[1], d = Math.hypot(dx, dy), s = (clock + w[5]) * w[4] % (2 * d), back = s > d; if (back) s = 2 * d - s;
+    var turn = Math.atan2(dx, dy) + (back ? Math.PI : 0), aside = w[11] || (w[12] ? 0 : (w[1] > -9 && w[1] < 9 || w[0] < 0 ? .2 : .14) * ease(Math.min(s, d - s) / 1.5)), extra = w[9], step = .001 + (clock + w[5]) * w[4] * (extra & 128 ? 6 : extra & 256 ? 5.4 : 4.2);
+    var q = {mesh:"who", x:w[0] + dx * s / d + aside * Math.cos(turn), y:w[1] + dy * s / d - aside * Math.sin(turn), z:.12, turn:turn, half:.16, len:.12, dark:.45, coat:w[6], high:w[7], look:w[8], extra:extra, long:w[10], step:step, dry:!!(w[12] || w[11] > 0), group:w[11] ? w[4] : 0}; l.push(q);
+    if (w[12] == 1) l.push(beside(q, "rollator", 0, .55, .3, .3, {}));
+    if (w[12] == 2) l.push(beside(q, "dog", .55, .6, .12, .42, {step:step * 1.5, dark:.3})); });
   return l;
 }
 function frame(part, t){
@@ -214,7 +222,7 @@ function begin(){
 canvas.addEventListener("webglcontextlost", function(e){ e.preventDefault(); location.reload(); });
 addEventListener("resize", function(){ measure(); paint(); if (!$("#moods").hidden) strips(); }); calm.addEventListener("change", label);
 /* for the tests and the pictures: jump to a moment */
-window.KlaarDrive = {show:function(p, at, time, cam){ part = p; t = at < 0 ? PARTS[p].T : at; clock = time || 0; if (!cam) return paint(); size(); var f = frame(p, t); draw.draw(Object.assign(f.cam, {shift:0, side:0}, cam), f.things, clock); }, parts:PARTS, now:function(){ return {state:state, part:part, t:t, n:n, results:results.slice(), speed:speed, quality:quality}; }, frame:frame, pace:pace, limit:limit, manual:function(on){ byHand = on; }, go:press, roll:function(v){ speed = v; paint(); }, pixels:function(k){ quality = k; paint(); }, step:function(s){ for (var i = 0; i < s * 20; i++) advance(.05); paint(); said(); }, stats:function(){ return draw.stats(); }, street:function(){ return shared; }, late:function(v){ late = v; }, paint:paint, gl:function(){ return draw.gl; }};
+window.KlaarDrive = {show:function(p, at, time, cam){ part = p; t = at < 0 ? PARTS[p].T : at; clock = time || 0; if (!cam) return paint(); size(); var f = frame(p, t); draw.draw(Object.assign(f.cam, {shift:0, side:0}, cam), f.things, clock); }, parts:PARTS, now:function(){ return {state:state, part:part, t:t, n:n, results:results.slice(), speed:speed, quality:quality}; }, frame:frame, pace:pace, limit:limit, manual:function(on){ byHand = on; }, go:press, roll:function(v){ speed = v; paint(); }, pixels:function(k){ quality = k; paint(); }, step:function(s){ for (var i = 0; i < s * 20; i++) advance(.05); paint(); said(); }, stats:function(){ return draw.stats(); }, street:function(){ return shared; }, late:function(v){ late = v; }, clock:function(v){ clock = v; }, paint:paint, gl:function(){ return draw.gl; }};
 if ("serviceWorker" in navigator && !ask.has("nosw")) navigator.serviceWorker.register("sw.js").catch(function(){});
 begin();
 })();

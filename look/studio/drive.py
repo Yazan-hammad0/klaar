@@ -108,6 +108,9 @@ def items(mood, web=False):
     return out
 
 
+# what makes people differ: skin 0 to 5, hair (black, dark brown, brown, blond, grey, auburn), trousers (denim, black, grey, beige, olive, dark red), and extras as bits
+def look(skin, hair, legs): return skin + 8 * hair + 64 * legs
+SCARF, LONG, SKIRT, PACK, BEARD, HAT, BUN, CHILD, OLD, CARGO, HOLD = (1 << i for i in range(11))
 COATS = {"car": ["#1D2B40", "#8A8D90", "#D9DAD7", "#17191B", "#5A1D1E", "#3E4A44", "#A9B0B5", "#2F4E6B"], "who": ["#2B3A55", "#7A3B2E", "#54584A", "#8C7A5B", "#1F2326", "#6B2F45", "#3F6B62", "#A8A294"]}
 def props():
     """Things that stand there many times: {mesh: [[x, y, z, turn, length, height, colour]]}, turn clockwise from +y. And where people walk."""
@@ -119,10 +122,22 @@ def props():
             if i == empty or b == 8 and i < 2: continue                 # two free places: there the drive ends
             v = (b * 3 + i) % 8 == 5; out["van" if v else "car"].append([a + 1.3 + (i + .5) * step + r.uniform(-.25, .25), s * (5.5 + r.uniform(-.04, .04)), .004, -s * q * 1. + r.uniform(-.012, .012), 1. if v else r.uniform(.88, 1.04), 1. if v else r.uniform(.97, 1.09), "#D9DAD7" if v else COATS["car"][r.integers(0, 8)]])
     for x, y, t in [(9.02, y, 0) for y in (-13.5, -14.2, -30, -47, -47.7, -79, -100, 12.6, 24, 36, 36.7)] + [(x, s * 8.72, q) for x, s in ((23, 1), (29, -1), (36.5, 1), (41, -1), (53, 1), (56, -1), (57.8, -1), (69, 1), (76, 1), (86.5, -1), (92, -1), (130, 1), (134, -1), (146, 1), (155, -1))] + [(89.2 + i * .8 + .12, 13.6, .05) for i in (0, 1, 3)] + [(62.2 + i * .8 + .1, -5.6, 3.1) for i in (0, 2, 3)] + [(91.0 + i * .8 + .1, 8.0, .04) for i in (0, 1, 3)]: out["pbike"].append([x, y, .12, t, 1, 1, ["#24433F", "#2B2E31", "#5C1F1C", "#26405E"][r.integers(0, 4)]])
-    who = COATS["who"]; out["stands"] = [[-12.0, -64.8, .12, 1.3, 1, 1., who[0]], [-11.7, -62.6, .12, 2.2, 1, .95, who[5]], [-12.2, -59.3, .12, 1.6, 1, 1.03, who[3]], [99.5, 13.6, .12, 2.4, 1, 1, who[1]], [100.2, 13.1, .12, 5.4, 1, .94, who[6]]]
-    walks = [[8.3, -150, 8.3, -96, 1.3, 0], [8.4, -94, 8.4, -30, 1.35, 8], [8.2, -26, 8.2, -92, 1.25, 20], [8.5, -11, 8.5, -60, 1.4, 3], [8.3, 11, 8.3, 48, 1.3, 14], [8.4, 60, 8.4, 13, 1.2, 9], [-12.6, -20, -12.6, -52, 1.2, 5],
-             [33, -7.7, 52, -7.7, 1.3, 4], [97, -7.7, 40, -7.7, 1.35, 12], [24, 7.7, 84, 7.7, 1.25, 16], [82, 7.9, 28, 7.9, 1.4, 30], [90, 16.6, 103, 21, 1.1, 2], [121, 8.2, 160, 8.2, 1.3, 10], [185, 7.7, 122, 7.7, 1.2, 22], [122, -7.7, 176, -7.7, 1.35, 6], [170, -7.9, 125, -7.9, 1.25, 27]]
-    out["walks"] = [w + [who[i % 8], [1., .95, 1.03, .98][i % 4]] for i, w in enumerate(walks)]; return out
+    who = COATS["who"]
+    # standing: x, y, z, turn, build, height (1 is 1.74 m), coat, look, extras. At the tram stop two talk, face to face
+    out["stands"] = [[-12.0, -64.8, .12, 1.3, 1.02, 1.02, who[0], look(3, 0, 1), HAT], [-12.1, -62.5, .12, 0, .95, .95, who[5], look(1, 2, 0), LONG], [-12.1, -61.6, .12, np.pi, 1.08, 1.04, who[3], look(4, 0, 2), BEARD],
+                     [-11.6, -59.3, .12, 1.6, 1.0, .93, who[6], look(2, 1, 1), SCARF | SKIRT], [99.5, 13.6, .12, 2.4, 1.05, 1.0, who[1], look(5, 0, 3), BUN], [100.2, 13.1, .12, 5.4, .97, .95, who[7], look(0, 3, 0), PACK]]
+    # walking: from x, y to x, y, speed, start, coat, height, look, extras, build, how far right of the line, what they have with them (1 rollator, 2 dog)
+    walks = [[8.3, -150, 8.3, -96, 1.3, 0, 0, 1.0, look(0, 2, 0), PACK, 1.0], [8.4, -94, 8.4, -30, 1.35, 8, 1, .95, look(4, 0, 1), SCARF | SKIRT, 1.02], [8.35, -26, 8.35, -92, 1.25, 20, 2, 1.06, look(2, 0, 3), BEARD, 1.05], [8.5, -11, 8.5, -60, 1.4, 3, 3, .96, look(1, 5, 1), LONG, .93],
+             [8.3, 11, 8.3, 48, 1.3, 14, 4, 1.02, look(5, 0, 2), 0, 1.0], [8.4, 60, 8.4, 13, 1.2, 9, 5, .91, look(0, 4, 2), OLD | SKIRT, 1.1], [-12.6, -20, -12.6, -52, 1.2, 5, 6, 1.08, look(3, 1, 0), PACK, .94],
+             [33, -7.95, 52, -7.95, 1.3, 4, 7, .94, look(2, 0, 4), SCARF | PACK, .98], [97, -7.95, 40, -7.95, 1.35, 12, 0, 1.1, look(1, 1, 0), BEARD | HAT, 1.0], [24, 7.7, 84, 7.7, 1.25, 16, 1, .97, look(5, 0, 1), BUN, 1.05], [82, 7.9, 28, 7.9, 1.4, 38, 2, 1.01, look(0, 3, 3), LONG | PACK, .92],
+             [90, 16.6, 103, 21, 1.1, 2, 3, .98, look(4, 4, 2), BEARD, 1.12], [121, 8.2, 160, 8.2, 1.3, 10, 4, .93, look(3, 0, 5), SCARF, 1.1], [185, 7.7, 122, 7.7, 1.2, 22, 5, 1.05, look(0, 2, 1), 0, 1.0], [122, -8.22, 176, -8.22, 1.35, 6, 6, .99, look(2, 5, 0), LONG | SKIRT, .96], [170, -8.22, 125, -8.22, 1.25, 27, 7, 1.04, look(5, 4, 1), HAT, 1.02],
+             # a parent and a child; long walks, so nobody has to turn round in front of you
+             [22, -8.0, 100, -8.0, .85, 0, 5, .96, look(3, 1, 0), LONG, .96, -.32], [22, -8.0, 100, -8.0, .85, 0, 3, .68, look(3, 1, 4), CHILD | PACK, .74, .34],
+             [42, 7.95, 93, 7.95, .6, 0, 7, .92, look(1, 4, 2), OLD | SKIRT | HOLD, 1.06, 0, 1],                  # with a rollator
+             [8.2, -93, 8.2, -17, .9, 0, 2, 1.0, look(4, 1, 0), HAT, 1.0, 0, 2],                                    # with a dog
+             [143, -7.9, 200, -7.9, .75, 0, 4, .97, look(5, 4, 1), OLD | BEARD, 1.04, -.3], [143, -7.9, 200, -7.9, .75, 0, 6, .90, look(5, 4, 3), OLD | SCARF | SKIRT, 1.05, .3],   # an older couple
+             [92, 8.0, 19, 8.0, 1.0, 0, 0, .99, look(1, 3, 1), BUN | SKIRT, .97, -.3], [92, 8.0, 19, 8.0, 1.0, 0, 1, 1.03, look(4, 0, 0), PACK, 1.0, .3]]                                    # two friends
+    out["walks"] = [w[:6] + [who[w[6]]] + w[7:] + [0] * (13 - len(w)) for w in walks]; return out
 
 
 def thin(m, n, hem=0.):
