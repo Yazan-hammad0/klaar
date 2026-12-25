@@ -145,7 +145,7 @@ def offline_screens(b):
     click(p, ".tab[data-view=exams]")
     click(p, "#v-exams .row[data-m=quick]")
     check(p.js("!!document.querySelector('#v-exams .qtext, #v-exams .scenario')"), "offline: the mock does not start")
-    fonts = p.js("Promise.all(['600 20px \"Familjen Grotesk\"','400 16px \"Atkinson Hyperlegible Next\"']"
+    fonts = p.js("Promise.all(['600 20px Overpass','400 16px Overpass']"
                  ".map(f=>document.fonts.load(f).then(l=>l.length)))")
     check(all(fonts), f"offline: fonts not loaded {fonts}")
     icons = p.js("Promise.all(['icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png']"
@@ -169,7 +169,7 @@ def updates(b, root):
     p.wait("!!document.getElementById('upd')", 10)
     card = p.js("document.getElementById('upd').innerText")
     check("News v2" in card, f"the updated card does not say what is new: {card!r}")
-    check(p.js("caches.keys()") == ["klaar-v2"], f"old cache left behind: {p.js('caches.keys()')}")
+    check([k for k in p.js("caches.keys()") if not k.startswith("klaar-street-")] == ["klaar-v2"], f"old cache left behind: {p.js('caches.keys()')}")
 
     # 2. A release arrives while the app is in use: a card, no reload, then one tap.
     p.js("var u=document.getElementById('upd'); if(u) u.remove(); window.STAYED=1; "

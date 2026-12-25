@@ -230,14 +230,14 @@ def broken_dates(b):
                 p.js("KLAAR.replace(%s)" % state(prof=stored)["klaarStateV1"])
                 time.sleep(0.3)
             tag = f"exam date {bad!r} ({how})"
-            check(has(p, "#v-home .rc") and has(p, "#v-home [data-act=plan-date-edit]"), f"{tag}: Today is empty")
+            check(has(p, "#v-home .rl") and has(p, "#v-home [data-act=plan-date-edit]"), f"{tag}: Today is empty")
             got = (saved(p).get("prof", {}).get("exam") or {}).get("drive")
             check(got == {"when": "date"}, f"{tag}: saved as {got}")
             check(not p.errors, f"{tag}: page errors: {p.errors[:2]}")
     for odd in ("abc", 7, {"drive": "abc"}, {"drive": 7}):
         p = open_app(b, state(prof=exam(odd)))
         tag = f"exam {odd!r}"
-        check(has(p, "#v-home .rc"), f"{tag}: Today is empty")
+        check(has(p, "#v-home .rl"), f"{tag}: Today is empty")
         click(p, "#v-home [data-act=plan-date-edit]")
         type_date(p, "#plan-date-in", "2099-05-05")
         click(p, "#v-home [data-act=plan-date-ok]")
@@ -301,6 +301,7 @@ def double_tap(b):
     pick(p, "I've had lessons here")
     pick(p, "Not booked yet")
     pick(p, "About 10 minutes")
+    click(p, "#setup [data-mood-pick=morning]", 0.6)
     click(p, "#su-check", 0.6)
     count = lambda: text(p, "#setup .su-count")
     p.js("var x = document.querySelector('#su-idk'); x.click(); x.click()")

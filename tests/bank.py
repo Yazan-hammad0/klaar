@@ -72,6 +72,8 @@ LOAD = r"""
   }); });
   var w = LESSON_PATHS.drive, path = {pick: w.pick, covers: w.covers, ids: w.ids, steps: w.steps().map(function(s){ return s ? s.h : null; })};
   return {path: path, drive: drive, civic: civic, lessons: lessons, topics: Object.keys(LESSONS.drive), untaught: UNTAUGHT,
+          guide: (function(){ var G = KLAAR_GUIDE_LESSON, runs = {}; ['WATCH', 'TRY'].forEach(function(b){ runs[b] = {}; Object.keys(G[b]).forEach(function(r){ runs[b][r] = Object.keys(G[b][r].run); }); });
+            return {order: G.ORDER, halves: G.HALVES, runs: runs, tries: G.TRIES, needs: G.NEEDS, steps: LESSONS.drive.Priority.map(function(x){ return {scene: x.scene, src: x.src}; })}; })(),
           slots: DRIVE.QUESTIONS.map(function(q){ return q ? hashId(q.q) : null; })};
 })()
 """
@@ -173,6 +175,33 @@ def pictures(qs):
         check(i in bare, f"NO_PICTURE_OK lists {i}, which no longer needs it")
 
 
+def guided(g, qs, held):
+    """The guided lesson (js/guide.js): every drive shows a rule of the lesson, and the test asks nothing the lesson has not shown."""
+    src = {x["scene"]: x["src"] for x in g["steps"]}
+    check(g["order"] == [x["scene"] for x in g["steps"]], f"the drives {g['order']} are not the steps of the lesson {list(src)}")
+    check([r for h in g["halves"] for r in g["order"][h[1]:h[2]]] == g["order"], "the two halves do not hold every rule once")
+    for beat, runs in g["runs"].items():
+        check(sorted(runs) == sorted(g["order"]), f"{beat}: drives for {sorted(runs)}, not for every rule")
+        for r, kinds in runs.items():
+            check("good" in kinds and (beat == "TRY" or "bad" in kinds), f"{beat} {r}: no right and wrong drive: {kinds}")
+    tries = {t["rule"]: t for t in g["tries"]}
+    check(len(tries) == len(g["tries"]) and sorted(tries) == sorted(g["order"]), "TRY: not one question for every rule")
+    for r, t in tries.items():
+        check(official(t["source"]), f"{t['id']}: source is not official: {t['source']}")
+        # the same page as the lesson step; the step on turning cites the law, the same article is on page 26 of the booklet
+        check(t["source"] == src[r] or (r == "turnStraight" and "wetten.overheid.nl" in src[r] and t["source"] == src["leftWaits"]), f"{t['id']}: not from the source of its rule: {t['source']} / {src[r]}")
+        check(t.get("review") is True or t.get("reviewed"), f"{t['id']}: new text that is not marked for review")
+        check(len(t["o"]) == 3 and len({o[0] for o in t["o"]}) == 3, f"{t['id']}: not three different answers")
+        check(t["o"][0][1] == "good" and all(o[1] != "good" for o in t["o"][1:]), f"{t['id']}: the first answer, and only that one, must be right")
+        check(all(o[1] in g["runs"]["TRY"][r] and o[2] for o in t["o"]), f"{t['id']}: an answer with nothing to see")
+    ids = {q["id"] for q in qs if q["t"] == "Priority" and q["id"] not in held}
+    check(set(g["needs"]) == ids, f"NEEDS in js/guide.js and the Priority questions differ: {sorted(set(g['needs']) ^ ids)}")
+    for i, rules in g["needs"].items():
+        check(rules and all(r in src for r in rules), f"{i}: needs a rule the lesson has not shown: {rules}")
+    for r in g["order"]:
+        check(any(rules[0] == r for rules in g["needs"].values()), f"the test has no question for the rule {r}")
+
+
 def main():
     with Browser() as b:
         p = b.page()
@@ -192,6 +221,8 @@ def main():
     held = set(d["untaught"]["drive"])
     check(app_ids == set(ids) - held, "the ids worked out here differ from the app's: " +
           str(sorted(app_ids ^ (set(ids) - held))[:8]))
+
+    guided(d["guide"], qs, held)
 
     slots = d["slots"]
     check(len(slots) >= len(SLOTS), f"built-in questions were cut off the end: {len(slots)} slots, {len(SLOTS)} expected")

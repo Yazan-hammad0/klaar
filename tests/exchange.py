@@ -67,6 +67,8 @@ def finish(p):
     check(title(p) == "When is your driving theory exam?", f"after the licence screens: {title(p)!r}")
     pick(p, "In 1 to 3 months")
     pick(p, "About 10 minutes")
+    click(p, "#setup [data-mood-pick=night]")
+    time.sleep(0.6)
     click(p, "#su-start")
     check(not p.js("!!document.querySelector('#setup')"), "setup does not close")
 
@@ -147,7 +149,7 @@ def flows(b):
     click(p, "#v-home [data-act=sw-anyway]")
     check("What's different here" in home() and not [w for w in exam[1:] if w in home()], f"Germany, practising anyway: {home()[:400]!r}")
     p.open()
-    p.wait("!!document.querySelector('#v-home .rc')")
+    p.wait("!!document.querySelector('#v-home .rl')")
     check("You can usually swap your licence" in home(), "Germany: 'practise anyway' is forgotten after reopening")
     check(p.js(f"localStorage.getItem('{KEY}')") == "Germany", "country not saved on the phone")
     state = p.js("localStorage.getItem('klaarStateV1')")
@@ -253,7 +255,7 @@ def plan_page(b):
     old = {"v": 1, "onboarded": True, "track": "drive", "view": "home", "prof": {"v": 2, "at": int(time.time() * 1000), "drive": "abroad", "exam": {"drive": {"when": "3m"}}}, "t": {"drive": {"ans": 12}}}
     p = fresh_page(b, storage={"klaarStateV1": json.dumps(old), KEY: "Germany"})
     p.open()
-    p.wait("!!document.querySelector('#v-home .rc')")
+    p.wait("!!document.querySelector('#v-home .rl')")
     check(p.js("window.KLAAR.plan('drive').exam") is None, "Germany, already practising: a guessed exam date still counts down")
     for drive in ("new", "lessons"):
         p, text = plan(drive)

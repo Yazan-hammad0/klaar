@@ -4,7 +4,7 @@
    Metres: x right, y ahead, z up. The avenue runs along +y, the street with cycle lanes along +x. */
 (function(){
 "use strict";
-var DATA = "look/a2/drive/data/", STILLS = "street/stills/", KEY = "klaarMood", MOODS = ["evening", "night", "morning"], NAME = {evening:"Evening", night:"Night", morning:"Morning"};
+var DATA = "look/a2/drive/data/", STILLS = "street/stills/", KEY = "klaarMood", MOODS = ["evening", "night", "morning", "misty"], NAME = {evening:"Evening", night:"Night", morning:"Morning", misty:"Misty"};
 var box = document.getElementById("street"), canvas = box.querySelector("canvas"), still = box.querySelector("img");
 var mood = null, draw = null, extra = null, numbers = null, state = "wait", frame = null, shown = "", seen = false, moods = {}, quality = 1, slow = [], waiting = [];
 try{ mood = localStorage.getItem(KEY); }catch(e){}
@@ -109,9 +109,9 @@ function packed(f){ return get(f).then(function(r){ return new Response(r.body.p
 function image(f){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = function(){ no(new Error(f)); }; i.src = DATA + f; }); }
 function ofMood(m){ return [m + ".json", m + "-mats.json", m + "-sky.webp", m + "-mirror.webp"]; }
 /* the first time, the street is here before the service worker is: tell it what to keep for a start without internet */
-function keep(files){ if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(function(r){ if (r.active) r.active.postMessage({street:files.map(function(f){ return DATA + f; }).concat(["today", "strip"].map(function(n){ return STILLS + n + "-" + mood + ".webp"; }))}); }).catch(function(){}); }
+function keep(files){ if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(function(r){ if (r.active) r.active.postMessage({street:files.map(function(f){ return DATA + f; }).concat(["today", "strip"].concat(files.length ? [] : ["words", "result-red", "result-green"]).map(function(n){ return STILLS + n + "-" + mood + ".webp"; }))}); }).catch(function(){}); }
 function moodFiles(m){ return moods[m] || (moods[m] = Promise.all([json(m + ".json"), json(m + "-mats.json"), image(m + "-sky.webp"), image(m + "-mirror.webp")]).then(function(q){ return {mood:m, numbers:q[0], mats:q[1], sky:q[2], mirror:q[3]}; }).catch(function(e){ delete moods[m]; throw e; })); }
-function fallback(){ if (state === "still") return; state = "still"; draw = null; box.classList.remove("live"); document.body.classList.add("no-street"); picture(shown || "today"); waiting.splice(0).forEach(function(f){ f(); }); }
+function fallback(){ if (state === "still") return; state = "still"; draw = null; box.classList.remove("live"); document.body.classList.add("no-street"); picture(shown || "today"); keep([]); waiting.splice(0).forEach(function(f){ f(); }); }
 function capable(){ if (!window.DecompressionStream || !window.KlaarDraw || !window.WebGL2RenderingContext || /[?&]still\b/.test(location.search)) return false; try{ return !!document.createElement("canvas").getContext("webgl2", {failIfMajorPerformanceCaveat:false}); }catch(e){ return false; } }
 function load(){
   if (state !== "wait") return; if (!capable()) return fallback(); state = "loading";
@@ -125,7 +125,7 @@ function picture(name){ shown = name; if (state === "live") return; var u = STIL
 still.addEventListener("load", function(){ box.classList.add("pic"); });
 function setMood(m){
   if (MOODS.indexOf(m) < 0) return Promise.resolve(false);
-  function done(){ mood = m; picked = true; try{ localStorage.setItem(KEY, m); }catch(e){} document.body.setAttribute("data-mood", m); if (state !== "live") picture(shown || "today"); }
+  function done(){ mood = m; picked = true; try{ localStorage.setItem(KEY, m); }catch(e){} document.body.setAttribute("data-mood", m); if (state !== "live"){ picture(shown || "today"); keep([]); } }
   if (state !== "live"){ done(); return Promise.resolve(true); }
   return moodFiles(m).then(function(f){ done(); numbers = f.numbers; draw.setMood(f); keep(ofMood(m)); Object.keys(moods).forEach(function(k){ if (k !== m) delete moods[k]; }); need(); return true; }, function(){ return false; });
 }

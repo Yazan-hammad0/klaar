@@ -159,7 +159,7 @@ def nobody_touches(b):
     s.done()
 
 
-with Browser() as b:
+with Browser(webgl=True) as b:
     walk(b, "light")
     walk(b, "dark, 375 wide", dark=True, width=375, height=667)
     walk(b, "reduced motion", calm=True, width=430, height=932)

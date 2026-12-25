@@ -43,3 +43,5 @@ jobs:
         run: python3 tests/look.py
       - name: The test drive
         run: python3 tests/drive.py
+      - name: The guided lesson and the street in the app
+        run: python3 tests/guide.py

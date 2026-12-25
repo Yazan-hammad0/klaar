@@ -679,7 +679,7 @@ function pickNext(t){
   var tr = S.t[t];
   var inUnit = focus && focus.track === t && focus.asked < focus.n;
   /* a retry that cannot be asked now (just asked, not taught yet, unknown on this version, or outside this unit) stays on the list */
-  for (var i = 0; i < tr.wrong.length && !(inUnit && focus.path); i++){   /* a path asks each of its questions once; misses come back later */
+  for (var i = 0; i < tr.wrong.length && !(inUnit && (focus.path || focus.test)); i++){   /* a path, and the test of a lesson, ask each of its questions once; misses come back later */
     var w = tr.wrong[i], wq = INDEX[w.id];
     if (w.due > tr.ans || !wq || w.id === lastId || held(wq) || (inUnit && !inFocus(wq))) continue;
     tr.wrong.splice(i, 1);
@@ -1822,6 +1822,7 @@ var OFFICIAL = [
   ["Swap a foreign licence", "rdw.nl", "https://www.rdw.nl/en"]
 ];
 function renderLicencePlan(){
+  KLAAR_ROAD.strip();   /* small text: on ink, never on the street */
   var v = $("#v-home"), t = "drive", L = lic(), D = licDates(), P = plan(t), ex = P.exam;
   function opt(key, val, label){ var on = String(L[key]) === String(val); return '<button class="lp-opt' + (on ? " on" : "") + '" data-lic="' + key + '" data-val="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; }
   var html = '<div class="run-top"><button class="link" data-act="lp-back">&larr; Home</button><h1>Your licence plan</h1><span></span></div>';

@@ -10,7 +10,7 @@ function calm(){ return matchMedia("(prefers-reduced-motion: reduce)").matches; 
 function scroller(){ return document.documentElement.classList.contains("shell") ? document.getElementById("main") : (document.scrollingElement || document.documentElement); }
 var scene = "", onScroll = null, onSize = null;
 /* the scene decides how much street you see; css/street.css reads it from the body */
-function set(name, scroll, size){ if (name !== "result") gone = false; scene = name; onScroll = scroll || null; onSize = size || null; document.body.setAttribute("data-scene", name); }
+function set(name, scroll, size){ if (name !== "result") gone = false; if (name !== "drive") document.getElementById("street").style.removeProperty("--lift"); scene = name; onScroll = scroll || null; onSize = size || null; document.body.setAttribute("data-scene", name); }
 function scrolled(){ var y = scroller().scrollTop; document.body.classList.toggle("scrolled", y > 8); if (onScroll) onScroll(y); }
 addEventListener("scroll", scrolled, {passive:true}); document.getElementById("main").addEventListener("scroll", scrolled, {passive:true});
 addEventListener("resize", function(){ if (onSize) onSize(); });

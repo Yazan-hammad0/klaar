@@ -2,14 +2,14 @@
    Loaded after app.css, which holds the colours, letters, panels and buttons. The plan is docs/LOOK-APP.md. */
 :root{--page:rgba(14,20,27,.996);   /* solid to the eye. Really solid, Chrome leaves out the canvas under it and draws the rest of the canvas black */
   --head:60px;--stage:calc(100svh - var(--head) - var(--tabbar) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
-html{background:#0E141B}
+html{background:#0E141B;overflow-x:clip}   /* a page that slides in from the side makes nothing wider */
 html.shell{--stage:calc(var(--app-h) - var(--head) - var(--tabbar) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
-body{background:none}
+body{background:none;overflow-x:clip}
 #street{position:fixed;inset:0 0 auto;height:100%;height:100lvh;z-index:0;overflow:hidden;background:#0E141B}
 html.shell #street{height:var(--app-h)}
 #street canvas,#street img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #street img{object-fit:cover;opacity:0}
-#street.pic img{opacity:1}
+#street.pic img{opacity:1;transform:translateY(calc(-1 * var(--lift,0px)))}
 #street canvas{opacity:0;transition:opacity .35s linear}
 #street.live canvas{opacity:1}
 #street[hidden]{display:none}
@@ -64,7 +64,7 @@ main:has(.td){padding-top:0}
 .rc-stops li b{display:block;font-weight:600;color:#FFF8EA}
 .rc-stops li span{font-size:.9375rem}
 .rc-stops li.now b{color:#FFC845}
-.moods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.6rem,1fr));gap:8px}
 .moods button{border:0;border-radius:3px;background:#212B36;color:#FFF8EA;font:inherit;padding:4px 4px 0;cursor:pointer;min-height:44px;overflow:hidden}
 .moods img{display:block;width:100%;height:auto;border-radius:2px}
 .moods span{display:block;padding:9px 2px 5px;font-size:1rem}
@@ -183,3 +183,7 @@ html.shell .gd{height:var(--app-h)}
 .unit-done.res .fb-actions{flex-flow:row wrap}
 .unit-done.res .fb-actions .btn{flex:1 1 8rem;width:auto;padding-inline:8px}
 .unit-done.res .fb-actions .btn.pop{flex-basis:100%}
+
+/* the last question of setup: which street */
+.su-body .moods{grid-template-columns:1fr 1fr;margin:16px 0}
+.su-body .moods img{width:100%}

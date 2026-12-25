@@ -212,7 +212,7 @@ def main():
     want = subprocess.run(["node", str(ROOT / "look/studio/questions.mjs")], capture_output=True, text=True); check(want.returncode == 0 and want.stdout == (ROOT / "look/a2/drive/questions.js").read_text(), "the questions are no longer the ones in js/content.js")
     size = sum(f.stat().st_size for f in (ROOT / "look/a2/drive").rglob("*") if f.is_file() and "night" not in f.name and "morning" not in f.name and "misty" not in f.name); check(size < 1.8e6, f"the first download is {size / 1e6:.2f} MB"); said = {}
     def run(f):
-        with Browser() as b:
+        with Browser(webgl=True) as b:
             b.driven = False
             try: said[f.__name__] = f(b)
             except Exception as e: failures.append(f"{f.__name__}: {type(e).__name__} {e}")

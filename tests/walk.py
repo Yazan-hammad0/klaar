@@ -13,9 +13,9 @@ from browser import ROOT, Browser
 
 # name: what they tap in setup, by the text on the button. A tuple is typed in the search first.
 PEOPLE = {
-    "india": ["Yes, in another country", ("indi", "India"), "None of these", "Continue", "In 1 to 3 months", "About 10 minutes", "Start"],
+    "india": ["Yes, in another country", ("indi", "India"), "None of these", "Continue", "In 1 to 3 months", "About 10 minutes", "Evening", "Start"],
     "germany": ["Yes, in another country", ("germ", "Germany"), "Keep these steps on Today"],
-    "never": ["Never", "Not booked yet", "About 5 minutes", "Start"],
+    "never": ["Never", "Not booked yet", "About 5 minutes", "Misty", "Start"],
 }
 failures = []
 
@@ -84,6 +84,7 @@ class Walk:
                 break
             self.shot(f"lesson{i + 1:02d}")
             self.tap("#v-feed [data-act=pr-next]")
+        self.guide()
         for i in range(14):
             if self.p.js("!!document.querySelector('#v-feed .unit-done')"):
                 self.shot("unit-done")
@@ -99,6 +100,18 @@ class Walk:
             self.tap("#v-feed [data-act=next]")
             self.p.wait("!!document.querySelector('#v-feed .unit-done') || !document.querySelector('#v-feed [data-act=next]')")   # the old card slides away first
         self.fail("the first unit does not end")
+
+    def guide(self):
+        """The guided lesson (js/guide.js): six rules to watch and to try, then the test. Without motion here; tests/guide.py drives it."""
+        for i in range(60):
+            if not self.p.js("!!document.querySelector('#v-feed .gd')"):
+                return
+            if i < 8 or self.p.js("['rest','stop'].includes(KLAAR_GUIDE_LESSON.state().ph)"):
+                self.shot(f"guide{i + 1:02d}")
+            wrong = i == 4   # one wrong answer on the way, to see what it says
+            self.p.js("(document.querySelector('#v-feed .gd [data-try=\"%d\"]') || document.querySelector('#v-feed .gd .btn.pop')).click()" % wrong)
+            time.sleep(0.2)
+        self.fail("the guided lesson does not end")
 
     def answer(self):
         """Right or wrong does not matter here, only that an answer can be given."""

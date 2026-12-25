@@ -161,9 +161,10 @@ function stop(){ hold = latch = false; S.stop(); }
 
 /* ---- time ---- */
 var hold = false, latch = false, speed = 0, clock = 20, sh = .04, want = .04, soft = 0, down = 0;
-function frame(){ return picture(sit0(), g.how, g.time, stillOnly() && !S.live() ? STILL_SHIFT : sh, clock, speed > 0, soft); }
+function frame(){ return picture(sit0(), g.how, g.time, sh, clock, speed > 0, soft); }
 /* the picture moves up or down so that the junction stands in the part you can see */
-function room(){ var v = ctx.v, r = $(".gd-road", v); if (!r) return; var b = r.getBoundingClientRect(), H = document.getElementById("street").clientHeight || innerHeight; want = Math.max(-.06, Math.min(.3, .5 - (b.top + b.height * .5) / H)); if (stillOnly()) sh = want; }
+function room(){ var v = ctx.v, r = $(".gd-road", v); if (!r) return; var b = r.getBoundingClientRect(), H = document.getElementById("street").clientHeight || innerHeight; want = Math.max(-.06, Math.min(.3, .5 - (b.top + b.height * .5) / H)); if (stillOnly()) sh = want;
+  if (!S.live()){ sh = want = Math.max(STILL_SHIFT, want); document.getElementById("street").style.setProperty("--lift", ((sh - STILL_SHIFT) * H).toFixed(0) + "px"); } }
 function show(name){ KLAAR_ROAD.set("drive", null, function(){ room(); wake(); }); S.show(frame, name); points(); }
 function wake(){ if (!S.live()) { points(); return; } S.play(tick); }
 function tick(dt){

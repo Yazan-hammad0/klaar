@@ -25,12 +25,12 @@ function steps(){
   if (licDone) return licence();   /* only the licence questions, from the licence plan page */
   var s = window.I18N && Object.keys(I18N.langs).length > 1 ? ["lang"] : [];
   /* a licence that can usually be exchanged needs no exam: no exam date, no plan. Today shows the exchange steps. */
-  if (quick && has("drive") && !has("civic")) return s.concat("drive", licence(), swaps() ? [] : ["examDrive", "time", "plan"]);
+  if (quick && has("drive") && !has("civic")) return s.concat("drive", licence(), swaps() ? [] : ["examDrive", "time", "mood", "plan"]);
   s.push("name");
   if (has("drive")) s = s.concat("drive", licence(), swaps() ? [] : ["examDrive", "placeDrive"]);
   if (has("civic")) s.push("examCivic", "placeCivic");
   if (has("civic") && a.civicSkipped) s.splice(s.indexOf("placeCivic") + 1, 0, "nl");
-  s.push("time", "when", "style", "plan");
+  s.push("time", "when", "style", "mood", "plan");
   return s;
 }
 function has(t){ return (a.goals || []).indexOf(t) >= 0; }
@@ -308,6 +308,8 @@ var SCREENS = {
     ["Morning", "", "morning", "🌅"], ["During the day", "", "day", "☀️"], ["Evening", "", "evening", "🌙"], ["It changes", "", "varies", "🔀"]], "when", "when"); },
   style:function(){ return choice("How do you like to learn?", "", [
     ["Teach me first, then test me", "A short animated lesson, then questions", "learn", "🎬"], ["Test me straight away", "I learn from the answers", "test", "⚡"]], "style", "style"); },
+  mood:function(){ return {html:'<h1>When do you want to drive?</h1><p class="sub">This is the street you learn in. You can change it on Today.</p>' + KLAAR_ROAD.moodHtml(), wire:function(el){
+    var on = false; $$("[data-mood-pick]", el).forEach(function(b){ b.addEventListener("click", function(){ if (on) return; on = true; setTimeout(function(){ next("mood"); }, reduce ? 0 : 260); }); }); KLAAR_ROAD.wireMoods(el); }}; },
   plan:function(){
     var L = planLines();
     return {html:'<h1>' + (a.name ? "Your plan, " + esc(a.name) : "Your plan") + '</h1><ul class="su-plan">' + L.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><p class="sub">You can change all of this in your profile, top right.</p>' +

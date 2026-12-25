@@ -81,6 +81,12 @@ class _Socket:
 
 
 class Browser:
+    """webgl=False is a phone that cannot draw the street live: the app then shows its still pictures. The tests of what the app
+    does use that, because a computer without a graphics card draws the street so slowly that everything else has to wait.
+    tests/guide.py and tests/drive.py look at the live street."""
+    def __init__(self, webgl=False):
+        self.gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] if webgl else ["--disable-3d-apis"]
+
     def __enter__(self):
         handler = functools.partial(_Quiet, directory=str(ROOT))
         self.httpd = _Server(("127.0.0.1", 0), handler)
@@ -90,7 +96,7 @@ class Browser:
         self.proc = subprocess.Popen(
             [CHROME, "--headless=new", "--remote-debugging-port=0", "--no-first-run",
              "--no-default-browser-check", "--disable-background-networking",
-             *FLAGS,
+             *self.gl, *FLAGS,
              f"--user-data-dir={self.profile}", "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         port_file = Path(self.profile) / "DevToolsActivePort"
