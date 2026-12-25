@@ -18,7 +18,7 @@ Open `look/index.html` from a local server (`python3 -m http.server 8765`, then 
 | Menu | The pavement beside the road, with a kerb in between. The current one is filled |
 | Signs | Only where a sign has a job: the exam date over the road, the place names on Learn, and a long question beside the road |
 | Two road users | "Who goes first?" is two equal lanes, You and Cyclist, or a tap on the car or the cyclist in the picture. A screen reader hears "You go first" and "The cyclist goes first". The line between them is dashed until you choose |
-| Four worded answers | Your road has four turnings, each answer is written on one. You steer into it. The right turning gets painted white with an arrow on it. A wrong one turns out to be closed: a red and white barrier, a line through the words, "Closed. You picked this". Then the same big "Yes." or "No." as everywhere. The question can bring its own small picture on the road, here a police car with its lights off. Works for any question in the bank with four text answers; the others show an empty road until someone draws theirs. Open `look/#four`, or go to the last step of a lesson such as Speed limits |
+| Four worded answers | Your road has four turnings, each answer is written on one. You steer into it. The right turning gets painted white with an arrow on it. A wrong one turns out to be closed: a red and white barrier and "Closed. You picked this". Then the same big "Yes." or "No." as everywhere. The question can bring its own small picture on the road, here a police car with its lights off. Works for any question in the bank with four text answers; the others show an empty road until someone draws theirs. Open `look/#four`, or go to the last step of a lesson such as Speed limits |
 | The leek | Falls when she brakes hard. Then: one leek less in her crate, one on the road on Today, the score and the second try, and "I need that leek." When you get it right she picks it up on her way past |
 | Zebra | Ten stripes, today's ten questions. Whole is right, broken is missed, a chalk outline is still to come. On the score the missed ones have their number, and the list says what they were about |
 | Learn | One road from bottom to top, with what each lesson is about drawn on it where that can be drawn. White lines are painted as far as you have been, broken where you have fewer than 8 right. The plates say it in words |
@@ -31,15 +31,38 @@ A fourth lane (Exams) fits in the menu. It is left out here because that screen 
 
 ## Movement
 - Going on: 1.35 seconds. The camera tilts 64 degrees, drives one screen, and lifts again. Back is a short slide, tabs change lane sideways.
-- Right: the car waits, the cyclist rides on, raises a hand ("Dank je!"), and only then the car starts to turn (3.3 s). Wrong: the car turns first, the cyclist brakes and stops, and a leek jumps out of her crate (1.9 s).
-- Lesson: a different case of the same rule. You turn left, the oncoming car goes first (4.0 s). Then it goes back to the moment that is the rule: they come, you wait. Tap the picture to see it again.
-- Reduced motion: no travel. Right shows the cyclist riding on with the car behind the path, wrong shows the cyclist stopped, the lesson shows you waiting. The indicator stays lit instead of flashing. With motion on it flashes for five seconds at most.
+- Right: the car waits before the red path, the cyclist rides on, and on the other side she puts a hand up ("Dank je!"). The car is still waiting (3.3 s). Wrong: the car turns first, the cyclist brakes and stops, and a leek jumps out of her crate (1.9 s).
+- Lesson: a different case of the same rule. You turn left, an oncoming car and cyclist go first (4.3 s). Then it goes back to the moment that is the rule: they come, you wait. Tap the picture to see it again.
+- Reduced motion: no travel. Right shows the cyclist across with the car waiting before the path, wrong shows the cyclist stopped, the lesson shows you waiting. The indicator stays lit instead of flashing. With motion on it flashes for five seconds at most.
 - Vibration, in one function `haptic(kind)` in `look/look.js`, milliseconds on/off/on: pick 12; drive 10/60/10; right 18/70/30; wrong 70/40/70 (when the car cuts in); stripe 25; ready 20/60/20/60/60. iPhone browsers ignore `navigator.vibrate`, so there it needs the native app.
 
 ## Made up for the sketch
-Exam in 23 days, 9 of 10 answered with 7 right, one lesson done and one read. Questions 3 and 7 are real questions from the app, but "Drive those 3 again" opens only number 10, the one that is built. The short text in the lesson is our shorter version of the app's text, which is one tap away under "Word for word". Lesson names, order, step counts, the full lesson text, the question, its explanation and both source links come from the app's own files. Other lessons open with their real text but without a picture. Nothing is saved.
+Exam in 23 days, 9 of 10 answered with 7 right, one lesson done and one read. Questions 3 and 7 are real questions from the app, but only number 10 is built, so that is the one you can try again. The short text in the lesson is our shorter version of the app's text, which is one tap away under "Word for word". Lesson names, order, step counts, the full lesson text, the question, its explanation and both source links come from the app's own files. Other lessons open with their real text but without a picture. Nothing is saved.
 
 ## Critique rounds
+### Fresh round 3, the last one
+Another new critic, plus points from the lead. The leek is what it remembered.
+
+| It said | Changed |
+|---|---|
+| Tops of 8 and 0, tails of g cut off | Room above and below all big lettering |
+| The answered four-answer screen could be any app, with the answer three times | One blunt line that fits what you picked ("Lights alone? Not enough."). The police car comes past with lights and horn on, and she has stopped for it: "After you." |
+| Your pick hard to read under the line, headlights over it | The line is gone, the barrier and "Closed" say it. The headlights end before the words |
+| The lesson names cyclists, the picture has only a car, the red strip starts from nothing | She is in the picture, on her own cycle path, coming the other way next to the car. Both are 1, you are 2. The strip is gone |
+| Learn: the roundabout is closed, the cycle path vanishes behind it | Open where the road comes in and goes out. The path goes around it |
+| The car is on the red while she is still there | It waits 1.1 m before the red to the end, with reduced motion too |
+| Her thank you looks like a left-turn signal | One hand up beside her head, and only when she is off the side street |
+| Car and front wheel nearly touch | At least 1.8 m apart at every moment. The test fails below 1.75 m |
+| "Drive those 3 again" opens one question | "Try question 10 again" |
+| "Priority is done", "Nice driving", "You picked You" fit any app | "Priority done, leeks intact", "Come round for soup", "You went first". After a second try: "The soup is saved" |
+| She touches the edge of the picture; hard ends on the lights | Moved up; her light fades out; no lights over the answer lanes |
+
+Left as it is:
+- No extra markings where the cycle path crosses the side street. We have not read an official source for which ones belong there.
+- Questions 3 and 7 are named on the score but cannot be opened in this sketch.
+- Only the police question has its own picture and its own line. The others show an empty road and say "That road goes nowhere."
+- On small phones and at 200% text some screens scroll.
+
 ### Fresh round 2
 A new critic, who knew nothing of round 1. What both remembered: the cyclist with the leeks who says "Dank je!" or "Hé!".
 
@@ -90,10 +113,10 @@ Three rounds by the agent that built it, looking at pictures without the logo. S
 ## Traffic check
 Frames every 0.1 to 0.4 seconds of both outcomes were looked at, and `tests/look.py` measures every 40 ms:
 - Everyone keeps right. In the question our lane is the right half and nobody comes the other way.
-- Lesson: you wait before the centre line, indicating left, until the oncoming car is past, then turn into the right-hand half of the side street. The two cars are never closer than 1.1 m. No cycle path is drawn there.
+- Lesson: you wait before the centre line, indicating left, until the oncoming car is past, then turn into the right-hand half of the side street. The two cars are never closer than 1.1 m. The red path on the far side is one-way for the oncoming direction, and you cross it only after she has gone.
 - The red path is one-way, on the right, apart from the road by a verge; the cyclist rides the same way as the car. Its red surface runs on through the side street.
 - The car indicates right, turns tight into the near half of the side street, and stays off the verge, the pavement, the centre line and the other half. The back wheels follow the front wheels as on a real car.
-- Right: the car stands still before the cycle path until the cyclist has passed, and only starts to turn when she is clear of the side street. Wrong: the cyclist stops. The outlines of car and cyclist are never closer than 1.0 m.
+- Right: the car stands still before the cycle path until the cyclist has passed, and is still 1.1 m before the red at the end. Wrong: the cyclist stops. The outlines of car and cyclist are never closer than 1.8 m.
 - No shark teeth, stop line, traffic light or sign in the junction: the only rule there is that turning gives way to straight on (RVV article 18). The stop line, zebra and turnings elsewhere are page furniture. The small markings on the Learn road only name the subject of a lesson and are not situations to judge.
 - Before you answer, the picture shows no order. The 1 and 2 appear only in the lesson.
 - Found and fixed: the car's corner brushed the verge, so the verge now ends earlier; a line along the middle of the cycle path looked like two-way traffic, so it is gone.

@@ -28,34 +28,35 @@ function carAt(s, left){
   var i = Math.floor(s), f = s - i, a = T[i], b = T[i + 1];
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
-var WAITL = 44, WAIT = 84, ACROSS = 186, TURNING = 116, AWAY = 330;
+var START = 14, WAITL = 44, WAIT = 56, ACROSS = 232, AWAY = 330;
 function clamp(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
 function io(x){ x = clamp(x); return x * x * (3 - 2 * x); }
 function out(x){ x = clamp(x); return 1 - (1 - x) * (1 - x); }
 function inn(x){ x = clamp(x); return x * x; }
 
 /* Everything that moves is a function of time, so any moment can be drawn and checked on its own */
-var LEN = {right:3300, wrong:1900, left:4000};
+var LEN = {right:3300, wrong:1900, left:4300};
 function pose(mode, ms){
-  var t = ms / 1000, p = {car:0, bike:372, tilt:0, foot:0, brake:0, leek:0, hey:0, thanks:0, van:-140, pedal:0};
+  var t = ms / 1000, p = {car:START, bike:354, tilt:0, foot:0, brake:0, leek:0, hey:0, thanks:0, van:-140, pedal:0};
   if (mode === "right") {
-    /* she crosses, looks back and says thanks; only then do you start your turn */
-    p.car = t < 2.35 ? WAIT * out((t - .1) / 1.15) : WAIT + (TURNING - WAIT) * io((t - 2.35) / .95);
-    p.brake = t > .25 && t < 2.3 ? 1 : 0;
+    /* you wait before the red. She crosses, and only on the other side does she put a hand up */
+    p.car = START + (WAIT - START) * out((t - .1) / 1.0);
+    p.brake = t > .25 && t < 2.9 ? 1 : 0;
     var u = Math.max(0, t - .1), v = 158, w = clamp((u - 1.07) / 1.9);
-    p.bike = 372 - (u < .5 ? v * u * u : u < 1.07 ? v * (u - .25) : 130 + 150 * (1 - (1 - w) * (1 - w)));
-    p.thanks = out((t - 2.3) / .25);
+    p.bike = 354 - (u < .5 ? v * u * u : u < 1.07 ? v * (u - .25) : 130 + 154 * (1 - (1 - w) * (1 - w)));
+    p.thanks = p.bike < 71.5 ? out((t - 2.75) / .25) : 0;
     p.pedal = Math.min(u, 2.6) * 7;
   } else if (mode === "left") {
-    p.car = t < 2.2 ? WAITL * out((t - .1) / .8) : WAITL + (AWAY - WAITL) * io((t - 2.2) / 1.7);
-    p.brake = t > .25 && t < 2.3 ? 1 : 0;
+    p.car = t < 2.6 ? WAITL * out((t - .1) / .8) : WAITL + (AWAY - WAITL) * io((t - 2.6) / 1.6);
+    p.brake = t > .25 && t < 2.6 ? 1 : 0;
+    /* she comes the other way too, on her own path */
+    p.bike = -10 + Math.max(0, t - .15) * 108; p.pedal = t * 7;
     p.van = -60 + Math.max(0, t - .3) * 215;
   } else if (mode === "wrong") {
-    p.car = ACROSS * (t < 1.0 ? .78 * inn((t + .15) / 1.15) / 1 : .78 + .22 * out((t - 1.0) / .45));
-    if (t <= 0) p.car = 0;
+    p.car = START + (ACROSS - START) * (t < 1.0 ? .78 * inn(t) : .78 + .22 * out((t - 1.0) / .45));
     p.brake = t > 1.0 ? 1 : 0;
-    /* rolls 34 units, sees the car, brakes over 28 and stops 1.2 m short of it */
-    p.bike = 372 - 34 * inn(t / .55) - 28 * out((t - .55) / .42);
+    /* rolls on, sees the car, brakes and stops 1.9 m short of it */
+    p.bike = 354 - 11 * inn(t / .55) - 9 * out((t - .55) / .42);
     /* a leek jumps out of the crate */
     p.leek = clamp((t - .72) / .5);
     p.tilt = -7 * Math.sin(Math.PI * clamp((t - .55) / .6)) - 3 * clamp((t - .7) / .3);
@@ -81,15 +82,17 @@ function car(cls, name, left, u){
 /* two leeks in her crate. One of them is the one that falls out */
 var LEEKS = '<path class="stalk" d="M-5-14L-4-20"/><path class="leaf" d="M-4-20L-7-31M-4-20L-3-33M-4-20L0-30"/><g class="loose"><path class="stalk" d="M4-14L4-20"/><path class="leaf" d="M4-20L2-32M4-20L6-33M4-20L10-29"/></g>';
 var LEEK = '<path class="shade" d="M-15 4H1L17 8L13 0H-15Z"/><path class="stalk big" d="M-14 0H0"/><path class="leaf big" d="M0 0L15-6M0 0L18 0M0 0L14 6"/><path class="root" d="M-16-2L-20-4M-16 0H-21M-16 2L-19 4"/>';
-function bike(u){ return '<g class="blight"><path fill="url(#b' + u + ')" class="beam" d="M-3-28L-13-74H13L3-28Z"/></g>' +
+function bike(u){ return '<g class="blight"><path fill="url(#c' + u + ')" class="beam" d="M-3-28L-13-74H13L3-28Z"/></g>' +
   '<path class="wheel" d="M0-28V-9M0 9V28"/><path class="frame" d="M0-12V14"/>' +
   '<path class="bags" d="M-10 14h6v12h-5q-2-5-1-12zM10 14h-6v12h5q2-5 1-12z"/><path class="wheel" d="M0 12V27"/>' +
   '<path class="crate" d="M-8-25h16v11H-8z"/><path class="slat" d="M-8-21.300H8M-8-17.700H8"/>' +
   LEEKS +
   '<path class="leg legL" d="M-4 9L-5-3"/><path class="leg legR" d="M4 9L5-3"/><path class="leg footdown" d="M5 9L16 6M16 8V1"/>' +
-  '<path class="bar" d="M-12-7Q-9-12 0-11Q9-12 12-7"/><path class="arm" d="M9 4L11.500-7"/><path class="arm hold" d="M-9 4L-11.500-7"/><path class="arm wave" d="M-9 4L-20-2L-22-12"/>' +
+  '<path class="bar" d="M-12-7Q-9-12 0-11Q9-12 12-7"/><path class="arm" d="M9 4L11.500-7"/><path class="arm hold" d="M-9 4L-11.500-7"/>' +
   '<path class="coat" d="M-11 5Q-10-1 0-2Q10-1 11 5Q10 12 0 13Q-10 12-11 5Z"/>' +
   '<path class="hair" d="M-6 3Q-6-4 0-4Q6-4 6 3Q6 8 2 9Q3 14 0 14Q-3 14-2 9Q-6 8-6 3Z"/><path class="face" d="M-4-2Q0-6 4-2Q0-1-4-2Z"/>' +
+  /* one hand up, straight above her shoulder and close to her head: nobody can take that for a turn signal */
+  '<g class="wave"><path class="arm" d="M-9 5L-9.500 1"/><path class="palm" d="M-13.500-1.500L-13-7M-11-2.500L-11-9M-8.500-2.500L-8-8.500M-6.500-.500L-4.500-4"/><circle class="face" cx="-9.800" cy="-.500" r="4.200"/></g>' +
   '<path class="rear" d="M-2 26h4v4h-4z"/>'; }
 
 /* the cycle path symbol: a side view of a bike, painted to be read by the riders coming up */
@@ -105,18 +108,22 @@ function tree(x, y, r){
 }
 function dashes(x, y0, y1){ var s = "", y; for (y = y1; y > y0; y -= 54) s += "M" + x + " " + y + "v-34"; return s; }
 
-var DEFS = function(u){ return '<linearGradient id="b' + u + '" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="-155"><stop offset="0" stop-color="#FFF6CF" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6CF" stop-opacity="0"/></linearGradient>' +
+var DEFS = function(u){ return '<linearGradient id="c' + u + '" gradientUnits="userSpaceOnUse" x1="0" y1="-28" x2="0" y2="-74"><stop offset="0" stop-color="#FFF6CF" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6CF" stop-opacity="0"/></linearGradient>' +
+  '<linearGradient id="b' + u + '" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="-155"><stop offset="0" stop-color="#FFF6CF" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6CF" stop-opacity="0"/></linearGradient>' +
   '<pattern id="tile' + u + '" width="15" height="15" patternUnits="userSpaceOnUse"><path class="tile" d="M0 0H15V15H0Z"/><path class="joint" d="M0 .5H15M.5 0V7.500M8 7.500V15M0 8H15"/></pattern>'; };
-/* the lesson's own street: you turn left, an oncoming car drives straight on. Oncoming lane x 168-240, yours
-   240-312. The side street goes left; its far half, y 108-176, is the lane you turn into. */
+/* the lesson's own street: you turn left, a car and a cyclist come the other way and go straight on. Oncoming
+   lane x 168-240, yours 240-312. On the far left a red one-way cycle path for that same direction, x 98-146, that
+   runs on through the side street. The side street goes left; its far half, y 108-176, is the lane you turn into. */
 function groundLeft(u){
-  var t1 = tree(362, 150, 34), t2 = tree(60, 312, 36), t3 = tree(92, 52, 26);
+  var t1 = tree(344, 150, 30), t2 = tree(24, 306, 34);
   return '<defs>' + DEFS(u) + '</defs><path d="M-400-60H790V460H-400Z" fill="url(#tile' + u + ')"/>' +
-    '<path class="kerb" d="M164-60H316V460H164V286Q164 248 126 248H-400V104H126Q164 104 164 70Z"/>' +
-    '<path class="tar" d="M168-60H312V460H168V286Q168 244 126 244H-400V108H126Q168 108 168 70Z"/>' +
-    '<g class="paint"><path class="line" d="' + dashes(240, -60, 88) + dashes(240, 262, 440) + 'M116 176h-34M62 176h-34M8 176h-34M-46 176h-34M-100 176h-34"/></g>' +
-    '<g class="routes"><path class="rt" d="M204 226V292"/><path class="rh" d="M204 326l15-36h-30z"/><path class="rt" d="M136 142H92"/><path class="rh" d="M58 142l36-15v30z"/><text x="204" y="216" text-anchor="middle">1</text><text x="38" y="159" text-anchor="middle">2</text></g>' +
-    t1.shadow + t2.shadow + t3.shadow + t1.crown + t2.crown + t3.crown;
+    '<path class="kerb" d="M164-60H316V460H164V284H94Q94 248 60 248H-400V104H60Q94 104 94 68V-60Z"/>' +
+    '<path class="tar" d="M168-60H312V460H168Z"/><path class="tar" d="M-400 108H172V244H-400Z"/><path class="tar" d="M60 109Q98 109 98 68V112H60Z"/><path class="tar" d="M60 243Q98 243 98 288V240H60Z"/><path class="tar" d="M140 74H172V112H140Z"/><path class="tar" d="M140 240H172V286H140Z"/>' +
+    '<path class="red" d="M98-60H146V460H98Z"/><path class="redseam" d="M98 96H146M98 256H146"/>' +
+    '<path class="verge" d="M146-60H168V84Q152 88 146 98ZM146 460V254Q152 268 168 272V460Z"/>' +
+    '<g class="paint"><path class="line" d="' + dashes(240, -60, 88) + dashes(240, 262, 440) + 'M88 176h-34M34 176h-34M-20 176h-34M-74 176h-34"/></g>' +
+    '<g class="routes"><path class="rt" d="M204 228V290M122 228V290"/><path class="rh" d="M204 324l15-36h-30zM122 324l15-36h-30z"/><path class="rt" d="M82 142H46"/><path class="rh" d="M12 142l36-15v30z"/><text x="204" y="217" text-anchor="middle">1</text><text x="122" y="217" text-anchor="middle">1</text><text x="-8" y="159" text-anchor="middle">2</text></g>' +
+    t1.shadow + t2.shadow + t1.crown + t2.crown;
 }
 function ground(uid){
   var t1 = tree(330, 40, 30), t2 = tree(352, 330, 34);
@@ -148,16 +155,17 @@ function make(o){
     '<g class="mv vanS">' + '<path class="shade" d="' + CAR + '"/></g><g class="mv van">' + car('other', '', false, uid) + '</g>' +
     '<g class="mv carS"><path class="shade" d="' + CAR + '"/></g><g class="mv bikeS"><path class="shade" d="M-11 5L-3-27H3L11 5L4 28H-4Z"/></g>' +
     '<g class="mv bike"><g class="rider" transform="scale(1.14)">' + '<rect class="hit" x="-24" y="-34" width="48" height="68"/>' + bike(uid) + '</g></g><g class="mv car">' + car("you", "You", o.lesson, uid) + '</g>' +
-    '<g class="fallen">' + LEEK + '</g><g class="hey"><path d="M247 291L264 268H334V314H264Z"/><text x="297" y="306" text-anchor="middle">H\u00e9!</text></g>' +
-    '<g class="hey thanks"><path d="M247 96L264 73H376V119H264Z"/><text x="318" y="110" text-anchor="middle">Dank je!</text></g></svg>';
+    '<g class="fallen">' + LEEK + '</g><g class="hey"><path d="M249 330L266 307H336V353H266Z"/><text x="299" y="345" text-anchor="middle">H\u00e9!</text></g>' +
+    '<g class="hey thanks"><path d="M249 78L266 55H376V101H264Z"/><text x="318" y="92" text-anchor="middle">Dank je!</text></g>' +
+    '<g class="hey mefirst"><path d="M92 76L75 53H-24V99H75Z"/><text x="25" y="90" text-anchor="middle">Me first.</text></g></svg>';
   function q(s){ return el.querySelector(s); }
-  var n = {car:q(".car"), carS:q(".carS"), bike:q(".bike"), bikeS:q(".bikeS"), van:q(".van"), vanS:q(".vanS"), legL:q(".legL"), legR:q(".legR"), leek:q(".fallen"), hey:q(".hey"), thanks:q(".thanks")};
+  var n = {car:q(".car"), carS:q(".carS"), bike:q(".bike"), bikeS:q(".bikeS"), van:q(".van"), vanS:q(".vanS"), legL:q(".legL"), legR:q(".legR"), leek:q(".fallen"), hey:q(".hey"), thanks:q(".thanks"), mefirst:q(".mefirst")};
   function put(g, x, y, r){ g.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ")" + (r ? " rotate(" + r.toFixed(2) + ")" : "")); }
   el.draw = function(mode, ms){
     var p = pose(mode, ms), c = carAt(p.car, o.lesson), vx = o.lesson ? 204 : 60;
     put(n.car, c[0], c[1], c[2]); put(n.carS, c[0] - 6, c[1] + 7, c[2]);
-    if (o.lesson) p.bike = -900;
-    put(n.bike, 215, p.bike, p.tilt); put(n.bikeS, 210, p.bike + 6, p.tilt);
+    var bx = o.lesson ? 122 : 220, br = o.lesson ? 180 : p.tilt;
+    put(n.bike, bx, p.bike, br); put(n.bikeS, bx - 5, p.bike + 6, br);
     put(n.van, vx, p.van, 180); put(n.vanS, vx - 6, p.van + 7, 180);
     var k = Math.sin(p.pedal) * 5;
     n.legL.setAttribute("d", "M-4 9L-5 " + (-1 + k).toFixed(1)); n.legR.setAttribute("d", "M4 9L5 " + (-1 - k).toFixed(1));
@@ -165,10 +173,10 @@ function make(o){
     el.classList.toggle("stopped", p.foot > .5);
     /* where the leek is: 0 in the crate, 1 on the red asphalt, just in front of her. Next time it is still lying
        there, and she takes it along when she passes */
-    var f = mode === "wrong" ? p.leek : el.lost ? 1 - clamp((312 - p.bike) / 34) : 0, up = Math.sin(f * Math.PI) * 26, k2 = out(f);
-    n.leek.setAttribute("transform", "translate(" + (219 + 12 * k2).toFixed(1) + " " + ((p.bike - 26) * (1 - k2) + 267 * k2 - (mode === "wrong" ? up * .4 : 0)).toFixed(1) + ") rotate(" + (-90 + 118 * k2).toFixed(1) + ") scale(" + (.9 + up / 60).toFixed(2) + ")");
+    var f = mode === "wrong" ? p.leek : el.lost ? 1 - clamp((298 - p.bike) / 34) : 0, up = Math.sin(f * Math.PI) * 26, k2 = out(f);
+    n.leek.setAttribute("transform", "translate(" + (224 + 7 * k2).toFixed(1) + " " + ((p.bike - 26) * (1 - k2) + 262 * k2 - (mode === "wrong" ? up * .4 : 0)).toFixed(1) + ") rotate(" + (-90 + 118 * k2).toFixed(1) + ") scale(" + (.9 + up / 60).toFixed(2) + ")");
     n.leek.style.opacity = f > .04 ? 1 : 0; el.classList.toggle("spilt", f > .04); el.leek = f;
-    n.hey.style.opacity = p.hey; n.thanks.style.opacity = p.thanks;
+    n.hey.style.opacity = p.hey; n.thanks.style.opacity = p.thanks; n.mefirst.style.opacity = o.lesson && ms === STILL.left ? 1 : 0;
     el.classList.toggle("waving", p.thanks > .3);
     el.shown = {mode:mode, ms:ms};
   };
@@ -184,6 +192,7 @@ function yours(vb){ uid++; return '<svg class="mycar" viewBox="' + vb + '" aria-
 function leek(){ return '<svg class="lying" viewBox="-22 -12 44 24" aria-hidden="true">' + LEEK + '</svg>'; }
 /* a Dutch police car, its lights off: the picture must not say which signals count */
 function police(){ uid++; return '<svg class="police" viewBox="-31 -58 62 116" aria-hidden="true"><defs>' + DEFS(uid) + '</defs>' + car("cop", "", false, uid) +
-  '<path fill="#1B4FA8" d="M-22-12l6 5v8l-6-5zM22-12l-6 5v8l6-5zM-22 14l6 5v8l-6-5zM22 14l-6 5v8l6-5z"/><path fill="#E8502A" d="M-22 1l6 5v8l-6-5zM22 1l-6 5v8l6-5z"/><path fill="#1B4FA8" d="M-14-42L0-34L14-42V-35L0-27L-14-35Z"/><rect x="-14" y="6" width="28" height="7" rx="2" fill="#8D959C" stroke="#17191B" stroke-width="1.200"/></svg>'; }
+  '<path fill="#1B4FA8" d="M-22-12l6 5v8l-6-5zM22-12l-6 5v8l6-5zM-22 14l6 5v8l-6-5zM22 14l-6 5v8l6-5z"/><path fill="#E8502A" d="M-22 1l6 5v8l-6-5zM22 1l-6 5v8l6-5z"/><path fill="#1B4FA8" d="M-14-42L0-34L14-42V-35L0-27L-14-35Z"/><rect x="-14" y="6" width="28" height="7" rx="2" fill="#8D959C" stroke="#17191B" stroke-width="1.200"/>' +
+  '<g class="siren"><circle class="glow" cx="-9" cy="9.500" r="19"/><circle class="glow g2" cx="9" cy="9.500" r="19"/><rect x="-14" y="6" width="28" height="7" rx="2" fill="#2F7BFF" stroke="#fff" stroke-width="1.500"/><path class="horn" d="M-14-60Q0-70 14-60M-20-70Q0-84 20-70M-26-80Q0-98 26-80"/></g></svg>'; }
 window.SCENE = {leek:leek, police:police, rider:rider, yours:yours, tree:tree, SYMBOL:SYMBOL, make:make, pose:pose, carAt:carAt, CAR:CAR, LEN:LEN, STILL:STILL};
 })();

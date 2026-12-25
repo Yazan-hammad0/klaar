@@ -26,7 +26,7 @@ TRAFFIC = """(() => {
   const left = sc.classList.contains('is-lesson'), pick = q => [...svg.querySelectorAll(q)], roads = pick('.tar,.red'), verge = pick('.verge'), n = car.getTotalLength();
   const pts = Array.from({length:60}, (_, i) => car.getPointAtLength(i / 60 * n));
   const inside = (els, p) => els.some(e => e.isPointInFill(p));
-  const bad = []; let closest = 1e9;
+  const bad = []; let closest = 1e9, her = 1e9, side = 0;
   for (const mode of left ? ['left'] : ['right', 'wrong']) for (let ms = 0; ms <= SCENE.LEN[mode]; ms += 40) {
     const s = SCENE.pose(mode, ms), c = SCENE.carAt(s.car, left), a = c[2] * Math.PI / 180;
     for (const p of pts) {
@@ -36,13 +36,15 @@ TRAFFIC = """(() => {
       if (inside(verge, q)) bad.push(mode + ' ' + ms + ': car on the verge at ' + x.toFixed(0) + ',' + y.toFixed(0));
       if (left ? x < 164 && y > 176 : x > 250 && y < 176) bad.push(mode + ' ' + ms + ': car on the wrong side of the side street');
       if (left ? s.car < 90 && x < 240 : x < 96) bad.push(mode + ' ' + ms + ': car over the centre line');
-      /* the bike: 28 wide, 64 long, on x = 215. In the lesson the oncoming car: 44 by 104, on x = 204 */
-      const dx = Math.max(0, Math.abs(x - (left ? 204 : 215)) - (left ? 22 : 14)), dy = Math.max(0, Math.abs(y - (left ? s.van : s.bike)) - (left ? 52 : 32));
+      /* the bike: 28 wide, 64 long, on x = 220. In the lesson the oncoming car: 44 by 104, on x = 204 */
+      if (!left) side = Math.max(side, mode === 'right' ? x : 0);
+      if (left) { const d = Math.hypot(Math.max(0, Math.abs(x - 122) - 14), Math.max(0, Math.abs(y - s.bike) - 36)); her = Math.min(her, d); }
+      const dx = Math.max(0, Math.abs(x - (left ? 204 : 220)) - (left ? 22 : 14)), dy = Math.max(0, Math.abs(y - (left ? s.van : s.bike)) - (left ? 52 : 36));
       closest = Math.min(closest, Math.hypot(dx, dy));
     }
-    if (mode === 'right' && s.car > 90 && s.bike > 176 - 32) bad.push(ms + ': the car goes before the cyclist has crossed');
+    if (mode === 'right' && s.thanks && s.bike + 34 > 108) bad.push(ms + ': she lets go of the bars before she has crossed');
   }
-  return JSON.stringify({bad:bad.slice(0, 6), closest:closest / 24});
+  return JSON.stringify({bad:bad.slice(0, 6), closest:closest / 24, her:her / 24, red:(190 - side) / 24});
 })()"""
 
 
@@ -81,7 +83,10 @@ def run(b, dark=False, calm=False, width=390, height=844, traffic=False):
     def moves(name):
         t = json.loads(p.js(TRAFFIC))
         check(not t["bad"], f"traffic, {name}: {t['bad']}")
-        check(t["closest"] > 0.35, f"traffic, {name}: they come within {t['closest']:.2f} m")
+        # beside a cyclist and in front of her: 1.75 m of road, at every moment
+        need = 1.75 if name == "question" else 0.9
+        check(t["closest"] > need and t["her"] > 1.75, f"traffic, {name}: they come within {t['closest']:.2f} m, she within {t['her']:.2f} m")
+        check(name == "lesson" or t["red"] > 0.75, f"traffic: the car waits {t['red']:.2f} m before the red")
         print(f"      {name}: the two are never closer than {t['closest']:.2f} m")
 
     at("today")
@@ -92,7 +97,7 @@ def run(b, dark=False, calm=False, width=390, height=844, traffic=False):
     if traffic:
         moves("lesson")
     elif calm:
-        check(p.js("(() => { const s = SCENE.pose('left', SCENE.STILL.left); return document.querySelector('.scene').shown.ms === SCENE.STILL.left && s.car <= 45 && s.van > 80 && s.van < 140; })()"), f"{tag}: the lesson does not rest on you waiting and them coming")
+        check(p.js("(() => { const s = SCENE.pose('left', SCENE.STILL.left); return document.querySelector('.scene').shown.ms === SCENE.STILL.left && s.car <= 45 && s.van > 80 && s.van < 140 && s.bike > 60 && s.bike < 130; })()"), f"{tag}: the lesson does not rest on you waiting and them coming")
     check(p.js("document.querySelector('.step h1').textContent === LESSONS.drive.Priority[4].h && document.querySelector('.step a').href.includes('BWBR0004825') && document.querySelector('#full p').textContent === LESSONS.drive.Priority[4].t"), f"{tag}: the lesson is not the app's own")
     tap(".stop"); at("question")
     check(p.js("[...document.querySelectorAll('.opts button')].map(b => b.getAttribute('aria-label')).join('|')") == "You go first|The cyclist goes first", f"{tag}: the answers changed")
@@ -112,7 +117,7 @@ def run(b, dark=False, calm=False, width=390, height=844, traffic=False):
         check(p.js("getComputedStyle(document.querySelector('.hey')).opacity") == ("1" if state == "wrong" else "0"), f"{tag}: {state}: wrong picture at the end")
         check(p.js("getComputedStyle(document.querySelector('.thanks')).opacity") == ("0" if state == "wrong" else "1"), f"{tag}: {state}: she says the wrong thing")
         check(p.js("document.querySelector('.scene').leek === " + ("1" if state == "wrong" else "0")), f"{tag}: {state}: the leek is in the wrong place")
-        check(p.js("document.querySelector('.said').textContent").endswith("\u201cYou\u201d" if state == "wrong" else "\u201cCyclist\u201d"), f"{tag}: {state} does not show what you picked")
+        check(p.js("document.querySelector('.said').textContent") == ("You went first." if state == "wrong" else "You let her go first."), f"{tag}: {state} does not show what you picked")
         check(p.js("document.querySelector('.verdict a').href.endsWith('#page=26')"), f"{tag}: no source link")
         check("cyclists going straight on" in p.js("document.querySelector('#live').textContent"), f"{tag}: {state} is not announced")
         time.sleep(0 if calm else 0.5)
@@ -132,7 +137,7 @@ def run(b, dark=False, calm=False, width=390, height=844, traffic=False):
     check(p.js("document.querySelectorAll('.turns button').length") == 4, f"{tag}: not four answers")
     tap("[data-row='0']")
     p.wait("!!document.querySelector('.quad .verdict')")
-    check(p.js("document.querySelector('.turns .shut').textContent.includes('Closed. You picked this') && document.querySelector('.turns .best').textContent.includes('This is the one') && document.querySelector('.quad .verdict h1').textContent === 'No.'"), f"{tag}: four answers: picked and right are not both shown in words")
+    check(p.js("document.querySelector('.turns .shut').textContent.includes('Closed. You picked this') && document.querySelector('.turns .best').textContent.includes('This is the one') && !!document.querySelector('.alarm') && !!document.querySelector('.stands') && !document.querySelector('.quad .because').textContent.includes(document.querySelector('.best .to').textContent) && document.querySelector('.quad .verdict h1').textContent === 'No.'"), f"{tag}: four answers: picked and right are not both shown in words")
     check(not p.errors, f"{tag}: page errors {p.errors}")
     out = [u for u in seen if not u.startswith((b.url, "data:"))]
     check(not out, f"{tag}: asked the internet for {out}")

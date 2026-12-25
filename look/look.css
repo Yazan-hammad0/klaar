@@ -59,7 +59,7 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
   .scr::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 85% 62% at 50% 100%,rgba(255,246,214,.15),rgba(255,246,214,.07) 55%,transparent)}
 }
 .wrap,.foot{z-index:1}
-.rin>.p{padding:.14em 0 .12em;margin:-.14em 0 -.12em}
+.rin>.p,.score h1>.p{padding:.3em 0;margin:-.3em 0}
 .p{-webkit-mask:url(paint.webp) 0 0/300px;mask:url(paint.webp) 0 0/300px}
 .w{-webkit-mask:url(worn.webp) 0 0/300px;mask:url(worn.webp) 0 0/300px}
 .say{padding-inline:var(--pad);text-wrap:pretty}
@@ -150,13 +150,9 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .dash{flex:0 1 auto;min-width:0;display:flex;gap:7px;align-items:center}
 .dash i{flex:0 1 18px;width:18px;min-width:5px;height:7px;border:1.500px solid var(--paint)}
 .dash .p{background:var(--paint);-webkit-mask:none;mask:none}.dash .on{background:var(--yellow);border-color:var(--yellow)}
-.told{--lane:78px;position:relative;flex:1;padding:14px var(--lane) 8px 0}
-.told .rule{font-weight:600;font-size:1.1875rem;line-height:1.32;padding-inline-end:12px}
-.told .path .mark{top:auto;bottom:14px}
-.tell{position:relative;margin-top:16px;padding-inline-start:var(--pad);display:flex;justify-content:flex-end}
-.tell>svg{position:absolute;right:-78px;top:50%;margin-top:-54px;width:78px;height:auto;overflow:visible}
-.tell .bubble{font-size:1.0625rem;font-weight:600;line-height:1.3}
-.told .dropped{display:none}
+.told{flex:1;padding:12px 0 8px}
+.told .rule{font-weight:700;font-size:1.3125rem;line-height:1.28}
+.told .why{margin-top:10px}
 .more{display:flex;flex-wrap:wrap;gap:0 24px;padding:4px var(--pad) 6px}
 
 /* ---- the junction ---- */
@@ -178,7 +174,7 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .wheel{fill:none;stroke:var(--ink);stroke-width:3.600;stroke-linecap:round}.frame{fill:none;stroke:var(--paint);stroke-width:2.600}
 .cop .body{fill:#F7F8F8}
 .bags{fill:var(--yellow);stroke:var(--ink);stroke-width:1}.crate{fill:var(--paint);stroke:var(--ink);stroke-width:1.300}.slat{stroke:var(--ink);stroke-width:1}
-.bar{fill:none;stroke:var(--ink);stroke-width:2.600;stroke-linecap:round}.arm{fill:none;stroke:var(--coat);stroke-width:4.200;stroke-linecap:round}
+.bar{fill:none;stroke:var(--ink);stroke-width:2.600;stroke-linecap:round}.palm{fill:none;stroke:var(--face);stroke-width:2.200;stroke-linecap:round}.arm{fill:none;stroke:var(--coat);stroke-width:4.200;stroke-linecap:round}
 .coat{fill:var(--coat);stroke:var(--paint);stroke-width:1.200}.hair{fill:var(--hair)}.face{fill:var(--face)}.rear{fill:#FF4A33}
 .leg{fill:none;stroke:#1D2733;stroke-width:5;stroke-linecap:round}.footdown{opacity:0}.stopped .footdown{opacity:1}.stopped .legR{opacity:0}
 .wave{opacity:0}.waving .wave{opacity:1}.waving .hold{opacity:0}
@@ -199,6 +195,7 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .opts button+button::after{content:"";position:absolute;left:-3px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(0deg,var(--paint) 0 24px,transparent 0 42px)}
 .opts.set button::after{background:var(--paint)}
 .opts .pick{color:var(--ink)}
+.opts .beam{display:none}
 .hit{fill:transparent}
 .quiz .mv.car,.quiz .mv.bike{cursor:pointer}
 
@@ -223,11 +220,15 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .turns .best{background:var(--paint);color:var(--ink);font-size:1.3125rem}
 .turns .best:not(.pick)::after{content:"";position:absolute;left:18px;top:50%;width:46px;height:34px;margin-top:-17px;background:var(--ink);clip-path:polygon(0 34%,55% 34%,55% 0,100% 50%,55% 100%,55% 66%,0 66%)}
 .turns .shut{background:var(--seal)}
-.turns .shut .to{text-decoration:line-through;text-decoration-thickness:3px}
 .turns .shut::after{content:"";position:absolute;left:63px;top:-5px;bottom:-5px;width:11px;background:repeating-linear-gradient(0deg,#D8281C 0 11px,#fff 0 22px);box-shadow:0 0 0 1.500px var(--ink)}
 .turns .shut{padding-inline-start:86px}
 .turns .rest{background:var(--seal)}
 .town .wood{right:18px;bottom:16px}.town .wood+.wood{right:150px;bottom:-8px}
+.me.halt{clip-path:inset(-7px -30px -30px)}
+.siren{opacity:0}.alarm .siren{opacity:1}.glow{fill:#2F7BFF;opacity:.55}.horn{fill:none;stroke:var(--paint);stroke-width:4;stroke-linecap:round}
+.alarm .beam{display:none}
+.stands{position:absolute;z-index:3;left:84px;width:0}.stands>svg{position:absolute;left:-13px;top:-18px;width:26px;overflow:visible}.stands .beam{display:none}
+.stands .bubble{position:absolute;max-width:none;left:12px;top:-25px;margin:0;font-size:1rem;line-height:1.1}.stands .bubble span{padding:9px 9px 6px 20px;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%)}
 .me{z-index:2;position:absolute;left:-13px;bottom:14px;width:26px;transform:translateX(78px)}
 .quad .verdict{flex:none;margin-top:-62px;z-index:1}
 .quad .verdict.yes .fill{display:block;background:var(--tar);border-top:4px solid var(--kerb)}
@@ -246,6 +247,8 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .said{margin-top:8px}.said b{font-weight:800}
 .verdict .more{display:flex;flex-wrap:wrap;gap:0 24px;padding-inline:var(--pad);margin-top:auto}
 
+/* the lettering has room around it, but that room does not catch taps */
+h1.tall{pointer-events:none}
 /* ---- the score ---- */
 .score h1{font-size:clamp(84px,(100vh - 560px)/1.75,56vw);line-height:1.55;padding:0 0 0 8px;letter-spacing:-.02em;white-space:nowrap}
 .score .lead{font-weight:800;font-size:1.625rem;line-height:1.2;margin-bottom:2px}
@@ -256,7 +259,7 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .lost b{flex:none;min-width:1.5em;font-weight:800;font-variant-numeric:tabular-nums}
 
 .roll,.rin{display:block}
-.roll{overflow:hidden;padding:.14em 0 .1em;margin:-.14em 0 -.1em}
+.roll{overflow:hidden;padding:.3em 0;margin:-.3em 0}
 @media (min-width:560px){body{max-width:480px;margin-inline:auto}}
 /* a whole screen only gets focus from the script, so that a screen reader starts at the top */
 [tabindex="-1"]:focus-visible{outline:0}

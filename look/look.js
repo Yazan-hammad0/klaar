@@ -84,9 +84,9 @@ function dashes(n, all, what){ var h = ""; for (var i = 1; i <= all; i++) h += '
 function back(to, label){ return '<button class="back" data-back="' + to + '" aria-label="Back, ' + label + '">' + BACK + label + '</button>'; }
 function sceneFor(lesson){
   /* always the whole junction: on a short phone it gets smaller and shows more street on both sides */
-  var W = Math.min(innerWidth, 480), full = lesson ? 304 : 356, px = Math.max(210, Math.min(full * W / 390, innerHeight - (lesson ? 560 : 474))), w = Math.round(full * W / px);
-  return SCENE.make({lost:!lesson && S.leek, lesson:lesson, view:[195 - w / 2, lesson ? 52 : 48, w, full],
-    label:lesson ? "Seen from above: a yellow car, you, waits to turn left. A white car comes the other way and drives straight on, first. Then you turn."
+  var W = Math.min(innerWidth, 480), full = lesson ? 306 : 368, px = Math.max(210, Math.min(full * W / 390, innerHeight - (lesson ? 540 : 490))), w = Math.round(full * W / px);
+  return SCENE.make({lost:!lesson && S.leek, lesson:lesson, view:[(lesson ? 165 : 195) - w / 2, lesson ? 44 : 29, w, full],
+    label:lesson ? "Seen from above: a yellow car, you, waits to turn left. A white car and a cyclist on her red path come the other way and go straight on. They go first. Then you turn."
                  : "Seen from above: you drive the yellow car and signal right, towards a side street. On your right, a cyclist rides the same way on a separate red cycle path that crosses that side street."});
 }
 /* ---------- Learn: one road, driven from the bottom to the top ---------- */
@@ -99,7 +99,7 @@ var MARK = {
 function mini(x, y, c, r){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (r || 0) + ')"><rect x="-8" y="-17" width="16" height="34" rx="5" fill="' + c + '"/><path d="M-6-8Q0-11 6-8L5-2H-5ZM-5 9H5L6 13H-6Z" fill="var(--glass)"/></g>'; }
 function mark(t){
   var k = MARK[t], P = 'fill="var(--paint)"', T = 'fill="var(--tar)"', white = "#F1EFE8";
-  if (k === "round") return '<circle r="55" fill="var(--kerb)"/><circle r="51" ' + T + '/><circle r="19" fill="var(--kerb)"/><circle r="16" fill="var(--crown)"/><circle r="35" fill="none" stroke="var(--paint)" stroke-width="2.500" stroke-dasharray="9 9.330"/>';
+  if (k === "round") return '<circle r="51" ' + T + '/><circle r="19" fill="var(--kerb)"/><circle r="16" fill="var(--crown)"/><circle r="35" fill="none" stroke="var(--paint)" stroke-width="2.500" stroke-dasharray="9 9.330"/>';
   if (k === "drive") return '<path d="M20-20H96V20H20Z" fill="var(--tile)"/>' + mini(56, 0, white, 90);
   if (k === "zebra") return '<path ' + P + ' d="M-27-13h7v26h-7zM-13-13h7v26h-7zM1-13h7v26H1zM15-13h7v26h-7z"/>';
   if (k === "convoy") return mini(14, -44, "#7C8468") + mini(14, 0, "#7C8468") + mini(14, 44, "#7C8468");
@@ -117,6 +117,13 @@ function lane(i, state){
   /* the bends: each piece starts where the one below it ended. Lines are painted as far as you have been */
   var a = bx(i), b = bx(i + 1), d = "M" + a.toFixed(1) + " 100C" + a.toFixed(1) + " 62 " + b.toFixed(1) + " 38 " + b.toFixed(1) + " 0";
   var off = function(x){ return "M" + (a + x).toFixed(1) + " 100C" + (a + x).toFixed(1) + " 62 " + (b + x).toFixed(1) + " 38 " + (b + x).toFixed(1) + " 0"; };
+  if (MARK[LESSON_ORDER.drive[i - 1]] === "round" && i) {
+    /* the cycle path goes around the outside. The kerb ring is open where the road comes in and goes out */
+    var m = (a + b) / 2, red = "M" + (a + 45).toFixed(1) + " 100C" + (a + 45).toFixed(1) + " 86 " + (m + 66).toFixed(1) + " 80 " + (m + 66).toFixed(1) + " 50C" + (m + 66).toFixed(1) + " 20 " + (b + 45).toFixed(1) + " 14 " + (b + 45).toFixed(1) + " 0";
+    return '<svg class="way" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true"><path class="wk" d="' + d + '"/><path class="wr" d="' + red + '"/></svg>' +
+      '<svg class="thing" style="left:' + m.toFixed(1) + 'px" viewBox="-100 -60 200 120" aria-hidden="true"><circle r="55" fill="var(--kerb)"/></svg>' +
+      '<svg class="way" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true"><path class="wt" d="' + d + '"/><path class="wl ' + state + '" d="' + d + '"/></svg>';
+  }
   return '<svg class="way" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true"><path class="wk" d="' + d + '"/><path class="wt" d="' + d + '"/><path class="wr" d="' + off(45) + '"/><path class="wl ' + state + '" d="' + d + '"/></svg>';
 }
 function place(t, i, state, name, sub, extra){
@@ -133,7 +140,7 @@ var SHORT = "You turn, they go straight on: they go first. Cars, cyclists, moped
 function wood(r){ var t = SCENE.tree(0, 0, r); return '<svg class="wood" viewBox="-44 -34 80 80" aria-hidden="true">' + t.shadow + t.crown + '</svg>'; }
 function low(t){ return short(t).toLowerCase(); }
 /* the question's own picture, where the four-answer version has one */
-var PICTURE = {"Which signals make a police car":["police", "A police car comes towards you. Its lights are off for now."]};
+var PICTURE = {"Which signals make a police car":["police", "A police car comes towards you. Its lights are off for now.", ["Lights alone? Not enough.", "Lights alone? Not enough.", "A horn alone? Not enough.", "Lights and horn. Let it through."], "After<br>you."]};
 var SCREENS = {
   today:{html:function(){
     var more = S.answered < 10, n = nextLesson(), again = !more && S.leek;
@@ -156,7 +163,7 @@ var SCREENS = {
   lesson:{html:function(){
     var t = S.topic || TOPIC, k = S.step == null ? STEP : S.step, s = LESSONS.drive[t][k], main = s.scene === "turnStraight", more = k + 1 < LESSONS.drive[t].length;
     return '<div class="wrap step' + (main ? " main" : "") + '">' + row(back("learn", short(t)), dashes(k + 1, LESSONS.drive[t].length, "Step")) + '<h1 class="ask1">' + painted(s.h) + '</h1>' + (main ? '<div data-scene="lesson"></div>' : "") +
-      '<div class="told">' + path() + '<p class="say rule">' + (main ? SHORT : s.t) + '</p><div class="tell"><p class="bubble"><span>' + s.why + '</span></p>' + SCENE.rider(S.leek) + '</div>' +
+      '<div class="told"><p class="say rule">' + (main ? SHORT : s.t) + '</p><p class="say why">' + s.why + '</p>' +
       (main ? '<div class="more"><button class="txt" data-full aria-expanded="false" aria-controls="full">Word for word</button></div><div id="full" hidden><p class="say">' + s.t + '</p><p class="say"><a class="txt" href="' + s.src + '" target="_blank" rel="noopener">The law itself</a></p></div>'
             : '<div class="more"><a class="txt" href="' + s.src + '" target="_blank" rel="noopener">The law itself</a></div>') + '</div></div>' +
       (main ? foot("Now you drive", "question") : more ? foot("Next step", "step") : worded(t) ? foot("Try a question", "four") : foot("All lessons", "learn"));
@@ -171,17 +178,17 @@ var SCREENS = {
   four:{html:function(){
     var q = worded(S.topic) || worded("Priority: crossings and buses"), few = q.o.every(function(o){ return o.length < 9; }), pic = null;
     Object.keys(PICTURE).forEach(function(k){ if (q.q.indexOf(k) === 0) pic = PICTURE[k]; });
-    S.four = q;
+    S.four = q; S.pic = pic;
     return '<div class="wrap quad">' + row(back("learn", short(q.t))) + '<div class="town"><div class="street" aria-hidden="true"></div>' + (pic ? '<div class="other" role="img" aria-label="' + pic[1] + '">' + SCENE[pic[0]]() + '</div>' : "") +
       '<h1 class="ask1">' + q.q + '</h1><div class="turns' + (few ? " few" : "") + '">' +
       q.o.map(function(o, i){ return '<button data-row="' + i + '"><span class="to">' + o + '</span><small></small></button>'; }).join("") + '</div>' + wood(24) + wood(33) + '<div class="me">' + SCENE.yours("-31 -58 62 116") + '</div></div></div>';
   }},
   result:{html:function(){
-    var pass = S.right >= 8, m = S.missed.length;
+    var pass = S.right >= 8;
     return '<div class="wrap score">' + path() + row(back("today", "Priority")) + '<h1 class="tall" aria-label="' + S.right + ' out of 10">' + painted(S.right + '/10') + '</h1>' +
-      '<p class="say lead">' + (pass ? "Priority is done." : "One short. You need 8.") + '</p><p class="say">' + (pass ? "Two to drive again some time:" : "These went wrong:") + '</p>' +
+      '<p class="say lead">' + (pass ? (S.back ? "Priority done, leek rescued." : "Priority done, leeks intact.") : "One short. You need 8.") + '</p><p class="say">' + (pass ? "Two to drive again some time:" : "These went wrong:") + '</p>' +
       '<ol class="lost">' + S.missed.map(function(i){ return '<li><b>' + (i + 1) + '</b> ' + NAMES[i] + '</li>'; }).join("") + '</ol><div class="gap"></div>' +
-      talk(pass ? (S.back ? "Got my leek back." : "Nice driving.") : "You cut me off. Question 10.") + zebra(true) + '</div>' + (pass ? foot("Next lesson", "next") : foot("Drive those " + m + " again", "retry"));
+      talk(pass ? (S.back ? "Soup is back on." : "Come round for soup.") : "You cut me off. Question 10.") + zebra(true) + '</div>' + (pass ? foot("Next lesson", "next") : foot("Try question 10 again", "retry"));
   }}
 };
 
@@ -329,8 +336,8 @@ function unroll(v, ok){
   run(480, function(x){ rolls(v, io(x)); if (!ok) fl.style.transform = "scaleY(" + out(Math.min(1, x * 1.6)).toFixed(3) + ")"; });
 }
 function verdict(el, ok){
-  var lead = ok ? (S.back ? "She goes first, leek and all." : "The cyclist goes first, then you.") : "She goes first. There goes her leek.";
-  var v = panel(ok, lead, Q.e, '<p class="said">You picked \u201c' + WHO[S.picked].w + '\u201d</p>', Q.source, "The rule, page 26", '<button class="txt" data-replay>Play it again</button>');
+  var lead = ok ? (S.back ? "She goes first. The soup is saved." : "The cyclist goes first, then you.") : "She goes first. There goes her leek.";
+  var v = panel(ok, lead, Q.e, '<p class="said">' + (ok ? "You let her go first." : "You went first.") + '</p>', Q.source, "The rule, page 26", '<button class="txt" data-replay>Play it again</button>');
   el.querySelector("#ask").replaceWith(v);
   var f = document.createElement("div"); f.innerHTML = foot("Your score", "result"); el.appendChild(f.firstChild);
   if (ok) haptic("right");
@@ -351,11 +358,20 @@ function steer(me, y0, y1, x){
   else { a = Math.PI / 2; px = X + r + s - up - arc; py = y1; }
   me.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px) rotate(" + (a * 180 / Math.PI).toFixed(1) + "deg)";
 }
+/* after the answer: the police car comes past with lights and horn on, and the cyclist has stopped for it too */
+function passing(el, box, pic){
+  var cop = el.querySelector(".other"), rest = [].filter.call(box.children, function(c){ return c.classList.contains("rest"); }).pop();
+  var y = box.offsetTop + rest.offsetTop + rest.offsetHeight / 2, her = document.createElement("div"), y0 = cop.offsetTop + cop.offsetHeight / 2;
+  her.className = "stands"; her.style.top = y + "px"; her.innerHTML = SCENE.rider() + '<p class="bubble"><span>' + pic[3] + '</span></p>';
+  box.parentNode.appendChild(her); cop.classList.add("alarm"); cop.setAttribute("aria-label", "The police car comes past with blue lights and horn on. The cyclist has stopped for it.");
+  function put(x){ cop.style.transform = "translateY(" + ((y - y0) * x).toFixed(1) + "px)"; her.style.opacity = Math.min(1, x * 3); }
+  if (calm.matches) put(1); else { put(0); run(1300, function(x){ put(out(x)); }); }
+}
 function answerRow(b){
   var q = S.four, el = cur, i = +b.dataset.row, ok = i === q.c, box = b.parentNode; if (box.classList.contains("set")) return;
   haptic("pick"); box.classList.add("set"); b.classList.add("pick"); b.setAttribute("aria-pressed", "true");
   [].forEach.call(box.children, function(c){ c.setAttribute("aria-disabled", "true"); });
-  var me = el.querySelector(".me"), y0 = me.offsetTop + me.offsetHeight / 2, y1 = box.offsetTop + b.offsetTop + b.offsetHeight / 2 + 6;
+  var pic = S.pic, me = el.querySelector(".me"), y0 = me.offsetTop + me.offsetHeight / 2, y1 = box.offsetTop + b.offsetTop + b.offsetHeight / 2 + 6;
   me.style.top = me.offsetTop + "px"; me.style.bottom = "auto";
   function drive(x){ steer(me, 0, y1 - y0, x); }
   (calm.matches ? Promise.resolve(drive(1)) : run(1100, function(x){ drive(io(x)); }).done).then(function(){
@@ -364,7 +380,9 @@ function answerRow(b){
       if (k === q.c) { c.classList.add("best"); c.querySelector("small").textContent = ok ? "You picked this one" : "This is the one"; }
       else if (k === i) { c.classList.add("shut"); c.querySelector("small").textContent = "Closed. You picked this"; }
       else c.classList.add("rest"); });
-    var v = panel(ok, ok ? "That is the one." : "It is \u201c" + q.o[q.c] + "\u201d.", q.e, "", q.source, "The rule", "");
+    me.classList.add("halt");   /* your lights end here: at the barrier, or before the words */
+    if (pic) passing(el, box, pic);
+    var v = panel(ok, pic ? pic[2][i] : ok ? "Good steering." : "That road goes nowhere.", q.e, "", q.source, "The rule", "");
     el.querySelector(".wrap").appendChild(v);
     var f = document.createElement("div"); f.innerHTML = foot("All lessons", "learn"); el.appendChild(f.firstChild);
     var w = el.querySelector(".wrap"); w.scrollTop = w.scrollHeight;
