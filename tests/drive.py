@@ -28,7 +28,7 @@ class Drive:
         self.p = p = b.page(); self.tag = tag; self.width, self.height = width, height
         p.call("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=1, mobile=True)
         p.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce" if calm else "no-preference"}])
-        p.open("look/a2/drive/" + query); p.wait("window.ready === true", 40); p.js("KlaarDrive.manual(true)")
+        p.open("look/a2/drive/" + query); p.wait("window.ready === true", 60); p.js("KlaarDrive.pixels(.25); KlaarDrive.manual(true)")
         if text: p.js(f"document.documentElement.style.fontSize = document.body.style.fontSize = '{text}px'")
 
     def now(self): return self.p.js("KlaarDrive.now()")
@@ -36,6 +36,11 @@ class Drive:
 
     def finger(self, down, x=None, y=None):
         self.p.call("Input.dispatchTouchEvent", type="touchStart" if down else "touchEnd", touchPoints=[{"x": x or self.width * .7, "y": y or self.height * .8}] if down else [])
+
+    def soon(self, what, else_):
+        """A machine without a graphics card draws a few pictures a second, so wait for the thing itself, not for a number of seconds."""
+        try: self.p.wait(what, 20)
+        except RuntimeError: check(False, f"{self.tag}: {else_}: {self.now()}")
 
     def tap(self, selector, n=0):
         at = self.p.js(f"""(() => {{ const e = document.querySelectorAll({json.dumps(selector)})[{n}]; if (!e) return null; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -57,8 +62,8 @@ class Drive:
 
 def thumb(b):
     """The whole drive with a thumb: first answer wrong, the others right."""
-    d = Drive(b, "thumb"); p = d.p; p.js("KlaarDrive.manual(false)"); d.finger(True); time.sleep(1.6); moved = d.now()["t"]; check(moved > .2, f"holding does not drive ({moved})")
-    d.finger(False); time.sleep(1.2); a = d.now(); time.sleep(.5); check(a["speed"] == 0 and d.now()["t"] == a["t"], "letting go does not stop the world"); p.js("KlaarDrive.manual(true)")
+    d = Drive(b, "thumb"); p = d.p; p.js("KlaarDrive.manual(false)"); d.finger(True); d.soon("KlaarDrive.now().t > .2", "holding does not drive")
+    d.finger(False); d.soon("KlaarDrive.now().speed === 0", "letting go does not stop the world"); a = d.now(); time.sleep(.5); check(a["speed"] == 0 and d.now()["t"] == a["t"], "letting go does not stop the world"); p.js("KlaarDrive.manual(true)")
     d.finger(True); d.until("ask"); q = p.js("[document.querySelector('#ask h2').textContent, document.activeElement.id, document.querySelectorAll('#answers button').length]")
     check(q[1] == "asked", "a screen reader is not taken to the question"); check(q[2] == 4, "not four answers")
     d.step(1); time.sleep(.45); d.finger(False); time.sleep(.45); check(d.now()["state"] == "ask", "letting go chose an answer")
@@ -105,7 +110,7 @@ def small(b):
 def moods_offline(b):
     """Every mood loads and is remembered; then the internet goes away."""
     d = Drive(b, "moods"); p = d.p
-    p.js("navigator.serviceWorker.ready.then(() => true)"); time.sleep(1); p.open("look/a2/drive/"); p.wait("window.ready === true", 40); p.js("KlaarDrive.manual(true)")
+    p.js("navigator.serviceWorker.ready.then(() => true)"); time.sleep(1); p.open("look/a2/drive/"); p.wait("window.ready === true", 60); p.js("KlaarDrive.pixels(.25); KlaarDrive.manual(true)")
     seen = {}
     for m in ("night", "evening"):
         d.tap("#pause"); d.tap(f"[data-mood={m}]"); p.wait(f"document.body.dataset.mood === '{m}' && document.querySelector('#note').textContent === ''", 40); d.tap("#on"); seen[m] = p.js("(() => { KlaarDrive.paint(); const c = document.createElement('canvas'); c.width = 39; c.height = 84; const x = c.getContext('2d'); x.drawImage(document.querySelector('#view'), 0, 0, 39, 84); const q = x.getImageData(0, 0, 39, 84).data; let s = 0; for (let i = 0; i < q.length; i += 4) s += q[i] + q[i + 1] + q[i + 2]; return s / q.length })()")

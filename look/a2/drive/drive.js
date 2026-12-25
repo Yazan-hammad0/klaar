@@ -150,7 +150,7 @@ function begin(){
 canvas.addEventListener("webglcontextlost", function(e){ e.preventDefault(); location.reload(); });
 addEventListener("resize", paint); calm.addEventListener("change", label);
 /* for the tests and the pictures: jump to a moment */
-window.KlaarDrive = {show:function(p, at, time){ part = p; t = at < 0 ? PARTS[p].T : at; clock = time || 0; paint(); }, parts:PARTS, now:function(){ return {state:state, part:part, t:t, n:n, results:results.slice(), speed:speed, quality:quality}; }, frame:frame, manual:function(on){ byHand = on; }, step:function(s){ for (var i = 0; i < s * 20; i++) advance(.05); paint(); said(); }, stats:function(){ return draw.stats(); }, paint:paint, gl:function(){ return draw.gl; }};
+window.KlaarDrive = {show:function(p, at, time){ part = p; t = at < 0 ? PARTS[p].T : at; clock = time || 0; paint(); }, parts:PARTS, now:function(){ return {state:state, part:part, t:t, n:n, results:results.slice(), speed:speed, quality:quality}; }, frame:frame, manual:function(on){ byHand = on; }, pixels:function(k){ quality = k; paint(); }, step:function(s){ for (var i = 0; i < s * 20; i++) advance(.05); paint(); said(); }, stats:function(){ return draw.stats(); }, paint:paint, gl:function(){ return draw.gl; }};
 if ("serviceWorker" in navigator && !ask.has("nosw")) navigator.serviceWorker.register("sw.js").catch(function(){});
 begin();
 })();
