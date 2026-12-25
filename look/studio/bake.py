@@ -68,6 +68,15 @@ def static():
     return np.vstack(V), np.vstack(N_), np.vstack(U), np.concatenate(M), np.vstack(I), names
 
 
+def sky_picture(mood, e, top):
+    """The sky the phone shows. A dark sky shows the squares of a lossy picture, so at night it is softened a hair, rounded to even numbers and kept exactly."""
+    s2 = np.minimum(e[:560].reshape(560, 1024, 2, 3).mean(2), 6)
+    if mood != "night": Image.fromarray(enc(s2, top)).save(f"{OUT}/{mood}-sky.webp", quality=93, method=6); return
+    from scipy.ndimage import gaussian_filter
+    soft = gaussian_filter(np.sqrt(np.maximum(s2, 0) / top) * 255, (1.5, 1.5, 0), mode=("nearest", "wrap", "nearest"))
+    Image.fromarray(np.clip(np.round(soft / 2) * 2, 0, 254).astype("u1")).save(f"{OUT}/{mood}-sky.webp", lossless=True, quality=100, method=6)
+
+
 def bake(mood):
     t0 = time.time(); os.makedirs(OUT, exist_ok=True); sc = mi.load_dict(scene(mood)); print(mood, "scene", round(time.time() - t0), "s", flush=True); size = {}
     top = 1. if mood == "night" else 6.                    # the brightest thing a mirror picture can hold. Night is dark, so it gets a finer scale
@@ -79,7 +88,7 @@ def bake(mood):
         w = np.sin(th).ravel() * (np.pi / h) ** 2; cubes.append([[float(q) for q in ((np.minimum(e, 12) * (np.maximum(d @ a, 0) * w)[:, None]).sum(0) / np.pi)] for a in axes]); at.append(clean(e.reshape(h, 2 * h, 3).astype(np.float32), np.ones((h, 2 * h, 3), np.float32) * .5, d.reshape(h, 2 * h, 3).astype(np.float32)))
     at = np.vstack(at); Image.fromarray(enc(at, top)).save(f"{OUT}/{mood}-mirror.webp", quality=86, method=6); size["mirror"] = os.path.getsize(f"{OUT}/{mood}-mirror.webp"); print("  mirrors", round(time.time() - t0), "s", flush=True)
     e = air(mood); dirs = sky.toward(*sky.MOODS[mood]["sun"]); thr = np.where(e[..., 0] > 1000, 1, 0); sr = np.sin((np.arange(1024) + .5) / 1024 * np.pi)[:, None] * (np.pi / 1024) ** 2; sun = (e * (thr * sr)[..., None]).sum((0, 1)) / np.pi
-    s2 = np.minimum(e[:560].reshape(560, 1024, 2, 3).mean(2), 6); Image.fromarray(enc(s2, top)).save(f"{OUT}/{mood}-sky.webp", quality=93, method=6); size["sky"] = os.path.getsize(f"{OUT}/{mood}-sky.webp")
+    sky_picture(mood, e, top); size["sky"] = os.path.getsize(f"{OUT}/{mood}-sky.webp")
     g = street.GRADE[mood]; F = street.finishes(mood); json.dump({"top": top, "sun": [float(x) for x in sun], "sunDir": [float(x) for x in dirs], "ev": g["ev"], "haze": [list(map(float, srgb(g["haze"][0]))), g["haze"][1], g["haze"][2]], "tint": g["tint"], "leaves": [srgb(c) for c in street.LEAVES[mood]], "cubes": np.round(cubes, 4).tolist()}, open(f"{OUT}/{mood}.json", "w"), separators=(",", ":"))
     size["numbers"] = os.path.getsize(f"{OUT}/{mood}.json"); print(mood, {k: round(q / 1024) for k, q in size.items()}, "KB together", round(sum(size.values()) / 1024), round(time.time() - t0), "s", flush=True)
 

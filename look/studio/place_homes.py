@@ -1,6 +1,6 @@
 """A quiet residential street in a 30 zone, with an equal junction (no signs, no paint: who comes from the right goes first).
 Metres, x along the street (you drive along +x at y = -1.2), y to the left. Road of clinkers to 2.6, parking bays or a grass verge
-to 4.7, pavement to 6.7, front gardens to 10.2, houses of two floors with pitched tiled roofs. On your left there are pairs of
+to 4.7, pavement to 7.3, front gardens to 10.8, houses of two floors with pitched tiled roofs. On your left there are pairs of
 houses with a driveway beside each, between x = -30 and 20."""
 import numpy as np, shapely.geometry as sg, shapely.ops as so
 import city, drive, homes, street
@@ -8,9 +8,10 @@ import place_common as pc
 from street import rect, sheet
 from shapes import *
 
-HALF, VERGE, WALK, FRONT = 2.6, 4.7, 6.7, 10.2
-SIDE, SHALF, SWALK, SFRONT = 36., 2.5, 4.5, 8.5          # the side street: its middle, half its road, its pavement, its fronts
-EAVE, RISE, DEEP = 5.4, 3.9, 9.
+HALF, VERGE, WALK, FRONT = 2.6, 4.7, 7.3, 10.8
+SIDE, SHALF, SWALK, SFRONT = 36., 2.5, 5.1, 8.6          # the side street: its middle, half its road, its pavement, its fronts
+EAVE, RISE, DEEP = 5.2, 4.4, 9.6
+RIDGE, RUN = -DEEP / 2, DEEP / 2 + .35                  # how far back the ridge lies, and from the gutter to under it
 
 LINES = [[-76., -1.2, 1., 0., 10., 20], [36., -50., 0., 1., 10., 11]]
 REF = [-50., -1.2]
@@ -19,6 +20,7 @@ GLOW = []
 
 # more materials of the bricks, clinkers and grass we have: (surface, colour). The names are wall6 to wall9
 ROOF_DARK, ROOF_RED, PARK, HEDGE = "wall6", "wall7", "wall8", "wall9"
+NIGHT = {HEDGE: (.34, .42, .72)}                      # under the warm lamps the green of the others turns lime: here it is darker and bluer at night
 homes.WALLS += [("brick2", (.62, .66, .72)), ("brick", (1.15, .80, .60)), ("clinkers", (.50, .62, .82)), ("grass", (.66, .84, .74))]
 # how far one picture of a surface reaches, in metres, along and across (the baker divides walls by 2.2 and 2)
 REPEAT = {ROOF_DARK: (3., 9.), ROOF_RED: (3., 9.), PARK: (1.6, 1.6), HEDGE: (1.1, 1.1)}
@@ -59,7 +61,7 @@ def low(F, r, u, W, near, brick, style, door_left):
 
 def dormer(F, c, w, near, r):
     """A small window that stands up out of the front of the roof."""
-    front = -.95; z0 = EAVE + RISE * (.35 - front) / 4.85 - .05; top = z0 + 1.1; back = .35 - (top - EAVE) * 4.85 / RISE; a, b = c - w / 2, c + w / 2
+    front = -.95; z0 = EAVE + RISE * (.35 - front) / RUN - .05; top = z0 + 1.1; back = .35 - (top - EAVE) * RUN / RISE; a, b = c - w / 2, c + w / 2
     F.flat(homes.WHITE, a, z0, b, top, front)
     q = r.random(); home = "late%d" % r.integers(0, 3) if q < .4 else "glass"
     for i in range(2): F.flat(home, a + .1 + i * (w - .12) / 2, z0 + .14, a + .02 + (i + 1) * (w - .12) / 2, top - .1, front + .025)
@@ -73,36 +75,36 @@ def block(Q, o, along, widths, seed, brick, roof, style, near=True, doors=None, 
     for i, w in enumerate(widths):
         left = doors[i] if doors else i % 2 == 0; out.append((u, w, low(F, r, u, w, near, brick, style, left)))
         if near and r.random() < .75: dormer(F, u + w * (.5 + (.08 if left else -.08)), min(w * .5, 2.5), near, r)
-        elif near: quad(Q, "darkglass", [F.p(u + w * .35, EAVE + RISE * .42 + .06, .35 - 4.85 * .42), F.p(u + w * .65, EAVE + RISE * .42 + .06, .35 - 4.85 * .42), F.p(u + w * .65, EAVE + RISE * .62 + .06, .35 - 4.85 * .62), F.p(u + w * .35, EAVE + RISE * .62 + .06, .35 - 4.85 * .62)])
+        elif near: quad(Q, "darkglass", [F.p(u + w * x, EAVE + RISE * t + .06, .35 - RUN * t) for x, t in ((.35, .42), (.65, .42), (.65, .62), (.35, .62))])
         u += w
     # the roof: two whole planes over all the houses
-    a, b, top = -.14, L + .14, EAVE + RISE; sl = float(np.hypot(4.85, RISE))
-    for d0, d1 in ((.35, -4.5), (-9.35, -4.5)): quad(Q, roof, [F.p(a, EAVE, d0), F.p(b, EAVE, d0), F.p(b, top, d1), F.p(a, top, d1)], [(0, 0), (b - a, 0), (b - a, sl), (0, sl)], way=np.array([0, 0, 1.]))
-    F.slab("lead", a, top - .03, b, top + .08, -4.62, -4.38, "b")
+    a, b, top = -.14, L + .14, EAVE + RISE; sl = float(np.hypot(RUN, RISE))
+    for d0, d1 in ((.35, RIDGE), (-DEEP - .35, RIDGE)): quad(Q, roof, [F.p(a, EAVE, d0), F.p(b, EAVE, d0), F.p(b, top, d1), F.p(a, top, d1)], [(0, 0), (b - a, 0), (b - a, sl), (0, sl)], way=np.array([0, 0, 1.]))
+    F.slab("lead", a, top - .03, b, top + .08, RIDGE - .12, RIDGE + .12, "b")
     F.slab(homes.WHITE, -.06, EAVE - .18, L + .06, EAVE - .01, 0, .34)
     quad(Q, homes.WHITE, [F.p(0, EAVE - .18, -DEEP - .34), F.p(L, EAVE - .18, -DEEP - .34), F.p(L, EAVE, -DEEP - .34), F.p(0, EAVE, -DEEP - .34)])
-    zf = EAVE + RISE * .35 / 4.85                              # where the slope passes over the wall
+    zf = EAVE + RISE * .35 / RUN                              # where the slope passes over the wall
     for u_ in (a, b):                                          # white boards along the gable
-        for d0 in (.35, -9.35): quad(Q, homes.WHITE, [F.p(u_, EAVE - .14, d0), F.p(u_, EAVE, d0), F.p(u_, top, -4.5), F.p(u_, top - .14, -4.5)])
+        for d0 in (.35, -DEEP - .35): quad(Q, homes.WHITE, [F.p(u_, EAVE - .14, d0), F.p(u_, EAVE, d0), F.p(u_, top, RIDGE), F.p(u_, top - .14, RIDGE)])
     for side, u_ in enumerate((0., L)):
         if not ends[side]: continue
-        quad(Q, brick, [F.p(u_, EAVE, 0), F.p(u_, zf, 0), F.p(u_, top - .02, -4.5), F.p(u_, top - .02, -4.5)], way=F.a * (1 if side else -1))
-        quad(Q, brick, [F.p(u_, EAVE, 0), F.p(u_, top - .02, -4.5), F.p(u_, zf, -DEEP), F.p(u_, EAVE, -DEEP)], way=F.a * (1 if side else -1))
+        quad(Q, brick, [F.p(u_, EAVE, 0), F.p(u_, zf, 0), F.p(u_, top - .02, RIDGE), F.p(u_, top - .02, RIDGE)], way=F.a * (1 if side else -1))
+        quad(Q, brick, [F.p(u_, EAVE, 0), F.p(u_, top - .02, RIDGE), F.p(u_, zf, -DEEP), F.p(u_, EAVE, -DEEP)], way=F.a * (1 if side else -1))
         G = homes.Front(Q, F.p(0, 0, -DEEP), F.n) if not side else homes.Front(Q, F.p(L, 0, 0), -F.n); G.flat(brick, 0, 0, DEEP, EAVE)
         if near:
-            for q in ((1.4, 3.5, 2.5, 4.75), (6.3, 3.5, 7.4, 4.75), (4., 6.2, 5., 7.2)): homes.window(G, r, False, *q, 3, wall=None)
-            homes.window(G, r, False, 6.0, .9, 7.6, 2.2, 2, wall=None)
+            for q in ((1.4, 3.4, 2.5, 4.65), (DEEP - 2.7, 3.4, DEEP - 1.6, 4.65), (DEEP / 2 - .5, 6.2, DEEP / 2 + .5, 7.2)): homes.window(G, r, False, *q, 3, wall=None)
+            homes.window(G, r, False, DEEP - 3., .9, DEEP - 1.4, 2.2, 2, wall=None)
     quad(Q, brick, [F.p(L, 0, -DEEP), F.p(0, 0, -DEEP), F.p(0, EAVE, -DEEP), F.p(L, EAVE, -DEEP)], way=-F.n)
     u = 0.
     for i, w in enumerate(widths[:-1] if len(widths) > 1 else widths):     # chimneys on the ridge
         u += w; c = u if len(widths) > 1 else w * .8
-        F.slab(brick, c - .32, top - .45, c + .32, top + .7, -4.78, -4.22, "b"); F.slab("stone", c - .38, top + .7, c + .38, top + .8, -4.84, -4.16, "b")
-        for s in (-.16, .16): F.slab("tile0", c + s - .09, top + .8, c + s + .09, top + 1.08, -4.6, -4.4, "b")
+        F.slab(brick, c - .32, top - .45, c + .32, top + .7, RIDGE - .28, RIDGE + .28, "b"); F.slab("stone", c - .38, top + .7, c + .38, top + .8, RIDGE - .34, RIDGE + .34, "b")
+        for s in (-.16, .16): F.slab("tile0", c + s - .09, top + .8, c + s + .09, top + 1.08, RIDGE - .1, RIDGE + .1, "b")
     return out
 
 
 # ---------- where the houses stand ----------
-W0 = 5.4
+W0 = 5.1
 def _rows():
     """(from x, to x, side, near, brick, roof, style): rows along the street, then those along the side street."""
     B = []
@@ -155,8 +157,7 @@ def G():
     strips = [rect(x0, s * HALF if s > 0 else -VERGE, x1, VERGE if s > 0 else -HALF) for x0, x1 in ((-115.5, SIDE - 8), (SIDE + 8, 132.5)) for s in (-1, 1)]
     inner = so.unary_union([road, *strips]).buffer(2, quad_segs=6).buffer(-2, quad_segs=6)
     outer = so.unary_union([rect(-115.5, -WALK, 132.5, WALK), rect(SIDE - SWALK, -62.5, SIDE + SWALK, 62.5)]).buffer(1, quad_segs=5).buffer(-1, quad_segs=5)
-    walk = outer.difference(inner)
-    access = so.unary_union([rect(x, HALF, x + 3, WALK) for x in DRIVES_AT]); pads = so.unary_union([rect(x, WALK, x + 3, 15.6) for x in DRIVES_AT])
+    access = so.unary_union([rect(x, HALF, x + 3, WALK) for x in DRIVES_AT]); walk = outer.difference(inner).union(access.difference(rect(-130, -HALF, 160, HALF + .55))); pads = so.unary_union([rect(x, WALK, x + 3, 15.6) for x in DRIVES_AT])
     bays = so.unary_union([bay(*b) for b in BAYS_AT])
     _G.update(road=road, inner=inner, walk=walk, access=access, pads=pads, bays=bays, verge=inner.difference(so.unary_union([road, bays, access])))
     return _G
@@ -187,7 +188,7 @@ def gardens():
     # the green corner and the sides of the driveways
     for x in DRIVES_AT:
         for e in (x - .1, x + 3.1):
-            if not any(abs(e - q) < .5 or abs(e - q - 3) < .5 for q in DRIVES_AT if q != x): hedges.append((np.array([e, 7.2]), np.array([e, 9.9]), .42, .28, int(abs(e) * 100)))
+            if not any(abs(e - q) < .5 or abs(e - q - 3) < .5 for q in DRIVES_AT if q != x): hedges.append((np.array([e, WALK + .5]), np.array([e, FRONT - .3]), .42, .28, int(abs(e) * 100)))
     hedges += [(np.array([43., 20.]), np.array([57.6, 20.]), 1.05, .6, 7), (np.array([57.6, 10.6]), np.array([57.6, 19.6]), 1.0, .5, 8)]
     r = np.random.default_rng(77); shrubs += [(np.array([x, y]), s, s * 1.3, int(r.integers(1e6))) for x, y, s in ((44, 18.6, .55), (45.2, 19, .4), (55.6, 18.4, .65), (56.4, 17.2, .45), (43.6, 11, .35))]
     return paths, hedges, walls, shrubs, boxes, bikes
@@ -238,13 +239,13 @@ def flat_piece(out, i, mat, p, z, edge=0.):
 
 def ground(out):
     g = G(); road, inner, walk, access, pads, bays, verge = (g[k] for k in ("road", "inner", "walk", "access", "pads", "bays", "verge"))
-    paths = gardens()[0]; drv = so.unary_union([access, pads]).difference(rect(-130, -HALF, 160, HALF + .55))
+    paths = gardens()[0]; drv = pads.difference(walk.union(access))       # the brick of a driveway starts behind the pavement
     tiles = so.unary_union(paths["tiles"]).difference(so.unary_union([walk, inner, drv])); brickp = so.unary_union(paths["clinkers"]).difference(so.unary_union([walk, inner, drv, tiles]))
     green = sg.Polygon([(42.5, 13), (49, 13), (51, 15), (58, 15), (58, 16), (50.6, 16), (48.6, 14), (42.5, 14)])   # a path past the bench
     lawn = rect(-150, -100, 175, 100).difference(so.unary_union([inner, walk, pads, tiles, brickp, green]))
-    edge = walk.intersection(inner.buffer(.15, quad_segs=4)).difference(drv); vk = verge.intersection(road.buffer(.11, quad_segs=4))
+    edge = walk.intersection(inner.buffer(.15, quad_segs=4)).difference(access); vk = verge.intersection(road.buffer(.11, quad_segs=4))
     lines = so.unary_union([rect(a, s * HALF - .06, b, s * HALF + .06) for a, b, s in BAYS_AT] + [rect(x - .06, min(s * HALF, s * VERGE), x + .06, max(s * HALF, s * VERGE)) for a, b, s in BAYS_AT for x in np.linspace(a, b, int(round((b - a) / 5.3)) + 1)])
-    pc.flats(out, [("clinkers", road, 0, 0), ("kerb", vk, .12, .13), ("kerb", edge, .12, .13), ("tiles", walk.difference(so.unary_union([edge, drv])), .118, 0),
+    pc.flats(out, [("clinkers", road, 0, 0), ("kerb", vk, .12, .13), ("kerb", edge, .12, .13), ("tiles", walk.difference(edge), .118, 0),
                    ("kerb", lines, .008, 0), ("tiles", so.unary_union([tiles, green]), .117, 0), ("clinkers", brickp, .116, 0)])
     flat_piece(out, 803, HEDGE, verge.difference(vk), .105); flat_piece(out, 804, HEDGE, lawn, .108)      # the lawns: a calmer green than the drive's
     flat_piece(out, 800, PARK, bays.difference(lines), .004); flat_piece(out, 801, PARK, drv, .119)
@@ -305,7 +306,7 @@ def props():
     for x, y, k, s, t in TREES: out["tree%d" % s].append([x, y, .1, t % 6.283, k, k, None])
     def car(x, y, z, turn): out["car"].append([x + r.uniform(-.08, .08), y, z, turn + r.uniform(-.012, .012), r.uniform(.9, 1.02), r.uniform(.97, 1.08), paint[r.integers(0, 8)]])
     for x, s in ((-37.2, -1), (-31.6, -1), (-16.5, -1), (-11, -1), (6.8, -1), (21.5, -1), (-55, 1), (-49.2, 1), (52, 1), (73, 1), (90, 1), (96, 1)): car(x, s * 3.66, .004, q if s < 0 else 3 * q)
-    for x in PARKED: car(x + 1.5, 10.4, .12, 0. if x < 0 else np.pi)
+    for x in PARKED: car(x + 1.5, 10.9, .12, 0. if x < 0 else np.pi)
     for p, t in gardens()[5]: out["pbike"].append([p[0], p[1], .11, t, 1, 1, ["#24433F", "#2B2E31", "#5C1F1C", "#26405E"][r.integers(0, 4)]])
     # two neighbours talking by a hedge
     out["stands"] = [[-7.4, 6.1, .12, q, 1.03, 1.0, who[1], look(3, 3, 1), drive.HAT], [-6.35, 6.15, .12, 3 * q, .97, .96, who[6], look(1, 2, 0), drive.LONG]]

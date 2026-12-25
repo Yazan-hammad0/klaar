@@ -39,7 +39,12 @@ def shared(P, name):
     new = mats[len(D["mats"]):]; info["mats"] = new; bake.placed(info, P)
     info |= {"lines": P.LINES, "ref": P.REF, "signs": [[c, round(x, 2), round(y, 2), round(f, 4)] for c, x, y, f in P.check()["signs"]], "drive": len(D["mats"])}
     json.dump(info, open(f"{bake.OUT}/place.json", "w"), separators=(",", ":")); size["list"] = os.path.getsize(f"{bake.OUT}/place.json")
-    for mood in ("evening", "night", "morning", "misty"): json.dump(bake.pal(new, mood), open(f"{bake.OUT}/{mood}-mats.json", "w"), separators=(",", ":"))
+    for mood in ("evening", "night", "morning", "misty"):
+        rows = bake.pal(new, mood)
+        for k, r in zip(new, rows):                                                            # NIGHT: what a place darkens or cools after dark
+            f = getattr(P, "NIGHT", {}).get(k.removeprefix("g:")) if mood == "night" else None
+            if f: r[0:3] = [round(x * y, 4) for x, y in zip(r[0:3], f)]
+        json.dump(rows, open(f"{bake.OUT}/{mood}-mats.json", "w"), separators=(",", ":"))
     json.dump(P.check(), open(os.path.join(bake.HERE, "..", "..", "tests", f"places_{name}.json"), "w"), separators=(",", ":"))
     print(name, "shared", {k: round(x / 1024) for k, x in size.items()}, "KB together", round(sum(size.values()) / 1024), "| street", len(t), "triangles, own materials", len(new), new)
 

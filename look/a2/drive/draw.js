@@ -85,7 +85,7 @@ var V_LIVE = `#version 300 es
 precision highp float; in vec3 pos; in vec3 nor; ${MANY} layout(location=9) in vec3 e0; layout(location=10) in vec3 e1; layout(location=11) in vec3 e2; layout(location=12) in vec3 e3; layout(location=13) in vec3 e4; layout(location=14) in vec3 e5; uniform mat4 vp; out vec3 w, n, p, amb; flat out vec3 tint; flat out vec2 on; flat out int id; uniform vec3 eye; flat out float away;
 void main(){ away = distance(a.xy, eye.xy); p = body(pos * size); w = a.xyz + spin(p); n = spin(nor); vec3 q = n * n; amb = q.x * (n.x > 0. ? e0 : e1) + q.y * (n.y > 0. ? e2 : e3) + q.z * (n.z > 0. ? e4 : e5); tint = b.rgb; on = c.xy; id = int(m + .5); gl_Position = vp * vec4(w, 1.); }`;
 
-var F_LIVE = COMMON + `in vec3 w, n, p, amb; flat in vec3 tint; flat in vec2 on; flat in int id; flat in float away; out vec4 o; ` + KIN + ` /* ids: paint or coat, tail lamp, indicator */
+var F_LIVE = COMMON + `in vec3 w, n, p, amb; flat in vec3 tint; flat in vec2 on; flat in int id; flat in float away; out vec4 o; uniform int leaf; ` + KIN + ` /* ids: paint or coat, tail lamp, indicator */
 const vec3 SKIN[6] = vec3[6](vec3(.84,.66,.55), vec3(.78,.58,.45), vec3(.70,.50,.37), vec3(.60,.41,.29), vec3(.47,.31,.22), vec3(.34,.22,.16));
 const vec3 HAIR[6] = vec3[6](vec3(.09,.08,.07), vec3(.19,.13,.10), vec3(.34,.23,.15), vec3(.66,.53,.34), vec3(.55,.53,.51), vec3(.42,.21,.12));
 const vec3 LEGS[6] = vec3[6](vec3(.19,.25,.35), vec3(.11,.12,.14), vec3(.33,.34,.36), vec3(.60,.54,.43), vec3(.32,.33,.23), vec3(.35,.16,.17));
@@ -94,7 +94,7 @@ vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 float lump(vec3 q){ vec3 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); vec2 k = i.xy + i.z * vec2(37., 17.), l = k + vec2(37., 17.); return mix(mix(mix(hash(k), hash(k + vec2(1., 0.)), f.x), mix(hash(k + vec2(0., 1.)), hash(k + 1.), f.x), f.y), mix(mix(hash(l), hash(l + vec2(1., 0.)), f.x), mix(hash(l + vec2(0., 1.)), hash(l + 1.), f.x), f.y), f.z); }
 void main(){
   vec4 a = mat(id, 0), b = mat(id, 1), c = mat(id, 2); vec3 view = w - eye; float d = length(view); view /= d; vec3 N = normalize(n); if (dot(N, view) > .15) N = -N; float kind = mat(id, 3).z;
-  if (kind > 4.5 && fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.0671, .00584)))) > smoothstep(6.5, 10., away)) discard;                 /* a tree right beside the camera would hide the road: it fades out as a whole */
+  if ((kind > 4.5 || id == leaf) && fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.0671, .00584)))) > smoothstep(6.5, 10., away)) discard;                 /* a tree right beside the camera would hide the road: it fades out as a whole, its loose leaves too */
   vec3 col = id == ids.x && tint.r >= 0. ? tint : a.rgb;
   if (folk > 0 && id == part[2] && tint.r >= 0.) col = tint * .62;
   if (folk > 0 && on.x > -.5) { int L = int(on.x + .5), skin = L & 7, hair = (L >> 3) & 7, legs = (L >> 6) & 7;
@@ -221,7 +221,7 @@ window.KlaarDraw = function(canvas, files){
         var a = new Float32Array(Math.max(1, n) * PER), out = []; Object.keys(by).forEach(function(k){ out.push([k, at, by[k].length]); by[k].forEach(function(q){ var c = q.coat || [-1, 0, 0]; a.set([q.x, q.y, q.z || 0, q.turn, c[0], c[1], c[2], q.high || 1, q.folk ? (q.look >= 0 ? q.look : -1) : q.fix ? 0 : q.brake ? 1.5 : .35, q.folk ? q.extra || 0 : q.blink || 0, q.step || 0, q.long || 1], at * PER); if (!shadow) a.set(q.cube && q.fix ? q.cube : q.cube = cubes(q.x, q.y), at * PER + 12); at++; }); });
         gl.bindBuffer(gl.ARRAY_BUFFER, crowd); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); return out; }
       function crowdDraw(p, list){ list.forEach(function(q){ var m = movers[q[0]]; many(m.va, q[1], PER, ALL); gl.uniform1f(p.u.size, m.s); var h = q[0].slice(0, 4), id = function(s){ return info.mats.indexOf(s); }, folk = h == "dog" ? 2 : /^(who|bike|chil|bakf|cour|roll)/.test(q[0]) ? 1 : 0, of = h == "bike" ? "bike." : "w."; gl.uniform1f(p.u.wide, h == "tree" || h.slice(0, 3) == "who" ? 1 : 0);
-        gl.uniform1i(p.u.folk, folk); gl.uniform1iv(p.u.part, ["xscarf", "xlong", "xskirt", "xpack", "xbeard", "xhat", "xbun"].map(function(n){ return folk ? id(of + n) : -1; })); gl.uniform4i(p.u.kin, id(of + "skin"), id(of + "hair"), id(of + "trousers"), id(of + "shoes"));
+        gl.uniform1i(p.u.folk, folk); gl.uniform1i(p.u.leaf, id("leaf")); gl.uniform1iv(p.u.part, ["xscarf", "xlong", "xskirt", "xpack", "xbeard", "xhat", "xbun"].map(function(n){ return folk ? id(of + n) : -1; })); gl.uniform4i(p.u.kin, id(of + "skin"), id(of + "hair"), id(of + "trousers"), id(of + "shoes"));
         gl.uniform4i(p.u.ids, h == "bike" ? id("bike.coat") : h == "pbik" ? id("pb.frame") : folk ? id("w.coat") : id("car.paint"), id("car.tail"), id("car.blinkR"), id("car.blinkL")); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, q[2]); calls++; tri += m.n / 3 * q[2]; }); }
       if (hasSun){
         var c = [cam.at[0], cam.at[1], 0], r = 55, X0 = norm(cross([0, 0, 1], S)), Y0 = cross(S, X0), step = 2 * r / SH, stepY = 2 * 30 / SH, da = Math.round(dot(X0, c) / step) * step - dot(X0, c), db = Math.round(dot(Y0, c) / stepY) * stepY - dot(Y0, c); c = [c[0] + X0[0] * da + Y0[0] * db, c[1] + X0[1] * da + Y0[1] * db, Y0[2] * db];   /* whole steps, or the edges of shadows crawl while you drive */

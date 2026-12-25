@@ -66,19 +66,41 @@ Things that stand there many times (parked cars, trees, bikes, people) are now d
 
 - **A pack holds only what is new:** the street, its list, and per mood the mirror pictures, colours and light. Cars, people, surfaces and skies are the ones the drive already has. It loads when it is needed: `KLAAR_PLACE.load(name)` and `KLAAR_PLACE.mood(name, mood)` in `place.js` give exactly what `KlaarDraw` and `setMood` take in `js/street.js` on `look/app`.
 - **To make one:** `look/studio/place_<name>.py` describes it, `python3 look/studio/place.py <name> shared evening night morning misty` packs it. After a change to the drive's own data, pack the places again.
-- **Measures are our own ordinary ones.** 3DBAG, the BGT and Rotterdam 3D could not be reached from the building session, so no open data is in here and no credit line is needed yet.
+- **Widths, heights and roofs are checked against real streets.** See "Real measures" below. The packs hold no map or building data, only our own shapes in these sizes.
 
 | Place | Pack with one mood | All four moods | Triangles in sun / without sun | Draw calls, most |
 |---|---|---|---|---|
-| Roundabout with a cycle path around it | 0.28 MB | 0.38 MB | up to 254,000 / 139,000 | 22 |
-| Shopping street with a zebra crossing and a bus stop | 0.2 MB | 0.30 MB | up to 237,000 / 140,000 | 27 |
-| Quiet residential street in a 30 zone | 0.47 MB | 0.54 MB | up to 302,000 / 160,000 | 23 |
+| Roundabout with a cycle path around it | 0.29 MB | 0.38 MB | up to 254,000 / 139,000 | 22 |
+| Shopping street with a zebra crossing and a bus stop | 0.22 MB | 0.30 MB | up to 247,000 / 146,000 | 29 |
+| Quiet residential street in a 30 zone | 0.46 MB | 0.53 MB | up to 299,000 / 159,000 | 23 |
 
 Signs and markings, from [Road Traffic Signs and Regulations in the Netherlands](https://www.government.nl/site/binaries/site-content/collections/documents/2024/02/09/road-traffic-signs-and-regulations-in-the-netherlands/Road+Traffic+Signs+and+Regulations+in+the+Netherlands.pdf) (page numbers of the PDF):
 - Roundabout: B6 give way (page 7), D1 roundabout and D2 keep this side (page 9), shark teeth (article 80, page 46). No parking within 5 metres of a junction (article 24, page 29).
 - Shopping street: L2 pedestrian crossing and L3b bus stop (page 14), B6 and shark teeth where the side street comes out. Nobody parks within 5 metres of the zebra or a junction, or within 12 metres of the bus stop (articles 23 and 24, page 29). The booklet does not say if the 12 metres also count across the road, so both sides are kept clear.
 - Residential street: A1 with zone 30 at every way in (page 7, article 66). The junction is equal, so it has no signs, lines or shark teeth: drivers from the right go first (article 15). Parked cars stay 5 metres from the junction and never stand in front of a driveway (article 24, page 29).
 - The booklet does not give the sizes of markings. Those are ordinary sizes, **not checked** against the official text on wetten.overheid.nl, which refuses automatic visitors.
+
+## Real measures
+Read on 25 December 2026: four ordinary pieces of Rotterdam of 300 to 400 metres (a shopping quarter, a quarter from before the war, post-war rows, a garden suburb), and 18 roundabouts in and around the city. Only statistics were kept: no street or house is copied. The middle number is the median, the others the lower and upper quarter, in metres. Scripts: `look/studio/measure/`.
+
+| From the BGT | Shopping | Before the war | Post-war rows | Garden suburb | Ours |
+|---|---|---|---|---|---|
+| Road | 3.5, 5.3, 7.6 | 3.7, 5.8, 6.5 | 4.9, 5.1, 7.0 | 3.6, 3.6, 4.4 | shops 6.2, homes 5.2 |
+| Pavement, one side | 3.5, 4.8, 6.2 | 2.6, 4.2, 5.3 | 1.7, 2.7, 5.4 | 1.4, 3.0, 5.8 | shops 4.5, homes 2.6 |
+| Parking strip | 1.8 | 1.8 | 1.8 | 1.8 | 2.2 and 2.1, our cars are 1.84 wide |
+| Front to front | 16, 26, 40 | 15, 25, 40 | 17, 18, 21 | 17, 30, 36 | shops 19.6, homes 21.6 |
+| Front garden or yard | rare | rare | 2.5, 3.6, 5.7 | 3.0, 3.6, 5.5 | homes 3.5 |
+
+| From 3DBAG | Shopping | Before the war | Post-war rows | Garden suburb | Ours |
+|---|---|---|---|---|---|
+| Short side of a house | 5.4, 6.8, 8.1 | 6.9, 7.1, 7.8 | 5.7, 9.6, 10.2 | 4.7, 5.0, 5.5 | shops 5 to 7.4, homes 5.1 |
+| Long side | 13, 14, 17 | 11, 11, 13 | 10, 12, 14 | 8, 10, 12 | shops 14, homes 9.6 |
+| Top of the roof | 13, 15, 16 | 13, 13.5, 16 | 8, 12, 12 | 8.5, 9.1, 9.6 | shops up to 15, homes 9.6 |
+| Slope of a pitched roof | 38, 43, 49 degrees | mostly near flat | 29, 30, 32 degrees | 39, 49, 51 degrees | homes about 40 degrees |
+
+Roundabouts with a cycle path all the way round (6 of the 18 at 98% or more, 3 more nearly): outer edge of the road 13 to 19 from the middle, cycle path from 16 to 22, 2.1 to 3.5 wide. Ours: 16, 21 and 2.4, close to one real roundabout.
+
+Not measured: how round the corners are, and Rotterdam 3D (`www.3drotterdam.nl`, not reachable from the building session).
 
 ## Which way to draw: live 3D
 **Decided on 25 December, after the founder's test.** The text and numbers below are from the comparison before that decision, with the first, emptier street. The mix is no longer in the code.
@@ -157,10 +179,12 @@ What round 3 still found, and is left: the street is empty (no other traffic, fe
 Its advice for all 160 scenes: the soft light of the morning, made brighter, because no hard shadow falls over the markings. Evening and night for special scenes.
 
 ## Licences
-Nothing in the pictures comes from outside. The car, the bike, the cyclist, the tram, the buildings, the trees, the skies and every surface are made by our own code in `look/studio/`. The car copies no make, the bridge and towers are no real building, and the number plate says KLAAR.
+No picture, shape or map from outside is in the app; two open sources gave us measures. The car, the bike, the cyclist, the tram, the buildings, the trees, the skies and every surface are made by our own code in `look/studio/`. The car copies no make, the bridge and towers are no real building, and the number plate says KLAAR.
 
 | What | Licence | Goes into the app? |
 |---|---|---|
+| 3DBAG, only for measures: how high, wide and deep houses are | [CC BY 4.0](https://docs.3dbag.nl/en/copyright/), read at the source | The measures, not the data. Credit line: **[© 3DBAG by tudelft3d and 3DGI](https://docs.3dbag.nl/en/copyright/)** |
+| BGT (Basisregistratie Grootschalige Topografie), through PDOK, only for measures: roads, pavements, bays | [CC0 1.0](https://api.pdok.nl/lv/bgt/ogc/v1/), as its own page states; asks for no credit | The measures, not the data |
 | Overpass, the letters | SIL Open Font License 1.1 (`look/fonts/OFL-Overpass.txt`) | Yes, already in look A |
 | Mitsuba 3.10.0, draws the light | BSD 3-clause | No, a tool |
 | Intel Open Image Denoise, cleans the picture, through pyoidn 2.5.1.0 | Apache 2.0, pyoidn MIT | No, a tool |
@@ -183,4 +207,6 @@ The test drive: `python3 look/studio/bake.py shared evening night morning` write
 The result is in `$KLAAR_CACHE` (default `/tmp/klaar-look`). `live.py` and `live.mjs` are the live 3D side, `clip.py` the movement.
 
 ## Not tested
+The three places: on a real phone, how smooth they run there, the sizes of road markings against the official text, and whether the 12 metres at a bus stop count across the road. People stand still in the viewer, and the kerbs at the roundabout do not drop where people cross.
+
 This version on a real phone or in Safari (the founder's iPhone ran version 2 smoothly), an older phone, how warm a phone gets, a screen reader used by a person, and vibration. `tests/drive.py` plays the drive in Chrome: thumb, tap, keyboard, still pictures, four screen sizes, all four moods and without internet. The buttons of the first page (`/look/a2/`) do nothing: it shows a look. The traffic was not checked by a driving instructor.

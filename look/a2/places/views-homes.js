@@ -8,13 +8,13 @@ function rider(x, y, turn, c){ return {mesh:"bike" + c * 3, x:x, y:y, z:.006, tu
 function behind(q, fov){ var d = [Math.sin(q.turn), Math.cos(q.turn)]; return {eye:[q.x - d[0] * 11.2 + d[1] * .5, q.y - d[1] * 11.2 - d[0] * .5, 4.3], at:[q.x + d[0] * 9 + d[1] * .7, q.y + d[1] * 9 - d[0] * .7, 1.5], fov:fov || 60, shift:.05}; }
 
 function homes(){
-  var zone = you(-72, -1.2, Q), between = you(-15, -1.2, Q), before = you(19.5, -1.2, Q, {brake:true}), at = you(29.6, -1.2, Q, {brake:true}), drive = you(-38, -1.2, Q);
+  var zone = you(-72, -1.2, Q), between = you(-15, -1.2, Q), before = you(19.5, -1.2, Q, {brake:true}), at = you(29.6, -1.2, Q, {brake:true}), drive = you(-35.5, -1.2, Q);
   return [
     {name:"Into the 30 zone", cam:behind(zone), things:[zone, car(-19, 1.2, -Q, 2)]},
     {name:"Between the parked cars", cam:behind(between), things:[between, car(30, 1.2, -Q, 0)]},
     {name:"Before the equal junction", cam:behind(before), things:[before, car(37.25, -6.2, 0, 3), car(62, 1.2, -Q, 1)]},
     {name:"At the equal junction", cam:behind(at), things:[at, car(37.25, -5.4, 0, 3), rider(34.9, 11, W, 0)]},
-    {name:"A driveway", cam:{eye:[-43, -6.5, 7], at:[-28.5, 8, .4], fov:54, shift:.03}, things:[drive, car(-4, 1.2, -Q, 4)]},
+    {name:"A driveway", cam:{eye:[-43, -7, 7.4], at:[-28.8, 6.2, .4], fov:58, shift:.04}, things:[drive, car(-4, 1.2, -Q, 4)]},
     {name:"From above", cam:{eye:[-30, -16, 58], at:[14, 1, 0], fov:66, shift:0}, things:[before, car(37.25, -10.5, 0, 3), car(62, 1.2, -Q, 1), rider(34.9, 17, W, 1)]}
   ];
 }

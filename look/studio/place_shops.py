@@ -8,6 +8,7 @@ from street import rect
 from shapes import *
 
 HALF, BAY_W, FRONT = 3.1, 5.3, 9.8
+DEEP = 14.                                             # how far the houses go back
 SX, SH = 62., 2.8                                      # the side street: middle and half width
 ZEBRA = (-2., 2.)
 POST = (40., -6.35)
@@ -223,13 +224,13 @@ def town(Q):
     """Shops under two or three floors of homes, both sides of the street; round the corner into the side street; a row across each end."""
     HOUSES.clear()
     def row(start, along, length, seed, **k):
-        HOUSES.append((start, along, length)); homes.row(Q, start, along, length, seed, **{"lo": 3, "hi": 4, "plaster": .2, **k})
+        HOUSES.append((start, along, length)); homes.row(Q, start, along, length, seed, **{"lo": 3, "hi": 4, "plaster": .2, "depth": DEEP, **k})
     e, w, n_, s_ = (1, 0), (-1, 0), (0, 1), (0, -1)
     row((ENDS[0], FRONT), e, 50, 201, near=False, shops=SHOPS); row((-68, FRONT), e, SX - 6.5 + 68, 202, ends=(0, 1), shops=SHOPS, plaster=.25)
     row((SX + 6.5, FRONT), e, 32, 203, ends=(1, 0), shops=SHOPS); row((100.5, FRONT), e, ENDS[1] - 100.5, 204, near=False, shops=SHOPS)
     row((ENDS[1], -FRONT), w, 35, 205, near=False, shops=SHOPS); row((100, -FRONT), w, 168, 206, shops=SHOPS, plaster=.25); row((-68, -FRONT), w, -68 - ENDS[0], 207, near=False, shops=SHOPS)
-    row((SX - 6.5, 19.8), n_, 30, 208, ends=(1, 0), shops=(0,)); row((SX - 6.5, 49.8), n_, SIDE_END - 49.8, 209, near=False)
-    row((SX + 6.5, SIDE_END), s_, SIDE_END - 49.8, 210, near=False); row((SX + 6.5, 49.8), s_, 30, 211, ends=(0, 1), shops=(-1,))
+    row((SX - 6.5, FRONT + DEEP), n_, 49.8 - FRONT - DEEP, 208, ends=(1, 0), shops=(0,)); row((SX - 6.5, 49.8), n_, SIDE_END - 49.8, 209, near=False)
+    row((SX + 6.5, SIDE_END), s_, SIDE_END - 49.8, 210, near=False); row((SX + 6.5, 49.8), s_, 49.8 - FRONT - DEEP, 211, ends=(0, 1), shops=(-1,))
     row((SX - 6.5, SIDE_END), e, 13, 212, near=False)
     row((ENDS[1], FRONT), s_, 2 * FRONT, 213, near=False, lo=4, hi=5); row((ENDS[0], -FRONT), n_, 2 * FRONT, 214, near=False, lo=4, hi=5)
 

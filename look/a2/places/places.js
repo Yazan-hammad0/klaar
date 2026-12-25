@@ -23,7 +23,7 @@ function roundabout(){
   var views = [
     {name:"Coming up to the roundabout", cam:behind(coming), things:[coming, ringCar(75, 1), car(-1.75, 29, W, 4), rider(-44, -6.7, Q, 0, 2), car(-44, 1.75, -Q, 0)]},
     {name:"Before the cycle path", cam:behind(path), things:[path, ringBike(177, 0, 1), ringCar(100, 1), car(-1.75, 26.8, W, 4)]},
-    {name:"Before the roundabout", cam:behind(ring), things:[ring, ringCar(150, 3), ringCar(-20, 1), rider(1.5, 22.2, -Q - .06, 1, 4)]},
+    {name:"Before the roundabout", cam:{eye:[-27, -1.2, 5.6], at:[-12, -5, .3], fov:66, shift:.05}, things:[ring, ringCar(150, 3), ringCar(-20, 1), rider(1.5, 22.2, -Q - .06, 1, 4)]},
     {name:"On the roundabout", cam:{eye:[-15.6, -4.2, 5.6], at:[-3.6, -13.4, .6], fov:64, shift:.05}, things:[mine, ringCar(330, 1), car(-1.75, 26.8, W, 4), ringBike(250, 2, 3)]},
     {name:"Leaving, before the cycle path", cam:{eye:[7.4, -8.4, 4.8], at:[23, -.5, .9], fov:62, shift:.05}, things:[out, ringBike(-13, 1, 5), ringCar(130, 0)]},
     {name:"From above", cam:{eye:[-17, -23, 72], at:[0, 0, 0], fov:66, shift:0}, things:[path, ringCar(70, 1), ringCar(305, 3), car(-1.75, 26.8, W, 4), ringBike(150, 0, 1), ringBike(20, 2, 3), car(27, -1.75, Q, 2)]}
@@ -50,7 +50,7 @@ function now(){ return PLACES[place].views()[view]; }
 function size(){ var d = Math.min(2, window.devicePixelRatio || 1) * quality, w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); if (canvas.width != w || canvas.height != h){ canvas.width = w; canvas.height = h; } }
 function paint(){ if (!draw) return; size(); var v = now(), nt = mood == "night", th = v.things.map(function(q){ return q.mesh == "car" && nt ? Object.assign({beam:1.1}, q) : q; }); draw.draw(v.cam, th.concat(walking()), 3); }
 function marks(){
-  var P = PLACES[place], v = now(); $("#name").textContent = P.title; canvas.setAttribute("aria-label", P.title + ". " + v.name);
+  var P = PLACES[place], v = now(); $("#name").textContent = P.title; $("#where").textContent = v.name; canvas.setAttribute("aria-label", P.title + ". " + v.name);
   document.querySelectorAll("[data-place]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.place == place)); });
   document.querySelectorAll("[data-mood]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.mood == mood)); });
   history.replaceState(null, "", "?p=" + place + "&m=" + mood + "&v=" + (view + 1));

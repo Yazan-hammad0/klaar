@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 25 December 2026: more places
+- **A place is a small pack** that loads when a lesson needs it and shares cars, people and skies with the drive.
+- **Open data gives measures, not shapes.** We read how wide streets and how high houses are, and build our own. No real street or home is copied, and the packs stay small.
+
 ## 25 December 2026: look A, drawn as a real city
 - **Look A is the look.** "The road is the app" stays; the toy town goes. The city is a modern Rotterdam, in our own style.
 - **One set of building blocks** makes every place, chosen to fit the lesson: city centre, suburb with a 30 zone, motorway, country road. More cities later.
