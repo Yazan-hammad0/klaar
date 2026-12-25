@@ -147,16 +147,29 @@ def traffic(b):
             m = [y for y in s[2] if y[0] == x[0]]
             if m and (x[0] != "car" or x is e[2][0]): j = min(math.dist(x[1:3], y[1:3]) for y in m); check(j < .15 or x[0] == "bike" and abs(x[1] - e[2][0][1]) > 12, f"{x[0]} jumps {j:.2f} m from {a} to {z}")
     for k, l in film.items():
-        for (t, eye, a), (_, eye2, c) in zip(l, l[1:]): check(math.dist(a[0][1:3], c[0][1:3]) < .5 and math.dist(eye, eye2) < 1.1, f"{k}: a jump at {t:.2f} s"); 
+        for (t, eye, a), (_, eye2, c) in zip(l, l[1:]): check(math.dist(a[0][1:3], c[0][1:3]) < .75 and math.dist(eye, eye2) < 1.1, f"{k}: a jump at {t:.2f} s"); 
     on_path = lambda q: any(5 <= x <= 7.2 and abs(y) < 4.4 for x, y in corners(q)); first = next(t for t, _, th in film["ok0"] if on_path(th[0])); her = next(t for t, _, th in film["ok0"] if min(y for _, y in corners([q for q in th if q[0] == "bike"][0])) > 0)
-    check(her < first, f"you are on her path at {first:.1f} s, before she has passed at {her:.1f} s"); in_way = lambda q: any(147.1 <= x <= 149.6 for x, _ in corners(q)); first = next(t for t, _, th in film["ok2"] if in_way(th[0])); past = next(t for t, _, th in film["ok2"] if all(q[0] != "tram" or q[2] + q[5] < -2.4 for q in th)); check(past < first, f"you are on the rails at {first:.1f} s, the tram has passed at {past:.1f} s")
+    check(her < first, f"you are on her path at {first:.1f} s, before she has passed at {her:.1f} s"); in_way = lambda q: any(109.1 <= x <= 111.6 for x, _ in corners(q)); first = next(t for t, _, th in film["ok2"] if in_way(th[0])); past = next(t for t, _, th in film["ok2"] if all(q[0] != "tram" or q[2] + q[5] < -2.4 for q in th)); check(past < first, f"you are on the rails at {first:.1f} s, the tram has passed at {past:.1f} s")
     check(any(on_path(th[0]) for _, _, th in film["bad0"]) and any(in_way(th[0]) for _, _, th in film["bad2"]), "a mistake has no effect"); check(any(min(y for _, y in corners(th[0])) < -3.6 for _, _, th in film["bad1"]), "stopping on the cycle lane does not reach it")
-    check(all(max(y for x, y in corners(th[0]) if x > 14) < .0 for k, l in film.items() for _, _, th in l if min(x for x, _ in corners(th[0])) > 14), "your car crosses to the other half"); T = sum(film[k][-1][0] for k in ("start", "ok0", "ok1", "ok2")); check(45 < T < 75, f"the drive takes {T:.0f} s"); d.done(); return T, min(least.values())
+    check(all(max(y for x, y in corners(th[0]) if x > 14) < .0 for k, l in film.items() for _, _, th in l if min(x for x, _ in corners(th[0])) > 14), "your car crosses to the other half"); T = sum(film[k][-1][0] for k in ("start", "ok0", "ok1", "ok2")); check(45 < T <= 57.2, f"the drive takes {T:.1f} s, it was 57"); speeds(p, film, math); d.done(); return T, min(least.values())
+
+
+def speeds(p, film, math):
+    """The speed on the screen is the speed in the picture, within the limit of the street, and the car speeds up and brakes like a car."""
+    pace = p.js("(() => { const o = {}; for (const k in KlaarDrive.parts) { const T = KlaarDrive.parts[k].T; o[k] = []; for (let t = 0; t <= T; t += .05) o[k].push([t, KlaarDrive.pace(k, t), KlaarDrive.limit(k, t)]) } return o })()"); top = {50: 0, 30: 0}
+    for k, l in pace.items():
+        for (t, v, lim), (_, _, now), (_, _, then) in zip(l[1:], film[k], film[k][2:]):
+            real = math.dist(now[0][1:3], then[0][1:3]) / .1; top[lim] = max(top[lim], v * 3.6)
+            check(abs(v - real) < .25 or t > l[-1][0] - .1, f"{k}: it says {v * 3.6:.0f} km/h at {t:.1f} s, the car does {real * 3.6:.0f}"); check(v * 3.6 < lim + .5, f"{k}: {v * 3.6:.1f} km/h where {lim} is the limit"); check(lim == (50 if now[0][1] < 13 else 30) or abs(now[0][1] - 13) < 1, f"{k}: the wrong limit at x {now[0][1]:.1f}")
+        for (t, a, _), (_, b, _) in zip(l, l[10:]): check(-(2.9 if k[:3] != "bad" else 5.2) < (b - a) / .5 < 3, f"{k}: {(b - a) / .5:.1f} m/s2 at {t:.1f} s")
+    check(top[50] > 49 and top[30] > 29, f"it never drives as fast as the street allows: {top}")
+    said = p.js("(() => { const out = []; for (const [k, t] of [['start', 9], ['ok0', 12], ['start', 99], ['ok2', 9]]) { KlaarDrive.show(k, t); KlaarDrive.roll(1); out.push([+document.querySelector('#kmh').textContent, Math.round(KlaarDrive.pace(k, Math.min(t, KlaarDrive.parts[k].T)) * 3.6), document.querySelector('#limit text').textContent, String(KlaarDrive.limit(k, t))]); KlaarDrive.roll(0); out.push([+document.querySelector('#kmh').textContent, 0, '', '']) } return out })()")
+    for a, b, c, e in said: check(a == b and c == e, f"the speedometer shows {a} and {c}, it should be {b} and {e}")
 
 
 def main():
     want = subprocess.run(["node", str(ROOT / "look/studio/questions.mjs")], capture_output=True, text=True); check(want.returncode == 0 and want.stdout == (ROOT / "look/a2/drive/questions.js").read_text(), "the questions are no longer the ones in js/content.js")
-    size = sum(f.stat().st_size for f in (ROOT / "look/a2/drive").rglob("*") if f.is_file() and "night" not in f.name and "morning" not in f.name and f.name not in ("evening.bin.gz", "evening-ground.webp")); check(size < 1.8e6, f"the first download is {size / 1e6:.2f} MB"); said = {}
+    size = sum(f.stat().st_size for f in (ROOT / "look/a2/drive").rglob("*") if f.is_file() and "night" not in f.name and "morning" not in f.name); check(size < 1.8e6, f"the first download is {size / 1e6:.2f} MB"); said = {}
     def run(f):
         with Browser() as b:
             try: said[f.__name__] = f(b)

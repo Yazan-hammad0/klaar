@@ -62,6 +62,27 @@ def give_way(at, faces):
     return {k: move(m, (*at, .12), turn=-faces) for k, m in parts.items()}
 
 
+STROKES = {"Z": [[(0, 1), (.6, 1), (0, 0), (.6, 0)]], "O": [[(.3, 1), (.08, .88), (0, .5), (.08, .12), (.3, 0), (.52, .12), (.6, .5), (.52, .88), (.3, 1)]], "N": [[(0, 0), (0, 1), (.6, 0), (.6, 1)]], "E": [[(.55, 1), (0, 1), (0, 0), (.55, 0)], [(0, .52), (.45, .52)]],
+           "3": [[(.04, .86), (.27, 1), (.52, .84), (.46, .60), (.24, .53), (.50, .44), (.56, .20), (.30, 0), (.02, .13)]], "P": [[(0, 0), (0, 1), (.38, 1), (.56, .88), (.56, .62), (.38, .50), (0, .50)]], "L": [[(0, 1), (0, 0), (.52, 0)]], "I": [[(.3, 0), (.3, 1)]], "7": [[(0, 1), (.58, 1), (.2, 0)]], " ": []}
+STROKES["0"] = STROKES["O"]
+
+
+def words(t, h, thick=.15, gap=.24):
+    """Letters as flat outlines, middle at (0, 0). Our own simple ones, only what the signs need."""
+    out, x = [], 0.
+    for c in t: out += [sg.LineString([(x + a * h, b * h) for a, b in l]).buffer(thick * h / 2, quad_segs=3, join_style=1) for l in STROKES[c]]; x += (.6 + gap) * h
+    import shapely.affinity as af; return af.translate(so.unary_union(out), -(x - gap * h) / 2, -h / 2)
+
+
+def zone_sign(at, faces):
+    """Sign A1 with the word zone above it: 30 until the end of the zone (RVV 1990 article 66). Seen from `faces`, radians from +y to the right."""
+    import shapely.affinity as af; h = 2.25
+    def stand(p, y): v, n, t, _ = sheet(p, 0, 1, 0); return np.column_stack([-v[:, 0], np.full(len(v), y), v[:, 1] + h]), np.tile([0, 1., 0], (len(v), 1)), t
+    board = rect(-.31, 0, .31, .92).buffer(.02, quad_segs=3); ring = sg.Point(0, .36).buffer(.28, quad_segs=10); a, n, t = stand(board, .0)
+    parts = {"signwhite": stand(board, .03), "signred": stand(ring.difference(sg.Point(0, .36).buffer(.205, quad_segs=10)), .036), "signink": join([stand(af.translate(words("ZONE", .13), 0, .78), .036), stand(af.translate(words("30", .215, .19), 0, .36), .036)]), "steel": join([(a, -n, t[:, ::-1]), tube([(0, -.03, 0), (0, -.03, h + .9)], .032, 10)])}
+    return {k: move(m, (*at, .12), turn=-faces) for k, m in parts.items()}
+
+
 # ---------- the junction, exactly as described ----------
 def junction(J, L0=-60, L1=190, R=120):
     m, s = J["main"], J["side"]; v0, v1 = J["verge"]; c0, c1 = J["cyclePath"]; w0, w1 = J["walk"]; P = {}
@@ -110,7 +131,7 @@ SIZE = {**{"lit%d" % i: (16., 3.6) for i in range(4)}, "brick": (2.2, 2.), "bric
 def finishes(mood):
     n = mood == "night"; wet = mood != "evening"; k = {"evening": .9, "night": .55, "morning": 1.1}[mood]
     return {"glass": (pbr("#141B20", .03, .35, .8),), "blind": (pbr("#B4B0A6", .35, 0, .7, .6),), "tramscreen": (pbr("#0C1114", .04, .3, .8),), "tramsign": (pbr("#201505", .4), lamp("#FFB040", 2.2 if n else 1.6)), "frame": (pbr("#1D2226", .35),), "frame2": (pbr("#C9CCCB", .4),), "stone": (pbr("#A9A59C", .65),), "concrete": (pbr("#8F9190", .7),), "white": (pbr("#C9CBC9", .5),), "darkmetal": (pbr("#33393E", .35, .6),), "bronze": (pbr("#6A5846", .35, .6),),
-            "roof": (pbr("#4A4C4E", .8),), "rail": (pbr("#30363A", .2, .3),), "steel": (pbr("#666D71", .7),), "signred": (pbr("#B3161B", .3), lamp("#B3161B", .35) if n else None), "signwhite": (pbr("#EFEFEA", .3), lamp("#EFEFEA", .3) if n else None),
+            "roof": (pbr("#4A4C4E", .8),), "rail": (pbr("#30363A", .2, .3),), "steel": (pbr("#666D71", .7),), "signred": (pbr("#B3161B", .3), lamp("#B3161B", .35) if n else None), "signwhite": (pbr("#EFEFEA", .3), lamp("#EFEFEA", .3) if n else None), "signink": (pbr("#111111", .4),),
             "lit0": (pbr("#201A10", .1), lamp("#FFC98A", k)), "lit1": (pbr("#201A10", .1), lamp("#FFE2BC", k * .8)), "lit2": (pbr("#201A10", .1), lamp("#FFB870", k * .6)), "lit3": (pbr("#201A10", .1), lamp("#DCE8F2", k * .55)),
             "bark": (pbr("#4B4038", .9),), "pole": (pbr("#3A4146", .4, .5),), "lamplight": (pbr("#EEEEEE", .3), lamp("#FFD9A6", 190. if n else (12. if mood == "evening" else 1.))), "kerb": (pbr("#9D9C97", .45 if wet else .75),), "grass": (pbr("#4C6032", .9),), "rails": (pbr("#A2A5A6", .22, 1.),),
             "paint": (pbr("#EFEEE8", .45), lamp("#EFEEE8", {"evening": .02, "night": .035, "morning": .10}[mood])), "awning": (pbr("#23594F", .8),), "shopsign": (pbr("#E9E2D0", .5), lamp("#FFE3B8", 2. if n else 1.)), "red": (pbr("#A32018", .3),),
@@ -141,7 +162,7 @@ def centre_rotterdam(J, mood):
     city.block(Q, w1, -s - 2.4 - 26, w1 + 20, -s - 2.4, 14, 8, z0=.12, bay=3.4, floor=3.5, win=(2.1, 2.4), sill=.6, wall="brick2", frame="frame2", lit=lit)
     # behind the camera: never in the picture, but the car and the windows mirror it
     city.block(Q, w1, -75, w1 + 20, -s - 30, 21, 9, z0=.12, bay=3.4, floor=3.5, win=(2.3, 2.2), sill=.6, wall="brick3", frame="frame2", lit=lit)
-    city.block(Q, -4, -150, 30, -120, 46, 10, z0=.12, bay=3.4, floor=3.5, win=(2.6, 2.2), sill=.6, wall="white", frame="frame", lit=lit, faces="WNE"); city.block(Q, -60, -120, -30, -80, 32, 11, z0=0, bay=3.6, floor=3.5, win=(2.6, 2.2), sill=.6, wall="brick2", frame="frame", lit=lit, faces="NE")
+    city.block(Q, -4, -232, 30, -202, 46, 10, z0=.12, bay=3.4, floor=3.5, win=(2.6, 2.2), sill=.6, wall="white", frame="frame", lit=lit, faces="WNE"); city.block(Q, -60, -120, -30, -80, 32, 11, z0=0, bay=3.6, floor=3.5, win=(2.6, 2.2), sill=.6, wall="brick2", frame="frame", lit=lit, faces="NE")
     # over the water: a skyline
     r = np.random.default_rng(5)
     for i, (x, yy, a, b, h, wl, bay) in enumerate([(-118, 120, 26, 30, 58, "brick2", 3.6), (-86, 205, 24, 24, 118, "white", 3.0), (-128, 250, 34, 26, 88, "darkmetal", 3.2), (-60, 330, 26, 26, 150, "concrete", 3.0), (-98, 360, 30, 30, 104, "bronze", 3.4), (-20, 420, 30, 28, 128, "white", 3.2), (22, 380, 34, 30, 92, "darkmetal", 3.4), (-150, 170, 30, 40, 36, "brick", 3.6), (-150, 330, 30, 30, 70, "white", 3.4), (60, 300, 30, 30, 110, "concrete", 3.2)]):
