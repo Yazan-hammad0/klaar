@@ -225,6 +225,19 @@ def exam_kept(b):
     check(p.js("KLAAR.state().t.drive.ans") == 2 and p.js(RESULTS) == 1, f"exam: an answer after the end counts: {p.js('KLAAR.state().t.drive.ans')}")
     check(p.errors == [], f"exam, late answer: {p.errors}")
 
+    # left for Today before the first answer, by a widget or a reminder: the exam ends, and the tab bar is back
+    p = fresh()
+    check(calls(p, "KlaarNative.tabs")[-1]["hidden"] is True, "exam: the tab bar is shown during an exam")
+    check(p.js("KLAAR.start('home')"), "exam: Today does not open")
+    time.sleep(0.3)
+    last = calls(p, "KlaarNative.tabs")[-1]
+    check(last == {"selected": "home", "hidden": False}, f"exam: left without an answer, but the tab bar is {last}")
+    check(not p.js("!!KLAAR.exam.now()") and p.js(SAVED) is None and p.js(RESULTS) == 0, "exam: left without an answer, but it still runs")
+
+    # ten questions from a widget are a mix, also the first one
+    p = phone(b, storage=state())
+    check(p.js("KLAAR.start('practice')") and "Mistakes" not in p.js("document.querySelector('#v-feed .eyebrow').innerText"), "ten questions: the first one is marked as a mistake")
+
     # handed in, stopped, start from scratch, delete everything: nothing stays
     p = fresh()
     check(p.js(SAVED) is not None, "exam: not kept from the first question")
@@ -579,6 +592,14 @@ def layout(b):
             check(wide <= 0, f"{tag}, {v}: {wide}px wider than the screen")
         check(p.js("document.documentElement.classList.contains('shell') && document.querySelector('#main').getBoundingClientRect().bottom <= innerHeight + 1"), f"{tag}: the app is taller than the screen")
         check(p.errors == [], f"{tag}: {p.errors}")
+
+    # Android lets text grow to twice its size: the way to the profile (privacy, delete account) must stay on the screen
+    p = phone(b, storage=state(), size=(360, 740))
+    p.wait("!document.querySelector('#intro')", 5)
+    p.js("document.querySelectorAll('.brand-word, .cf-btn').forEach(function(e){ e.style.fontSize = 2 * parseFloat(getComputedStyle(e).fontSize) + 'px'; })")
+    for what in ("#prof-btn", "#confusing"):
+        x = p.js(f"(function(){{ var r = document.querySelector('{what}').getBoundingClientRect(); return [r.left, r.right]; }})()")
+        check(x[0] >= 0 and x[1] <= 360, f"text at 200%: {what} is off the screen, {x}")
 
 
 if __name__ == "__main__":

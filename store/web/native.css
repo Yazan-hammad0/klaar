@@ -2,6 +2,9 @@
 html.native{--app-h:100vh!important}
 @supports (height:100dvh){html.native{--app-h:100dvh!important}}
 html.native.shell .top{background:var(--bg)}
+html.native .top-in{flex-wrap:wrap}   /* large text on a narrow phone: the profile button goes to a second line, not off the screen */
+html.native .cf-btn + .avatar{margin-inline-start:auto}
+html.native .top-in .cf-btn{max-width:100%}
 html.native body{-webkit-tap-highlight-color:transparent}
 
 /* iPhone and iPad: the tab bar is a real one, drawn by the phone. The page runs on under it and keeps its last lines clear of it. */

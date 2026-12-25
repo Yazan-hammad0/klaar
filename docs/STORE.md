@@ -98,3 +98,14 @@ From [Apple's upcoming requirements](https://developer.apple.com/support/upcomin
 | The shortcut "Start a mock exam" only opened Today for someone who can exchange a licence | Starts the exam | Nothing |
 
 The lost exam, the report while offline and the sentence about the name also exist on the website. They wait for the founder's yes.
+
+## Strict review, round 3 (fresh reviewer)
+
+25 December 2026. A third new reviewer reopened saved exams in many ways, with damaged copies too, and found nothing wrong with them. New:
+
+| Finding | What changed | What is left, and who |
+|---|---|---|
+| Apple 2.1(a), would reject: start a mock exam, answer nothing, tap the Today widget, and the app opened without a tab bar | Leaving an exam without an answer ends it. Test added | Nothing |
+| Google: with text at 200% on a narrow Android phone the profile button was off the screen, and with it privacy and Delete account | The top line wraps. Checked at 360 pixels in Chrome, not on a phone | Look at it on a real Android phone: founder |
+| Google: every app must file the financial and health forms | Drafts in [store/AGE.md](store/AGE.md) | File them: founder |
+| "10 questions" marked its first question "Mistakes" | It is a mix from the first question on | Nothing |

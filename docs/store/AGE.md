@@ -33,3 +33,12 @@ Read on 25 December 2026: [Apple's definitions](https://developer.apple.com/help
 | Gambling, simulated gambling, contests, loot boxes | None | A mock exam is practice, not a contest |
 
 With "infrequent" for alcohol and drugs, Apple's table gives **13+**. That does not keep our learners out. Answering "none" would give 4+, but a reviewer who opens the alcohol lesson could call that wrong.
+
+## Google: money and health
+
+Read on 25 December 2026. Every app has to fill in both forms, also one without such features, and also for closed testing. They are in Play Console under Monitor and improve, Policy and programs, App content.
+
+| Form | Draft answer |
+|---|---|
+| [Financial features](https://support.google.com/googleplay/android-developer/answer/13849271) | "My app doesn’t provide any financial features" |
+| [Health apps](https://support.google.com/googleplay/android-developer/answer/14738291) | "My app doesn’t provide any health features" |
