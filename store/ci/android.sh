@@ -26,4 +26,5 @@ timeout 900 adb shell am instrument -r -w "$ID.test/androidx.test.runner.Android
 adb pull "/sdcard/Android/data/$ID/files/pictures" "$OUT/android" || true
 adb logcat -d -t 3000 >"$OUT/logcat.txt" || true
 adb emu kill || true
+grep -q '^OK (' "$OUT/tests.txt" || grep -aE 'Capacitor|AndroidRuntime|klaar' "$OUT/logcat.txt" | cut -c1-400 | tail -150   # why, readable from the job's log
 grep -q '^OK (' "$OUT/tests.txt"

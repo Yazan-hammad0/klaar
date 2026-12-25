@@ -102,6 +102,8 @@ def built():
     waiting = app["appId"].startswith("com.example.") or 'class="ph"' in (ROOT / "privacy/index.html").read_text() + (ROOT / "terms/index.html").read_text()
     check((r.returncode != 0) == waiting, "--release does not stop on blanks and the placeholder app ID" if waiting else "--release fails: " + r.stderr)
     subprocess.run(["node", str(STORE / "build.mjs")], check=True, capture_output=True)
+    styles = (ROOT / "store/android/app/src/main/res/values/styles.xml").read_text()
+    check('name="AppTheme.NoActionBar" parent="AppTheme"' in styles, "Android: Capacitor's own always-dark style is used, so a phone in light mode shows the dark app")
 
 
 def store_texts():
@@ -198,6 +200,7 @@ def reminders(b):
     check(at.get(7201) == "2027-03-29T16:00:00.000Z" and at.get(7202) == "2027-03-30T05:30:00.000Z", f"reminders: exam ones at {at.get(7201)} and {at.get(7202)}")
     check("5 days to your exam" in got[7100]["body"], "reminders: days to the exam: " + got[7100]["body"])
     check("tomorrow" in got[7104]["body"], "reminders: the evening before says " + got[7104]["body"])
+    check(all(n.get("isExactNotification") is False for n in got.values()), "reminders: an Android phone would open the settings for exact alarms instead of planning them")
     first = calls(p, "LocalNotifications.cancel")
     check(first and {7100, 7113, 7201, 7202} <= {x["id"] for x in first[-1]["notifications"]}, "reminders: old ones are not cancelled first")
 

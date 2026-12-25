@@ -23,9 +23,9 @@ final class KlaarNative: CAPPlugin, CAPBridgedPlugin {
     // MARK: widgets
 
     @objc func widget(_ call: CAPPluginCall) {
-        let p = Progress(day: call.getString("day") ?? "", right: call.getInt("right") ?? 0, goal: call.getInt("goal") ?? 30,
+        let p = Learned(day: call.getString("day") ?? "", right: call.getInt("right") ?? 0, goal: call.getInt("goal") ?? 30,
                          exam: call.getString("exam") ?? "", next: String((call.getString("next") ?? "").prefix(80)))
-        if p != Progress.load() {
+        if p != Learned.load() {
             p.save()
             WidgetCenter.shared.reloadAllTimelines()
         }
@@ -34,7 +34,7 @@ final class KlaarNative: CAPPlugin, CAPBridgedPlugin {
 
     /// "Delete everything on this phone" also empties the widgets.
     @objc func clear(_ call: CAPPluginCall) {
-        Progress.clear()
+        Learned.clear()
         WidgetCenter.shared.reloadAllTimelines()
         endAll { call.resolve() }
     }

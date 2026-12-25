@@ -2,7 +2,8 @@ import ActivityKit
 import SwiftUI
 
 /// What the page tells the phone, kept in the App Group so the widgets can read it. No name, no answers.
-struct Progress: Codable, Equatable {
+/// (Apple already has a type called Progress.)
+struct Learned: Codable, Equatable {
     var day = ""      // the day `right` belongs to, yyyy-MM-dd
     var right = 0
     var goal = 30
@@ -12,9 +13,9 @@ struct Progress: Codable, Equatable {
     static let key = "progress"
     static var store: UserDefaults? { UserDefaults(suiteName: Bundle.main.object(forInfoDictionaryKey: "KlaarAppGroup") as? String) }
 
-    static func load() -> Progress? {
+    static func load() -> Learned? {
         guard let data = store?.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(Progress.self, from: data)
+        return try? JSONDecoder().decode(Learned.self, from: data)
     }
 
     func save() {

@@ -12,21 +12,21 @@ struct KlaarWidgets: WidgetBundle {
 
 struct Entry: TimelineEntry {
     var date: Date
-    var progress: Progress?
+    var progress: Learned?
 }
 
 struct Source: TimelineProvider {
-    private var example: Progress {
+    private var example: Learned {
         let c = Calendar.current
-        return Progress(day: Progress.format.string(from: .now), right: 18, goal: 30, exam: Progress.format.string(from: c.date(byAdding: .day, value: 12, to: .now)!), next: "Learn Priority")
+        return Learned(day: Learned.format.string(from: .now), right: 18, goal: 30, exam: Learned.format.string(from: c.date(byAdding: .day, value: 12, to: .now)!), next: "Learn Priority")
     }
     func placeholder(in context: Context) -> Entry { Entry(date: .now, progress: example) }
     func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
-        completion(Entry(date: .now, progress: Progress.load() ?? (context.isPreview ? example : nil)))
+        completion(Entry(date: .now, progress: Learned.load() ?? (context.isPreview ? example : nil)))
     }
     /// One picture now and one just after each of the next seven midnights: the countdown stays right without opening the app.
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-        let c = Calendar.current, p = Progress.load(), midnight = c.startOfDay(for: .now)
+        let c = Calendar.current, p = Learned.load(), midnight = c.startOfDay(for: .now)
         let later = (1...7).compactMap { c.date(byAdding: .day, value: $0, to: midnight) }.map { Entry(date: $0, progress: p) }
         completion(Timeline(entries: [Entry(date: .now, progress: p)] + later, policy: .atEnd))
     }

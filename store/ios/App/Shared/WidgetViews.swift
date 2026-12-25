@@ -2,8 +2,8 @@ import SwiftUI
 import WidgetKit
 
 /// The widget's pictures, apart from the machinery around them, so the tests can draw them too.
-struct WidgetContent: View {
-    var progress: Progress?
+struct WidgetContent {
+    var progress: Learned?
     var date: Date
 
     var right: Int { progress?.right(on: date) ?? 0 }

@@ -5,6 +5,9 @@
         <item name="android:background">@null</item>
         <item name="colorAccent">#0A7A3C</item>
     </style>
+    <!-- Capacitor switches to a style with this name when the app starts. Its own version is always dark, and then the page
+         thinks the phone is in dark mode too. This one follows the phone. -->
+    <style name="AppTheme.NoActionBar" parent="AppTheme" />
     <!-- the opening: an unlit traffic light on ink, then the app's own opening lights it -->
     <style name="AppTheme.Launch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ink</item>

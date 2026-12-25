@@ -90,10 +90,10 @@ final class AppTests: XCTestCase {
     }
 
     func testWidgetsGetTheProgress() async throws {
-        Progress.clear()
+        Learned.clear()
         _ = try await js("KLAAR.finish('drive', 50)")
-        try await wait("nothing reached the App Group") { Progress.load() != nil }
-        let p = try XCTUnwrap(Progress.load())
+        try await wait("nothing reached the App Group") { Learned.load() != nil }
+        let p = try XCTUnwrap(Learned.load())
         XCTAssertEqual(p.goal, 50)
         XCTAssertEqual(p.right(on: .now), 12)
         XCTAssertEqual(p.right(on: .now.addingTimeInterval(86400)), 0, "yesterday's answers count today")
@@ -102,11 +102,11 @@ final class AppTests: XCTestCase {
     }
 
     func testCountingDays() {
-        let day = Progress.format.date(from: "2027-03-27")!
-        XCTAssertEqual(Progress(exam: "2027-03-29").daysToExam(from: day.addingTimeInterval(23 * 3600)), 2, "wrong over the change to summer time")
-        XCTAssertEqual(Progress(exam: "2027-03-27").daysToExam(from: day.addingTimeInterval(3600)), 0)
-        XCTAssertNil(Progress(exam: "2027-03-26").daysToExam(from: day))
-        XCTAssertNil(Progress().daysToExam(from: day))
+        let day = Learned.format.date(from: "2027-03-27")!
+        XCTAssertEqual(Learned(exam: "2027-03-29").daysToExam(from: day.addingTimeInterval(23 * 3600)), 2, "wrong over the change to summer time")
+        XCTAssertEqual(Learned(exam: "2027-03-27").daysToExam(from: day.addingTimeInterval(3600)), 0)
+        XCTAssertNil(Learned(exam: "2027-03-26").daysToExam(from: day))
+        XCTAssertNil(Learned().daysToExam(from: day))
     }
 
     func testShortcutsAndTheExamTimer() async throws {
@@ -136,10 +136,10 @@ final class AppTests: XCTestCase {
     func testWidgetPictures() throws {
         XCTAssertNotNil(UIFont(name: "KlaarDisplay", size: 12), "the widgets' heading font is missing")
         XCTAssertNotNil(UIFont(name: "KlaarText", size: 12), "the widgets' reading font is missing")
-        let now = Date.now, key = Progress.format.string(from: now)
+        let now = Date.now, key = Learned.format.string(from: now)
         func content(_ right: Int, _ days: Int?) -> WidgetContent {
-            let exam = days.map { Progress.format.string(from: Calendar.current.date(byAdding: .day, value: $0, to: now)!) } ?? ""
-            return WidgetContent(progress: Progress(day: key, right: right, goal: 30, exam: exam, next: "Learn Priority: roundabouts and lights"), date: now)
+            let exam = days.map { Learned.format.string(from: Calendar.current.date(byAdding: .day, value: $0, to: now)!) } ?? ""
+            return WidgetContent(progress: Learned(day: key, right: right, goal: 30, exam: exam, next: "Learn Priority: roundabouts and lights"), date: now)
         }
         let cases: [(String, WidgetContent)] = [("exam-in-12", content(18, 12)), ("no-exam", content(18, nil)), ("goal-done", content(31, 1)), ("exam-today", content(0, 0)), ("empty", WidgetContent(progress: nil, date: now))]
         for (name, c) in cases {

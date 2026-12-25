@@ -149,7 +149,7 @@ public class AppTest {
         js("document.querySelector('#nt').scrollIntoView({block:'center'})");
         picture("8-reminders-in-profile");
         // one that is due now really arrives
-        js("Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:1,title:'Time for some questions',body:'12 days to your exam. Your goal: 30 right answers today.',channelId:'reminders',schedule:{at:new Date(Date.now()+3000)}}]})");
+        js("Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:1,title:'Time for some questions',body:'12 days to your exam. Your goal: 30 right answers today.',channelId:'reminders',isExactNotification:false,schedule:{at:new Date(Date.now()+3000)}}]})");
         NotificationManager nm = app.getSystemService(NotificationManager.class);
         for (int i = 0; i < 90 && nm.getActiveNotifications().length == 0; i++) SystemClock.sleep(1000);
         assertTrue("the reminder did not arrive within 90 seconds", nm.getActiveNotifications().length > 0);

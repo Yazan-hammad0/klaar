@@ -109,7 +109,9 @@ function applyReminders(){
         shown = sign;
         if (!list.length || s.display !== "granted") return;
         return call("LocalNotifications", "schedule", {notifications:list.map(function(n){
-          return {id:n.id, title:n.title, body:n.body, channelId:"reminders", threadIdentifier:"reminders", extra:{go:n.go}, schedule:{at:n.at, allowWhileIdle:false}};
+          return {id:n.id, title:n.title, body:n.body, channelId:"reminders", threadIdentifier:"reminders", extra:{go:n.go},
+            isExactNotification:false,   /* Android: without this the plugin sends people to a settings screen for exact alarms, which we do not ask for */
+             schedule:{at:n.at, allowWhileIdle:false}};
         })});
       });
     });
