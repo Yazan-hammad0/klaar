@@ -2,27 +2,28 @@
 
 "Launch" means strangers can find and use Klaar Drive. This is the one list of what is done, what is left and who does it. Every session updates it.
 
-Last updated: 24 December 2026.
+Last updated: 25 December 2026.
 
 **Who:** Founder (accounts, money, signatures, a real phone), Claude Code (this repo), Claude in chat (talks you through a form or a dashboard, helps with wording; it cannot change the repo).
 
 | | Goal | Status |
 |---|---|---|
-| R1 | Finished work merged and live | Four branches live as `b221c196fe`. Walkthrough fixes in progress |
+| R1 | Finished work merged and live | Four branches live as `b221c196fe`. `fix/walkthrough` is finished and waits for your yes |
 | R2 | App on useklaar.nl | Branch ready to finish, not merged. Domains reported set up |
 | R3 | hello@useklaar.nl works | Not set up |
 | R4 | Privacy, terms, Supabase agreement | Drafts live with open placeholders. Not signed |
 | R5 | Tested on a real iPhone | Not done. The test is written |
-| R6 | A look nobody else has | Three looks in progress, none chosen |
-| R7 | On Google Play, then the App Store | In progress, nothing submitted |
+| R6 | A look nobody else has | Three looks finished on their own branches. **You choose** |
+| R7 | On Google Play, then the App Store | Test apps build and run on simulators. Not tried on a real phone, nothing submitted |
 
 ## The founder's next steps, in order
 
-1. Do the [iPhone test](IPHONE-TEST.md), 15 minutes. Nothing else has to be ready first.
-2. Answer the [questions](LAUNCH-QUESTIONS.md). Start with the ones that need no company yet: 4 to 9 and 13.
-3. Register with the KVK. The company name, the Supabase agreement and the store accounts may depend on it.
-4. Set up the mailbox (R3). It has waiting times of up to 72 hours, so start early.
-5. Say when the moving notice may go out (R2).
+1. Choose a look (R6) and say whether `fix/walkthrough` may be merged (R1).
+2. Do the [iPhone test](IPHONE-TEST.md), 15 minutes. It fits the live version, so do it before the merge or wait for the updated guide.
+3. Answer the [questions](LAUNCH-QUESTIONS.md). Start with the ones that need no company yet: 4 to 9 and 13.
+4. Register with the KVK. The company name, the Supabase agreement and the store accounts may depend on it.
+5. Set up the mailbox (R3). It has waiting times of up to 72 hours, so start early.
+6. Say when the moving notice may go out (R2).
 
 ## R1. Finished work merged and live
 
@@ -30,8 +31,8 @@ Status: `feature/whats-different`, `fix/first-testers`, `feature/check-all` and 
 
 | Left | Who |
 |---|---|
-| Finish `fix/walkthrough`: exchange steps first for people who can swap, Priority in shorter parts, "Done" only after 8 of 10 right, "Confusing?" wording. In progress, not merged | Claude Code |
-| Look at the pictures and say yes to the merge | Founder |
+| Look at the pictures of `fix/walkthrough` and say yes to the merge: exchange steps first for people who can swap, Priority in shorter parts, "Done" only after 8 of the last 10 right, "Confusing?" wording. Finished and tested, not merged | Founder |
+| After the merge: update the [iPhone test](IPHONE-TEST.md) for the new version | Claude Code |
 | Merge this branch, `launch/prep` (documents only, no release needed) | Founder says yes, Claude Code merges |
 | Protect `main` on GitHub ([SECURITY.md](SECURITY.md), step 6). Checked 24 December: not on yet. Secret scanning and push protection are on | Founder |
 
@@ -97,24 +98,23 @@ Status: **not done**. Everything so far was tested in Chrome at iPhone size, whi
 
 ## R6. A look nobody else has
 
-Status: three looks are being made on `look/a`, `look/b` and `look/c`. None is finished or merged.
+Status: `look/a` (the street), `look/b` (painted on the road) and `look/c` (Delft tiles) are finished as working samples of seven screens and more, each after three rounds with a fresh critic. The log is `docs/LOOK-<LETTER>.md` on each branch. None is merged, and none was tried on a real phone.
 
 | Left | Who |
 |---|---|
-| Finish the three, with pictures in light and dark | Claude Code |
 | Choose one | Founder |
+| Try the chosen one on an older real phone, for speed and battery | Founder |
 | Bring the chosen look to every screen, test it, update the rules in CLAUDE.md, the store pictures and the iPhone test | Claude Code |
 
 ## R7. On Google Play, then the App Store
 
-Status: an app project for both is being made on `store/app`, in its own `store/` folder. Not finished, not merged, nothing submitted. The store rules, texts and choices will be in `docs/STORE.md` on that branch.
+Status: the Android and iPhone projects are on `store/app`, in their own `store/` folder. GitHub builds both and runs them on an Android emulator, an iPhone and an iPad simulator. Not merged, nothing registered or submitted. The rules, a strict review with what it found, the store texts and your choices are in `docs/STORE.md` and `docs/store/` on that branch.
 
 | Left | Who |
 |---|---|
-| Finish the app project and the store texts | Claude Code |
-| Choose the app ID and answer the other questions in `docs/STORE.md` | Founder |
+| Choose the app ID and answer the other choices in `docs/store/SUBMISSION.md`. One of them: leave accounts out of version 1 until password reset works (R3) | Founder |
 | Open the developer accounts at Google and Apple. Both cost money: check the price and what they ask from a company first | Founder, with Claude in chat |
-| Find testers, if Google's rules ask for them | Founder |
+| Find 12 people with an Android phone who test for 14 days in a row. Google asks this of new personal accounts, not of company accounts | Founder |
 | Put the chosen look in (R6), then test on real phones | Claude Code, then founder |
 | Submit to Google Play first, then the App Store. Needs R4: the stores link to the privacy page | Founder |
 
