@@ -71,7 +71,7 @@ def junction(J, L0=-60, L1=190, R=120):
     P["road"] = rect(-m, L0, v1, L1).union(rect(v0, -s, R, s)); P["verge"] = near.union(far); P["path"] = rect(c0, L0, c1, L1)
     walk = rect(w0, L0, R, -s).difference(rect(w1 + 0, L0, R, -s - 2.4)).union(rect(w0, s, R, L1).difference(rect(w1, s + 4.2, R, L1)))
     P["walk"] = so.unary_union([walk])
-    paint = [rect(-.065, y, .065, y + 3) for y in np.arange(L0, L1, 6) if y + 3 < -4.9 or y > 4.9] + [rect(x, -.05, x + 1.5, .05) for x in np.arange(9.6, R, 3)]
+    paint = [rect(-.065, y, .065, y + 3) for y in np.arange(L0 - 2, L1, 6) if y + 3 < -4.9 or y > 4.9] + [rect(x, -.05, x + 1.5, .05) for x in np.arange(9.6, R, 3)]
     paint += [rect(x - .12, y, x + .12, y + .5) for x in (c0 + .02, c1 - .02) for y in np.arange(-s + .25, s - .25, 1.0)]                 # the cycle path goes on over the side street
     for i in range(5): z = .22 + i * .55; paint.append(sg.Polygon([(7.85, z - .02), (8.55, z + .22), (7.85, z + .46)]))        # shark teeth: the points look at the driver who must wait
     P["paint"] = so.unary_union(paint); return P
@@ -89,7 +89,7 @@ def surfaces(mood):
     pud = cached("wet", lambda: ground.wet(1024), "ground.py")
     def make(name, f, size, bump, w=wetness, calm=1.):
         c, r, h = cached("tx-" + name, f, "ground.py"); n = c.shape[0]; p = np.tile(pud, (2, 2))[:n, :n] if n > 1024 else pud[:n, :n]
-        pool = np.clip((p - .62) / .10, 0, 1) * (w > .6); film_ = np.clip(w * (.92 + .16 * p), 0, 1) * (w > .2) * calm; c = c * (1 - .50 * min(1, w * 1.3) * (w > .2)) ; r = r * (1 - film_) + .13 * film_; r = np.clip(r * (1 - .5 * pool), .10 if calm == 1 else .2, 1) if w > .2 else r; h = h * (1 - .82 * film_) * (1 - pool)
+        pool = np.clip((p - .62) / .10, 0, 1) * (w > .6) * (name == "tiles"); film_ = np.clip(w * (.92 + .16 * p), 0, 1) * (w > .2) * calm; c = c * (1 - .50 * min(1, w * 1.3) * (w > .2)) ; r = r * (1 - film_) + .13 * film_; r = np.clip(r * (1 - .5 * pool), .10 if calm == 1 else .2, 1) if w > .2 else r; h = h * (1 - .82 * film_) * (1 - pool)
         out[name] = {"type": "bumpmap", "scale": bump / size, "arbitrary": tex(h * 1., True), "bsdf": {"type": "principled", "base_color": tex(c), "roughness": tex(r, True), "specular": .5}}
     # colours are already linear, so tell the renderer to leave them alone
     make("asphalt", lambda: ground.asphalt(2048), 4., 1.); make("redasphalt", lambda: ground.asphalt(2048, True, 3), 4., 1., calm=.7); make("tiles", lambda: ground.tiles(2048), 2.4, 1.); make("clinkers", lambda: ground.clinkers(2048), 1.6, 1.)
@@ -110,11 +110,11 @@ SIZE = {**{"lit%d" % i: (16., 3.6) for i in range(4)}, "brick": (2.2, 2.), "bric
 def finishes(mood):
     n = mood == "night"; wet = mood != "evening"; k = {"evening": .9, "night": .55, "morning": 1.1}[mood]
     return {"glass": (pbr("#141B20", .03, .35, .8),), "blind": (pbr("#B4B0A6", .35, 0, .7, .6),), "tramscreen": (pbr("#0C1114", .04, .3, .8),), "tramsign": (pbr("#201505", .4), lamp("#FFB040", 2.2 if n else 1.6)), "frame": (pbr("#1D2226", .35),), "frame2": (pbr("#C9CCCB", .4),), "stone": (pbr("#A9A59C", .65),), "concrete": (pbr("#8F9190", .7),), "white": (pbr("#C9CBC9", .5),), "darkmetal": (pbr("#33393E", .35, .6),), "bronze": (pbr("#6A5846", .35, .6),),
-            "roof": (pbr("#4A4C4E", .8),), "rail": (pbr("#30363A", .2, .3),), "steel": (pbr("#454B4F", .7),), "signred": (pbr("#B3161B", .3), lamp("#B3161B", .35) if n else None), "signwhite": (pbr("#EFEFEA", .3), lamp("#EFEFEA", .3) if n else None),
+            "roof": (pbr("#4A4C4E", .8),), "rail": (pbr("#30363A", .2, .3),), "steel": (pbr("#666D71", .7),), "signred": (pbr("#B3161B", .3), lamp("#B3161B", .35) if n else None), "signwhite": (pbr("#EFEFEA", .3), lamp("#EFEFEA", .3) if n else None),
             "lit0": (pbr("#201A10", .1), lamp("#FFC98A", k)), "lit1": (pbr("#201A10", .1), lamp("#FFE2BC", k * .8)), "lit2": (pbr("#201A10", .1), lamp("#FFB870", k * .6)), "lit3": (pbr("#201A10", .1), lamp("#DCE8F2", k * .55)),
             "bark": (pbr("#4B4038", .9),), "pole": (pbr("#3A4146", .4, .5),), "lamplight": (pbr("#EEEEEE", .3), lamp("#FFD9A6", 190. if n else (12. if mood == "evening" else 1.))), "kerb": (pbr("#9D9C97", .45 if wet else .75),), "grass": (pbr("#4C6032", .9),), "rails": (pbr("#A2A5A6", .22, 1.),),
             "paint": (pbr("#EFEEE8", .45), lamp("#EFEEE8", {"evening": .02, "night": .035, "morning": .10}[mood])), "awning": (pbr("#23594F", .8),), "shopsign": (pbr("#E9E2D0", .5), lamp("#FFE3B8", 2. if n else 1.)), "red": (pbr("#A32018", .3),),
-            "tramglass": (pbr("#0C1114", .04, .3, .8),) if not n else (pbr("#0C1114", .04, .3, .8), lamp("#FFE6C0", .16)), "tramdark": (pbr("#1D2124", .6),), "tramline": (pbr("#2F8F86", .3),), "trambody": (pbr("#E6E3DA", .25, 0, .5, .8),), "tramlamp": (pbr("#FFFFFF", .2), lamp("#FFF3DC", 60. if n else 30.)), "trampan": (pbr("#30353A", .4),),
+            "tramglass": (pbr("#0C1114", .04, .3, .8),) if not n else (pbr("#0C1114", .04, .3, .8), lamp("#FFE6C0", .09)), "tramdark": (pbr("#1D2124", .6),), "tramline": (pbr("#2F8F86", .3),), "trambody": (pbr("#E6E3DA", .25, 0, .5, .8),), "tramlamp": (pbr("#FFFFFF", .2), lamp("#FFF3DC", 60. if n else 30.)), "trampan": (pbr("#30353A", .4),),
             "umbrella": (pbr("#8E2A2F", .5),), "chrome": (pbr("#A9AEB2", .2, 1.),), "bridge": (pbr("#DADCDB", .5),), "bollard": (pbr("#7E1B16", .4),), "quay": (pbr("#7B766C", .8),)}
 
 
@@ -220,7 +220,7 @@ def look(spec, mood, size=(390, 844), spp=32, view=VIEW, limit=None, part=None):
     sc = mi.load_dict(build(spec, mood)); return render(sc, camera(view["eye"], view["at"], view["vfov"], size, view["shift"]), spp, 7, limit=limit)
 
 
-GRADE = {"evening": dict(ev=1.35, haze=("#E3BE9C", 760, .74), bloom=.10, tint=((1.03, 1., .95), (.98, 1., 1.05))), "night": dict(ev=6.5, haze=("#5B5768", 260, .035), bloom=.16, tint=((1.02, 1., .97), (.95, 1., 1.08))), "morning": dict(ev=1.95, haze=("#C6CDD0", 420, .50), bloom=.07, tint=((1., 1., .99), (.97, 1., 1.03)))}
+GRADE = {"evening": dict(ev=1.75, haze=("#E3BE9C", 760, .74), bloom=.10, tint=((1.03, 1., .95), (.98, 1., 1.05))), "night": dict(ev=6.5, haze=("#5B5768", 260, .035), bloom=.16, tint=((1.02, 1., .97), (.95, 1., 1.08))), "morning": dict(ev=2.6, haze=("#C6CDD0", 420, .50), bloom=.07, tint=((1., 1., .99), (.97, 1., 1.03)))}
 
 
 def grade(light, dist, mood, seed=1):
@@ -237,7 +237,7 @@ def grade(light, dist, mood, seed=1):
         for n, l, a, s in ((900, .014, .10, .5), (300, .032, .13, .9), (40, .075, .12, 1.8)):
             im = Image.new("L", (w * 2, h * 2)); d_ = ImageDraw.Draw(im)
             for px, py, q in zip(r.uniform(0, w * 2.2, n), r.uniform(-.1, 1, n) * h * 2, r.uniform(.6, 1.2, n)): d_.line((px, py, px - l * q * h * 2 * .13, py + l * q * h * 2), fill=int(255 * r.uniform(.4, 1)), width=max(1, round(s * w / 390)))
-            rain += gaussian_filter(np.asarray(im.resize((w, h), Image.BOX), float) / 255, w * .0007 * s) * a
+            rain += gaussian_filter(np.asarray(im.resize((w, h), Image.BOX), float) / 255, w * .0007 * s) * a * 3.2
         x = x + rain[..., None] * (glow * 1.1 + .02)
     v = np.hypot((np.arange(w) / w - .5)[None], (np.arange(h) / h - .5)[:, None] * 1.1); x = x * (1 - .32 * np.clip(v - .30, 0, 1) ** 1.3)[..., None]
     y_ = film(x); l = y_.mean(-1, keepdims=True); hi, lo = (np.array(q) for q in g["tint"]); y_ = y_ * (lo * (1 - l) + hi * l); n = gaussian_filter(r.standard_normal((h, w)), w / 1400); return np.clip(y_ + (n / n.std() * .006)[..., None], 0, 1)

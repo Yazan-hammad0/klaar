@@ -2,7 +2,8 @@
 from draw import *
 import car, rider
 
-PAINT = "#D79A1E"
+PAINT = "#DB9A1A"
+WIDER = np.array([1.06, 1., .97])          # 1.91 m wide without the mirrors, 1.45 m high
 
 
 def car_materials(night=False, wet=0., blink=1., brake=0., paint=PAINT):
@@ -10,7 +11,7 @@ def car_materials(night=False, wet=0., blink=1., brake=0., paint=PAINT):
     m = {"paint": (pbr(paint, .26, .30, .6, 1., .995),), "glass": (glass,), "piano": (pbr("#07090B", .06, 0, .6, 1.),), "trim": (pbr("#0B0D10", .16, 0, .5, .6),), "plastic": (pbr("#2B2F32", .5),),
          "seam": (pbr("#030303", .9),), "mirror": (pbr("#7E868B", .04, 1.),), "plate": (pbr("#E9B41C", .45),), "reflector": (pbr("#7A0D0B", .12),), "inside": (pbr("#8E8D89", .7),), "person": (pbr("#5B4A40", .8),),
          "dark": (pbr("#050505", .95),), "lboard": (pbr("#1B4E9B", .35),), "letter": (pbr("#F2F2EE", .5),), "headlamp": (pbr("#C6CED6", .08, .6),), "rubber": (pbr("#303234", .85),), "groove": (pbr("#040404", .95),), "alloy": (pbr("#8E9499", .26, 1.),), "steel": (pbr("#5A5550", .4, 1.),),
-         "tail": (pbr("#8E0E0C", .10, 0, .6, 1.), lamp("#FF1408", (2.2 if night else .5) + 2.2 * brake)), "blinkR": (pbr("#B65A12", .1, 0, .6, 1.), lamp("#FF7300", (.75 if night else 2.6) * blink) if blink else None), "blinkL": (pbr("#7A3A10", .1, 0, .6, 1.),)}
+         "tail": (pbr("#8E0E0C", .10, 0, .6, 1.), lamp("#FF1408", (.35 if night else .5) + (.35 if night else 1.0) * brake)), "blinkR": (pbr("#B65A12", .1, 0, .6, 1.), lamp("#FF8200", (1.15 if night else 3.4) * blink) if blink else None), "blinkL": (pbr("#7A3A10", .1, 0, .6, 1.),)}
     return m
 
 
@@ -29,7 +30,8 @@ def put_car(at, turn=0, steer=0, **k):
     from shapes import move
     c = dict(cached("car", car.build, "car.py", "shapes.py")); w = cached("wheels%.2f" % steer, lambda: car.wheels(steer), "car.py", "shapes.py"); mats = car_materials(**k); out = {}
     for n, m in {**c, **w}.items():
-        if n == "plate": m = plate(); out["car-plate"] = mesh(move(m[:3], at, turn) + (m[3],), two(pbr(plate_picture(), .4))); continue
+        m = (m[0] * WIDER, m[1], m[2])
+        if n == "plate": m = plate(); m = (m[0] * WIDER, *m[1:]); out["car-plate"] = mesh(move(m[:3], at, turn) + (m[3],), two(pbr(plate_picture(), .4))); continue
         b = mats[n]; out["car-" + n] = mesh(move(m, at, turn), b[0] if n == "glass" else two(b[0]), b[1] if len(b) > 1 else None)
     return out
 

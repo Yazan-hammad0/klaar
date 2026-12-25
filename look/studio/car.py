@@ -1,4 +1,4 @@
-"""Klaar's own car: a small modern hatchback. It copies no make. 4.08 m long, 1.80 m wide, 1.49 m high."""
+"""Klaar's own car: a small modern hatchback. It copies no make. 4.08 m long; cast.py makes it 1.91 m wide and 1.45 m high."""
 import numpy as np
 from shapes import *
 
@@ -82,11 +82,11 @@ def build(step=.0085):
     ws = outline([(0, 1.425), (.40, 1.418), (.545, 1.385), (.62, 1.25), (.695, 1.06), (.70, 1.015), (.50, 1.000), (0, 1.000), (-.1, 1.0), (-.1, 1.425)], 8)
     g, m = split(*m, region(m, ws, (0, 2), front)); add("glass", push(g, -.003))
     # the black tail panel under the window, with one slim lamp all the way across
-    tp = outline([(0, .945), (.60, .945), (.76, .955), (.90, .985), (.95, .93), (.93, .80), (.80, .775), (.55, .80), (0, .805), (-.1, .805), (-.1, .945)], 8)
+    tp = outline([(0, .945), (.60, .945), (.76, .955), (.90, .985), (.95, .93), (.93, .80), (.80, .755), (.50, .772), (0, .790), (-.1, .790), (-.1, .945)], 8)
     wrap = lambda q: Y(q) + 1.80 + .5 * (Z(q) - .88)
     g, m = split(*m, region(m, tp, (0, 2), wrap))
-    lamp = outline([(.50, .932), (.74, .943), (.90, .976), (.975, .94), (.975, .905), (.78, .890), (.525, .888)], 8)
-    blink = outline([(.545, .866), (.75, .868), (.955, .882), (.985, .84), (.95, .792), (.80, .785), (.59, .800), (.54, .83)], 6)
+    lamp = outline([(.50, .932), (.74, .943), (.90, .976), (.975, .94), (.975, .922), (.78, .908), (.525, .904)], 8)
+    blink = outline([(.47, .874), (.75, .878), (.965, .892), (.995, .84), (.96, .775), (.80, .765), (.55, .782), (.475, .82)], 6)
     l, g = split(*g, region(g, lamp, (0, 2), lambda q: wrap(q) + .015)); b, g = split(*g, region(g, blink, (0, 2), lambda q: Y(q) + 1.60)); add("blinkL", split(*b, X(b))[0]); add("blinkR", split(*b, X(b))[1]); add("tail", l); add("piano", push(g, -.002))
     # plate, in a recess
     pl = np.array([(-.27, .655), (.27, .655), (.27, .768), (-.27, .768)])
