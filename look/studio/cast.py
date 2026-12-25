@@ -7,10 +7,10 @@ PAINT = "#D79A1E"
 
 def car_materials(night=False, wet=0., blink=1., brake=0., paint=PAINT):
     glass = pbr("#0A1013", .03, 0, .6, spec_trans=.0) if False else {"type": "thindielectric", "int_ior": 1.55, "specular_transmittance": rgb("#A9B4B4")}
-    m = {"paint": (pbr(paint, .34, .25, .55, 1., .985),), "glass": (glass,), "piano": (pbr("#07090B", .06, 0, .6, 1.),), "trim": (pbr("#0B0D10", .16, 0, .5, .6),), "plastic": (pbr("#15181B", .55),),
-         "seam": (pbr("#030303", .9),), "mirror": (pbr("#7E868B", .04, 1.),), "plate": (pbr("#E9B41C", .45),), "reflector": (pbr("#7A0D0B", .12),), "inside": (pbr("#5A5B5C", .7),), "person": (pbr("#5B4A40", .8),),
-         "dark": (pbr("#050505", .95),), "lboard": (pbr("#1B4E9B", .35),), "letter": (pbr("#F2F2EE", .5),), "headlamp": (pbr("#C6CED6", .08, .6),), "rubber": (pbr("#26282A", .85),), "groove": (pbr("#040404", .95),), "alloy": (pbr("#8E9499", .26, 1.),), "steel": (pbr("#5A5550", .4, 1.),),
-         "tail": (pbr("#8E0E0C", .10, 0, .6, 1.), lamp("#FF1408", (2.2 if night else .5) + 2.2 * brake)), "blinkR": (pbr("#B65A12", .1, 0, .6, 1.), lamp("#FF8A0A", (26. if night else 30.) * blink) if blink else None), "blinkL": (pbr("#7A3A10", .1, 0, .6, 1.),)}
+    m = {"paint": (pbr(paint, .26, .30, .6, 1., .995),), "glass": (glass,), "piano": (pbr("#07090B", .06, 0, .6, 1.),), "trim": (pbr("#0B0D10", .16, 0, .5, .6),), "plastic": (pbr("#2B2F32", .5),),
+         "seam": (pbr("#030303", .9),), "mirror": (pbr("#7E868B", .04, 1.),), "plate": (pbr("#E9B41C", .45),), "reflector": (pbr("#7A0D0B", .12),), "inside": (pbr("#8E8D89", .7),), "person": (pbr("#5B4A40", .8),),
+         "dark": (pbr("#050505", .95),), "lboard": (pbr("#1B4E9B", .35),), "letter": (pbr("#F2F2EE", .5),), "headlamp": (pbr("#C6CED6", .08, .6),), "rubber": (pbr("#303234", .85),), "groove": (pbr("#040404", .95),), "alloy": (pbr("#8E9499", .26, 1.),), "steel": (pbr("#5A5550", .4, 1.),),
+         "tail": (pbr("#8E0E0C", .10, 0, .6, 1.), lamp("#FF1408", (2.2 if night else .5) + 2.2 * brake)), "blinkR": (pbr("#B65A12", .1, 0, .6, 1.), lamp("#FF7300", (.75 if night else 2.6) * blink) if blink else None), "blinkL": (pbr("#7A3A10", .1, 0, .6, 1.),)}
     return m
 
 

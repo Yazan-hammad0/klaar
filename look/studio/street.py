@@ -73,7 +73,7 @@ def junction(J, L0=-60, L1=190, R=120):
     P["walk"] = so.unary_union([walk])
     paint = [rect(-.065, y, .065, y + 3) for y in np.arange(L0, L1, 6) if y + 3 < -4.9 or y > 4.9] + [rect(x, -.05, x + 1.5, .05) for x in np.arange(9.6, R, 3)]
     paint += [rect(x - .12, y, x + .12, y + .5) for x in (c0 + .02, c1 - .02) for y in np.arange(-s + .25, s - .25, 1.0)]                 # the cycle path goes on over the side street
-    for i in range(5): z = .22 + i * .55; paint.append(sg.Polygon([(7.85, z), (8.55, z + .22), (7.85, z + .44)]))        # shark teeth: the points look at the driver who must wait
+    for i in range(5): z = .22 + i * .55; paint.append(sg.Polygon([(7.85, z - .02), (8.55, z + .22), (7.85, z + .46)]))        # shark teeth: the points look at the driver who must wait
     P["paint"] = so.unary_union(paint); return P
 
 
@@ -89,11 +89,11 @@ def surfaces(mood):
     pud = cached("wet", lambda: ground.wet(1024), "ground.py")
     def make(name, f, size, bump, w=wetness, calm=1.):
         c, r, h = cached("tx-" + name, f, "ground.py"); n = c.shape[0]; p = np.tile(pud, (2, 2))[:n, :n] if n > 1024 else pud[:n, :n]
-        film_ = np.clip(p * 1.5 + (w - .55) * 1.1, 0, 1) * (w > .2) * calm; c = c * (1 - .50 * min(1, w * 1.3) * (w > .2)) ; r = r * (1 - film_) + .035 * film_; r = np.clip(r - .32 * w * (w > .2), .03 if calm == 1 else .16, 1); h = h * (1 - .92 * film_)
+        pool = np.clip((p - .62) / .10, 0, 1) * (w > .6); film_ = np.clip(w * (.92 + .16 * p), 0, 1) * (w > .2) * calm; c = c * (1 - .50 * min(1, w * 1.3) * (w > .2)) ; r = r * (1 - film_) + .13 * film_; r = np.clip(r * (1 - .5 * pool), .10 if calm == 1 else .2, 1) if w > .2 else r; h = h * (1 - .82 * film_) * (1 - pool)
         out[name] = {"type": "bumpmap", "scale": bump / size, "arbitrary": tex(h * 1., True), "bsdf": {"type": "principled", "base_color": tex(c), "roughness": tex(r, True), "specular": .5}}
     # colours are already linear, so tell the renderer to leave them alone
-    make("asphalt", lambda: ground.asphalt(2048), 4., 1.); make("sideasphalt", lambda: ground.asphalt(2048), 4., 1., calm=.25); make("redasphalt", lambda: ground.asphalt(2048, True, 3), 4., 1., calm=.35); make("tiles", lambda: ground.tiles(2048), 2.4, 1.); make("clinkers", lambda: ground.clinkers(2048), 1.6, 1.)
-    room = cached("rooms", ground.rooms, "ground.py"); k = {"evening": 1.0, "night": 1.0, "morning": 1.3}[mood]
+    make("asphalt", lambda: ground.asphalt(2048), 4., 1.); make("redasphalt", lambda: ground.asphalt(2048, True, 3), 4., 1., calm=.7); make("tiles", lambda: ground.tiles(2048), 2.4, 1.); make("clinkers", lambda: ground.clinkers(2048), 1.6, 1.)
+    room = cached("rooms", ground.rooms, "ground.py"); k = {"evening": .85, "night": .55, "morning": .8}[mood]
     for i, c in enumerate(("#FFC98A", "#FFE2BC", "#FFB870", "#DCE8F2")):
         out["lit%d" % i] = (pbr("#0A0C0E", .05, 0, .6), {"type": "area", "radiance": tex((np.roll(room, 311 * i, 1) * np.array(srgb(c)) * k * (.9, .8, .6, .6)[i]).astype(np.float32), True)})
     g = ground.noise(1024, 6, 90, 7, .7)[..., None]; g2 = ground.noise(1024, 160, 91, 2)[..., None]
@@ -109,12 +109,12 @@ SIZE = {**{"lit%d" % i: (16., 3.6) for i in range(4)}, "brick": (2.2, 2.), "bric
 
 def finishes(mood):
     n = mood == "night"; wet = mood != "evening"; k = {"evening": .9, "night": .55, "morning": 1.1}[mood]
-    return {"glass": (pbr("#141B20", .03, .35, .8),), "frame": (pbr("#1D2226", .35),), "frame2": (pbr("#C9CCCB", .4),), "stone": (pbr("#A9A59C", .65),), "concrete": (pbr("#8F9190", .7),), "white": (pbr("#C9CBC9", .5),), "darkmetal": (pbr("#33393E", .35, .6),), "bronze": (pbr("#6A5846", .35, .6),),
-            "roof": (pbr("#4A4C4E", .8),), "rail": (pbr("#30363A", .2, .3),), "steel": (pbr("#6F7579", .75),), "signred": (pbr("#B3161B", .3), lamp("#B3161B", .35) if n else None), "signwhite": (pbr("#EFEFEA", .3), lamp("#EFEFEA", .3) if n else None),
+    return {"glass": (pbr("#141B20", .03, .35, .8),), "blind": (pbr("#B4B0A6", .35, 0, .7, .6),), "tramscreen": (pbr("#0C1114", .04, .3, .8),), "tramsign": (pbr("#201505", .4), lamp("#FFB040", 2.2 if n else 1.6)), "frame": (pbr("#1D2226", .35),), "frame2": (pbr("#C9CCCB", .4),), "stone": (pbr("#A9A59C", .65),), "concrete": (pbr("#8F9190", .7),), "white": (pbr("#C9CBC9", .5),), "darkmetal": (pbr("#33393E", .35, .6),), "bronze": (pbr("#6A5846", .35, .6),),
+            "roof": (pbr("#4A4C4E", .8),), "rail": (pbr("#30363A", .2, .3),), "steel": (pbr("#454B4F", .7),), "signred": (pbr("#B3161B", .3), lamp("#B3161B", .35) if n else None), "signwhite": (pbr("#EFEFEA", .3), lamp("#EFEFEA", .3) if n else None),
             "lit0": (pbr("#201A10", .1), lamp("#FFC98A", k)), "lit1": (pbr("#201A10", .1), lamp("#FFE2BC", k * .8)), "lit2": (pbr("#201A10", .1), lamp("#FFB870", k * .6)), "lit3": (pbr("#201A10", .1), lamp("#DCE8F2", k * .55)),
-            "bark": (pbr("#4B4038", .9),), "pole": (pbr("#3A4146", .4, .5),), "lamplight": (pbr("#EEEEEE", .3), lamp("#FFD9A6", 110. if n else (12. if mood == "evening" else 1.))), "kerb": (pbr("#9D9C97", .45 if wet else .75),), "grass": (pbr("#4C6032", .9),), "rails": (pbr("#A2A5A6", .22, 1.),),
+            "bark": (pbr("#4B4038", .9),), "pole": (pbr("#3A4146", .4, .5),), "lamplight": (pbr("#EEEEEE", .3), lamp("#FFD9A6", 190. if n else (12. if mood == "evening" else 1.))), "kerb": (pbr("#9D9C97", .45 if wet else .75),), "grass": (pbr("#4C6032", .9),), "rails": (pbr("#A2A5A6", .22, 1.),),
             "paint": (pbr("#EFEEE8", .45), lamp("#EFEEE8", {"evening": .02, "night": .035, "morning": .10}[mood])), "awning": (pbr("#23594F", .8),), "shopsign": (pbr("#E9E2D0", .5), lamp("#FFE3B8", 2. if n else 1.)), "red": (pbr("#A32018", .3),),
-            "tramglass": (pbr("#0C1114", .04, .3, .8),) if not n else (pbr("#0C1114", .04, .3, .8), lamp("#FFE6C0", .10)), "tramdark": (pbr("#1D2124", .6),), "tramline": (pbr("#2F8F86", .3),), "trambody": (pbr("#E6E3DA", .25, 0, .5, .8),), "tramlamp": (pbr("#FFFFFF", .2), lamp("#FFF3DC", 60. if n else 30.)), "trampan": (pbr("#30353A", .4),),
+            "tramglass": (pbr("#0C1114", .04, .3, .8),) if not n else (pbr("#0C1114", .04, .3, .8), lamp("#FFE6C0", .16)), "tramdark": (pbr("#1D2124", .6),), "tramline": (pbr("#2F8F86", .3),), "trambody": (pbr("#E6E3DA", .25, 0, .5, .8),), "tramlamp": (pbr("#FFFFFF", .2), lamp("#FFF3DC", 60. if n else 30.)), "trampan": (pbr("#30353A", .4),),
             "umbrella": (pbr("#8E2A2F", .5),), "chrome": (pbr("#A9AEB2", .2, 1.),), "bridge": (pbr("#DADCDB", .5),), "bollard": (pbr("#7E1B16", .4),), "quay": (pbr("#7B766C", .8),)}
 
 
@@ -139,6 +139,9 @@ def centre_rotterdam(J, mood):
     city.block(Q, w1 - 2, y + 160, w1 + 22, y + 184, 132, 7, z0=.12, bay=2.8, floor=3.5, win=(2.45, 3.1), sill=.25, wall="bronze", frame="frame", mull=0, lit=lit)
     # near corner, right beside the camera
     city.block(Q, w1, -s - 2.4 - 26, w1 + 20, -s - 2.4, 14, 8, z0=.12, bay=3.4, floor=3.5, win=(2.1, 2.4), sill=.6, wall="brick2", frame="frame2", lit=lit)
+    # behind the camera: never in the picture, but the car and the windows mirror it
+    city.block(Q, w1, -75, w1 + 20, -s - 30, 21, 9, z0=.12, bay=3.4, floor=3.5, win=(2.3, 2.2), sill=.6, wall="brick3", frame="frame2", lit=lit)
+    city.block(Q, -4, -150, 30, -120, 46, 10, z0=.12, bay=3.4, floor=3.5, win=(2.6, 2.2), sill=.6, wall="white", frame="frame", lit=lit, faces="WNE"); city.block(Q, -60, -120, -30, -80, 32, 11, z0=0, bay=3.6, floor=3.5, win=(2.6, 2.2), sill=.6, wall="brick2", frame="frame", lit=lit, faces="NE")
     # over the water: a skyline
     r = np.random.default_rng(5)
     for i, (x, yy, a, b, h, wl, bay) in enumerate([(-118, 120, 26, 30, 58, "brick2", 3.6), (-86, 205, 24, 24, 118, "white", 3.0), (-128, 250, 34, 26, 88, "darkmetal", 3.2), (-60, 330, 26, 26, 150, "concrete", 3.0), (-98, 360, 30, 30, 104, "bronze", 3.4), (-20, 420, 30, 28, 128, "white", 3.2), (22, 380, 34, 30, 92, "darkmetal", 3.4), (-150, 170, 30, 40, 36, "brick", 3.6), (-150, 330, 30, 30, 70, "white", 3.4), (60, 300, 30, 30, 110, "concrete", 3.2)]):
@@ -160,7 +163,7 @@ def build(spec, mood):
         if len(m) > 3 and size: m = (*m[:3], m[3] / np.array(size))
         b = S.get(mat); D["%s-%d" % (name, count[0])] = mesh(m, two(b[0]), b[1]) if isinstance(b, tuple) else mesh(m, two(b)) if b else mesh(m[:3], two(F[mat][0]), F[mat][1] if len(F[mat]) > 1 else None)
     # roads
-    near_ = rect(3.2, -3, 40, 3); put("road", sheet(P["road"].difference(near_), 0, 4.), "asphalt"); put("side", sheet(near_, 0, 4.), "sideasphalt"); put("path", sheet(P["path"], .006, 4.), "redasphalt"); put("paint", sheet(P["paint"], .011, 1.))
+    put("road", sheet(P["road"], 0, 4.), "asphalt"); put("path", sheet(P["path"], .006, 4.), "redasphalt"); put("paint", sheet(P["paint"], .011, 1.))
     kerb = P["verge"]; put("kerb", sheet(kerb.difference(kerb.buffer(-.13)), .12, 1., .13)); put("grass", sheet(kerb.buffer(-.13), .105, 2.5));
     gp = kerb.buffer(-.13); G = LAWN[mood]
     for part, dens in ((gp.intersection(rect(0, -21, 9, -4)), 5200), (gp.intersection(rect(0, 4, 9, 14)), 2600)):
@@ -206,7 +209,7 @@ def build(spec, mood):
     e = cached("sky-" + mood, lambda: sky.make(mood, 1024), "sky.py", "ground.py")
     D["sky"] = {"type": "envmap", "bitmap": mi.Bitmap(np.ascontiguousarray(e)), "to_world": T().rotate([1, 0, 0], 90)}
     if night:
-        D["beam"] = {"type": "spot", "to_world": T().look_at(origin=[1.6, -6.2, .7], target=[1.8, 6, 0], up=[0, 0, 1]), "intensity": rgb("#FFF1DC", 55.), "cutoff_angle": 34, "beam_width": 12}
+        D["beam"] = {"type": "spot", "to_world": T().look_at(origin=[1.6, -6.2, .7], target=[2.0, 9, 0], up=[0, 0, 1]), "intensity": rgb("#FFF1DC", 270.), "cutoff_angle": 34, "beam_width": 12}
     return {"type": "scene", **D}
 
 

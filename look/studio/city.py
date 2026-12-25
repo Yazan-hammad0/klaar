@@ -28,8 +28,9 @@ def facade(Q, o, along, W, H, z0=0., bay=3.6, floor=3.3, win=(2.4, 2.0), sill=.7
     Q.add(wall, c, a * m, up * fh); Q.add(wall, c + a * (m + ww), a * m, up * fh); Q.add(wall, c + a * m, a * ww, up * sl); Q.add(wall, c + a * m + up * (sl + wh), a * ww, up * (fh - sl - wh))
     w = c + a * m + up * sl; inn = -out * deep
     Q.add(wall, w + inn, -inn, up * wh); Q.add(wall, w + a * ww, inn, up * wh); Q.add("stone", w, inn * 1.0, a * ww) if False else Q.add("stone", w + inn, a * ww, -inn); Q.add(wall, w + up * wh, a * ww, inn)
-    tilt = r.normal(0, .004, (len(i), 2)); g = w + inn; mask = r.random(len(i)) < lit * r.choice([.25, .7, 1.6], nf, p=[.45, .3, .25])[j[:, 0]] if nf > 9 else r.random(len(i)) < lit; k = r.integers(0, 4, len(i))
-    Q.add("glass", g[~mask], a * ww + out * tilt[~mask, :1] * ww, up * wh + out * tilt[~mask, 1:] * wh) if (~mask).any() else None
+    tilt = r.normal(0, .004, (len(i), 2)); g = w + inn; blind = r.random(len(i)) < .28; mask = r.random(len(i)) < lit * r.choice([.25, .7, 1.6], nf, p=[.45, .3, .25])[j[:, 0]] if nf > 9 else r.random(len(i)) < lit; k = r.integers(0, 4, len(i))
+    for q_, s in (("glass", ~mask & ~blind), ("blind", ~mask & blind)):
+        if s.any(): Q.add(q_, g[s], a * ww + out * tilt[s, :1] * ww, up * wh + out * tilt[s, 1:] * wh)
     for q in range(4):
         s = mask & (k == q)
         if s.any(): Q.add("lit%d" % q, g[s], a * ww, up * wh, np.column_stack([r.uniform(0, 16, s.sum()), 0 * g[s][:, 0]]))
@@ -88,7 +89,7 @@ def tram(length=24.):
         joint = np.abs(np.abs(y) - L * .36); return np.maximum(d, .07 - joint) if False else smax(d, -(np.hypot(joint, 0) - .10) if False else d - 1, .001)
     m = surface(f, (-1.3, -L - .1, .2), (1.3, L + .1, 3.5), .05, 2); out = {}
     X, Y, Z = m[0].T; side = np.maximum(.8 - np.abs(X), np.abs(Y) - (L - 1.5)); band = np.maximum(np.maximum(1.22 - Z, Z - 2.62), side); post = .055 - np.abs((Y + .8) % 1.6 - .8); gl, m = split(*m, np.maximum(band, post))
-    X, Y, Z = m[0].T; fr = np.maximum(np.maximum(1.18 - Z, Z - 2.75), (L - 1.42) - np.abs(Y)); g2, m = split(*m, fr); out["tramglass"] = join([gl, g2])
+    X, Y, Z = m[0].T; fr = np.maximum(np.maximum(1.18 - Z, Z - 2.75), (L - 1.42) - np.abs(Y)); g2, m = split(*m, fr); out["tramglass"] = gl; out["tramscreen"] = g2; out["tramsign"] = join([box(-.62, s * (L - .55) - .30, 2.93, .62, s * (L - .55) + .02 * s + .0, 3.13) for s in (-1, 1)])
     X, Y, Z = m[0].T; lo, m = split(*m, Z - .62); out["tramdark"] = lo; X, Y, Z = m[0].T; st, m = split(*m, np.maximum(np.abs(Z - .80) - .075, .3 - np.abs(X))); out["tramline"] = st; out["trambody"] = m
     lamps = [box(k * .72 - .16, s * (L - .06) - .03, .92, k * .72 + .16, s * (L - .06) + .03, 1.0) for k in (-1, 1) for s in (-1, 1)]; out["tramlamp"] = join(lamps[0::2]); out["trampan"] = join([tube([(-.7, 0, 3.4), (0, .5, 4.1), (0, -.3, 5.2)], .03), tube([(.7, 0, 3.4), (0, .5, 4.1)], .03), tube([(-.8, -.3, 5.2), (.8, -.3, 5.2)], .03)]); return out
 

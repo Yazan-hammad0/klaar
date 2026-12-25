@@ -69,7 +69,7 @@ def wet(n=2048, seed=60):
 
 
 def rooms(w=2048, h=460, seed=70):
-    """What you see through lit windows, 16 by 3.6 metres: ceiling lamps, curtains, shelves, plants, somebody. Brightness only."""
+    """What you see through lit windows, 16 by 3.6 metres: ceiling lamps, curtains, shelves, frames. Brightness only."""
     r = np.random.default_rng(seed); y, x = np.mgrid[0:h, 0:w]; v = y / h; a = .42 + .38 * v ** 1.5
     for k in range(9): cx, cy = r.uniform(0, w), h * r.uniform(.70, .86); d = np.hypot((np.abs(x - cx) + 0) % w, (y - cy) * 1.2); a += 1.5 * np.exp(-(d / 16) ** 2) + .45 * np.exp(-d / 90)
     for k in range(26):                                  # furniture and shelves, dark against the light
@@ -78,5 +78,4 @@ def rooms(w=2048, h=460, seed=70):
         x0, y0 = r.uniform(0, w), h * r.uniform(.45, .62); m = ((x - x0) % w < 46) & (np.abs(y - y0) < 26); a[m] *= .45
     for k in range(9):                                   # curtains with folds
         x0, ww = r.uniform(0, w), r.uniform(60, 200); m = ((x - x0) % w < ww); a[m] = (a[m] * .35 + .30) * (1 + .22 * np.sin(x[m] / 4.6))
-    for k in range(4): x0 = r.uniform(0, w); b = np.hypot(((x - x0 + w / 2) % w - w / 2) / 26, (y - h * .22) / (h * .24)) < 1; q = np.hypot((x - x0 + w / 2) % w - w / 2, y - h * .50) < 15; a[b | q] *= .22
     return gaussian_filter(a, 1.4)[..., None].astype(np.float32)
