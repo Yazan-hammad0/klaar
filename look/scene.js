@@ -166,7 +166,7 @@ function make(o){
     /* where the leek is: 0 in the crate, 1 on the red asphalt, just in front of her. Next time it is still lying
        there, and she takes it along when she passes */
     var f = mode === "wrong" ? p.leek : el.lost ? 1 - clamp((312 - p.bike) / 34) : 0, up = Math.sin(f * Math.PI) * 26, k2 = out(f);
-    n.leek.setAttribute("transform", "translate(" + (219 + 9 * k2).toFixed(1) + " " + ((p.bike - 26) * (1 - k2) + 262 * k2 - (mode === "wrong" ? up * .4 : 0)).toFixed(1) + ") rotate(" + (-90 + 118 * k2).toFixed(1) + ") scale(" + (.9 + up / 60).toFixed(2) + ")");
+    n.leek.setAttribute("transform", "translate(" + (219 + 12 * k2).toFixed(1) + " " + ((p.bike - 26) * (1 - k2) + 267 * k2 - (mode === "wrong" ? up * .4 : 0)).toFixed(1) + ") rotate(" + (-90 + 118 * k2).toFixed(1) + ") scale(" + (.9 + up / 60).toFixed(2) + ")");
     n.leek.style.opacity = f > .04 ? 1 : 0; el.classList.toggle("spilt", f > .04); el.leek = f;
     n.hey.style.opacity = p.hey; n.thanks.style.opacity = p.thanks;
     el.classList.toggle("waving", p.thanks > .3);

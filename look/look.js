@@ -130,6 +130,7 @@ function place(t, i, state, name, sub, extra){
 /* ---------- the screens ---------- */
 /* the rule for this step in short; the app's own full text is one tap away */
 var SHORT = "You turn, they go straight on: they go first. Cars, cyclists, mopeds and people on foot.";
+function wood(r){ var t = SCENE.tree(0, 0, r); return '<svg class="wood" viewBox="-44 -34 80 80" aria-hidden="true">' + t.shadow + t.crown + '</svg>'; }
 function low(t){ return short(t).toLowerCase(); }
 /* the question's own picture, where the four-answer version has one */
 var PICTURE = {"Which signals make a police car":["police", "A police car comes towards you. Its lights are off for now."]};
@@ -173,7 +174,7 @@ var SCREENS = {
     S.four = q;
     return '<div class="wrap quad">' + row(back("learn", short(q.t))) + '<div class="town"><div class="street" aria-hidden="true"></div>' + (pic ? '<div class="other" role="img" aria-label="' + pic[1] + '">' + SCENE[pic[0]]() + '</div>' : "") +
       '<h1 class="ask1">' + q.q + '</h1><div class="turns' + (few ? " few" : "") + '">' +
-      q.o.map(function(o, i){ return '<button data-row="' + i + '"><span class="to">' + o + '</span><small></small></button>'; }).join("") + '</div><div class="me">' + SCENE.yours("-31 -58 62 116") + '</div></div></div>';
+      q.o.map(function(o, i){ return '<button data-row="' + i + '"><span class="to">' + o + '</span><small></small></button>'; }).join("") + '</div>' + wood(24) + wood(33) + '<div class="me">' + SCENE.yours("-31 -58 62 116") + '</div></div></div>';
   }},
   result:{html:function(){
     var pass = S.right >= 8, m = S.missed.length;
@@ -328,7 +329,7 @@ function unroll(v, ok){
   run(480, function(x){ rolls(v, io(x)); if (!ok) fl.style.transform = "scaleY(" + out(Math.min(1, x * 1.6)).toFixed(3) + ")"; });
 }
 function verdict(el, ok){
-  var lead = ok ? (S.back ? "She goes first. And she has her leek back." : "The cyclist goes first, then you.") : "She goes first. There goes her leek.";
+  var lead = ok ? (S.back ? "She goes first, leek and all." : "The cyclist goes first, then you.") : "She goes first. There goes her leek.";
   var v = panel(ok, lead, Q.e, '<p class="said">You picked \u201c' + WHO[S.picked].w + '\u201d</p>', Q.source, "The rule, page 26", '<button class="txt" data-replay>Play it again</button>');
   el.querySelector("#ask").replaceWith(v);
   var f = document.createElement("div"); f.innerHTML = foot("Your score", "result"); el.appendChild(f.firstChild);

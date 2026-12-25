@@ -2,9 +2,9 @@
 
 1. The screen is a piece of Dutch road seen from above. Everything on it is paint, asphalt or a real sign, and paint tells you what to do.
 2. The letters are road letters: one open typeface related to the lettering on Dutch signs, normal on signs and stretched on the asphalt, because a driver reads them at an angle.
-3. Markings do the layout: you wait in your yellow car at a stop line, answers are lanes, ten zebra stripes are today's ten questions, and Learn is one road you drive up.
+3. Markings do the layout: you wait in your yellow car at a stop line, answers are lanes or turnings, ten zebra stripes are today's ten questions, and Learn is one road you drive up.
 4. The one big moment: when you go on, the camera drops to the driver's seat, the stretched letters fall into normal shape, and you drive over them to the next screen.
-5. One cyclist keeps turning up. She rides beside you on Today, Learn and the score, she is the one in the question, and she always has a remark. Never rude, never hurt.
+5. One cyclist with leeks in her crate keeps turning up, and she remembers. Cut her off and a leek falls out. It stays on the road, on every screen, until you get that question right.
 
 Open `look/index.html` from a local server (`python3 -m http.server 8765`, then `/look/`). Branch `look/b`, not merged. It is a separate folder: the app itself is unchanged.
 
@@ -13,16 +13,17 @@ Open `look/index.html` from a local server (`python3 -m http.server 8765`, then 
 ## How it works
 | Part | Rule |
 |---|---|
-| Big type | The one thing. "Wegdek" is Overpass (open licence) redrawn by us: widths from the heavy weight, heights from the light weight, then stretched, so bars and stems stay about equally thick. `wegdek-tall` is a second, taller cut for a few words and the digits |
-| Stop line | The one main action: a solid white line across the lane, your car waiting behind it, the action painted beside it. When you tap, the car crosses the line |
-| Menu | Three lanes under the stop line. The one you are in is painted white |
-| Signs | Only where a sign has a job: the exam date over the road on Today, and the place names on Learn |
-| Two road users | "Who goes first?" is two lanes, You and Cyclist, or a tap on the car or the cyclist in the picture. A screen reader hears two buttons, "You go first" and "The cyclist goes first". The line between them is dashed until you choose |
-| Four worded answers | The last column in the picture: four full-width lanes, one above the other, in normal reading type. After your choice the words "You picked this" and "This one" say what is what. It works for any question in the bank with four text answers. Reached here through the last step of a lesson such as Speed limits, or `look/#four` |
-| Zebra | Ten stripes, today's ten questions. Whole is right, broken is missed, a chalk outline is still to come. The count stands below it |
-| Learn | One road from bottom to top, with what each lesson is about drawn on it where that can be drawn. White lines are painted as far as you have been, broken where you read a lesson but have fewer than 8 right. The plates say it in words |
+| Big type | Short words only: "Yes.", "8/10", "Turning right". "Wegdek" is Overpass (open licence) redrawn by us: widths from the heavy weight, heights from the light weight, then stretched, so bars and stems stay about equally thick. `wegdek-tall` is a second, taller cut. Anything you have to read is in normal letters |
+| The one action | A stop line, your car waiting at it, and a yellow board with a point that says where to. The board has thickness and goes in when you press it |
+| Menu | The pavement beside the road, with a kerb in between. The current one is filled |
+| Signs | Only where a sign has a job: the exam date over the road, the place names on Learn, and a long question beside the road |
+| Two road users | "Who goes first?" is two equal lanes, You and Cyclist, or a tap on the car or the cyclist in the picture. A screen reader hears "You go first" and "The cyclist goes first". The line between them is dashed until you choose |
+| Four worded answers | Your road has four turnings, each answer is written on one. You steer into it. The right turning gets painted white with an arrow on it. A wrong one turns out to be closed: a red and white barrier, a line through the words, "Closed. You picked this". Then the same big "Yes." or "No." as everywhere. The question can bring its own small picture on the road, here a police car with its lights off. Works for any question in the bank with four text answers; the others show an empty road until someone draws theirs. Open `look/#four`, or go to the last step of a lesson such as Speed limits |
+| The leek | Falls when she brakes hard. Then: one leek less in her crate, one on the road on Today, the score and the second try, and "I need that leek." When you get it right she picks it up on her way past |
+| Zebra | Ten stripes, today's ten questions. Whole is right, broken is missed, a chalk outline is still to come. On the score the missed ones have their number, and the list says what they were about |
+| Learn | One road from bottom to top, with what each lesson is about drawn on it where that can be drawn. White lines are painted as far as you have been, broken where you have fewer than 8 right. The plates say it in words |
 | Green | Only for done or ready |
-| Night | Designed, not inverted: dark asphalt, a soft pool of headlight, bright reflecting paint, cars and bike with lights on |
+| Night | Designed, not inverted: dark asphalt between brown brick and dark green, a soft pool of headlight, bright reflecting paint, cars and bike with lights on |
 
 The app asks this question with four worded answers. Two of those began with "You" and only one had no extra words, which gave it away. The sketch asks for the road user instead; the rule, the explanation and the source stay the app's own.
 
@@ -30,15 +31,34 @@ A fourth lane (Exams) fits in the menu. It is left out here because that screen 
 
 ## Movement
 - Going on: 1.35 seconds. The camera tilts 64 degrees, drives one screen, and lifts again. Back is a short slide, tabs change lane sideways.
-- Right: the car waits, the cyclist rides on, raises a hand ("Dank je!"), and only then the car starts to turn (3.3 s). Wrong: the car turns first, the cyclist brakes and stops (1.9 s).
-- Lesson: a different case of the same rule. You turn left, the oncoming car goes first (4.0 s). Tap the picture to see it again.
+- Right: the car waits, the cyclist rides on, raises a hand ("Dank je!"), and only then the car starts to turn (3.3 s). Wrong: the car turns first, the cyclist brakes and stops, and a leek jumps out of her crate (1.9 s).
+- Lesson: a different case of the same rule. You turn left, the oncoming car goes first (4.0 s). Then it goes back to the moment that is the rule: they come, you wait. Tap the picture to see it again.
 - Reduced motion: no travel. Right shows the cyclist riding on with the car behind the path, wrong shows the cyclist stopped, the lesson shows you waiting. The indicator stays lit instead of flashing. With motion on it flashes for five seconds at most.
 - Vibration, in one function `haptic(kind)` in `look/look.js`, milliseconds on/off/on: pick 12; drive 10/60/10; right 18/70/30; wrong 70/40/70 (when the car cuts in); stripe 25; ready 20/60/20/60/60. iPhone browsers ignore `navigator.vibrate`, so there it needs the native app.
 
 ## Made up for the sketch
-Exam in 23 days, 9 of 10 answered with 7 right, one lesson done and one read. "Do the 3 you missed" opens only the one question that is built. The short text in the lesson is our shorter version of the app's text, which is one tap away under "The full rule". Lesson names, order, step counts, the full lesson text, the question, its explanation and both source links come from the app's own files. Other lessons open with their real text but without a picture. Nothing is saved.
+Exam in 23 days, 9 of 10 answered with 7 right, one lesson done and one read. Questions 3 and 7 are real questions from the app, but "Drive those 3 again" opens only number 10, the one that is built. The short text in the lesson is our shorter version of the app's text, which is one tap away under "Word for word". Lesson names, order, step counts, the full lesson text, the question, its explanation and both source links come from the app's own files. Other lessons open with their real text but without a picture. Nothing is saved.
 
 ## Critique rounds
+### Fresh round 2
+A new critic, who knew nothing of round 1. What both remembered: the cyclist with the leeks who says "Dank je!" or "Hé!".
+
+| It said | Changed |
+|---|---|
+| The four-answer screen could be any quiz app | Four turnings off a road, and you steer into one. A police car as the picture |
+| A wrong pick was the brightest bar, so wrong looked right | The right turning is the white one, the wrong one is behind a barrier. The red "No." panel is there too, once |
+| The lesson picture showed "You" already turned | It rests on you waiting and the other car coming, numbers clear of both |
+| Today said there was a question and then offered to read a rule | "Answer it". The rule is the small link |
+| The white bar did not look like something to press, and ran into the tabs, which cut the car through "You" | A yellow board with a point. The tabs are pavement, behind a kerb. The whole car is visible |
+| "One left", "Read. 6 of 10 right, 8 makes it done", "Go on" | "One more question", "6 of 10 right. Get 8 to finish", "Finish priority" |
+| Stretched letters are tiring over four lines | Only short words now |
+| Grey day, muddy olive, night lesson merges | Darker asphalt, brick, fresh green, brighter red and blue; lighter kerbs and brown brick at night |
+| Score: a gap, a light stuck on a cycle path, and not which ones were missed | The light is gone, the missed ones are numbered and named |
+| Lesson: top line, paragraph and links are course furniture | Lane dashes for the steps, two short sentences, and she tells you why |
+| She rides over the painted bicycle; a loose rear wheel; "y" on the edge of the sign | Bicycle gone there; it was a skid mark, also gone; that sign has normal letters |
+| "Cyclist" was the coloured answer | Both lanes the same, each with its own small drawing |
+| Give her a memory | The leek |
+
 ### Fresh round 1
 Done by a separate agent that had not seen the work and got the pictures without the logo. It remembered the car across the red path, the stopped cyclist, "Hé!" and the giant "No.". Those stayed.
 
@@ -74,11 +94,11 @@ Frames every 0.1 to 0.4 seconds of both outcomes were looked at, and `tests/look
 - The red path is one-way, on the right, apart from the road by a verge; the cyclist rides the same way as the car. Its red surface runs on through the side street.
 - The car indicates right, turns tight into the near half of the side street, and stays off the verge, the pavement, the centre line and the other half. The back wheels follow the front wheels as on a real car.
 - Right: the car stands still before the cycle path until the cyclist has passed, and only starts to turn when she is clear of the side street. Wrong: the cyclist stops. The outlines of car and cyclist are never closer than 1.0 m.
-- No shark teeth, stop line, traffic light or sign in the junction: the only rule there is that turning gives way to straight on (RVV article 18). The stop line, zebra and traffic light elsewhere are page furniture. The small markings on the Learn road only name the subject of a lesson and are not situations to judge.
+- No shark teeth, stop line, traffic light or sign in the junction: the only rule there is that turning gives way to straight on (RVV article 18). The stop line, zebra and turnings elsewhere are page furniture. The small markings on the Learn road only name the subject of a lesson and are not situations to judge.
 - Before you answer, the picture shows no order. The 1 and 2 appear only in the lesson.
 - Found and fixed: the car's corner brushed the verge, so the verge now ends earlier; a line along the middle of the cycle path looked like two-way traffic, so it is gone.
 
 ## Measured
 - Chrome with the processor slowed down four times, on a cloud machine at 390x844: 58 to 60 frames a second in the drive, the answer and the score, worst single frame 75 ms. This counts the page's own frames. It is an emulation, not a phone.
-- Contrast: white paint on day asphalt 6.0, on red 6.1, on the sign 8.5.
+- Contrast: white paint on day asphalt 9.6, on red 5.5, on the blue sign 7.0, black on the yellow board 11.6, on the pavement 12.0; at night the lowest is on red, 8.5
 - Not tested: a real phone, Safari, a screen reader by ear, a driving instructor's eye.

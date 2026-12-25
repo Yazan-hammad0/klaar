@@ -35,7 +35,7 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 /* ---- painted at the top of the lane: where you are ---- */
 .row{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:48px;margin-top:var(--top);padding:2px var(--pad) 0;font-weight:600;font-size:1.125rem;line-height:1.25}
 .row b{font-weight:600;text-align:end;font-variant-numeric:tabular-nums}
-.back{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;margin-inline-start:-4px;padding-inline-end:8px}
+.back{text-align:start;min-width:min-content!important;display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;margin-inline-start:-4px;padding-inline-end:8px}
 .back svg{width:24px;height:24px;flex:none}
 
 /* ---- the road and the camera ---- */
@@ -147,8 +147,8 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 /* ---- the lesson step: she tells you ---- */
 .ask1{font-weight:800;font-size:min(1.875rem,9vw);line-height:1.17;text-wrap:balance;hyphens:manual;overflow-wrap:anywhere}
 .step .ask1{padding:4px var(--pad) 14px}
-.dash{display:flex;gap:7px;align-items:center}
-.dash i{width:min(18px,4vw);height:7px;border:1.500px solid var(--paint)}
+.dash{flex:0 1 auto;min-width:0;display:flex;gap:7px;align-items:center}
+.dash i{flex:0 1 18px;width:18px;min-width:5px;height:7px;border:1.500px solid var(--paint)}
 .dash .p{background:var(--paint);-webkit-mask:none;mask:none}.dash .on{background:var(--yellow);border-color:var(--yellow)}
 .told{--lane:78px;position:relative;flex:1;padding:14px var(--lane) 8px 0}
 .told .rule{font-weight:600;font-size:1.1875rem;line-height:1.32;padding-inline-end:12px}
@@ -205,13 +205,13 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 /* ---- four worded answers: four turnings off your road ---- */
 .quad{background:var(--land)}
 .quad .row{background:var(--tar);margin-top:0;padding-top:calc(var(--top) + 2px)}
-.town{position:relative;flex:1 0 auto;padding:16px 0 74px}
+.town{overflow:hidden;position:relative;flex:1 0 auto;padding:16px 0 74px}
 .street{position:absolute;left:0;top:0;bottom:0;width:108px;background:linear-gradient(var(--paint) 34px,transparent 0) 50px 6px/4px 54px repeat-y,var(--tar);border-inline-end:4px solid var(--kerb)}
 .other{position:absolute;left:10px;top:44px;width:31px}
 .other svg{display:block;width:100%;transform:rotate(180deg);overflow:visible}
 /* the question hangs over the grass as a blue sign: normal letters, because you have to read it */
 .town .ask1{position:relative;margin:0 12px 18px 122px;background:var(--blue);color:#fff;font-weight:700;font-size:min(1.3125rem,6.600vw);line-height:1.27;padding:15px 14px 11px 16px;border-radius:7px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 5px #fff,-5px 6px 0 var(--shade);text-wrap:pretty}
-.turns{position:relative;display:grid;gap:18px}
+.turns{z-index:1;position:relative;display:grid;gap:18px}
 .turns button{position:relative;display:flex;flex-direction:column;justify-content:center;margin-inline-start:104px;min-height:66px;padding:9px 12px 6px 78px;background:var(--tar);box-shadow:0 -4px 0 var(--kerb),0 4px 0 var(--kerb);font-weight:700;font-size:1.125rem;line-height:1.2;text-align:start;overflow-wrap:anywhere}
 .turns button>*{position:relative}
 .turns small{font-size:1rem;font-weight:600;line-height:1.2}
@@ -227,7 +227,8 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .turns .shut::after{content:"";position:absolute;left:63px;top:-5px;bottom:-5px;width:11px;background:repeating-linear-gradient(0deg,#D8281C 0 11px,#fff 0 22px);box-shadow:0 0 0 1.500px var(--ink)}
 .turns .shut{padding-inline-start:86px}
 .turns .rest{background:var(--seal)}
-.me{position:absolute;left:-13px;bottom:14px;width:26px;transform:translateX(78px)}
+.town .wood{right:18px;bottom:16px}.town .wood+.wood{right:150px;bottom:-8px}
+.me{z-index:2;position:absolute;left:-13px;bottom:14px;width:26px;transform:translateX(78px)}
 .quad .verdict{flex:none;margin-top:-62px;z-index:1}
 .quad .verdict.yes .fill{display:block;background:var(--tar);border-top:4px solid var(--kerb)}
 .quad .verdict h1{font-size:min(25vw,6.400rem)}
