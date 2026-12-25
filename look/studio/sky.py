@@ -3,7 +3,7 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 from ground import noise, lin
 
-MOODS = {"evening": dict(sun=(-46, 9.5)), "night": dict(sun=(-46, -20)), "morning": dict(sun=(70, 28))}
+MOODS = {"evening": dict(sun=(-60, 11)), "night": dict(sun=(-46, -20)), "morning": dict(sun=(70, 28))}
 
 
 def toward(az, el):
@@ -22,7 +22,7 @@ def make(mood, h=1024):
         c = c * (1 - low * .75) + low * (lin("#FFB45E") * 1.5 * side ** 3 + lin("#D98C78") * .55 * (1 - side)); c += lin("#FFC67A") * 2.2 * np.exp((mu - 1) * 40)[..., None] + lin("#FFE2B0") * 5 * np.exp((mu - 1) * 600)[..., None]
         n = layer(.10, .2, .1, stretch=(1, .55)) + .35 * layer(.31, .5, .3, B, (1, .6)); den = np.clip((n - .02) * 1.5, 0, 1) * np.clip(up / .05, 0, 1); lee = layer(.10, .2 - s[0] * .02, .1 - s[1] * .02, stretch=(1, .55)); lit = np.clip(.45 + (n - lee) * 1.6, 0, 1)[..., None]
         cloud = lin("#5F5A73") * .55 + lit * (lin("#FF9E57") * 1.7 * side ** 1.5 + lin("#E8B7A6") * .5); c = c * (1 - den[..., None] * .92) + cloud * den[..., None] * .92
-        c += lin("#FFD9A0") * 2300 * (mu > np.cos(np.radians(.75)))[..., None]; ground = lin("#6A5B50") * .25
+        c += lin("#FFD9A0") * 9500 * (mu > np.cos(np.radians(.75)))[..., None]; ground = lin("#6A5B50") * .25
     elif mood == "night":
         glow = np.exp(-up / .16)[..., None]; side = np.clip(d[..., 1] * .5 + .5, 0, 1)[..., None]; c = lin("#141B2B") * .16 + glow * (lin("#C98B5A") * .085 * side + lin("#3C5A78") * .05)
         n = layer(.09, .4, .1) + .5 * layer(.28, .1, .7, B); c = c * (1 + .40 * np.clip(n, -1, 1.5))[..., None]; ground = lin("#20242C") * .05
