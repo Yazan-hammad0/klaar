@@ -39,6 +39,9 @@ People who drove abroad start with a path of at most 12 steps, picked from the l
 Someone who can usually exchange a licence does not need the exam, so the app says that first and offers practice as a choice. To show the right steps it keeps why the licence can be exchanged, on the phone only, next to the country.
 A lesson is Done at 8 of the last 10 answers right. That is below the exam's 88%, because one topic is about 10 questions; readiness still aims at 88%.
 
+## A running mock exam is kept (25 December 2026)
+In its own key on the phone, not in the progress, a backup or an account: it belongs to one phone and one half hour. The clock keeps running while the app is closed, as in the real exam. If an update changed a question, only that one is asked again. A copy that cannot be read is put aside, not deleted.
+
 ## Tester feedback without an account (24 December 2026)
 "Confusing?" sends a screen name and a picked reason, nothing typed. Free text could hold personal data and needs a store, a retention period and a reader, so it goes through the person's own messages.
 

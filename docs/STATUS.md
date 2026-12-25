@@ -13,6 +13,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
+| `fix/lost-progress` | A running mock exam survives closing the app, and eight smaller bugs. Starts from `fix/walkthrough`, so merge that one first | **Not merged** |
 | `fix/walkthrough` | The problems from walking through as new people: exchange steps before an exam plan, Priority in four parts, Done only after 8 of 10 | **Not merged** |
 | `feature/tester-feedback` | A "Confusing?" button on every screen, for testers without an account | Merged into `main` on 24 December |
 | `feature/where-did-you-drive` | The short setup asks where you have driven and whether your licence can usually be exchanged | Merged into `main` on 24 December |
@@ -97,6 +98,14 @@ Lessons, practice, mock exams, offline start, light and dark, home-screen layout
 - The Priority lesson (18 steps) is now four: Priority (6), roundabouts and lights (4), special manoeuvres (4), crossings and buses (4). Each is followed by its own questions. Question ids did not change. Whoever finished the old lesson has all four marked as read.
 - Learn says Done only when at least 8 of the last 10 answers in a lesson are right, else Read, with its questions offered again. It is worked out from saved answers, so older progress can go from Done to Read.
 - "Confusing?" sends with anonymous counts off. The sheet and the privacy page now say so.
+
+## Lost progress, on `fix/lost-progress` (25 December)
+- A running mock exam is written down after every answer. Opening the app again goes on with it, or shows the result once when its time is over. Time that runs out on another screen shows the result too. A new setup in the middle leads back to the exam.
+- A question report made offline says it was not sent. The setup stays behind the sign-in form, also after a reload. The name screen says that an account saves the name too.
+- An exam date that is not a date no longer empties Today, and a date that has passed is refused. Today starts a new day when the app stays open. A double tap in the quick check counts once.
+- Tests: `tests/exam.py` and `tests/setup.py`. Both fail on `fix/walkthrough`.
+- Known and left: a short message (toast) is hidden while the setup is open. Two open tabs still share one saved progress, and the last one to save wins.
+- `store/app` has its own version of most of these fixes, as text edits in `store/build.mjs`. When this branch reaches it, take those edits out and let `store/web/native.js` leave the exam to `js/app.js`. The store build stops with an error until then.
 
 ## Not tested
 A real iPhone or Safari, VoiceOver, updating an installed app, delivery of a real email and tapping its link.

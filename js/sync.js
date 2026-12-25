@@ -128,7 +128,7 @@ if (typeof module !== "undefined" && module.exports){ module.exports = {merge: m
 var K = window.KLAAR, on = !!(window.Backend && Backend.on && K && K.state);
 var OWNER = "klaarOwnerV1", STASH = "klaarStashV1", AUTH = "klaarAuthV1", META = "klaarSyncV1", NUDGE = "klaarNudgeV1";
 /* copies app.js keeps aside (before a restore, or unreadable saves). They go when the progress leaves this phone. */
-function dropCopies(){ ["klaarStateBeforeRestore", "klaarStateBad", "klaarLicenceCountry", "klaarLicenceSwap", "klaarPractiseAnyway"].forEach(function(k){ put(k, null); }); }
+function dropCopies(){ ["klaarStateBeforeRestore", "klaarStateBad", "klaarLicenceCountry", "klaarLicenceSwap", "klaarPractiseAnyway"].forEach(function(k){ put(k, null); }); K.dropExam(); }
 function get(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
 function put(k, v){ try{ if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }

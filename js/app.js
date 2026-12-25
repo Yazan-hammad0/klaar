@@ -2431,6 +2431,7 @@ window.KLAAR = {plan:plan, topicOf:function(id){ return (INDEX[id] || {}).topic;
   isProfiled:function(){ return !!(S.prof && S.prof.at); }, hasProgress:function(){ return S.t.drive.ans + S.t.civic.ans; }, profile:function(){ return S.prof || null; }, applyProfile:applyProfile, isOnboarded:function(){ return !!S.onboarded; }, goal:function(){ return S.goal; }, finish:function(t, g){ if (t === 'drive' || t === 'civic') setTrack(t); if (g) S.goal = g; S.onboarded = true; save(); renderAll(); }};
 window.KLAAR.today = function(){ setView("home"); };
 window.KLAAR.dayKey = dayKey;
+window.KLAAR.dropExam = function(){ dropRun(); try{ localStorage.removeItem("klaarExamBad"); }catch(e){} };   /* another person on this phone, or progress removed from it */
 applyTrack();
 renderSync();
 setView(view);

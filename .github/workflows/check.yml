@@ -25,6 +25,8 @@ jobs:
         run: python3 tests/smoke.py
       - name: A running exam is never lost
         run: python3 tests/exam.py
+      - name: Setup, exam dates, a new day and offline reports
+        run: python3 tests/setup.py
       - name: Learning logic
         run: python3 tests/learning.py
       - name: Licence exchange rules
