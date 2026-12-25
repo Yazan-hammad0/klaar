@@ -100,10 +100,10 @@ Rules for a lesson built this way:
 | What | Size |
 |---|---|
 | The app: every script, style, letter and icon it keeps | 0.44 MB |
-| The street: buildings, cars, bicycle, tram, surfaces, and one mood | 1.24 MB |
+| The street: buildings, cars, bicycle, tram, surfaces, and one mood | 1.27 MB |
 | Two still pictures for the start | 0.10 to 0.18 MB |
 | **First download, all of it** | **about 1.8 MB** |
 | Each other mood, only when you choose it | about 0.15 MB |
 | Everything there is: all moods and all still pictures | 6.6 MB, which no phone needs |
 
-The app itself opens first; the street follows. Without WebGL the 1.24 MB is not downloaded, only the pictures you come to.
+The app itself opens first; the street follows. Without WebGL the 1.27 MB is not downloaded, only the pictures you come to.

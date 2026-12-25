@@ -3,13 +3,15 @@ python3 bake.py shared evening night morning misty   writes to look/a2/drive/dat
 import gzip, json, os, sys, time
 import numpy as np
 from draw import *
-import tram, drive, homes, drjit as dr, sky, street, ground, city
+import tram, drive, homes, drjit as dr, sky, street, ground, city, folk
 from cast import car_materials
 from shapes import move
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get("KLAAR_OUT", os.path.join(HERE, "..", "a2", "drive", "data"))
-EXTRA = {"pb_dark": "#17191B", "pb_frame": "#24433F", "pb_chrome": "#A0A5A8", "pb_taillight": "#7A0D0B", "w_coat": "#2B3A55", "w_trousers": "#262A30", "w_shoes": "#1A1A1A", "w_skin": "#B9866A", "w_hair": "#3A2A20", "w_umbrella": "#7E2A30", "w_chrome": "#999999"}
+EXTRA = {"pb_dark": "#17191B", "pb_frame": "#24433F", "pb_chrome": "#A0A5A8", "pb_taillight": "#7A0D0B", "w_coat": "#2B3A55", "w_trousers": "#262A30", "w_shoes": "#1A1A1A", "w_skin": "#B9866A", "w_hair": "#3A2A20", "w_umbrella": "#7E2A30", "w_chrome": "#999999",
+         "w_xscarf": "#2F5D62", "w_xlong": "#3A2A20", "w_xskirt": "#2B3A55", "w_xpack": "#33373D", "w_xbeard": "#3A2A20", "w_xhat": "#6E7B4F", "w_xbun": "#3A2A20",
+         "w_seat": "#2E3236", "w_helmet": "#3D6E8C", "w_wood": "#8A6844", "w_tyre": "#17181A", "w_bag": "#1F6A68", "w_dog": "#7A5A38", "w_lead": "#5A2622"}
 PROBES = [(1.6, y) for y in range(-170, -9, 20)] + [(4., -3.)] + [(x, -1.45) for x in range(12, 213, 10)]
 
 
@@ -84,7 +86,7 @@ def bake(mood):
 # ---------- what all moods share: shapes, surfaces, the car, the cyclist, the tram ----------
 LAYERS = ["asphalt", "redasphalt", "tiles", "brick", "brick2", "clinkers", "grass", "plate"]
 METRES = [4., 4., 2.4, 1., 1., 1.6, 1.6, 1.]                 # the fronts already count in whole stones
-LIVE = {"car": 24000, "bike": 4600}
+LIVE = {"car": 24000, "bike": 4500}
 
 
 def live():
@@ -99,19 +101,20 @@ def live():
         if k in own: c[k] = (own[k][0] * cast.WIDER, *own[k][1:3])
     turn = lambda d: [(k, m) for k, m in d if k not in ("rubber", "alloy")] + [(k, m) for k, m in W.items() if k != "dark"] + [("trim", W["dark"])]
     out = [("car", turn(slim(c, LIVE["car"], .012)))]
+    X_, Xf = (cached("folk%d" % q, lambda: folk.extras(bool(q)), "folk.py", "shapes.py", "rider.py") for q in (0, 1)); onbike = [(k, move(Xf[k], (0, -.10, .078))) for k in ("xlong", "xhat")] + [("xscarf", move(X_["xscarf"], (0, -.10, .078)))]      # the same head, where a cyclist has it
     for i in range(8):
-        a = i / 8 * 2 * np.pi; r = {**cached("drive-anna%d" % i, lambda: rider.person(a, .15, 0.), "rider.py", "shapes.py"), **cached("drive-bike%d" % i, lambda: rider.bike(0, .3, a), "rider.py", "shapes.py")}; out.append(("bike%d" % i, slim(r, LIVE["bike"])))
+        a = i / 8 * 2 * np.pi; r = {**cached("drive-anna%d" % i, lambda: rider.person(a, .15, 0.), "rider.py", "shapes.py"), **cached("drive-bike%d" % i, lambda: rider.bike(0, .3, a), "rider.py", "shapes.py")}; out.append(("bike%d" % i, slim(r, LIVE["bike"]) + onbike))
     out.append(("tram", list(tram.build().items())))
     # what stands or drives there many times, near and far away
     flat_ = lambda d: [(k, m[:3]) for k, m in d.items()]; other = {k: m for k, m in c.items() if k not in ("lboard", "letter", "plate", "steel", "dark", "seam", "blinkL", "blinkR", "reflector")}; other["platey"] = c["plate"]
     out += [("other", turn(slim(other, 5200, .012))), ("otherfar", flat_(homes.hatch())), ("van", flat_(homes.van()))]
     for i in range(2): out += [("tree%d" % i, flat_(homes.tree(3 + i))), ("tree%dfar" % i, flat_(homes.tree(3 + i, True)))]
     b = cached("bike-parked", lambda: rider.bike(0, .1, 1.2), "rider.py", "shapes.py"); b = {k: move(m, (0, 0, 0), 0, roll=.1) for k, m in b.items() if k != "bag"}; out += [("pbike", slim(b, 1500)), ("pbikefar", slim({k: m for k, m in b.items() if k not in ("spoke", "chrome", "headlight")}, 330))]
-    for k, u in (("who", False), ("whou", True)): w = cached("walker-" + k, lambda: city.walker(0., umbrella=u, seed=1), "city.py", "rider.py", "shapes.py"); top = [("umbrella", homes.dome()), ("chrome", w["chrome"][:3])] if u else []; w = {q: m for q, m in w.items() if q not in ("umbrella", "chrome")}; out += [(k, slim(w, 1900) + top), (k + "far", slim(w, 420) + top)]
-    return out
+    for k, u in (("who", False), ("whou", True)): w = cached("walker-" + k, lambda: city.walker(0., umbrella=u, seed=1), "city.py", "rider.py", "shapes.py"); top = [("umbrella", homes.dome()), ("chrome", w["chrome"][:3])] if u else []; w = {q: m for q, m in w.items() if q not in ("umbrella", "chrome")}; out += [(k, slim(w, 1780) + top + list(X_.items())), (k + "far", slim(w, 360) + top + list(Xf.items()))]
+    return out + [(k, list(cached("folk-" + k, f, "folk.py", "shapes.py", "rider.py").items())) for k, f in folk.THINGS.items()]
 
 
-FAMILY = {"other": "car", "otherfar": "car", "van": "car", "tree0": "", "tree1": "", "tree0far": "", "tree1far": "", "pbike": "pb", "pbikefar": "pb", "who": "w", "whofar": "w", "whou": "w", "whoufar": "w", "tram": ""}
+FAMILY = {"other": "car", "otherfar": "car", "van": "car", "tree0": "", "tree1": "", "tree0far": "", "tree1far": "", "pbike": "pb", "pbikefar": "pb", "who": "w", "whofar": "w", "whou": "w", "whoufar": "w", "tram": "", "childseat": "w", "bakfiets": "w", "courier": "w", "rollator": "w", "dog": "w"}
 
 
 def gname(n, k): return ("g:" if n[0] == "g" and n[1:].isdigit() else "") + k
@@ -130,7 +133,7 @@ def pal(names, mood):
             if on: r[7:10] = [x * ROOM[mood] * .75 * on for x in srgb(("#FFC98A", "#FFE2BC", "#FFB870")[int(k[4])] if k != "shoplit" else "#FFDDAE")]; r[14] = 2.
         elif k == "bark": r[0:4] = srgb("#8F8468") + [.9]; r[14] = 5.
         elif k == "leaf": r[0:4] = srgb("#8A5A24") + [.8]
-        elif n[:2] == "w." or n[:3] == "pb.": q = n.split(".")[0] + "_" + k; r[0:4] = srgb(EXTRA.get(q, EXTRA["pb_dark"])) + [.65 if n[0] == "w" else .35]
+        elif n[:2] == "w." or n[:3] == "pb." or n[:6] == "bike.x": q = ("w" if n[:6] == "bike.x" else n.split(".")[0]) + "_" + k; r[0:4] = srgb(EXTRA.get(q, EXTRA["pb_dark"])) + [.65 if q[0] == "w" else .35]
         elif k in homes.FINISH: r[0:4] = srgb(homes.FINISH[k][0]) + [homes.FINISH[k][1]]
         elif k in LAYERS and "." not in n: w = X * (k != "grass" and g); r[0:4] = [1 - .5 * min(1, w * 1.3) * (w > .2)] * 3 + [(.8 if w <= .2 else .30 if w < .5 else .16) if k != "grass" else .95]; r[6] = LAYERS.index(k); r[0:3] = [x * c for x, c in zip(r[0:3], (.55, .66, .72) if k == "clinkers" else (1, 1, 1))]
         elif k in far: wl, a, b, c, l = far[k]; r[0:4] = srgb(WALL[wl]) + [.7]; r[10:15] = [a, b, c, l, 1.]; r[7:10] = [x * room * .6 for x in srgb("#FFD9A6")]

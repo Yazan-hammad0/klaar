@@ -210,3 +210,11 @@ body.in-test main{padding-top:env(safe-area-inset-top,0px)}
 /* the main button of the result is always in sight, just above the tabs */
 .unit-done.res .fb-actions .btn.pop{position:sticky;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 8px);box-shadow:0 10px 0 #0E141B,0 -8px 0 #0E141B}
 html.shell .unit-done.res .fb-actions .btn.pop{bottom:0}
+
+/* Check is always in sight, like Next */
+.qcard .ord-act{position:sticky;z-index:15;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding:8px 0;background:var(--page)}
+html.shell .qcard .ord-act{bottom:-24px}
+.nextbar::before{content:"";position:absolute;inset:auto 0 100%;height:8px;background:var(--page)}
+/* a right answer you did not tick: a green edge, not the full green of one you got right */
+.opt.multi.right:disabled:has(.missed){background:var(--raise);color:var(--fg);border-inline-start:6px solid var(--ok)}
+.opt.multi.right:disabled:has(.missed) .missed{color:var(--ok);font-weight:600}

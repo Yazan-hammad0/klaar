@@ -86,21 +86,22 @@ def walker(phase=.6, coat=None, umbrella=False, seed=0):
     hip = np.array([0, 0, .93]); r = np.random.default_rng(seed); out = {}
     legs, arms = [], []
     for k in (-1, 1):
-        a = np.sin(phase) * k * .30; f = np.array([k * .07, a, .09 + max(0, -a) * .28]); h = hip + [k * .085, 0, 0]; legs.append((h, bend(h, f, .43, .43, (0, 1, 0)), f)); s = np.array([k * .185, .02, 1.42]); w = np.array([k * .23, -a * .75 + .06, .93])
+        a = np.sin(phase) * k * .30; f = np.array([k * .07, a, .09 + max(0, -a) * .28]); h = hip + [k * .085, 0, 0]; legs.append((h, bend(h, f, .425, .422, (0, 1, 0)), f)); s = np.array([k * .180, .01, 1.385]); w = np.array([k * .23, -a * .75 + .06, .93])
         if umbrella and k > 0: w = np.array([.14, .20, 1.22])
-        arms.append((s, bend(s, w, .28, .27, (k * .3, -1, 0)), w))
+        arms.append((s, bend(s, w, .246, .238, (k * .3, -1, 0)), w))
     def tr(x, y, z):
-        d = 9.
-        for h, n, f in legs: d = np.minimum(d, smin(cone((x, y, z), h, n, .085, .058), cone((x, y, z), n, f, .058, .042), .03))
+        d = blob((x, y, z), (0, 0, .91), (.150, .105, .095))
+        for h, n, f in legs: d = smin(d, smin(cone((x, y, z), h, n, .080, .058), cone((x, y, z), n, f, .058, .044), .03), .035)
         return d
     def sh(x, y, z):
         d = 9.
         for h, n, f in legs: d = np.minimum(d, blob((x, y, z), f + [0, .05, -.045], (.045, .13, .05)))
         return d
     def co(x, y, z):
-        d = smin(blob((x, y, z), (0, 0, 1.24), (.195, .125, .26)), blob((x, y, z), (0, -.01, .90), (.185, .14, .26)), .10)
-        for s, e, w in arms: d = smin(d, smin(cone((x, y, z), s, e, .064, .052), cone((x, y, z), e, w, .052, .042), .03), .045)
-        return d + .004 * np.sin(40 * z + 20 * np.abs(x) + 9 * y)
+        p = (x, y, z); d = smin(blob(p, (0, 0, 1.25), (.166, .118, .24)), blob(p, (0, -.004, 1.02), (.156, .120, .22)), .09)
+        d = smax(smin(d, cone(p, (-.125, -.005, 1.385), (.125, -.005, 1.385), .072, .072), .08), .845 - z, .02)       # sloping shoulders, and a straight hem
+        for s, e, w in arms: d = smin(d, smin(cone(p, s, e, .057, .047), cone(p, e, w, .047, .037), .03), .03)
+        return d
     def hd(x, y, z):
         d = smin(blob((x, y, z), (0, .02, 1.61), (.074, .092, .115)), cone((x, y, z), (0, 0, 1.42), (0, .01, 1.56), .055, .05), .03)
         for s, e, w in arms: d = np.minimum(d, blob((x, y, z), w + [0, 0, -.05], (.04, .045, .06)))

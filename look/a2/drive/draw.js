@@ -61,19 +61,42 @@ void main(){
 }`;
 
 /* Everything that moves or stands there many times: one shape, drawn at many places at once. a: place and turn. b: colour and height. c: brake light, indicator, steps, length. e: the light at that place */
-var MANY = `layout(location=6) in vec4 a; layout(location=7) in vec4 b; layout(location=8) in vec4 c; uniform float size, wide;
-vec3 body(vec3 p){ if (c.z != 0. && p.z < 1.42) { float leg = clamp(.93 - p.z, 0., .93), arm = step(.17, abs(p.x)) * step(.86, p.z) * (1.42 - p.z), s = sign(p.x) * sin(c.z); p.y += s * (leg * .58 - arm * .6); p.z += max(0., -s * cos(c.z)) * leg * .12; } p.xy *= vec2(wide > .5 ? c.w : 1., c.w); p.z *= b.w; return p; }
+/* People share their shapes. folk: 1 a person or a cyclist, 2 a dog. Then c.x is the look (skin + 8 hair + 64 trousers, below zero: as made) and c.y says which extras, as bits:
+   1 headscarf, 2 long hair, 4 long coat, 8 backpack, 16 beard, 32 beanie, 64 bun, 128 child, 256 older, 512 cargo bike, 1024 hands forward. kin: skin, hair, trousers, shoes. ids.x: coat */
+var KIN = `uniform int folk; uniform int part[7]; uniform ivec4 ids, kin;`;
+var MANY = KIN + `layout(location=3) in float m; layout(location=6) in vec4 a; layout(location=7) in vec4 b; layout(location=8) in vec4 c; uniform float size, wide;
+vec3 body(vec3 p){
+  int k = int(m + .5), x = 0, bits = folk == 1 ? int(max(c.y, 0.) + .5) : 0; for (int i = 0; i < 7; i++) if (k == part[i]) x = 1 << i;
+  if (x > 0 && (bits & x) == 0 || folk == 1 && k == kin.y && (bits & 1) != 0) return vec3(0.);                 /* not this person's: folded away to nothing */
+  if (folk == 2 && c.z != 0. && p.z < .26) p.y += sin(c.z + (p.x * p.y > 0. ? 0. : 3.14159)) * .07 * (1. - p.z / .26);
+  if ((bits & 512) != 0 && x == 0 && p.y > .235 && p.z < .74 && k != kin.z && k != kin.w && k != ids.x) p = vec3(0., .235, .45);       /* no ordinary front wheel on a cargo bike */
+  if (folk != 2 && c.z != 0. && p.z < 1.42) { float leg = clamp(.93 - p.z, 0., .93) * ((bits & 256) != 0 ? .65 : 1.);
+    if (x == 4) { float q = clamp(p.x / .11, -1., 1.), go = sin(c.z) * leg * .36; p.y += mix(sign(p.y) * abs(go), go * sign(q), abs(q)); }       /* a long coat stays round both legs */
+    else if (x == 0) { float arm = k == kin.z ? 0. : smoothstep(.160, .182, abs(p.x)) * step(.78, p.z), s = clamp(p.x / .045, -1., 1.) * sin(c.z), by = leg * .43 * (1. - arm); p.y += s * (by - ((bits & 1024) != 0 ? 0. : arm * (1.42 - p.z) * .42)); p.z += max(0., -s * cos(c.z)) * leg * .1 * (1. - arm); } }
+  if ((bits & 1024) != 0 && x == 0 && k != kin.z && p.z > .78 && p.z < 1.42) p.y += (1.42 - p.z) * .55 * smoothstep(.160, .182, abs(p.x));
+  if ((bits & 128) != 0) p = mix(p, vec3(0., 0., 1.47) + (p - vec3(0., 0., 1.47)) * 1.24, smoothstep(1.43, 1.51, p.z));
+  if ((bits & 256) != 0 && p.z > .95) p.y += .26 * (p.z - .95) * (p.z - .95);
+  p.xy *= vec2(wide > .5 ? c.w : 1., c.w); p.z *= b.w; return p; }
 vec3 spin(vec3 v){ float k = cos(a.w), s = sin(a.w); return vec3(k * v.x + s * v.y, -s * v.x + k * v.y, v.z); }`;
 var V_LIVE = `#version 300 es
-precision highp float; in vec3 pos; in vec3 nor; in float m; ${MANY} layout(location=9) in vec3 e0; layout(location=10) in vec3 e1; layout(location=11) in vec3 e2; layout(location=12) in vec3 e3; layout(location=13) in vec3 e4; layout(location=14) in vec3 e5; uniform mat4 vp; out vec3 w, n, p, amb; flat out vec3 tint; flat out vec2 on; flat out int id; uniform vec3 eye; flat out float away;
+precision highp float; in vec3 pos; in vec3 nor; ${MANY} layout(location=9) in vec3 e0; layout(location=10) in vec3 e1; layout(location=11) in vec3 e2; layout(location=12) in vec3 e3; layout(location=13) in vec3 e4; layout(location=14) in vec3 e5; uniform mat4 vp; out vec3 w, n, p, amb; flat out vec3 tint; flat out vec2 on; flat out int id; uniform vec3 eye; flat out float away;
 void main(){ away = distance(a.xy, eye.xy); p = body(pos * size); w = a.xyz + spin(p); n = spin(nor); vec3 q = n * n; amb = q.x * (n.x > 0. ? e0 : e1) + q.y * (n.y > 0. ? e2 : e3) + q.z * (n.z > 0. ? e4 : e5); tint = b.rgb; on = c.xy; id = int(m + .5); gl_Position = vp * vec4(w, 1.); }`;
 
-var F_LIVE = COMMON + `in vec3 w, n, p, amb; flat in vec3 tint; flat in vec2 on; flat in int id; flat in float away; out vec4 o; uniform ivec4 ids; /* paint or coat, tail lamp, indicator */
+var F_LIVE = COMMON + `in vec3 w, n, p, amb; flat in vec3 tint; flat in vec2 on; flat in int id; flat in float away; out vec4 o; ` + KIN + ` /* ids: paint or coat, tail lamp, indicator */
+const vec3 SKIN[6] = vec3[6](vec3(.84,.66,.55), vec3(.78,.58,.45), vec3(.70,.50,.37), vec3(.60,.41,.29), vec3(.47,.31,.22), vec3(.34,.22,.16));
+const vec3 HAIR[6] = vec3[6](vec3(.09,.08,.07), vec3(.19,.13,.10), vec3(.34,.23,.15), vec3(.66,.53,.34), vec3(.55,.53,.51), vec3(.42,.21,.12));
+const vec3 LEGS[6] = vec3[6](vec3(.19,.25,.35), vec3(.11,.12,.14), vec3(.33,.34,.36), vec3(.60,.54,.43), vec3(.32,.33,.23), vec3(.35,.16,.17));
+const vec3 CLOTH[6] = vec3[6](vec3(.19,.37,.39), vec3(.47,.22,.30), vec3(.74,.69,.61), vec3(.18,.24,.36), vec3(.40,.46,.30), vec3(.63,.37,.25));
+vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 float lump(vec3 q){ vec3 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); vec2 k = i.xy + i.z * vec2(37., 17.), l = k + vec2(37., 17.); return mix(mix(mix(hash(k), hash(k + vec2(1., 0.)), f.x), mix(hash(k + vec2(0., 1.)), hash(k + 1.), f.x), f.y), mix(mix(hash(l), hash(l + vec2(1., 0.)), f.x), mix(hash(l + vec2(0., 1.)), hash(l + 1.), f.x), f.y), f.z); }
 void main(){
   vec4 a = mat(id, 0), b = mat(id, 1), c = mat(id, 2); vec3 view = w - eye; float d = length(view); view /= d; vec3 N = normalize(n); if (dot(N, view) > .15) N = -N; float kind = mat(id, 3).z;
   if (kind > 4.5 && fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.0671, .00584)))) > smoothstep(6.5, 10., away)) discard;                 /* a tree right beside the camera would hide the road: it fades out as a whole */
   vec3 col = id == ids.x && tint.r >= 0. ? tint : a.rgb;
+  if (folk > 0 && id == part[2] && tint.r >= 0.) col = tint * .62;
+  if (folk > 0 && on.x > -.5) { int L = int(on.x + .5), skin = L & 7, hair = (L >> 3) & 7, legs = (L >> 6) & 7;
+    if (id == kin.x) col = lin(SKIN[skin]); else if (id == kin.y || id == part[1] || id == part[6]) col = lin(HAIR[hair]); else if (id == part[4]) col = lin(mix(HAIR[hair], SKIN[skin], .2)); else if (id == kin.z) col = lin(LEGS[legs]);
+    else if (id == part[0] || id == part[5]) col = lin(CLOTH[(hair + skin) % 6]); else if (id == part[3]) col = lin(CLOTH[(legs + 3) % 6]) * .55; }
   if (kind > 4.5) { float k = lump(p * vec3(9., 9., 4.5)) + .35 * lump(p * vec3(23., 23., 11.)); col = mix(vec3(.13, .115, .075), vec3(.46, .42, .29), smoothstep(.62, .74, k)); col = mix(col, vec3(.24, .21, .14), smoothstep(.30, .24, k)); }          /* a plane tree drops its bark in patches */
   float rough = a.w, metal = b.x; int layer = int(b.z + (b.z < 0. ? -.5 : .5)); if (layer == 7) col = texture(skins, vec3((p.x / 1.06 + .26) / .52, (p.z / .97 - .657) / .11, 7.)).rgb;
   float s = max(dot(N, sunDir), 0.); float lit = s > 0. && sun.r > 0. ? castAt(w + N * .05) : 1.;
@@ -167,7 +190,7 @@ window.KlaarDraw = function(canvas, files){
   var ALL = [[6, 4, 0], [7, 4, 4], [8, 4, 8], [9, 3, 12], [10, 3, 15], [11, 3, 18], [12, 3, 21], [13, 3, 24], [14, 3, 27]];
   /* near: the full shape. Further than this many metres: the simple one */
   var FAR = {other:15, who:20, whou:20, pbike:17, tree0:23, tree1:23}, SIZES = {tree0:[7, 12], tree1:[7, 12], other:[2.4, 1.6], van:[3, 2.2], pbike:[1, 1.2], who:[1, 1.9]};
-  var BULBS = info.lamps, props = []; Object.keys(info.props).forEach(function(k){ info.props[k].forEach(function(q){ var m = k == "car" ? "other" : k == "stands" ? "who" : k; props.push({mesh:m, x:q[0], y:q[1], z:q[2], turn:q[3], long:q[4], high:q[5], coat:q[6], fix:true, half:{other:.92, van:.97, who:.16, pbike:.16}[m] || .25, len:{other:2, van:2.6, who:.12, pbike:.8}[m] || .25, dark:m == "other" || m == "van" ? .8 : .45}); }); });
+  var BULBS = info.lamps, props = []; Object.keys(info.props).forEach(function(k){ info.props[k].forEach(function(q){ var m = k == "car" ? "other" : k == "stands" ? "who" : k; props.push({mesh:m, x:q[0], y:q[1], z:q[2], turn:q[3], long:q[4], high:q[5], coat:q[6], look:q[7], extra:q[8], fix:true, half:{other:.92, van:.97, who:.16, pbike:.16}[m] || .25, len:{other:2, van:2.6, who:.12, pbike:.8}[m] || .25, dark:m == "other" || m == "van" ? .8 : .45}); }); });
   /* neighbours in the file go to the graphics card in one go */
   var from = -1, till = 0; function part(q){ if (q && q[0] == till && from >= 0) till += q[1]; else { if (from >= 0){ gl.drawElements(gl.TRIANGLES, till - from, gl.UNSIGNED_INT, from * 4); calls++; tri += (till - from) / 3; } from = q ? q[0] : -1; till = q ? q[0] + q[1] : 0; } }
   function cubes(x, y){ var i = x < 9 ? Math.max(0, Math.min(8.99, (y + 170) / 20)) : 10 + Math.max(0, Math.min(20, (x - 12) / 10)), a = Math.floor(i), b = Math.min(a + 1, 30), o = new Float32Array(18); for (var k = 0; k < 18; k++) o[k] = M.cubes[a][k / 3 | 0][k % 3] * (1 - i + a) + M.cubes[b][k / 3 | 0][k % 3] * (i - a); return o; }
@@ -183,10 +206,16 @@ window.KlaarDraw = function(canvas, files){
       var pr = new Float32Array([f * H / W, 0, 0, 0, 0, f, 0, 0, 2 * (cam.side || 0), -2 * cam.shift, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]), view = lookAt(cam.eye, cam.at, [0, 0, 1]), vp = mul(pr, view), S = M.sunDir, hasSun = M.sun[0] > .01, sm = null;
       /* who is there, and in which version */
       function inside(m, q, r){ var x = m[0] * q.x + m[4] * q.y + m[8] * (q.z + r[1] * .5) + m[12], y = m[1] * q.x + m[5] * q.y + m[9] * (q.z + r[1] * .5) + m[13], w = m[3] * q.x + m[7] * q.y + m[11] * (q.z + r[1] * .5) + m[15], a = w + r[0] * f * H / W * 1.2, b = w + r[0] * f * 1.2; return w > -r[0] && Math.abs(x) < a && Math.abs(y) < b && w < 190; }
-      function crowdOf(list, shadow){ var by = {}, n = 0, at = 0; list.forEach(function(q){ var d = Math.hypot(q.x - cam.eye[0], q.y - cam.eye[1]), k = q.mesh; if (k == "who" && mood == "night") k = "whou"; if (shadow && k == "car") k = "other"; if (FAR[k] && (shadow && q.mesh != "car" || d > FAR[k])) k += "far"; (by[k] = by[k] || []).push(q); n++; });
-        var a = new Float32Array(Math.max(1, n) * PER), out = []; Object.keys(by).forEach(function(k){ out.push([k, at, by[k].length]); by[k].forEach(function(q){ var c = q.coat || [-1, 0, 0]; a.set([q.x, q.y, q.z || 0, q.turn, c[0], c[1], c[2], q.high || 1, q.fix ? 0 : q.brake ? 1.5 : .35, q.blink || 0, q.step || 0, q.long || 1], at * PER); if (!shadow) a.set(q.cube && q.fix ? q.cube : q.cube = cubes(q.x, q.y), at * PER + 12); at++; }); });
+      function shaded(q){ return Math.abs(sm[0] * q.x + sm[4] * q.y + sm[12]) < 1.15 && Math.abs(sm[1] * q.x + sm[5] * q.y + sm[13]) < 1.3; }          /* in the square that gets shadows */
+      function crowdOf(list, shadow){ var by = {}, n = 0, at = 0; list.forEach(function(q){
+          if (/^(who|bike|chil|bakf|cour|roll|dog)/.test(q.mesh) && !q.fix && !(shadow ? shaded(q) : inside(vp, q, [2, 2]))) return;       /* people you cannot see, and their shadows, are left out */
+          var d = Math.hypot(q.x - cam.eye[0], q.y - cam.eye[1]), k = q.mesh; var folk = /^(who|bike|chil|bakf|cour|roll|dog)/.test(k); if (k == "who" && mood == "night" && !q.dry) k = "whou"; if (shadow && k == "car") k = "other"; if (FAR[k] && (shadow && q.mesh != "car" || d > FAR[k])) k += "far"; if (shadow && /^(chil|cour|roll)/.test(k)) return;                  /* too small or thin to need a shadow of its own */
+        (by[k] = by[k] || []).push(q); q.folk = folk; n++; });
+        var a = new Float32Array(Math.max(1, n) * PER), out = []; Object.keys(by).forEach(function(k){ out.push([k, at, by[k].length]); by[k].forEach(function(q){ var c = q.coat || [-1, 0, 0]; a.set([q.x, q.y, q.z || 0, q.turn, c[0], c[1], c[2], q.high || 1, q.folk ? (q.look >= 0 ? q.look : -1) : q.fix ? 0 : q.brake ? 1.5 : .35, q.folk ? q.extra || 0 : q.blink || 0, q.step || 0, q.long || 1], at * PER); if (!shadow) a.set(q.cube && q.fix ? q.cube : q.cube = cubes(q.x, q.y), at * PER + 12); at++; }); });
         gl.bindBuffer(gl.ARRAY_BUFFER, crowd); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); return out; }
-      function crowdDraw(p, list){ list.forEach(function(q){ var m = movers[q[0]]; many(m.va, q[1], PER, ALL); gl.uniform1f(p.u.size, m.s); gl.uniform1f(p.u.wide, q[0].slice(0, 4) == "tree" ? 1 : 0); if (p.u.ids){ var h = q[0].slice(0, 4), id = function(s){ return info.mats.indexOf(s); }; gl.uniform4i(p.u.ids, h == "bike" ? id("bike.coat") : h == "pbik" ? id("pb.frame") : h.slice(0, 3) == "who" ? id("w.coat") : id("car.paint"), id("car.tail"), id("car.blinkR"), id("car.blinkL")); } gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, q[2]); calls++; tri += m.n / 3 * q[2]; }); }
+      function crowdDraw(p, list){ list.forEach(function(q){ var m = movers[q[0]]; many(m.va, q[1], PER, ALL); gl.uniform1f(p.u.size, m.s); var h = q[0].slice(0, 4), id = function(s){ return info.mats.indexOf(s); }, folk = h == "dog" ? 2 : /^(who|bike|chil|bakf|cour|roll)/.test(q[0]) ? 1 : 0, of = h == "bike" ? "bike." : "w."; gl.uniform1f(p.u.wide, h == "tree" || h.slice(0, 3) == "who" ? 1 : 0);
+        gl.uniform1i(p.u.folk, folk); gl.uniform1iv(p.u.part, ["xscarf", "xlong", "xskirt", "xpack", "xbeard", "xhat", "xbun"].map(function(n){ return folk ? id(of + n) : -1; })); gl.uniform4i(p.u.kin, id(of + "skin"), id(of + "hair"), id(of + "trousers"), id(of + "shoes"));
+        gl.uniform4i(p.u.ids, h == "bike" ? id("bike.coat") : h == "pbik" ? id("pb.frame") : folk ? id("w.coat") : id("car.paint"), id("car.tail"), id("car.blinkR"), id("car.blinkL")); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, q[2]); calls++; tri += m.n / 3 * q[2]; }); }
       if (hasSun){
         var c = [cam.at[0], cam.at[1], 0], r = 55, X0 = norm(cross([0, 0, 1], S)), Y0 = cross(S, X0), step = 2 * r / SH, stepY = 2 * 30 / SH, da = Math.round(dot(X0, c) / step) * step - dot(X0, c), db = Math.round(dot(Y0, c) / stepY) * stepY - dot(Y0, c); c = [c[0] + X0[0] * da + Y0[0] * db, c[1] + X0[1] * da + Y0[1] * db, Y0[2] * db];   /* whole steps, or the edges of shadows crawl while you drive */
         var V = lookAt([c[0] + S[0] * 90, c[1] + S[1] * 90, c[2] + S[2] * 90], c, [0, 0, 1]), O = new Float32Array([1 / r, 0, 0, 0, 0, 1 / 30, 0, 0, 0, 0, -1 / 90, 0, 0, 0, -1, 1]); sm = mul(O, V);

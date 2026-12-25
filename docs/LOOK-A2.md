@@ -41,17 +41,23 @@ Joined houses of 3 to 6 floors that all differ: red and brown brick, white frame
 ### Morning and Misty
 The first morning was grey mist, which is not what morning promises. **Morning** is now clear: a low sun, a blue sky, long shadows. The sun shines along the second street, so the lane stays in the light, and lines inside a shadow stay readable. The old one stays as **Misty** and costs 52 KB. The sun of the morning stands on the same side as that of the evening. That is not how a real day goes, but only from there both streets are in the sun.
 
-### Compared with the version the founder drove
-| | Then | Now |
-|---|---|---|
-| First download, one mood | 1.51 MB | 1.33 MB |
-| Triangles per picture in the evening, average / most | 326,000 / 407,000 | 301,000 / 375,000 |
-| The same at night | 134,000 / 202,000 | 149,000 / 204,000 |
-| The same in the morning | 134,000 / 202,000 | 149,000 / 204,000 |
-| Draw calls in the evening, average / most | 32 / 39 | 32 / 37 |
-| The same at night | 15 / 20 | 19 / 22 |
-| The same in the morning | 13 / 19 | 18 / 21 |
-| A drive without mistakes | 57 seconds | 57 seconds |
+### More kinds of people
+People differ in age, build, height, skin, hair, headscarf and clothes, all from one shared walking body and one cyclist with a few extras (`look/studio/folk.py`). New: a parent with a child on the bike, a cargo bike, a delivery rider without a brand, an older person with a walker, a dog walker, a parent with a child on foot, an older couple, two friends, and people talking at the tram stop. The cyclists of the questions stay as they were. The traffic test also covers the dog and the walker, follows everybody for two minutes, and checks that nobody new stands between you and what a question is about. Two people who pass each other may touch for about a second. Faces are plain, and the parent and child on foot do not hold hands.
+
+### Compared with the versions the founder drove
+| | Version 1 | Version 2 | Now |
+|---|---|---|---|
+| First download, one mood | 1.51 MB | 1.33 MB | 1.38 MB |
+| Triangles per picture in the evening, average / most | 326,000 / 407,000 | 302,000 / 375,000 | 302,000 / 367,000 |
+| The same at night | 134,000 / 202,000 | 150,000 / 204,000 | 145,000 / 196,000 |
+| The same in the clear morning | none | none | 285,000 / 350,000 |
+| The same in the mist (the old morning) | 134,000 / 202,000 | 149,000 / 204,000 | 144,000 / 195,000 |
+| Draw calls in the evening, average / most | 32 / 39 | 32 / 37 | 32 / 37 |
+| The same at night | 15 / 20 | 19 / 22 | 20 / 25 |
+| The same in the clear morning | none | none | 32 / 37 |
+| A drive without mistakes | 57 seconds | 57 seconds | 57 seconds |
+
+The clear morning costs about as much as the evening, because it has a sun and so real shadows. It is not heavier than the evening he already drove.
 
 Things that stand there many times (parked cars, trees, bikes, people) are now drawn in one go, and simpler when they are far away. That is why a fuller street is not heavier. **It was not measured on a real phone.**
 
@@ -158,4 +164,4 @@ The test drive: `python3 look/studio/bake.py shared evening night morning` write
 The result is in `$KLAAR_CACHE` (default `/tmp/klaar-look`). `live.py` and `live.mjs` are the live 3D side, `clip.py` the movement.
 
 ## Not tested
-This version on a real phone or in Safari (the founder's iPhone ran the one before it smoothly), an older phone, how warm a phone gets, a screen reader used by a person, and vibration. `tests/drive.py` plays the drive in Chrome: thumb, tap, keyboard, still pictures, four screen sizes, all three moods and without internet. The buttons of the first page (`/look/a2/`) do nothing: it shows a look. The traffic was not checked by a driving instructor.
+This version on a real phone or in Safari (the founder's iPhone ran version 2 smoothly), an older phone, how warm a phone gets, a screen reader used by a person, and vibration. `tests/drive.py` plays the drive in Chrome: thumb, tap, keyboard, still pictures, four screen sizes, all four moods and without internet. The buttons of the first page (`/look/a2/`) do nothing: it shows a look. The traffic was not checked by a driving instructor.

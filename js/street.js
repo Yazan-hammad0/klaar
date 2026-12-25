@@ -26,7 +26,17 @@ function you(x, y, turn, o){ return Object.assign({mesh:"car", x:x, y:y, z:0, tu
 function car(x, y, turn, c, o){ return Object.assign({mesh:"other", x:x, y:y, z:0, turn:turn, half:.92, len:2, dark:.84, coat:PAINTS[c || 0], high:1 + .02 * (c || 0)}, o); }
 function bike(x, y, turn, along, c){ var k = ((Math.floor(along * 1.15 * 8 / 6.283) % 8) + 8) % 8, b = {mesh:"bike" + k, x:x, y:y, z:.006, turn:turn, half:.2, len:.8, dark:.6}; if (c != null) b.coat = WHO[c]; return b; }
 /* people walk up and down the pavements; the places are in the street file */
-function walkers(clock){ return !draw || !draw.walks ? [] : draw.walks.map(function(w){ var dx = w[2] - w[0], dy = w[3] - w[1], d = Math.hypot(dx, dy), s = (clock + w[5]) * w[4] % (2 * d), back = s > d; if (back) s = 2 * d - s; return {mesh:"who", x:w[0] + dx * s / d, y:w[1] + dy * s / d, z:.12, turn:Math.atan2(dx, dy) + (back ? Math.PI : 0), half:.16, len:.12, dark:.45, coat:w[6], high:w[7], step:.001 + (clock + w[5]) * w[4] * 4.2}; }); }
+function walkers(clock){
+  var l = []; if (!draw || !draw.walks) return l;
+  /* what somebody has with them (a dog, a walker): its own shape beside or before them, turning with them */
+  function beside(q, mesh, side, ahead, half, len, step){ var s = Math.sin(q.turn), c = Math.cos(q.turn); l.push({mesh:mesh, part:true, x:q.x + side * c + ahead * s, y:q.y - side * s + ahead * c, z:q.z, turn:q.turn, half:half, len:len, dark:.1, step:step || 0}); }
+  draw.walks.forEach(function(w){     /* the same people as in the test drive (look/a2/drive/drive.js). Alone they keep to their right, so two who meet pass each other */
+    var dx = w[2] - w[0], dy = w[3] - w[1], d = Math.hypot(dx, dy), s = (clock + w[5]) * w[4] % (2 * d), back = s > d; if (back) s = 2 * d - s;
+    var turn = Math.atan2(dx, dy) + (back ? Math.PI : 0), aside = w[11] || (w[12] ? 0 : (w[1] > -9 && w[1] < 9 || w[0] < 0 ? .2 : .14) * ease(Math.min(s, d - s) / 1.5)), extra = w[9], step = .001 + (clock + w[5]) * w[4] * (extra & 128 ? 6 : extra & 256 ? 5.4 : 4.2);
+    var q = {mesh:"who", x:w[0] + dx * s / d + aside * Math.cos(turn), y:w[1] + dy * s / d - aside * Math.sin(turn), z:.12, turn:turn, half:.16, len:.12, dark:.45, coat:w[6], high:w[7], look:w[8], extra:extra, long:w[10], step:step, dry:!!(w[12] || w[11] > 0)}; l.push(q);
+    if (w[12] == 1) beside(q, "rollator", 0, .55, .3, .3);
+    if (w[12] == 2) beside(q, "dog", .55, .6, .12, .42, step * 1.5); });
+  return l; }
 function tram(x, y, front){ return {mesh:"tram", x:x, y:y, z:Math.abs(x) < 20 ? .11 : .02, turn:0, half:1.15, len:11.8, dark:.8, front:front, beam:mood === "night" ? 1.1 : 0}; }
 
 /* ---- our own additions: a traffic light, paint, the shadow of the pole. Drawn after the street, with its depth ---- */

@@ -180,10 +180,10 @@ function tick(dt){
 function points(){
   var box = $(".gd-pts", ctx && ctx.v); if (!box || !g) return; var P = g.beat === "watch" && g.ph === "stop" ? sit0().points || [] : []; if ($(".gd-road", ctx.v).clientHeight < 170) P = P.slice(0, 1);   /* a very small phone: no room for two labels */
   if (box.childElementCount !== P.length * 2) box.innerHTML = P.map(function(p){ return '<i></i><b>' + esc(p[1]) + '</b>'; }).join("");
-  if (!P.length) return; var cam = frame().cam, r = $(".gd-road", ctx.v).getBoundingClientRect(), base = box.getBoundingClientRect(), k = box.children, used = [];
+  if (!P.length) return; var cam = frame().cam, r = $(".gd-road", ctx.v).getBoundingClientRect(), base = box.getBoundingClientRect(), k = box.children, used = [], rings = P.map(function(p){ var q = S.project(cam, p[0]), d = p[2] || 34; return [q[0] - base.left - d / 2, q[1] - base.top - d / 2, d]; });
   P.forEach(function(p, i){ var q = S.project(cam, p[0]), x = q[0] - base.left, y = q[1] - base.top, ring = k[i * 2], lab = k[i * 2 + 1], d = p[2] || 34, w = lab.offsetWidth, h = lab.offsetHeight;
     x = Math.max(16, Math.min(r.width - 16, x)); ring.style.transform = "translate(" + (x - d / 2) + "px," + (y - d / 2) + "px)"; ring.style.width = ring.style.height = d + "px";
-    var lx = Math.max(10, Math.min(r.width - w - 10, x - w / 2)), ly = y - d / 2 - 9 - h; if (ly < r.top - base.top + 4 || used.some(function(u){ return Math.abs(u[1] - ly) < h && u[0] < lx + w && lx < u[0] + u[2]; })) ly = y + d / 2 + 7; used.push([lx, ly, w]); lab.style.transform = "translate(" + lx + "px," + ly + "px)"; });
+    var lx = Math.max(10, Math.min(r.width - w - 10, x - w / 2)), ly = y - d / 2 - 9 - h; if (ly < r.top - base.top + 4 || used.some(function(u){ return Math.abs(u[1] - ly) < h && u[0] < lx + w && lx < u[0] + u[2]; }) || rings.some(function(u, n){ return n !== i && lx < u[0] + u[2] && u[0] < lx + w && ly < u[1] + u[2] && u[1] < ly + h; })) ly = y + d / 2 + 7; used.push([lx, ly, w]); lab.style.transform = "translate(" + lx + "px," + ly + "px)"; });
 }
 function holdBar(label){ return '<div class="gd-b gd-go"><button class="btn pop" data-act="gd-go">' + (label || "Hold to drive") + '</button><span>Or tap once</span></div>'; }
 /* hold the button (or the road), or tap once and it drives by itself; tap again to stop */
