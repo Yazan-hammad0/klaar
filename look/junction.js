@@ -69,20 +69,16 @@ function ground(b0, o){
   /* at night the ground goes darker than the things standing on it */
   var n = b0.mode === "night", b = Object.create(b0); b.wash = function(d, t, q){ return b0.wash.call(b0, d, n && !(q && (q.red || q.color)) ? .2 + t * .85 : t, q); };
   var r = P.rng(31), i;
-  /* sky: a few painted clouds and birds */
-  b.line("M20 16R30 9 42 12 52 7 66 11 78 17M30 21R44 18 58 21M226 20R238 12 252 14 262 9 276 14 288 20", 1, {tone:.38}); b.line("M118 12Q121 8 124 12Q127 8 130 12M137 19Q139 16 141 19Q143 16 146 19", .8);
-  /* far bank, houses, the canal */
+  /* far bank and the canal. The road and both cycle paths cross it on the bridge and simply go on, out of the picture */
   var hs = [
-    {x:-10.4, w:3, h:4.6, type:"neck", tone:.62, cols:2, lit:[3]}, {x:-7.3, w:2.8, h:3.9, type:"step", tone:.12, cols:2, doorRed:1, door:1, lit:[4]}, {x:-4.4, w:2.6, h:4.7, type:"bell", tone:.42, cols:2, lit:[2, 5]},
-    {x:3.6, w:2.7, h:4.4, type:"step", tone:.6, cols:2, door:1, lit:[2]}, {x:6.4, w:3.1, h:3.9, type:"bell", tone:.1, cols:3, lit:[4, 8]}, {x:9.6, w:2.6, h:4.8, type:"neck", tone:.5, cols:2}, {x:12.3, w:3, h:4, type:"step", tone:.14, cols:2}
+    {x:-13.4, w:2.9, h:4.4, type:"neck", tone:.62, cols:2, lit:[3]}, {x:-10.4, w:3, h:3.9, type:"step", tone:.12, cols:2, door:1, lit:[4]},
+    {x:7.5, w:2.8, h:4.2, type:"step", tone:.6, cols:2, door:1, lit:[2]}, {x:10.4, w:3.1, h:3.9, type:"bell", tone:.1, cols:3, lit:[4, 8]}, {x:13.6, w:2.6, h:4.6, type:"neck", tone:.5, cols:2}
   ];
-  b.wash(g([[-14, 13], [18, 13], [18, 15.2], [-14, 15.2]]), .07, {dir:.12});
-  tower(b0, .4, 16.5);
+  b.wash(g([[-24, 13], [24, 13], [24, 44], [-24, 44]]), .07, {dir:.12});
   hs.forEach(function(h){ h.y = 15; h.g = 1.5; house(b0, h); });
   var water = g([[-14, 9.6], [18, 9.6], [18, 13], [-14, 13]]);
   b.wash(water, .46, {dir:.12, bw:4, streak:.45});
   b.c.save(); b.trace(b.subs(water)); b.c.clip();
-  hs.forEach(function(h){ b.wash(g([[h.x + .2, 13], [h.x + h.w - .2, 13], [h.x + h.w - .3, 11.4 - h.tone], [h.x + .4, 11.2 - h.tone]]), h.tone > .4 ? .78 : .22, {a:.5, dir:1.5, streak:.5}); });
   for (i = 0; i < 44; i++){ var wx = -13 + r() * 30, wy = 9.8 + r() * 3, p = pr(wx, wy), l = 5 + r() * 13; b.line("M" + p[0] + " " + p[1] + "Q" + (p[0] + l / 2) + " " + (p[1] - 1.6 + l * .12) + " " + (p[0] + l) + " " + (p[1] + l * .12), 1.1, {tone:r() < .5 ? .05 : .92, a:.8}); }
   b.c.restore();
   b.line(ln([-14, 13], [18, 13]), 1.6); b.line(ln([-14, 13.25], [18, 13.25]), .7, {tone:.6});
@@ -91,26 +87,26 @@ function ground(b0, o){
   b.wash(g([[-22, -16], [-7.3, -16], [-7.3, 9.6], [-22, 9.6]]), .1, {dir:.2, streak:.3});
   b.wash(g([[5.8, 9.6], [20, 9.6], [20, 5.5], [6, 5.5], [5.8, 5.6]]), .05, {dir:.2, streak:.2});
   b.wash(g([[5.8, -16], [7.3, -16], [7.3, -1.5], [20, -1.5], [20, 0], [6, 0], [5.8, -.1]]), .05, {dir:1.4, streak:.2});
-  b.wash(g([[-7.3, 9.6], [7.3, 9.6], [7.3, 13], [-7.3, 13]]), .06, {dir:.2, streak:.2});
+  b.wash(g([[-7.3, 9.6], [7.3, 9.6], [7.3, 40], [-7.3, 40]]), .06, {dir:.2, streak:.2});
   /* asphalt: straight road over the bridge, mouth with rounded kerbs, side street */
-  var road = [[-3, -16], [3, -16], [3, -3]].concat(arc(6, -3, 3, 180, 90), [[20, 0], [20, 5.5]], arc(6, 8.5, 3, 270, 180), [[3, 15], [-3, 15]]);
+  var road = [[-3, -16], [3, -16], [3, -3]].concat(arc(6, -3, 3, 180, 90), [[20, 0], [20, 5.5]], arc(6, 8.5, 3, 270, 180), [[3, 40], [-3, 40]]);
   b.wash(g(road), .24, {dir:1.35, bw:9, streak:.22, pool:.25});
   b.wash(g([[-3.8, -16], [-3, -16], [-3, 9.6], [-3.8, 9.6]]), .3, {dir:.3});
   b.wash(g([[3, -16], [3.8, -16]].concat(arc(6, -3, 3, 137, 180))), .3, {dir:.3}); b.wash(g(arc(6, 8.5, 3, 180, 223).concat([[3.8, 9.6], [3, 9.6]])), .3, {dir:.3});
   [[-3.8, -3, -16, 9.6], [3, 3.8, -16, -2.6], [3, 3.8, 8.3, 9.6]].forEach(function(v){ for (var y = v[2]; y < v[3]; y += .42){ var p = pr(v[0] + r() * .6, y), h = 3 + r() * 3; b.line("M" + p[0] + " " + p[1] + "Q" + (p[0] + 1) + " " + (p[1] - h) + " " + (p[0] + 3) + " " + (p[1] - h - 1), .9, {tone:r() < .4 ? .55 : .88, wob:0}); } });
   /* the red of the cycle path, both ways round */
-  [[3.8, 5.8], [-5.8, -3.8]].forEach(function(c){ b.wash(g([[c[0], -16], [c[1], -16], [c[1], 15], [c[0], 15]]), .42, {red:1, dir:1.35, bw:7, streak:.34, pool:.3}); });
+  [[3.8, 5.8], [-5.8, -3.8]].forEach(function(c){ b.wash(g([[c[0], -16], [c[1], -16], [c[1], 40], [c[0], 40]]), .2, {red:1, dir:1.35, bw:7, streak:.34, pool:.3}); });
   /* kerbs */
-  b.line(ln([-3, -16], [-3, 15]), 1.1); b.line(ln.apply(null, [[3, -16], [3, -3]].concat(arc(6, -3, 3, 180, 138))), 1.1); b.line(ln.apply(null, arc(6, -3, 3, 94, 90).concat([[20, 0]])), 1.1);
-  b.line(ln.apply(null, [[20, 5.5]].concat(arc(6, 8.5, 3, 270, 266))), 1.1); b.line(ln.apply(null, arc(6, 8.5, 3, 222, 180).concat([[3, 15]])), 1.1);
-  [-5.8, -3.8].forEach(function(x){ b.line(ln([x, -16], [x, 15]), 1); });
-  b.line(ln([3.8, -16], [3.8, -1]), 1); b.line(ln([5.8, -16], [5.8, -.1]), 1); b.line(ln([3.8, 6.5], [3.8, 15]), 1); b.line(ln([5.8, 5.6], [5.8, 15]), 1);
+  b.line(ln([-3, -16], [-3, 40]), 1.1); b.line(ln.apply(null, [[3, -16], [3, -3]].concat(arc(6, -3, 3, 180, 138))), 1.1); b.line(ln.apply(null, arc(6, -3, 3, 94, 90).concat([[20, 0]])), 1.1);
+  b.line(ln.apply(null, [[20, 5.5]].concat(arc(6, 8.5, 3, 270, 266))), 1.1); b.line(ln.apply(null, arc(6, 8.5, 3, 222, 180).concat([[3, 40]])), 1.1);
+  [-5.8, -3.8].forEach(function(x){ b.line(ln([x, -16], [x, 40]), 1); });
+  b.line(ln([3.8, -16], [3.8, -1]), 1); b.line(ln([5.8, -16], [5.8, -.1]), 1); b.line(ln([3.8, 6.5], [3.8, 40]), 1); b.line(ln([5.8, 5.6], [5.8, 40]), 1);
   /* bricks on the pavement */
   function bricks(x0, x1, y0, y1){ for (var y = y0; y < y1; y += .55) for (var x = x0 + .1; x < x1 - .25; x += .5){ if (r() < .5) continue; b.line(ln([x, y], [x + .34, y]), .7, {tone:.5, a:.8, wob:0}); } }
   bricks(-7.3, -5.8, -14, 9.5); bricks(5.8, 7.3, -14, -.2); bricks(7.3, 13, -1.4, -.2); bricks(7, 13, 5.7, 6.8); bricks(6, 7.2, 7, 9.5);
   /* white paint: centre line of the road and of the side street */
   function dash(a, z, y0, y1, flip){ for (var y = y0; y < y1; y += 2.1) b.wash(flip ? g([[y, a], [y + 1.15, a], [y + 1.15, z], [y, z]], 1) : g([[a, y], [z, y], [z, y + 1.15], [a, y + 1.15]], 1), 0, {flat:1, color:n ? "#C9D8F6" : "#FDFDF8"}); }
-  dash(-.08, .08, -14.4, -1.8); dash(-.08, .08, 6.6, 14.4); dash(2.66, 2.84, 7.4, 16, true);
+  dash(-.08, .08, -14.4, -1.8); dash(-.08, .08, 6.6, 38); dash(2.66, 2.84, 7.4, 16, true);
   /* white paint: arrows would tell too much, a painted bicycle tells you whose path it is */
   var bk = pr(4.8, -12.4); b.at(bk[0], bk[1], .62, function(){ b.line(el(-6, 0, 5, 3.6) + el(7, -1.6, 5, 3.6) + "M-6 0L0 -7L7 -1.6M0 -7L-2 -10M5 -8L7 -1.6", 1.7, {color:n ? "#C9D8F6" : "#FDFDF8", taper:0}); });
   /* railings */
@@ -130,12 +126,6 @@ function ground(b0, o){
   /* cast-iron bollards along the pavement */
   [-12, -9, -6, .5, 3.5, 7].forEach(function(y){ var p = pr(-6.3, y); b.at(p[0], p[1], .85, function(){ b.body("M-1.8 0L-1.4 -10Q0 -13 1.4 -10L1.8 0Z", .9, .6); b.line("M-1.6 -7.5H1.6", .9, {tone:0}); }); });
 }
-/* the church at the end of the street, with a clock that is always right */
-function tower(b, x, y){ var p = pr(x, y); b.at(p[0], p[1], 1, function(){
-  b.body("M-46 6L-46 -14L-14 -16L-14 6Z", .3, 1); b.body("M-50 -13L-38 -28L-16 -28L-12 -14Z", .7, 1); [-40, -31, -22].forEach(function(u){ b.wash("M" + u + " 0L" + u + " -7Q" + (u + 2.5) + " -11 " + (u + 5) + " -7L" + (u + 5) + " 0Z", .85, {streak:0}); });
-  b.body("M-13 6L-12 -48L12 -48L13 6Z", .16, 1.2, {dir:1.4}); b.body("M-15 -47L-15 -51L15 -51L15 -47Z", .6, .9); b.body("M-9 -51L-8 -68L8 -68L9 -51Z", .3, 1); b.body("M-11 -67Q-9 -76 -4 -78L-3 -84L3 -84L4 -78Q9 -76 11 -67Z", .85, 1);
-  b.line("M0 -84V-95M-3 -91H3", 1.2); b.body(el(0, -36, 6.4, 6.4), b.m.window ? 0 : .02, 1, b.m.window ? {color:b.m.window, pool:0, streak:0} : {}); b.line("M0 -36V-40.5M0 -36L3 -34.4", 1, {tone:1});
-  b.wash("M-4 -8Q0 -15 4 -8V6H-4Z", .85); b.wash("M-4 -56Q0 -64 4 -56V-52H-4Z", .85); b.hatch("M4 -47L12 -47L13 6L5 6Z", 1.2, 3, .7, {tone:.75}); }); }
 function boat(b, x, y){ var p = pr(x, y); b.at(p[0], p[1], 1, function(){
   b.wash("M-22 7Q4 13 34 8Q20 4 -18 4Z", .8, {a:.5});
   b.body("M-24 -4R-14 3 6 7 26 5 34 -4Q10 1 -24 -4Z", .85, 1.1, {dir:.1}); b.body("M-10 -1L-9 -9L12 -7L13 2Z", .06, 1, {}); b.wash("M-6 -6.6L-1 -6.1L-1 -2.4L-6 -3ZM3 -5.8L8 -5.3L8 -1.4L3 -2Z", .75);
@@ -153,7 +143,8 @@ function car(b, cx, cy, h, o){
   function show(l, tone, w, r, more){ var p = face(l); if (area(p) > -2) return false; b.body(poly(p, r == null ? 2.4 : r), tone, w == null ? 1 : w, Object.assign({dir:.3, bw:4}, more || {})); return true; }
   var sun = function(nu, nv){ var x = nu * c + nv * s, y = -nu * s + nv * c; return t0 + .16 - .16 * (-x * .8 - y * .4); };
   /* shadow: hatched, on the right */
-  b.wash(poly(face([[-.95, -2.1, 0], [1.25, -2.1, 0], [1.25, 1.95, 0], [-.95, 1.95, 0]]), 5), .85, {a:.42, streak:.3, pool:0});
+  if (o.part !== "figure") b.wash(poly(face([[-.95, -2.1, 0], [1.25, -2.1, 0], [1.25, 1.95, 0], [-.95, 1.95, 0]]), 5), .85, {a:.42, streak:.3, pool:0});
+  if (o.part === "shadow") return;
   var W = .9, prof = [[-2.02, .3], [-2.1, .72], [-1.98, 1.02], [.7, 1.02], [1.75, .86], [2.05, .62], [2.03, .3]], i;
   /* hull: sides, nose, tail */
   var L = prof.map(function(p){ return [-W, p[0], p[1]]; }), R = prof.map(function(p){ return [W, p[0], p[1]]; }).reverse();
@@ -207,7 +198,8 @@ function bike(b, cx, cy, ph, o){
   function L(){ return "M" + [].map.call(arguments, function(p){ p = q(p[0], p[1], p[2]); return p[0].toFixed(2) + " " + p[1].toFixed(2); }).join("L"); }
   function ring(cv, r, u){ var d = []; for (var i = 0; i < 20; i++){ var a = i / 20 * 6.283; d.push(q(u || 0, cv + Math.cos(a) * r, r + Math.sin(a) * r)); } return poly(d); }
   var br = o.brake, lean = br ? -.1 : 0, dark = {tone:b.mode === "night" ? 0 : 1};
-  b.wash(poly([q(-.05, -1.15, 0), q(.6, -1.0, 0), q(.65, .9, 0), q(.05, 1.1, 0)], 4), .95, {a:.4, streak:.3, pool:0});
+  if (o.part !== "figure") b.wash(poly([q(-.05, -1.15, 0), q(.6, -1.0, 0), q(.65, .9, 0), q(.05, 1.1, 0)], 4), .95, {a:.4, streak:.3, pool:0});
+  if (o.part === "shadow") return;
   /* far leg first */
   function leg(side, pa){
     var hip = [side * .12 + lean, -.22, 1.02], foot = br && side < 0 ? [-.48, -.02, .04] : [side * .14, .02 + Math.cos(pa) * .16, .36 + Math.sin(pa) * .16], knee = br && side < 0 ? [-.34, .05, .56] : [side * .15 + lean / 2, .24 + Math.cos(pa) * .08, .78 + Math.sin(pa) * .1];
@@ -225,19 +217,32 @@ function bike(b, cx, cy, ph, o){
   b.body(poly([q(-.2, -1.12, 1.08), q(.2, -1.12, 1.08), q(.2, -.66, 1.08), q(-.2, -.66, 1.08)], 1), .7, .8);
   b.wash(poly([q(-.05, -1.16, .6), q(.05, -1.16, .6), q(.05, -1.16, .74), q(-.05, -1.16, .74)]), .5, {red:1, flat:1, color:b.mode === "night" ? "#FF6A50" : null});
   leg(-1, ph);
-  /* arms and handlebar */
+  /* arms and handlebar. He shakes a fist when he had to brake, and takes his hat off to a driver who waited */
+  var tip = o.tip;
   b.line(L([-.46 + lean, .2, 1.12], [-.2 + lean, .4, 1.1], [0, .42, 1.04], [.2, .4, 1.1], [.46, .2, 1.12]), 1.8, dark);
-  [-1, 1].forEach(function(s){ b.line("M" + q(s * .22 + lean, -.1, 1.46).join(" ") + "R" + q(s * .42 + lean, -.04, 1.22).join(" ") + " " + q(s * .42 + lean, .2, 1.13).join(" "), 5, {tone:.8, px:1, taper:0}); });
-  /* cloak, ruff, hat */
-  var cl = poly([q(-.24 + lean, -.16, 1.5), q(.24 + lean, -.16, 1.5), q(.3, -.42, 1.0), q(.1, -.5, .95), q(-.14, -.5, .97), q(-.32, -.4, 1.02)], 3.4);
-  b.body(cl, .82, 1.1, {dir:1.5, bw:3}); b.line("M" + q(-.06 + lean, -.2, 1.44).join(" ") + "L" + q(-.12, -.48, 1.04).join(" ") + "M" + q(.1 + lean, -.2, 1.44).join(" ") + "L" + q(.14, -.46, 1.05).join(" "), .9, {tone:.35});
-  var rf = q(lean, -.12, 1.56), hd = q(lean, -.1, 1.72), ht = q(lean, -.1, 1.8);
-  b.body(el(hd[0], hd[1], 3.8, 4.4), .3, .8);
-  b.body(el(rf[0], rf[1], 8.2, 3.6), 0, .8); for (var i = 0; i < 9; i++){ var a = i / 9 * 6.283; b.line("M" + (rf[0] + Math.cos(a) * 3.4) + " " + (rf[1] + Math.sin(a) * 1.4) + "L" + (rf[0] + Math.cos(a) * 7.4) + " " + (rf[1] + Math.sin(a) * 3.2), .6, {tone:.55, wob:0}); }
-  b.body(el(ht[0], ht[1], 11, 4.6, -.06), .92, 1.1, {}); b.body("M" + (ht[0] - 5.2) + " " + (ht[1] - .6) + "L" + (ht[0] - 4.4) + " " + (ht[1] - 8.2) + "Q" + ht[0] + " " + (ht[1] - 10.8) + " " + (ht[0] + 4.4) + " " + (ht[1] - 8.2) + "L" + (ht[0] + 5.2) + " " + (ht[1] - .6) + "Q" + ht[0] + " " + (ht[1] + 1.8) + " " + (ht[0] - 5.2) + " " + (ht[1] - .6) + "Z", .84, 1);
-  b.line("M" + (ht[0] - 5) + " " + (ht[1] - 1.8) + "Q" + ht[0] + " " + (ht[1] + .6) + " " + (ht[0] + 5) + " " + (ht[1] - 1.8), 1.6, {tone:0});
-  b.body("M" + (ht[0] + 3.6) + " " + (ht[1] - 3) + "R" + (ht[0] + 9) + " " + (ht[1] - 10) + " " + (ht[0] + 14) + " " + (ht[1] - 8) + " " + (ht[0] + 11) + " " + (ht[1] - 5) + " " + (ht[0] + 5) + " " + (ht[1] - 1.6) + "Z", .5, .7, {red:1});
+  function arm(s, el1, hand){ b.line("M" + q(s * .22 + lean, -.1, 1.46).join(" ") + "R" + q.apply(0, el1).join(" ") + " " + q.apply(0, hand).join(" "), 5, {tone:.85, px:1, taper:0}); }
+  if (!br) arm(-1, [-.42 + lean, -.04, 1.22], [-.42 + lean, .2, 1.13]);
+  if (!tip) arm(1, [.42 + lean, -.04, 1.22], [.42 + lean, .2, 1.13]);
+  /* the red cape, ruff, hat */
+  var cl = poly([q(-.25 + lean, -.16, 1.52), q(.25 + lean, -.16, 1.52), q(.4, -.44, .98), q(.2, -.56, .9), q(-.02, -.5, .95), q(-.2, -.58, .9), q(-.42, -.42, 1)], 3.4);
+  b.body(cl, .52, 1.4, {dir:1.5, bw:3, red:1}); b.line("M" + q(-.07 + lean, -.2, 1.44).join(" ") + "L" + q(-.16, -.5, 1).join(" ") + "M" + q(.1 + lean, -.2, 1.44).join(" ") + "L" + q(.17, -.5, 1).join(" "), 1.2, {tone:1, red:1});
+  if (br){ arm(-1, [-.5 + lean, 0, 1.5], [-.46 + lean, .1, 1.86]); var fs = q(-.46 + lean, .1, 1.92); b.body(el(fs[0], fs[1], 3.4, 3.2), .02, 1); }
+  var rf = q(lean, -.12, 1.56), hd = q(lean, -.1, 1.72), ht = q(lean, -.1, 1.8), X = hd[0], Y = hd[1];
+  if (br || tip){ var f = tip ? -1 : -1; /* head turned to you: nose, moustache, one opinion */
+    b.body("M" + (X + 3.6) + " " + (Y + 4) + "R" + (X + 4) + " " + (Y - 3) + " " + (X + 1) + " " + (Y - 5.4) + " " + (X - 3.6) + " " + (Y - 4.6) + " " + (X - 4) + " " + (Y - 1.4) + " " + (X - 7) + " " + (Y + .4) + " " + (X - 4) + " " + (Y + 1.6) + " " + (X - 3.4) + " " + (Y + 4.6) + " " + X + " " + (Y + 5.6) + "Z", .02, 1);
+    b.line("M" + (X - 6.4) + " " + (Y + 2.6) + "L" + (X - 1) + " " + (Y + 2.2), 1.7); b.line(br ? "M" + (X - 5.4) + " " + (Y - 1.6) + "L" + (X - .6) + " " + (Y - 3.8) : "M" + (X - 4.6) + " " + (Y - 3.6) + "Q" + (X - 2.6) + " " + (Y - 5) + " " + (X - .6) + " " + (Y - 3.4), 1.5); b.wash(el(X - 2.8, Y - 1.2, .9, .9), 1, {flat:1});
+    b.wash("M" + (X + 4.4) + " " + (Y + 4) + "R" + (X + 5) + " " + (Y - 3) + " " + (X + 1) + " " + (Y - 6) + " " + (X + .6) + " " + (Y - 1) + " " + (X + 1.6) + " " + (Y + 4) + "Z", .75, {flat:1});
+    if (tip) b.wash("M" + (X - 3.6) + " " + (Y - 4) + "R" + (X - 1) + " " + (Y - 8) + " " + (X + 4) + " " + (Y - 5) + " " + (X + 2) + " " + (Y - 3) + "Z", .75, {flat:1});
+  } else b.body(el(X, Y, 3.8, 4.4), .3, .8);
+  b.body(el(rf[0], rf[1], 8.6, 3.8), 0, 1); for (var i = 0; i < 9; i++){ var a = i / 9 * 6.283; b.line("M" + (rf[0] + Math.cos(a) * 3.4) + " " + (rf[1] + Math.sin(a) * 1.4) + "L" + (rf[0] + Math.cos(a) * 7.4) + " " + (rf[1] + Math.sin(a) * 3.2), .6, {tone:.55, wob:0}); }
+  function hat(x, y, rot, feather){ b.at(x, y, 1, function(){
+    b.body(el(0, 0, 11.4, 4.7, -.06), .92, 1.1, {}); b.body("M-5.2 -.6L-4.4 -8.2Q0 -10.8 4.4 -8.2L5.2 -.6Q0 1.8 -5.2 -.6Z", .84, 1);
+    b.line("M-5 -1.8Q0 .6 5 -1.8", 1.8, {tone:0});
+    if (feather) b.body("M3.6 -3R9 -10 14 -8 11 -5 5 -1.6Z", .04, .9); else b.line("M4 -3L7 -6.4", 1.2, {tone:0}); }, rot); }
+  if (tip){ arm(1, [.56 + lean, 0, 1.6], [.4 + lean, .05, 2.02]); var hh = q(.38 + lean, .05, 2.08); hat(hh[0] - 1, hh[1] - 3, .34, true); b.body(el(hh[0] + 1, hh[1], 3, 2.8), .02, .9); }
+  else hat(ht[0], ht[1], br ? -.12 : 0, !br);
 }
+function feather(b, x, y){ b.at(x, y, 1, function(){ b.body("M-10 3R-4 -5 6 -6 11 -2 5 2 -3 4Z", .02, 1); b.line("M-12 4.4Q-2 0 9 -2.6M-4 1L-3 -3M1 0L3 -4", .9); }); }
 /* someone on foot: a maid with a shopping bag, walking up the pavement */
 function walker(b, cx, cy, step){
   b.at(cx, cy, .92, function(){ var s = step ? 1 : -1;
@@ -249,5 +254,5 @@ function walker(b, cx, cy, step){
     b.body(el(0, -45, 5, 5.4), .02, .9); b.body("M-6 -44R-6.4 -52 0 -53.6 6.4 -52 6 -44 0 -41.4Z", 0, 1); b.line("M-4 -49Q0 -47 4 -49", .7, {tone:.5});
   });
 }
-window.JUNCTION = {ground:ground, car:car, bike:bike, walker:walker, heron:heron, tree:tree, house:house, pr:pr, S:S, W:390, H:487.5};
+window.JUNCTION = {ground:ground, car:car, bike:bike, walker:walker, feather:feather, heron:heron, tree:tree, house:house, pr:pr, S:S, W:390, H:487.5};
 })();

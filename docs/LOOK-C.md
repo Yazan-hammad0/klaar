@@ -1,57 +1,69 @@
 # Look C: Tegelwijsheid
 
-1. The app is a wall of old Delft-blue tiles, painted by hand, that knows everything about 2026 traffic: Golden Age burghers in ruffs and wide hats on city bikes, waiting behind hatchbacks, riding tram 23 to your exam.
-2. Wisdom has to be fired: a lesson starts as raw clay, becomes a dotted underdrawing, then paint, and only turns into glossy cobalt in the kiln, after 8 of 10 right.
-3. A question is one big picture across twenty tiles. Answer wrong and the cyclist has to brake while a hairline crack runs across the wall. Answer right and the kiln light passes tile by tile, the blue comes up, and the tile says its piece: "If you turn, wait your turn."
+1. The app is a wall of old Delft-blue tiles, painted by hand, that knows everything about 2026 traffic: a Golden Age burgher in ruff and wide hat on a city bike, hatchbacks, and tram 23 to your exam.
+2. A lesson starts as raw clay with its picture pressed in, becomes a dotted underdrawing, then pale paint, and gets its full colour after 8 of 10 right.
+3. A question is one big picture across twenty tiles, and you answer by tapping someone in it. Wrong: he brakes, loses his feather and shakes his fist, and one tile breaks. Right: he takes his hat off to you, and the kiln light passes.
 4. Every corner carries a quarter of a bicycle wheel, so wherever four tiles meet, a whole wheel appears. That is how real tile walls work, with our own ornament.
-5. The wall has 28 places, 27 lessons and one more. On the day you are ready the last tile goes in, and the light in it turns green.
-
+5. One traffic light over eight tiles stands on the wall from the first day, as dots. When all 27 lessons are done its pieces go in and it turns green.
 
 ![All screens, light and dark](looks/look-c.jpg)
 
 ## What is here
-`look/` is a clickable sample: open `look/index.html` from any server (`python3 -m http.server`). It reads the real question `d21` and the real lesson step `turnStraight` from `js/content.js` and `js/lessons.js`, and changes nothing in the app. No build step, no library, no outside request, nothing saved.
+`look/` is a clickable sample: open `look/index.html` from any server (`python3 -m http.server`). It reads the real questions and the real lesson step `turnStraight` from `js/content.js` and `js/lessons.js`, and changes nothing in the app. No build step, no library, no outside request, nothing saved.
 
 | Screen | What it does |
 |---|---|
-| Today | One big tile: the saying is the thing to do. The tram's number is the days left, the row of ten small tiles is today's goal (a cracked one is a miss) |
-| Your wall | All 27 lessons in the app's order: pressed clay (not started), dotted underdrawing (next), paint without shine (read), glazed (done). Always said in words too |
-| Lesson step | The scene plays: cyclist and walker first, then the car. The heron says why |
-| Question | Five rows of tiles make one street. The picture shows the situation and waits |
-| Right | The cyclist passes, the car turns, the kiln burns off the dull layer tile by tile, one pass of light |
-| Wrong | The car cuts across, the cyclist brakes in time, "Tring!", a hairline crack. No contact |
-| Result, finished wall | The tile drops into its place. In the finished wall the last tile goes in and its light turns green |
+| Today | The saying is the thing to do. The tram's number is the days left. Today's goal is one line at the top |
+| Your wall | 27 small tiles in the app's order and the light. Tap one: its name and state are said in words below, with the button to open it |
+| Lesson step | The scene plays, with First and Then you on the figures. One short line. The whole sourced rule and the why are one tap away |
+| Question | Tap the car or the rider. Both are real buttons with names |
+| Right, wrong | The scene plays out. The man himself gives the reason |
+| Written answers | Extra state for an ordinary question: one long tile per answer. Reached from the result |
+| Result, finished wall | The tile drops into its place. The finished wall is marked Preview |
 
 ## Patterns to reuse
 - **One measure:** `--t`, a quarter of the wall's width. Square corners, 2 px grout, no shadows that lift.
-- **Brush:** `paint.js` draws every picture on canvas when a screen opens: tapering lines, streaky washes, a day and a night set of pigments. Night is lit again (slip lines, lamplight in windows), not inverted.
-- **Motion:** one clock (`LOOK.clock`), so a recording is the same every time. Things slide, drop and stop. Nothing bounces. With reduced motion every scene is a still.
+- **Brush:** `paint.js` draws every picture on canvas when a screen opens. Figures that matter get a light rim, as painters leave one. They are painted once and kept, and made ready while you look at Today.
+- **Night:** dark navy for text, blue for scenes, terracotta for clay, cream for what you can press, one lamp from the left that catches in the glaze.
+- **Motion:** one clock (`LOOK.clock`), so a recording is the same every time. Nothing bounces. With reduced motion every scene is a still.
 - **Vibration:** `haptic(kind)` with `tap`, `set`, `right`, `wrong`, `ready`. A native shell can replace it with `window.KLAAR_HAPTIC`. iPhone browsers ignore web vibration.
-- **Type:** Grenze Gotisch for tile lettering, with A, D, H, I and J from its plain sister Grenze because the blackletter ones were hard to read. Atkinson Hyperlegible Next for reading, Familjen Grotesk for the name. All open licence, files in `look/fonts/`.
+- **Type:** Grenze Gotisch for slogans and the score only. Everything you must read or press is Atkinson Hyperlegible Next. Familjen Grotesk for the name. All open licence, files in `look/fonts/`.
 
 ## What is sample data
-23 days, 7 of 9 earlier answers, three finished lessons. Only Priority opens. The finished wall is a peek, not your progress. After a second try the first answer still counts.
+23 days, 7 of 9 earlier answers, three finished lessons. Only Priority opens. After a second try the first answer still counts.
 
 ## Critique log
-No agent tool was available, so **these rounds were not done by a fresh agent**. I looked again at pictures without logo and name and asked: "Which parts could belong to any app? Be specific and harsh. Also say what looks broken or hard to read." An outside critic will likely find more.
+The question each time: "Which parts could belong to any app? Be specific and harsh. Also say what looks broken or hard to read."
 
-1. **Said:** the lesson text could be from any app; the arrow on the button is anyone's arrow; the wall of equal boxes is a card grid; the clay numbers look like placeholders; "You" hides the cyclist; blackletter I, A and D are guesswork. **Changed:** the heron tile says why; painted figures instead of arrows; the next lesson and the last tile run full width; the label sits above the car; plain capitals.
-2. **Said:** the same little cyclist is stamped on every button; its hat was cut off; blank tiles under the last button look unfinished; clay tiles still say nothing; at night the question is murky and the crack hardly shows. **Changed:** snail, ducks, wheel or cyclist depending on the action; grass and ducks along the bottom; each clay tile has its picture pressed into it; lighter night layer and a stronger crack with a pale edge.
-3. **Said:** the answer is heading, paragraph, link, button, like any quiz; a red light on "See your score" after a right answer reads as a mistake; two snails above each other; the 7 hangs lower than the 8; the crack runs through "You". **Changed:** the heron explains the answer, next to its own tile; a wheel on the button; ducks; lining numerals; the label sits above the crack.
+**Cold self-critiques 1 to 3 (by the builder, not a fresh agent).** 1: generic lesson text, arrows and card grid; painted figures and a "why" tile came in. 2: the same cyclist on every button, empty clay, weak crack at night; pictures pressed into the clay. 3: a quiz-like answer panel and a red light after a right answer; both changed.
 
-**Still ordinary:** two tabs at the bottom, a line with "Question 10 of 10" and Stop, and one full-width button on most screens.
+**Fresh round 1 (a new agent, run by the coordinator, saw the screens without the logo).** What it said, and what changed:
+- *The lower half of the lesson is any e-learning template.* The figures now carry First and Then you, one short line is left, the full text is behind a tap.
+- *The answers are a 2x2 quiz grid.* You tap the car or the rider. Written answers got their own form, one long tile each.
+- *The action is squeezed at the bottom and vanishes at night.* The camera is closer, car, rider and side street fill the picture, both have a light rim, and he wears his red cape from behind too.
+- *Cycle paths run into a door and a wall, mountains behind the houses.* Road and paths now cross the bridge and go on out of the picture. The squiggle and the church are gone.
+- *The crack looks like a rendering fault.* One tile breaks into four shards with clay behind them, never over a label (tested).
+- *Night is one flat blue, the clay muddy.* See Night above.
+- *Your wall is a card grid.* It is now the same dense wall as the finished one, and names drop the repeated "Priority:".
+- *Blackletter is hard to read, two lines are riddles.* Slogans only; the lines are rewritten.
+- *Today says too much.* One saying, one button, the tram. The rider is there once.
+- *Finished wall: 28 or 27, peeking or go, a tiny light.* 27 tiles and one light over eight, marked Preview.
+- *He is a stamp, not a character.* He tips his hat, or loses his feather and shakes his fist. Never hurt.
+
+**Still ordinary:** two tabs at the bottom, a line with "Question 10 of 10" and Stop, a full-width button on most screens.
 
 ## Traffic check, frame by frame
-Rule: RVV 1990 article 18, English booklet page 26, the source the app already gives for this question. Looked at 30 frames of the final scenes, and `tests/look.py` checks every 0.02 s of every scene.
-- **Right:** car in the right-hand lane, right indicators front and rear, slows and stops short of the cycle path. It moves only when the cyclist is past, and turns into the near lane of the side street. The oncoming car keeps to its own lane and is never crossed.
-- **Wrong:** car turns across the path while the cyclist is just behind it. The cyclist stops short with a skid mark. No contact in any step.
+Rule: RVV 1990 article 18, English booklet page 26, the source the app already gives. Done again after the camera and the starting places changed: 30 frames looked at, and `tests/look.py` checks every 0.02 s of every scene.
+- **Right:** car in the right-hand lane, right indicators front and rear, stops short of the cycle path, moves only when the cyclist is past, turns into the near lane of the side street.
+- **Wrong:** car turns across the path, the cyclist stops short behind it with a skid mark. No contact in any step.
 - **Lesson:** cyclist and walker both go before the car.
-- **Drawn simpler than life:** the cyclist and the walker stop just past the junction once they are clear, and there are no shark teeth or signs in the scene.
+- **Drawn simpler than life:** the cyclist and the walker stop past the junction, there is no other traffic, and there are no shark teeth or signs.
+- **Written question:** only the amber lamp is on, as the question says.
 
 ## Measured
-- **Frame rate:** headless Chromium at 390x844@2x on a shared machine, an emulation and not a phone. Normal: 56 to 60 fps in every movement. With the processor slowed 4 times: 47 to 60 fps in the question scenes over two runs, 43 while the wall is being laid, 95% of frames within 33 ms. Opening a screen then blocks for 150 to 470 ms while the pictures are painted.
-- **Contrast:** text colours on their tiles, worked out from the colour values: lowest 5.7 to 1. The pressed pictures in clay are fainter on purpose; their name and state are in words.
-- **Sizes:** 375x667, 390x844, 430x932 and text at 200%: no sideways scroll, no tap target under 44 px. At 200% the small drawings on buttons go away.
+- **Frame rate:** headless Chromium at 390x844@2x on a shared machine, an emulation and not a phone. Normal: 59 to 60 fps in every movement. With the processor slowed 4 times: 57 to 60 fps, 95% of frames within 17 ms, the odd frame up to 83 ms. Opening the question then blocks for about 270 ms if its figures were made ready first; opened cold, before that, it took about 2 seconds in an earlier run.
+- **Contrast:** text colours on their tiles, worked out from the colour values: lowest 5.7 to 1. The pictures pressed in clay are fainter; their names and states are in words.
+- **Sizes:** 375x667, 390x844, 430x932 and text at 200%: no sideways scroll, no tap target under 44 px. At 200% the drawing beside the reason goes away, and the labels in the picture do not grow with the text.
 
 ## Not tested
 A real phone, Safari, VoiceOver, real vibration, the safe areas of a real iPhone.

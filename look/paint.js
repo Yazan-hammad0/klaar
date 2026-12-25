@@ -9,8 +9,8 @@ function rng(seed){ var s = (seed || 1) * 16807 % 2147483647; return function(){
 var MODES = {
   day:{ink:"#15277A", paper:"#F0F1EA", ramp:[[0, 246, 247, 241], [.15, 212, 222, 238], [.3, 172, 189, 224], [.5, 112, 137, 199], [.75, 52, 77, 163], [1, 20, 38, 118]],
     red:[[0, 226, 150, 128], [.4, 196, 78, 54], [.7, 168, 52, 36], [1, 110, 28, 24]], yellow:"#F0B429", green:"#138A4A", white:"#FBFBF6", window:null, grain:.2},
-  night:{ink:"#DCE7FB", paper:"#172E7A", ramp:[[0, 190, 208, 242], [.15, 116, 145, 208], [.3, 62, 90, 164], [.5, 38, 62, 132], [.75, 20, 38, 94], [1, 8, 18, 56]],
-    red:[[0, 190, 104, 88], [.4, 146, 52, 44], [.7, 118, 38, 36], [1, 66, 20, 28]], yellow:"#FFC95C", green:"#35D07F", white:"#E9F0FF", window:"#FFC95C", grain:.12}
+  night:{ink:"#F7F6EC", paper:"#172E7A", ramp:[[0, 232, 236, 240], [.15, 134, 160, 214], [.3, 66, 94, 168], [.5, 38, 60, 128], [.75, 18, 34, 86], [1, 8, 18, 56]],
+    red:[[0, 236, 130, 104], [.2, 150, 66, 60], [.52, 214, 66, 46], [.7, 150, 44, 38], [1, 66, 20, 28]], yellow:"#FFC95C", green:"#35D07F", white:"#E9F0FF", window:"#FFC95C", grain:.12}
 };
 function ramp(stops, t, a){
   t = Math.max(0, Math.min(1, t));
@@ -170,7 +170,7 @@ Pounce.prototype.body = function(d, t, w){ if (w){ var c = this.c, s = this.subs
 /* pressed into raw clay: outlines only, dark in the groove, light on its lower edge */
 function Press(canvas, w, h, mode, seed, color){ Brush.call(this, canvas, w, h, mode, seed); this.color = color; }
 Press.prototype = Object.create(Brush.prototype);
-Press.prototype.line = function(d, w, o){ if (o && o.tone != null && o.tone < .5) return this; var me = this, t = this.t, k = Math.min(1.5, Math.max(1, (w || 1) * .8)); this.t = t.slice(0, 5).concat(t[5] + 1.1); Brush.prototype.line.call(this, d, k, {color:this.mode === "day" ? "#FFF3E2" : "#0B0605", a:.6, wob:0, px:1}); this.t = t; Brush.prototype.line.call(this, d, k, {color:this.color, a:.5, wob:0, px:1}); return me; };
+Press.prototype.line = function(d, w, o){ if (o && o.tone != null && o.tone < .5) return this; var me = this, t = this.t, k = Math.min(1.5, Math.max(1, (w || 1) * .8)); this.t = t.slice(0, 5).concat(t[5] + 1.1); Brush.prototype.line.call(this, d, k, {color:this.mode === "day" ? "#FFF3E2" : "#0B0605", a:.6, wob:0, px:1}); this.t = t; Brush.prototype.line.call(this, d, k, {color:this.color, a:.75, wob:0, px:1}); return me; };
 Press.prototype.wash = Press.prototype.hatch = Press.prototype.grain = function(){ return this; };
 Press.prototype.body = function(d, t, w){ if (w){ var c = this.c; c.save(); c.globalCompositeOperation = "destination-out"; this.trace(this.subs(d)); c.fill(); c.restore(); this.line(d, w); } return this; };
 

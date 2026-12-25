@@ -16,6 +16,32 @@ function sidecar(b, t, o){ o = o || {}; var n = b.mode === "night" ? .1 : (t > .
   [-24, 25].forEach(function(x){ b.wash(el(x, 12, 9, 9), 1, {flat:1}); b.line(el(x, 12, 9, 9), 1); b.wash(el(x, 12, 4.6, 4.6), .06, {flat:1}); b.line("M" + (x - 4) + " 12H" + (x + 4) + "M" + x + " 8V16", .7, {tone:.7}); });
   b.body(el(40, 0, 2, 3), 0, .7, {color:b.m.window || null}); b.wash("M-42 -3L-39 -3L-39 2L-42 2Z", .4, {red:1, flat:1});
 }
+function head(b, mood){
+  var i, a;
+  /* ruff */
+  b.body(el(-2, -101, 17, 6.4, -.06), 0, 1.3, {}); for (i = 0; i < 17; i++){ a = i / 17 * 6.283; b.line("M" + (-2 + Math.cos(a) * 6) + " " + (-101 + Math.sin(a) * 2) + "L" + (-2 + Math.cos(a) * 15.6) + " " + (-101 + Math.sin(a) * 5.6), .9, {tone:.6, wob:0}); }
+  /* a face with an opinion */
+  b.body("M-10 -106R-12 -118 -8 -126 6 -126 9 -119 14 -114 9.6 -112 9 -106 2 -103Z", .04, 1.3, {});
+  b.line(mood === "glare" ? "M5.6 -118.4L10 -117.8" : mood === "tip" ? "M5.6 -118.4Q7.6 -120.4 9.4 -118.2" : "M6.4 -118.6L9 -118.4", 2); b.line(mood === "glare" ? "M1.6 -124.4L10.8 -119.8" : mood === "tip" ? "M3 -124.4Q6.6 -127.4 10 -123.6" : "M3.4 -122.6Q7 -124.4 10 -121.6", mood === "glare" ? 2.2 : 1.5); b.line(mood === "tip" ? "M3 -112.4R7.6 -109 13.6 -113" : "M4 -110.6R7.6 -112.4 13 -110", 2.2); if (mood === "glare") b.line("M5 -107.6Q8 -109.6 11 -107.4", 1.3); b.body("M4 -106L10 -107L7.4 -100Z", .8, .7); b.wash(el(3, -113.4, 2.6, 1.8), .1, {red:1, a:mood === "glare" ? 1 : .5, streak:0, pool:0});
+  b.wash("M-11 -106R-16 -114 -11 -124 -4 -124 -5 -114 -7 -106Z", .75, {}); b.line("M-6 -122R-8 -114 -10 -106M-10 -122R-13 -114 -12 -107", .9, {tone:.2});
+  if (mood === "tip") b.body("M-12 -121R-10 -131 -1 -133 7 -129 7 -124 -2 -126Z", .75, 1);
+  /* hat and plume: off for a driver who waited, bald of its feather after an emergency stop */
+  function hat(){
+  b.body("M-14 -126L-10 -146Q2 -152 12 -145L14 -127Z", .84, 1.5, {dir:1.4}); b.body(el(1, -126, 28, 5.6, -.07), .92, 1.5, {}); b.body("M-13.6 -132Q0 -127 14 -133L14 -128Q0 -122 -14 -127Z", .5, .8, {red:1});
+  if (mood === "glare") b.line("M-8 -136R-13 -141 -14 -146M-10 -138L-15 -139", 1.6, {tone:.05}); else {
+  b.body("M-8 -138R-22 -156 -42 -150 -50 -136 -38 -140 -40 -130 -28 -134 -12 -130Z", .06, 1.3, {dir:.5}); b.line("M-10 -133R-24 -146 -44 -141M-20 -146L-24 -136M-28 -149L-32 -137M-14 -141L-17 -133", .9, {tone:.6});
+  }
+  }
+  if (mood !== "tip") return hat();
+  b.at(13, -24, 1, function(){ b.at(0, -128, 1, function(){ b.at(0, 128, 1, hat); }, .3); });
+  b.line("M20 -66R46 -84 46 -112 37 -139", 11, {tone:.8, taper:0}); b.line("M50 -106R49 -120 43 -134", 1.2, {tone:.3}); b.body("M32 -138L44 -142L43 -133L34 -130Z", 0, .9); b.body(el(37, -144, 6, 5), .06, 1.1);
+}
+/* the same man, close by: he answers for the traffic */
+function bust(b, mood){
+  b.body("M-42 -54R-38 -84 -18 -97 4 -97 22 -88 30 -54Z", .8, 1.6, {dir:1.4, bw:6}); for (var i = 0; i < 4; i++) b.wash(el(13 + i * .6, -88 + i * 9, 1.7, 1.7), 0, {flat:1});
+  b.body("M-44 -54R-42 -84 -22 -99 -8 -98 -10 -84 -20 -54Z", .52, 1.5, {red:1, dir:1.3}); b.line("M-16 -92R-28 -78 -30 -56", 1.2, {red:1, tone:1});
+  head(b, mood);
+}
 /* the big cyclist: rides to the right, 200 wide, wheels on y = 30 */
 function burgher(b, o){
   o = o || {}; var k = {tone:b.mode === "night" ? 0 : 1}, i, a;
@@ -42,15 +68,7 @@ function burgher(b, o){
   b.body("M-18 -60R-20 -80 -14 -98 2 -99 9 -84 9 -62 -4 -56Z", .78, 1.6, {dir:1.4, bw:5}); for (i = 0; i < 5; i++) b.wash(el(6 - i * .4, -91 + i * 6.6, 1.3, 1.3), 0, {flat:1}); b.line("M-17 -64Q-4 -58 9 -65", 2.4, {tone:.05});
   /* arm to the bars */
   b.line("M22 -57Q30 -66 34 -58L20 -56", 2.8); b.line("M-4 -92R4 -76 20 -62", 11, {tone:.9, taper:.2}); b.line("M-1 -94R9 -78 22 -66", 1.1, {tone:b.mode === "night" ? .1 : .3}); b.body("M14 -70L21 -64L16 -57L9 -64Z", 0, .9); b.body(el(22, -59, 4, 3.4), .1, 1);
-  /* ruff */
-  b.body(el(-2, -101, 17, 6.4, -.06), 0, 1.3, {}); for (i = 0; i < 17; i++){ a = i / 17 * 6.283; b.line("M" + (-2 + Math.cos(a) * 6) + " " + (-101 + Math.sin(a) * 2) + "L" + (-2 + Math.cos(a) * 15.6) + " " + (-101 + Math.sin(a) * 5.6), .9, {tone:.6, wob:0}); }
-  /* a face with an opinion */
-  b.body("M-10 -106R-12 -118 -8 -126 6 -126 9 -119 14 -114 9.6 -112 9 -106 2 -103Z", .04, 1.3, {});
-  b.line("M6.4 -118.6L9 -118.4", 2); b.line("M3.4 -122.6Q7 -124.4 10 -121.6", 1.4); b.line("M4 -110.6R7.6 -112.4 13 -110", 2.2); b.body("M4 -106L10 -107L7.4 -100Z", .8, .7); b.wash(el(3, -113.4, 2.6, 1.8), .1, {red:1, a:.5, streak:0, pool:0});
-  b.wash("M-11 -106R-16 -114 -11 -124 -4 -124 -5 -114 -7 -106Z", .75, {}); b.line("M-6 -122R-8 -114 -10 -106M-10 -122R-13 -114 -12 -107", .9, {tone:.2});
-  /* hat and plume */
-  b.body("M-14 -126L-10 -146Q2 -152 12 -145L14 -127Z", .84, 1.5, {dir:1.4}); b.body(el(1, -126, 28, 5.6, -.07), .92, 1.5, {}); b.body("M-13.6 -132Q0 -127 14 -133L14 -128Q0 -122 -14 -127Z", .5, .8, {red:1});
-  b.body("M-8 -138R-22 -156 -42 -150 -50 -136 -38 -140 -40 -130 -28 -134 -12 -130Z", .06, 1.3, {dir:.5}); b.line("M-10 -133R-24 -146 -44 -141M-20 -146L-24 -136M-28 -149L-32 -137M-14 -141L-17 -133", .9, {tone:.6});
+  head(b, o.mood);
 }
 /* tram 23, 300 long, rails on y = 0, going right */
 function tram(b, num){
@@ -121,5 +139,5 @@ function corner(b, x, y, r, a){
   b.at(x, y, 1, function(){ b.line(el(0, 0, r, r, 0, 0, 1.571), 2.2, {taper:.2}); b.line(el(0, 0, r * .83, r * .83, 0, 0, 1.571), .8, {tone:b.mode === "night" ? .15 : .55, taper:0}); for (var i = 0; i < 5; i++){ var q = (i + .5) / 5 * 1.571; b.line("M" + Math.cos(q) * 3.4 + " " + Math.sin(q) * 3.4 + "L" + Math.cos(q + .08) * r * .83 + " " + Math.sin(q + .08) * r * .83, .7, {tone:b.mode === "night" ? .15 : .6, wob:.1}); } b.wash("M0 0" + el(0, 0, 3.6, 3.6, 0, 0, 1.571).replace("M", "L") + "Z", .85, {flat:1}); }, a);
 }
 function corners(b, w, h, r, inset){ var k = inset == null ? -.5 : inset; corner(b, k, k, r, 0); corner(b, w - k, k, r, Math.PI / 2); corner(b, w - k, h - k, r, Math.PI); corner(b, k, h - k, r, -Math.PI / 2); }
-window.TILES = {T:T, burgher:burgher, tram:tram, row:row, duck:duck, sidecar:sidecar, corners:corners, text:text, shadow:sh};
+window.TILES = {T:T, bust:bust, burgher:burgher, tram:tram, row:row, duck:duck, sidecar:sidecar, corners:corners, text:text, shadow:sh};
 })();
