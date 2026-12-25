@@ -6,7 +6,7 @@ pavement, parked cars in their bays and away from junctions, crossings, stops an
 right driver, no house stands over a road, and the vehicles of the views stand where vehicles may.
 It runs in Chrome without a graphics card: it says nothing about how fast a real phone is.
 """
-import json, math, os, sys
+import gzip, json, math, os, sys
 from pathlib import Path
 
 if "swiftshader" not in os.environ.get("CHROME_FLAGS", ""):
@@ -111,7 +111,54 @@ def street(name, info):
                 p = (start[0] + along[0] * i - out[0] * back, start[1] + along[1] * i - out[1] * back)
                 check(not inside(p, g["road"]) and not inside(p, g.get("cycle", [])), f"{name}: a house stands over the road at {p[0]:.0f},{p[1]:.0f}")
                 check(math.hypot(*p) >= g.get("radius", 0) - .1, f"{name}: a house stands within {g.get('radius')} m of the middle")
+    if name == "homes":
+        quiet(name, info, g)
+    if name == "shops":
+        shopping(name, info, g)
     return g
+
+
+def quiet(name, info, g):
+    """The 30 zone: a board at every way in, an equal junction with nothing that says who goes first, nothing green on the pavement or road."""
+    check(len(info["signs"]) == 4 and all(s[0] == "A1" for s in info["signs"]), f"{name}: not a zone board at each of the four ways in, and nothing else")
+    for code, x, y, faces in info["signs"]:
+        way = ((1 if x < 36 else -1), 0) if abs(y) < 8 else (0, -1 if y > 0 else 1)          # how the driver goes who comes in here
+        check(math.sin(faces) * way[0] + math.cos(faces) * way[1] < -.99, f"{name}: the zone board at {x:.0f},{y:.0f} does not face who comes in")
+        check((x - 36 if way[1] else 0) * way[1] - y * way[0] > 0, f"{name}: the zone board at {x:.0f},{y:.0f} is not on the driver's right")
+        check(math.hypot(x - 36, y) > 30, f"{name}: a sign at the equal junction")
+    mats = json.loads((DRIVE / "shared.json").read_text())["mats"] + info["mats"]
+    v = info["corners"]; used = set(gzip.decompress((PLACES / name / "street.bin.gz").read_bytes())[v * 10:v * 11])
+    check(not g["teeth"] and not [mats[i] for i in used if mats[i].endswith("paint") and mats[i].startswith("g:")], f"{name}: paint on the road of the equal junction")
+    for ring in g["solids"]:
+        for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+            n = int(math.hypot(bx - ax, by - ay) * 2) + 1
+            for i in range(n):
+                p = (ax + (bx - ax) * i / n, ay + (by - ay) * i / n)
+                check(not inside(p, g["road"]) and not inside(p, g["walk"]), f"{name}: a house, wall or hedge stands over the pavement or road at {p[0]:.0f},{p[1]:.0f}")
+
+
+def shopping(name, info, g):
+    """The shopping street: you drive along +x at y below zero; the side street comes in from +y. Who must see what, and how the zebra runs."""
+    s = g["shops"]; z = g["zebras"][0]; q = math.pi / 2
+    for bar in s["bars"]:
+        x, y = [p[0] for p in bar], [p[1] for p in bar]
+        check(max(x) - min(x) > 3 * (max(y) - min(y)), f"{name}: a zebra bar does not run in the driving direction")
+    codes = [c[0] for c in info["signs"] if c[0] != "teeth"]
+    check(sorted(codes) == ["B6", "L2", "L2", "L3b"], f"{name}: not exactly two L2, one L3b and one B6 ({codes})")
+    for code, x, y, faces in info["signs"]:
+        if code == "L2":                            # eastbound drives at y below zero and meets the sign before the zebra, at x below zero
+            way = 1 if y < 0 else -1
+            check(x * way < min(p[0] * way for p in z) and math.sin(faces) * way < -.99, f"{name}: L2 at {x:.0f},{y:.0f} does not face the traffic coming to it, before the zebra")
+        if code == "L3b":
+            check(y < 0 and math.sin(faces) < -.99, f"{name}: L3b does not face the traffic on your side")
+        if code == "B6":                            # who comes out of the side street drives to -y, on the low x side
+            check(math.cos(faces) > .99 and y > 3 and x < 62, f"{name}: B6 does not face the driver leaving the side street, on the right")
+    check(len(g["teeth"]) >= 3, f"{name}: hardly any shark teeth")
+    for t in g["teeth"]:
+        i = min(range(3), key=lambda i: math.dist(t[(i + 1) % 3], t[(i + 2) % 3])); base = [(t[(i + 1) % 3][k] + t[(i + 2) % 3][k]) / 2 for k in (0, 1)]
+        check(t[i][1] - base[1] > .9 * math.dist(t[i], base) and t[i][0] < 62, f"{name}: a shark tooth does not point at the driver leaving the side street")
+    for p in info["props"].get("stands", []):
+        check(not inside(p[:2], g["road"]) and not inside(p[:2], [z]), f"{name}: somebody stands on the road or zebra at {p[:2]}")
 
 
 def view(name, g, i):
@@ -124,6 +171,9 @@ def view(name, g, i):
             for o in cars:
                 check(not any(inside(p, [o]) for p in c), f"{name} view '{i['name']}': two cars in each other")
             cars.append(c)
+            if q["mesh"] == "bus" and "shops" in g:     # in its bay, its front at the post, its doors (on its right) to the pavement
+                check(all(inside(p, [g["shops"]["busbay"]]) for p in c), f"{name} view '{i['name']}': the bus is not inside its bay")
+                check(-math.sin(q["turn"]) < -.99 and abs(q["x"] + q["len"] - g["shops"]["post"][0]) < 1.5, f"{name} view '{i['name']}': the bus does not stand at the post with its doors to the pavement")
         elif q["mesh"].startswith("bike") and q.get("coat"):
             check(inside((q["x"], q["y"]), g.get("cycle", both)), f"{name} view '{i['name']}': a cyclist is off the cycle path at {q['x']:.1f},{q['y']:.1f}")
 

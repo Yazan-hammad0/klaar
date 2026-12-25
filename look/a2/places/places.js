@@ -31,7 +31,7 @@ function roundabout(){
   views.forEach(function(v){ v.things = v.things.concat(far()); }); return views;
 }
 
-var PLACES = {roundabout:{title:"Roundabout", button:"Roundabout", views:roundabout}};
+var PLACES = Object.assign({roundabout:{title:"Roundabout", button:"Roundabout", views:roundabout}}, window.KLAAR_VIEWS);      /* a place may bring its views in a file of its own */
 
 /* ---- the screen ---- */
 var MOODS = ["evening", "night", "morning", "misty"], names = window.KLAAR_PLACE.names.filter(function(n){ return PLACES[n]; });
