@@ -45,14 +45,14 @@ MADE FOR YOUR PHONE
 - Widgets for your home screen and lock screen: days to your exam and today's goal
 - Start 10 questions or a mock exam from Spotlight, Siri or the Shortcuts app
 - Reminders you choose yourself, made on your phone
-- Works fully without internet and without an account
+- Lessons, questions and mock exams work without internet and without an account
 - Light and dark, large text, iPhone and iPad
 
 DROVE BEFORE IN ANOTHER COUNTRY?
 Klaar asks where your licence is from and shows whether you can usually exchange it, with links to the RDW. It also shows what is different on Dutch roads.
 
 PRIVATE
-No ads and no tracking. Your progress stays on your device. An account is optional, only for using the same progress on another device, and you can delete it in the app.
+No ads and no tracking. Without an account your progress is never sent to us: it stays on your device, and in your own iCloud backup if you use one. An account is optional, only for using the same progress on another device, and you can delete it in the app.
 
 GOOD TO KNOW
 Klaar is independent. It is not made, approved or checked by the CBR, the RDW or the Dutch government. The questions are our own and are not real exam questions. Rules can change: the official pages always decide, and the app links to them.
@@ -93,7 +93,7 @@ Full mock exams with 50 questions in 30 minutes.
 Made for your phone
 - Hold the app icon to start 10 questions or a mock exam
 - Reminders you choose yourself, made on your phone
-- Works fully without internet and without an account
+- Lessons, questions and mock exams work without internet and without an account
 - Light and dark, large text
 
 Drove before in another country?
@@ -117,7 +117,7 @@ Licence exchange: https://www.rdw.nl/en/driving-licence/foreign-driving-licence/
 | Price | Free, no in-app purchases |
 | Copyright | Your company name, once it exists |
 | Support URL and email | Founder: a page or address that works before you submit (guideline 1.5) |
-| Privacy policy URL | The privacy page, after the blanks in it are filled |
-| Account deletion URL (Google) | The privacy page: it says how, also for someone who can no longer sign in. Needs the contact address |
+| Privacy policy URL | A public page with the apps' own text (`store/web/privacy.html`), after the blanks in it are filled. The website's policy describes the website, not the apps |
+| Account deletion URL (Google) | That same page, with `#delete-account` at the end. See [SUBMISSION.md](SUBMISSION.md) |
 | Age rating | No violence, no gambling, no chat, no user content others can see, no open web. Alcohol and drugs appear only as traffic rules: answer "infrequent, informative" where a question fits |
 | Ads | No |

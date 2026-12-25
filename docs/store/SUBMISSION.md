@@ -7,20 +7,20 @@ Nothing here has been registered, uploaded or sent. Texts for the store pages ar
 ```
 Klaar Drive teaches the Dutch traffic rules in English and lets people practise for the Dutch car theory exam.
 
-No sign-in is needed. Every feature works without an account and without internet. All lessons, questions and pictures are inside the app. The app loads no website and downloads no code.
+No sign-in is needed. Lessons, practice, mock exams, reminders and widgets work without an account and without internet. All lessons, questions and pictures are inside the app, and the app downloads no code. Three things need internet: an optional account, sending a report about a question or a screen, and links to official sources, which open in the in-app browser.
 
 How to see the main parts in three minutes:
-1. Open the app. Tap through the short setup, or skip it.
+1. Open the app and answer the short setup: one tap per question, no typing. "Never" on the first question is the shortest way.
 2. Learn, Priority: go through the lesson and answer its questions. After the first finished topic the app explains reminders and asks if you want them. Only then does iOS ask for permission.
-3. Exams: start a full mock exam and go to the home screen. The timer shows in the Dynamic Island and on the lock screen (Live Activity). It ends when the exam ends or you leave the exam.
+3. Exams: start a full mock exam and go to the home screen. The timer shows in the Dynamic Island and on the lock screen (Live Activity). It ends when you finish or leave the exam. If iOS has suspended the app when the 30 minutes are over, the timer stays and says "Time is up. Open Klaar for your result." until you open the app or remove it.
 4. Add the Today widget (small, medium, or on the lock screen). It shows the days to the exam, if you typed a date under Profile, and today's goal.
 5. Spotlight or Shortcuts: "Start 10 questions" and "Start a mock exam". They are also there when you hold the app icon.
 
 Parts written for iPhone and iPad: native tab bar, edge swipe to go back, haptics, widgets, Live Activity, App Shortcuts, home screen quick actions, local notifications, Dynamic Type.
 
-Accounts are optional and only copy progress to another device. Profile, "Save your progress" creates one. Profile, "Delete account" deletes it in the app. Test account: [email and password, made by the founder just before submitting]
+Accounts are optional, need internet, and only copy progress to another device. Profile, "Save your progress" creates one. Profile, "Delete account" deletes it in the app. Test account: [email and password, made by the founder just before submitting]
 
-Klaar is independent. It is not connected to the CBR (the Dutch exam body), the RDW or the government. The app and the store page say so. Questions are our own, and each names its source.
+Klaar is independent. It is not connected to the CBR (the Dutch exam body), the RDW or the government. The app and the store page say so. Questions are our own, and each links to its source.
 ```
 
 ## Demo video, 60 seconds
@@ -68,7 +68,21 @@ Google Play: the same screens from an Android phone without widgets and Dynamic 
 | Apple account: yourself or a company | A personal account shows your own name in the store. A company account needs a D-U-N-S number | Company, if it exists before you submit |
 | Google account: personal or organisation | A new personal account must first test with 12 people for 14 days | Decide before you register. Start collecting 12 testers either way |
 | Trader status (EU law) | Apple shows a trader's address, phone and email in the store. "Apps without trader status will be removed from the App Store in the European Union (EU)" | Needed. Use business details, not your home address |
-| Accounts in version 1 | Keep, or leave out | Keep only if password reset works by then. Leaving them out makes the privacy forms almost empty |
+| Accounts in version 1 | Keep, or leave out | **Leave out until the two problems below are solved.** See "Accounts in version 1" |
+| Share link | The website, or the store page | `shareUrl` in `store/app.json` is the website now. Change it to the store link once that exists. One address serves both stores, so use a page that links to both, or give each store its own build |
 | Countries | Netherlands only, or the EU, or all | All: people prepare before they move. The app stays about the Netherlands |
 | iPad | Keep, or iPhone only | Keep. It needs a real look on an iPad first |
 | Support address | hello@useklaar.nl once it works | |
+
+### Accounts in version 1
+
+Two things are not ready for real users ([BACKEND.md](../BACKEND.md)):
+
+1. **Password reset mail does not arrive.** Supabase's built-in sender only reaches members of our own team. Solved by setting up a mail sender in Supabase and testing a reset with an address outside the team.
+2. **The free Supabase project pauses after a week with no requests.** Signing in then fails until someone restores it by hand. A reviewer who opens the app in a quiet week would see that. Solved by a paid Supabase plan or steady daily use.
+
+To leave accounts out: empty the two values in `js/config.js` of the store build. That hides every account button. It is a small edit in `store/build.mjs` and is not done yet: tell Claude if you choose this. Then also cut the account parts from `store/web/privacy.html` and the terms, take the account rows out of both privacy forms and `PrivacyInfo.xcprivacy`, cut the account sentences from TEXTS.md and the review notes, and answer "no account creation" in Google's form. The Supabase agreement is then not needed for the apps. People keep their progress on the phone and can move it with Save backup.
+
+### Google's account deletion address
+
+Only if the app has accounts. Google asks for a web address, open without the app, where someone can ask for deletion. Fill in the public page with the apps' policy plus `#delete-account`, for example `https://useklaar.nl/privacy/app/#delete-account` once the site is there. **That page does not exist yet.** The heading "Delete your Klaar Drive account" with that anchor is in the apps' own text (`store/web/privacy.html`); the public page needs the same heading and anchor. The website's page has the steps under "Deleting your account", but without an anchor. The contact address in it must work, because that is the way for someone without the app.

@@ -11,6 +11,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import { BANNED, drivingOnly } from "./driving.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -69,25 +71,27 @@ edit("js/onboard.js", [["install page", webOnly, ""]]);
 edit("js/app.js", [
   ["share link", "location.origin + location.pathname.replace(/index\\.html$/, \"\")", "KLAAR_STORE.shareUrl"],
   ["share text", "The link shows how to install it.", "Send a friend the link."],
+  ["Exams: a title that does not sound like the exam body's own tests", ">CBR mock exams<", ">Mock exams<"],
+  ["name of the subject, without the exam body", /(var HOME_SUB = \{drive: )"Driving theory \(CBR\)"/, '$1"Driving theory"'],
+  ["Confusing: no usage counts in this app", "It sends the name of this screen and your reason, also when you have anonymous counts switched off. Nothing about you.", "It sends the name of this screen and your reason. Not your name, and nothing you typed."],
+  ["Confusing: a line for an app from a store", "Want to say more? Write a note and send it to the person who told you about Klaar.", "Need an explanation now? Write a note and ask a friend or your driving instructor."],
   ["name of the page that privacy and terms open in", '["install", "Install page"]', '["legal", "Privacy or terms"]']
 ]);
-/* Parts that are switched off in this app: a review rule (Apple 2.5.19) asks for no dormant features, so they stay out of the package.
-   Not finding one is only a note, as nothing depends on it. If something left in still needs a name that was cut, the build stops. */
-function cutOut(f, what, a, b, stub) {
-  const s = read(f), i = s.indexOf("\n" + a) + 1, j = s.indexOf("\n" + b, i) + 1;
-  if (!i || !j) { console.warn("note: " + f + ": not found, so still in the app: " + what); return; }
-  const gone = [...s.slice(i, j).matchAll(/^(?:function|var) (\w+)/gm)].map(m => m[1]), next = s.slice(0, i) + stub + s.slice(j);
-  gone.forEach(n => cutNames.push(n)); write(f, next);
-}
-const cutNames = [];
-cutOut("js/app.js", "question writing by AI", "function promptFor(t, n){", "function validate(", 'function promptFor(){ return ""; }\n');
-cutOut("js/app.js", "inburgering screens", "var civEdit = false;", "/* Today's one main action */", 'function civicHomeHtml(){ return ""; }\n');
-cutOut("js/app.js", "the inburgering route", "function wireCivic(v){", "/* ---------------- news:", "function wireCivic(){}\nfunction renderCivicRoute(){}\n");
-{ const code = read("js/app.js").replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const n of cutNames) if (new RegExp("\\b" + n + "\\b").test(code) && !new RegExp("(function|var) " + n + "\\b").test(code)) stop("js/app.js: " + n + " was left out but is still used"); }
-edit("js/sync.js", [["links in account emails open the website, not a page inside the app", /location\.origin \+ location\.pathname/g, "KLAAR_STORE.accountUrl"]]);
+edit("js/app.js", [
+  ["switch for counts: there are none in this app", /^  if \(window\.KLAAR_STATS && KLAAR_STATS\.ready\(\)\) html \+= .*Anonymous stats.*\n/m, ""],
+  ["its button", /^  var stb = \$\('\[data-act="stats"\]', v\);.*\n/m, ""]
+]);
+edit("js/setup.js", [["question about counts", /^  return window\.KLAAR_STATS && KLAAR_STATS\.ready\(\) .*anonymous counts.*\n/m, '  return "";\n']]);
+/* parts that are switched off in the web app stay out of the package (store/driving.mjs) */
+drivingOnly({ read, write, stop });
+edit("js/sync.js", [
+  ["signed in: no home screen app next to a website", " If Klaar is on your home screen, open it there and sign in.", ""],
+  ["new password: the same", " If Klaar is on your home screen, open it there and sign in with the new password.", ""],
+  ["links in account emails open the website, not a page inside the app", /location\.origin \+ location\.pathname/g, "KLAAR_STORE.accountUrl"]
+]);
 edit("js/stats.js", [
   ["reports a person sends themselves work from the app", /var LIVE = "[^"]*";/, 'var LIVE = "localhost";   /* the name of the page inside the app */'],
+  ["comment about counts", /^\/\* Anonymous usage counts[\s\S]*?\*\/\n/, "/* Reports a person sends themselves (js/stats.js of the website, without its usage counts) */\n"],
   ["no usage counts in this app", /function off\(\)\{.*\}\n/, "function off(){ return true; }   /* the store app counts nothing */\n"],
   ["no switch for counts", /ready: function\(\)\{ return !!SITE; \}/, "ready: function(){ return false; }"],
   ["counts stay off", /on: function\(\)\{ return !!SITE && !off\(\); \}/, "on: function(){ return false; }"]
@@ -100,7 +104,13 @@ for (const p of ["privacy", "terms"]) edit(p + "/index.html", [
   ["website footer", /<footer[\s\S]*?<\/footer>\n?/, "", true]
 ]);
 
-edit("privacy/index.html", [["what this app does with data, first", /(<p class="lead">[\s\S]*?<\/p>\n)/, (m, a) => a + "\n" + fs.readFileSync(path.join(here, "web/privacy-app.html"), "utf8")]]);
+/* the apps have their own policy text: the website's one is about the website (counts you can switch on, a browser, a web host) */
+edit("privacy/index.html", [["the policy of the apps", /<main[\s\S]*<\/main>/, () => fs.readFileSync(path.join(here, "web/privacy.html"), "utf8").trim()]]);
+/* nothing is sold in the apps, so no terms for a plan that does not exist */
+edit("terms/index.html", [
+  ["paid plan", /  <div class="card">\n    <h2>Paid plan<\/h2>[\s\S]*?\n  <\/div>\n\n/, ""],
+  ["paid plan under Changes", "We may change these terms, for example when the paid plan starts.", "We may change these terms."]
+]);
 
 /* ---- the store layer ---- */
 fs.mkdirSync(path.join(out, "native"));
@@ -131,6 +141,11 @@ for (const f of files.filter(f => /\.(js|html)$/.test(f))) {
   for (const bad of ["serviceWorker.register", "beforeinstallprompt", "klaarInstallHint", "web-only:", 'id="upd"', "Add to Home Screen"])
     if (s.includes(bad)) problems.push(f + " still has " + bad);
   if (/<script[^>]+src="https?:/.test(s) || /\bimport\(|\beval\(|new Function\(/.test(s)) problems.push(f + " can load or run outside code");
+  for (const bad of [/coming soon/i, /paid plan/i, /anonymous (stats|counts)/i, /CBR mock exam/i, /person who told you about/i, /on your home screen, open it there/i]) {
+    const m = s.match(bad); if (m) problems.push(f + " still says: " + m[0]);
+  }
+  for (const [word, what] of BANNED) { const m = s.match(word); if (m) problems.push(f + " still has " + what + ": " + s.slice(Math.max(0, m.index - 40), m.index + 60).replace(/\s+/g, " ")); }
+  if (f.endsWith(".js")) try { new vm.Script(s, { filename: f }); } catch (e) { problems.push(f + " does not parse: " + e.message + " " + String(e.stack).split("\n")[0]); }
 }
 const wait = [];
 for (const p of ["privacy", "terms"]) { const n = (read(p + "/index.html").match(/class="ph"/g) || []).length; if (n) wait.push(p + " still has " + n + " blanks to fill in"); }

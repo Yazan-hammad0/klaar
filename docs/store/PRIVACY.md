@@ -1,6 +1,6 @@
 # Privacy answers for both stores
 
-Worked out from what the store build sends, not from what we plan. `tests/store.py` opens the built app and fails if it contacts anything at the start. If the code starts sending something new, change this file, `store/ios/App/App/PrivacyInfo.xcprivacy`, `privacy/index.html` and the forms.
+Worked out from what the store build sends, not from what we plan. `tests/store.py` opens the built app and fails if it contacts anything at the start. If the code starts sending something new, change this file, `store/ios/App/App/PrivacyInfo.xcprivacy`, `store/web/privacy.html` (the policy inside the apps) and the forms.
 
 ## What leaves the phone
 
@@ -8,7 +8,7 @@ Worked out from what the store build sends, not from what we plan. `tests/store.
 |---|---|---|---|
 | Normal use, no account | Nothing | | |
 | Someone makes an account | Email, password (stored as a hash), account id, progress: answers, scores, goal, exam date, and the first name if they typed one | Supabase, Ireland | Yes |
-| Someone taps a reason under "Report a problem with this question" or "Confusing?" | Question number and first words, or the screen name; the reason; screen size | GoatCounter | No |
+| Someone taps a reason under "Report a problem with this question" or "Confusing?" | Question number, topic and first 80 characters of the question, or the screen name; the reason; screen size; a random number. The phone also sends its IP address and browser type, as with every request | GoatCounter | No name, email or account id. GoatCounter can work out the country and the type of phone |
 
 Usage counts, which the website offers as a choice, are switched off in the store apps and cannot be switched on. Reminders, widgets and the exam timer are made on the phone. No advertising id, no tracking, no other SDK that sends anything.
 
@@ -24,6 +24,7 @@ Usage counts, which the website offers as a choice, are switched off in the stor
 | User Content, Other User Content (progress, exam date) | Yes | No | App Functionality |
 | Usage Data, Product Interaction (answers and scores in the account copy) | Yes | No | App Functionality |
 | User Content, Customer Support (the two reports) | No | No | App Functionality |
+| Location, Coarse Location (the country, from the IP address of a report) | No | No | App Functionality. **Unverified:** declare unless GoatCounter's settings show it is off |
 
 Apple lets you leave out optional feedback only if the person's name is shown in the form. Ours is anonymous, so it does not meet that test and is declared.
 
@@ -39,9 +40,17 @@ Apple lets you leave out optional feedback only if the person's name is shown in
 | User IDs | Collected, optional, account management |
 | App activity, App interactions (progress and scores) | Collected, optional, app functionality |
 | App activity, Other actions (the two reports) | Collected, optional, app functionality |
+| Location, Approximate location (the country, from the IP address of a report) | Collected, optional, app functionality. **Unverified:** declare unless GoatCounter's settings show it is off |
 | Processed ephemerally | No |
+
+## Why location is in both forms
+
+A report is one request to GoatCounter (`js/stats.js`). The app puts no location in it, but every request shows an IP address and a browser type, and our own website policy says GoatCounter counts include the country and the browser type. We have not looked at GoatCounter's settings, so this is **not verified**.
+
+**Question for the founder:** in GoatCounter, under Settings, does it keep the country (location) and the browser type (User-Agent)? If the country is off, take the location row out of both forms and out of `PrivacyInfo.xcprivacy`. Fill in the blank in `store/web/privacy.html` either way.
 
 ## Not true yet
 
-- `privacy/index.html` has blanks and does not mention the store apps on the website. The card for that exists (`store/web/privacy-app.html`) and is shown inside the app. The public page needs the same card before you submit, because the store links to the public page.
-- The Supabase agreement is not signed (docs/BACKEND.md, step 5).
+- The policy inside the apps (`store/web/privacy.html`) has blanks: company details, contact address, how long unused accounts are kept, and three facts nobody has confirmed: the Supabase agreement, Supabase backups, and GoatCounter's settings. `build.mjs --release` stops on them.
+- The stores link to a public page. The website's `privacy/` describes the website (counts you can switch on, GitHub Pages), so the apps' text needs its own public address, for example `privacy/app/`. That page does not exist yet.
+- The Supabase agreement is not signed (docs/BACKEND.md, step 5). The website's policy already says there is one: that sentence is only true after signing.

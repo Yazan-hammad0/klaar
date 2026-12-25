@@ -15,7 +15,9 @@ Nothing is registered, submitted or signed.
 | Feel | Haptics, share sheet, launch picture that turns into the opening | The same |
 | Reading | Follows Dynamic Type, dark mode, VoiceOver labels | Follows font size and dark mode |
 
-**Left out of the apps:** the home-screen banner, the install guide, the service worker, the update card, remote news, usage counts, the switched-off inburgering and AI code, the welcome page.
+**Left out of the apps:** the home-screen banner, the install guide, the service worker, the update card, remote news, usage counts, the switched-off inburgering screens and exams, the switched-off question writing by an AI, the welcome page.
+
+**What stays of inburgering:** the storage key `civic` in saved progress, so a backup or account from the website keeps its data, and unused style rules with that name in `css/app.css`. Nobody can see or open either. `store/driving.mjs` does the cutting. The build stops if text about inburgering, integration exams or AI question writing is still in a script or page.
 
 ## Choices and why
 
@@ -36,14 +38,14 @@ Read on 24 December 2026. Quotes are exact.
 | 4.2 | "Your app should include features, content, and UI that elevate it beyond a repackaged website." | The table above. Still the biggest risk |
 | 2.5.2 | "Apps should be self-contained in their bundles, and may not read or write data outside the designated container area, nor may they download, install, or execute code which introduces or changes features or functionality of the app, including other apps." | No server address, no remote code. Tested on the built files |
 | 3.1.1 | "If you want to unlock features or functionality within your app [...] you must use in-app purchase." | Nothing is sold |
-| 5.1.1(i) | A link to the privacy policy in the store and in the app | In the profile. **The policy still has blanks** |
+| 5.1.1(i) | A link to the privacy policy in the store and in the app | In the profile, with the apps' own text (`store/web/privacy.html`). **It still has blanks**, and there is no public page with this text yet |
 | 5.1.1(ii) | Consent for usage data, "even if such data is considered to be anonymous" | No usage counts in the apps |
 | 5.1.1(v) | "If your app supports account creation, you must also offer account deletion within the app." | Profile, Delete account |
 | 4.8 | Exempt if "Your app exclusively uses your company's own account setup and sign-in systems." | Own email and password only |
 | 2.1(a) | "placeholder text, empty websites, and other temporary content should be scrubbed before submission" | `build.mjs --release` refuses while there are blanks |
 | 2.3.7 | "App names must be limited to 30 characters." | 29. A test counts all texts |
 | 2.5.16 | "Widgets, extensions, and notifications should be related to the content and functionality of your app." | Exam date, goal, exam timer |
-| 2.5.19 | "Don't include any hidden, dormant, or undocumented features in your app" | Switched-off code is cut from the build |
+| 2.5.19 | "Don't include any hidden, dormant, or undocumented features in your app" | Switched-off code is cut from the build, and the build stops if its text is still there. The key `civic` stays for saved progress |
 
 From [Apple's upcoming requirements](https://developer.apple.com/support/upcoming-requirements/): "Apps uploaded to App Store Connect must be built with Xcode 26 or later using an SDK for iOS 26", and "Apps without trader status will be removed from the App Store in the European Union (EU)".
 
@@ -53,9 +55,27 @@ From [Apple's upcoming requirements](https://developer.apple.com/support/upcomin
 |---|---|---|
 | [Testing](https://support.google.com/googleplay/android-developer/answer/14151465) | "Developers with personal accounts created after November 13, 2023, must run a closed test for their app with a minimum of 12 testers who have been opted in continuously for at least 14 days." | Founder: find 12 people with an Android phone |
 | [Target level](https://support.google.com/googleplay/android-developer/answer/11926878) | "Starting August 31 2026: New apps and app updates must target Android 16 (API level 36) or higher" | Targets 37 |
-| [Account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) | "provide a web link resource where users can request app account deletion" | The privacy page explains it. Needs the contact address |
+| [Account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) | "provide a web link resource where users can request app account deletion" | Own heading with the anchor `#delete-account` in the apps' policy text. Needs a public page and the contact address |
 | [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | Form and privacy policy required | Answers in store/PRIVACY.md |
 | [Misleading claims](https://support.google.com/googleplay/android-developer/answer/17006354) | No false claim of affiliation with a government | The description says Klaar is independent and links the official sources |
 
 ### GitHub
 "Use of the standard GitHub-hosted runners is free and unlimited on public repositories." ([github/docs](https://github.com/github/docs/blob/main/content/actions/reference/runners/github-hosted-runners.md)). `store.yml` uses only `ubuntu-24.04` and `macos-26-intel`, both on that list. If the repo becomes private, macOS minutes cost money.
+
+## Strict review, round 1 (fresh reviewer)
+
+25 December 2026. A new reviewer read Apple's and Google's pages that day and tried to reject the build. This is the first strict round that is written down. The fixes were checked on the built files and in headless Chrome, not on a phone.
+
+| Finding | What changed | What is left, and who |
+|---|---|---|
+| Apple 2.1(a), would reject: "Paid plan: Coming soon" in the terms | Cut from the terms in the apps | Fill in the blanks: founder. `--release` stops on them |
+| Apple 2.5.19: inburgering, integration exams and AI question writing still in the code | Cut (`store/driving.mjs`), and the build stops if the text comes back | Nothing. The key `civic` stays for saved progress |
+| Apple 5.1.1(i): the policy in the app contradicted itself | The apps have their own policy text, true for this build | Blanks, the Supabase agreement and backups: founder. A public page with this text: Claude, after your go-ahead |
+| Apple 5.2.1: "CBR mock exams" | "Mock exams", and "Driving theory" without the CBR. The CBR is still named where it is a fact: the pass mark, how to book, sources | Nothing |
+| Apple 2.2: "the person who told you about Klaar" reads like a test build | "Write a note and ask a friend or your driving instructor" | Nothing |
+| Data forms: reports may show the country | Approximate location declared in both forms and in `PrivacyInfo.xcprivacy` | Not verified. Look in GoatCounter's settings: founder |
+| Google: account deletion address | Own heading and anchor in the policy text, address explained in SUBMISSION.md | The public page: Claude, after your go-ahead |
+| "Your progress stays on your device" was not the whole truth | The policy and the App Store text now name the person's own iCloud backup. On Android backup is switched off | Nothing |
+| Review notes said too much (internet, websites, "skip it", the timer) | Now say what the code does | Test account, if accounts stay: founder |
+| Accounts: reset mail and the pausing database | Advice: leave accounts out of version 1, with what that takes | Decide: founder |
+| 4.2: no native title bar on each screen | Left on purpose: the titles are part of the pages, and a second bar above them would repeat them and take room from the question | Ask Apple in the appointment (question 1) |

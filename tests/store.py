@@ -99,11 +99,99 @@ def built():
     check(not re.search(r"^\s*server\s*:|url\s*:\s*[\"']http", cfg, re.M), "capacitor.config.js points the app at a server")
     app = json.loads((STORE / "app.json").read_text())
     r = subprocess.run(["node", str(STORE / "build.mjs"), "--release"], capture_output=True, text=True)
-    waiting = app["appId"].startswith("com.example.") or 'class="ph"' in (ROOT / "privacy/index.html").read_text() + (ROOT / "terms/index.html").read_text()
+    waiting = app["appId"].startswith("com.example.") or 'class="ph"' in text["privacy/index.html"] + text["terms/index.html"]
     check((r.returncode != 0) == waiting, "--release does not stop on blanks and the placeholder app ID" if waiting else "--release fails: " + r.stderr)
     subprocess.run(["node", str(STORE / "build.mjs")], check=True, capture_output=True)
     styles = (ROOT / "store/android/app/src/main/res/values/styles.xml").read_text()
     check('name="AppTheme.NoActionBar" parent="AppTheme"' in styles, "Android: Capacitor's own always-dark style is used, so a phone in light mode shows the dark app")
+
+
+def left_out():
+    """Strict review, round 1: switched-off parts, the paid plan, the policy of the apps, and what the forms and notes say."""
+    text = {str(f.relative_to(WWW)): f.read_text(encoding="utf-8") for f in WWW.rglob("*") if f.suffix in (".js", ".html")}
+    for n, s in text.items():
+        for bad in (r"inburger", r"\bKNM\b", r"integration exam", r"citizenship", r"claude", r"fresh questions", r"coming soon", r"paid plan", r"CBR mock", r"anonymous (stats|counts)",
+                    r"person who told you", r"home screen, open it there", r"(?-i:\bCIVIC)", r"if \(false\)"):
+            m = re.search(bad, s, re.I)
+            check(not m, f"built app: {n} still has {bad}: {s[max(0, m.start() - 30):m.end() + 40] if m else ''}")
+    check('civic:freshTrack()' in text["js/app.js"], "built app: the key for older saved progress is gone")
+    check("STATIC[t].concat" not in text["js/app.js"] and len(re.findall(r"\bB1\b", text["js/content.js"])) > 0, "built app: written questions still in, or the traffic sign B1 cut by mistake")
+
+    # the guard itself: a web copy with such a text must stop the build
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        for part in ("index.html", "css", "js", "fonts", "icons", "privacy", "terms"):
+            (shutil.copytree if (ROOT / part).is_dir() else shutil.copy)(ROOT / part, Path(d) / part)
+        f = Path(d) / "js/view.js"
+        for bad in ('var x1 = "Integration exams";', 'var x1 = "Let Claude write new ones";', 'var x1 = "Inburgering";'):
+            f.write_text((ROOT / "js/view.js").read_text(encoding="utf-8") + "\n" + bad + "\n", encoding="utf-8")
+            r = subprocess.run(["node", str(STORE / "build.mjs"), "--web", d], capture_output=True, text=True)
+            check(r.returncode != 0 and "js/view.js still has" in r.stderr, f"build: does not stop on {bad}")
+    subprocess.run(["node", str(STORE / "build.mjs")], check=True, capture_output=True)
+
+    # the policy: true for this app, the website's blanks plus three open facts, never filled in
+    own, site = text["privacy/index.html"], (ROOT / "privacy/index.html").read_text(encoding="utf-8")
+    blanks = lambda s: set(re.findall(r'class="ph">([^<]+)<', s))
+    new = {b for b in blanks(own) if re.match(r"\[(Data processing agreement|Backups at Supabase|GoatCounter's settings)", b)}
+    check(len(new) == 3, f"privacy: the open facts are not blanks: {new}")
+    check(blanks(own) - new <= blanks(site) and {"[Company name]", "[KVK number]", "[business address]", "[contact email]", "[2 years]"} <= blanks(own), f"privacy: blanks differ from the website's: {blanks(own) - new}")
+    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", re.sub(r'<span class="ph">.*?</span>', "", own)))
+    for bad in ("processing agreement", "GitHub", "in your browser", "browser settings", "Turn off", "switch it on", "backups are overwritten"):
+        check(bad not in plain, f"privacy: says {bad!r}, which is not true for the app")
+    for good in ("iCloud", "IP address", "The app does not count or follow what you do"):
+        check(good in plain, f"privacy: does not say {good!r}")
+    check(re.search(r'id="delete-account">\s*<h2>Delete your Klaar Drive account</h2>', own), "privacy: no heading of its own for deleting an account")
+
+    # forms and notes
+    docs = {n: (ROOT / "docs/store" / n).read_text(encoding="utf-8") for n in ("SUBMISSION.md", "PRIVACY.md", "TEXTS.md")}
+    check("Coarse Location" in docs["PRIVACY.md"] and "Approximate location" in docs["PRIVACY.md"], "PRIVACY.md: location missing in a form")
+    check("CoarseLocation" in (STORE / "ios/App/App/PrivacyInfo.xcprivacy").read_text(), "PrivacyInfo.xcprivacy: location missing")
+    notes = docs["SUBMISSION.md"].split("```")[1]
+    for bad in ("Every feature works", "loads no website", "skip it"):
+        check(bad not in notes, f"review notes: still say {bad!r}")
+    check("Time is up" in notes and "Three things need internet" in notes, "review notes: timer or internet missing")
+    check("#delete-account" in docs["SUBMISSION.md"] and "`shareUrl`" in docs["SUBMISSION.md"], "SUBMISSION.md: deletion address or share link missing")
+    check("Works fully without internet" not in docs["TEXTS.md"] and "iCloud" in docs["TEXTS.md"], "TEXTS.md: internet or backup claim")
+    check("Strict review, round 1" in (ROOT / "docs/STORE.md").read_text(encoding="utf-8"), "STORE.md: the review round is not logged")
+
+
+def reviewed(b):
+    """The same review, on the screens: Exams, Confusing, the policy, and older progress with the other goal in it."""
+    seed = json.loads(STATE["klaarStateV1"])
+    old = {"seen": {"c1": 1}, "ans": 7, "right": {"2026-12-01": 3}, "days": {"2026-12-01": 7}, "level": 2}
+    seed["track"], seed["t"]["civic"] = "civic", dict(seed["t"].get("civic") or {}, **old)
+    seed["prof"].update(nl="a2", exam={"drive": {"when": "4w"}, "civic": {"when": "3m"}})
+    b.url = b.url.replace("127.0.0.1", "localhost")   # the app's own address on a phone: reports are only sent from there
+    p = phone(b, storage={"klaarStateV1": json.dumps(seed), "klaarStats": "on"})
+    p.js("window.__sent = []; navigator.sendBeacon = function(u){ __sent.push(u); return true; }")
+    check(p.js("KLAAR.state().track") == "drive", "older progress: does not open on driving")
+    for v in ("learn", "feed", "exams", "home"):
+        click(p, f".tab[data-view={v}]")
+        seen = p.js("document.querySelector('#main').innerText")
+        check(len(seen) > 80 and not re.search(r"undefined|NaN|\[object|inburger|KNM|integration", seen, re.I), f"{v}: empty or odd text: {seen[:120]}")
+        if v == "exams":
+            check("Mock exams" in seen and "CBR mock" not in seen, "Exams: title " + seen[:60])
+    p.js("KLAAR.finish('drive', 30)"); time.sleep(0.6)
+    kept = json.loads(p.js("localStorage.getItem('klaarStateV1')"))["t"]["civic"]
+    check(all(kept.get(k) == v for k, v in old.items() if k != "seen") and "c1" in kept.get("seen", {}), f"older progress: lost {json.dumps(kept)[:200]}")
+
+    click(p, "#confusing")
+    check("counts" not in p.js("document.querySelector('#ov').innerText"), "Confusing: speaks of counts this app does not have")
+    p.js("document.querySelector('[data-cf]').click()")
+    said = p.js("document.querySelector('#ov').innerText")
+    check("driving instructor" in said and "told you" not in said and p.js("!!document.querySelector('[data-act=cf-note]')"), "Confusing: " + said)
+    sent = p.js("__sent")
+    check(len(sent) == 1 and "/count?" in sent[0] and "confusing" in sent[0], f"Confusing: sent {sent}")
+    p.js("KLAAR.closeSheet()"); time.sleep(0.4)
+
+    click(p, "#prof-btn")
+    p.js("document.querySelector('#v-profile .more').open = true; document.querySelector('.prof-links a[href=\"privacy/\"]').click()")
+    p.wait("!!document.querySelector('#onb.legal #delete-account')", 5)
+    p.js("document.querySelector('.legal-back').click(); document.querySelector('.prof-links a[href=\"terms/\"]').click()")
+    p.wait("/Terms of use/.test((document.querySelector('#onb.legal') || {}).innerText)", 5)
+    check("Paid" not in p.js("document.querySelector('#onb').innerText"), "terms: paid plan still there")
+    check(outside(p, b) == [], f"review: contacted {outside(p, b)[:3]}")
+    check(p.errors == [], f"review: {p.errors}")
 
 
 def store_texts():
@@ -366,9 +454,10 @@ if __name__ == "__main__":
     if r.returncode:
         sys.exit("store build failed: " + r.stderr)
     built()
+    left_out()
     store_texts()
     with Browser() as b:
-        for part in (first_topic, reminders, going_back, native_side, layout):
+        for part in (first_topic, reviewed, reminders, going_back, native_side, layout):
             try:
                 part(b)
             except Exception as e:
