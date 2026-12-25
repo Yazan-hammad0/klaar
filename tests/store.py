@@ -297,10 +297,160 @@ def second_screens(b):
     check(p.errors == [], f"round 2: {p.errors}")
 
     p = phone(b, storage=dict(state(drive="abroad"), klaarLicenceCountry="Germany", klaarLicenceSwap="eu"))
-    check(p.js("KLAAR.start('practice'), !!document.querySelector('[data-act=sw-anyway]')"), "exchange: Today does not show the steps, so this test proves nothing")
+    check(p.js("KLAAR.start('home'), !!document.querySelector('[data-act=sw-anyway]')"), "exchange: Today does not show the steps, so this test proves nothing")
+    p.js("__fire('KlaarNative.route', {place:'practice'})")
+    check(p.js("!!document.querySelector('#v-feed #qcard .opt, #v-feed #qcard [data-spot], #v-feed #qcard .ord-b, #v-feed #qcard .inp') && !document.querySelector('#v-feed [data-act=pr-next]')"), "exchange: the shortcut does not start ten questions")
     p.js("__fire('KlaarNative.route', {place:'mock'})")
     check(p.js("!!document.querySelector('#x-timer')"), "exchange: the shortcut does not start the exam")
     check(p.errors == [], f"exchange: {p.errors}")
+
+
+def exam_ways_out(b):
+    """Round 4: no way out of a running exam leaves it running where nobody can reach it, and a result is never lost."""
+    p = None
+    tabs, view = lambda: (time.sleep(0.35), calls(p, "KlaarNative.tabs")[-1]["hidden"])[1], "document.body.getAttribute('data-view')"
+    timer = "!!document.querySelector('#v-exams #x-timer') && !document.querySelector('#v-exams').hidden"
+    one = "(function(){ for (var i = 0; i < 50; i++){ var o = document.querySelector('#v-exams .opt[data-o]'); if (o) return o.click(); document.querySelector('#v-exams [data-act=fwd]').click(); } })()"
+    walk = """new Promise(function(ok){ var n = 0; (function step(){ var s = document.querySelector('#setup'); if (!s || n++ > 40) return ok(!s);
+      var o = [...s.querySelectorAll('.su-opt')].filter(function(b){return b.offsetParent}), t = [...s.querySelectorAll('.btn.pop, .btn')].filter(function(b){return b.offsetParent && !b.disabled});
+      var skip = s.querySelector('#su-skip'), pick = skip || (o.length && !s.querySelector('[aria-pressed=true]') ? o[o.length - 1] : t[0] || o[0]); if (pick) pick.click(); setTimeout(step, 300); })(); })"""
+
+    def running(**prof):
+        q = phone(b, storage=state(**prof))
+        q.js("window.__say = false; window.confirm = function(){ window.__asked = 1; return window.__say; }; KLAAR.start('mock')")
+        q.js(one)
+        return q
+
+    # the way the reviewer took: profile, new setup, finish
+    p = running()
+    check(tabs() is True, "exam: the tab bar is there during an exam")
+    click(p, "#prof-btn")
+    check(tabs() is False, "exam, profile: no tab bar")
+    click(p, "[data-act=redo-prof]")
+    check(p.js(walk), "exam: setup did not finish")
+    check(p.js(view) == "exams" and p.js(timer), f"exam: after a new setup the app shows {p.js(view)}, and the exam runs unseen")
+    p.js("KLAAR_NATIVE.back()")
+    check(p.js("window.__asked") == 1 and p.js(timer), "exam: back does nothing after a new setup")
+
+    # every tab, and back again through Exams
+    for v in ("home", "learn", "feed"):
+        click(p, "#prof-btn") if p.js(view) == "exams" else None
+        p.js(f"__fire('KlaarNative.tab', {{id:'{v}'}})")
+        check(p.js(view) == v and tabs() is False, f"exam, {v}: no tab bar")
+        p.js("__fire('KlaarNative.tab', {id:'exams'})")
+        check(p.js(timer) and tabs() is True, f"exam: not reachable from {v}")
+    # glossary, Confusing? and the sign-in form
+    click(p, "#prof-btn")
+    p.js("__fire('KlaarNative.tab', {id:'learn'}); document.querySelector('#v-learn [data-act=glossary]').click()")
+    check(p.js(view) == "glossary" and tabs() is False, "exam, words to know: no tab bar")
+    p.js("__fire('KlaarNative.tab', {id:'exams'})")
+    click(p, "#confusing"); p.js("KLAAR_NATIVE.back()"); time.sleep(0.4)
+    check(p.js(timer), "exam: gone after Confusing?")
+    click(p, "#prof-btn"); click(p, "[data-act=acct-in]"); p.js("KLAAR_NATIVE.back()"); time.sleep(0.4); p.js("KLAAR_NATIVE.back()")
+    check(p.js(timer), "exam: back from the profile does not lead to it")
+    # a reminder, a widget and a shortcut: "no" keeps the exam in reach, the exam shortcut goes to it, "yes" ends it
+    click(p, "#prof-btn")
+    ids = "KLAAR.exam.now().qs.map(function(q){ return q.id; }).join()"
+    was = p.js(ids)
+    p.js("__fire('LocalNotifications.localNotificationActionPerformed', {notification:{extra:{go:'practice'}}})")
+    check(p.js("!!KLAAR.exam.now()") and tabs() is False, "exam: a reminder ends it, or takes the tab bar, after No")
+    p.js("__fire('KlaarNative.route', {place:'mock'})")
+    check(p.js(timer) and p.js(ids) == was, "exam: the shortcut does not go to the running one")
+    p.js("window.__say = true; __fire('KlaarNative.route', {place:'today'})")
+    check(p.js("!KLAAR.exam.now()") and p.js(view) == "home" and tabs() is False, "exam: the widget leaves it running after Yes")
+    check(p.errors == [], f"exam, ways out: {p.errors}")
+
+    # time runs out on another screen, and in the setup: the result is there
+    for where in ("profile", "setup"):
+        p = running()
+        click(p, "#prof-btn")
+        if where == "setup":
+            click(p, "[data-act=redo-prof]")
+        p.js("KLAAR.exam.now().end = Date.now() - 1")
+        time.sleep(1.4)
+        if where == "setup":
+            check(p.js("!!document.querySelector('#setup')") and p.js(walk), "exam over during setup: the setup is gone")
+        check(p.js("!!document.querySelector('#v-exams .score') && !document.querySelector('#v-exams').hidden") and p.js(RESULTS) == 1, f"exam over during {where}: the result is not shown")
+        check(tabs() is False and p.errors == [], f"exam over during {where}: {p.errors}")
+
+
+FAKE_ACCOUNT = """(function(){ var sn = {uid:'u1', email:'a@example.com', access:'x', refresh:'y', exp:Date.now() + 9e6, at:Date.now()}, s = JSON.parse(%s); s.goal = 50; s.updated = Date.now();
+  Backend.signIn = function(){ return Promise.resolve(sn); }; Backend.fresh = function(){ return Promise.resolve(sn); }; Backend.whoIs = function(){ return Promise.resolve(sn); };
+  Backend.loadProgress = function(){ return Promise.resolve(s); }; Backend.saveProgress = function(){ return Promise.resolve(); };
+  document.querySelector('#acct-email').value = 'a@example.com'; document.querySelector('#acct-pw').value = 'long enough 1'; document.querySelector('#acct-go').click(); })()"""
+
+
+def fourth_screens(b):
+    """Round 4: sign in first, a new day, dates that are no dates or have passed, and the widget after signing in."""
+    # "I already have an account" and back: the setup is still there
+    p = phone(b)
+    for way in ("KLAAR_NATIVE.back()", "document.querySelector('#ov').click()", "document.querySelector('[data-act=acct-later]').click()"):
+        click(p, ".su-have")
+        check(p.js("(function(){ var r = document.querySelector('#acct-email').getBoundingClientRect(); return document.elementFromPoint(r.left + 20, r.top + 10).id; })()") == "acct-email", "sign in first: the form is under the setup")
+        p.js(way); time.sleep(0.6)
+        check(p.js("!!document.querySelector('#setup .su-opt') && !document.querySelector('#ov')"), f"sign in first: after {way} the setup is gone")
+    p.open("store/www/")
+    check(p.js("!!document.querySelector('#setup')"), "sign in first: the setup does not come back")
+    # really signing in: setup closes, Today opens, the widget gets the goal from the account
+    click(p, ".su-have")
+    p.js(FAKE_ACCOUNT % json.dumps(state()["klaarStateV1"]))
+    p.wait("!document.querySelector('#setup') && document.body.getAttribute('data-view') === 'home'", 6)
+    p.wait("window.__calls.some(function(c){ return c[0] === 'KlaarNative.widget' && c[1].goal === 50; })", 4)
+    check(len(p.js("document.querySelector('#v-home').innerText")) > 80, "signed in: Today is empty")
+    check(p.errors == [], f"sign in first: {p.errors}")
+    # progress that comes in later from an account reaches the widget too, without another save
+    p = phone(b, storage=state())
+    p.wait("window.__calls.some(function(c){ return c[0] === 'KlaarNative.widget'; })", 5)
+    p.js("(function(){ var s = JSON.parse(JSON.stringify(KLAAR.state())); s.goal = 15; KLAAR.adopt(s); })()"); time.sleep(1)
+    check(calls(p, "KlaarNative.widget")[-1]["goal"] == 15, "account: the widget waits for the next save")
+
+    # a new day while the app is open
+    day = lambda n: time.strftime("%Y-%m-%d", time.localtime(time.time() + n * 86400))
+    p = phone(b, storage=state(exam={"drive": {"when": "date", "date": day(3)}}))
+    home = "document.querySelector('#v-home').innerText.replace(/\\s+/g, ' ')"
+    later = "(function(){ var R = Date, off = %d * 864e5; function D(a){ var x = arguments.length ? new (Function.prototype.bind.apply(R, [null].concat([].slice.call(arguments)))) : new R(R.now() + off); return x; } D.now = function(){ return R.now() + off; }; D.parse = R.parse; D.UTC = R.UTC; D.prototype = R.prototype; window.Date = D; })()"
+    back = "document.dispatchEvent(new Event('visibilitychange'))"
+    check("3 days" in p.js(home), "new day: this test does not see the days: " + p.js(home)[:200])
+    p.js("KLAAR.sheet('<h2>Test</h2>')"); p.js(later % 1); p.js(back)
+    check(p.js("!!document.querySelector('#ov h2')") and "3 days" in p.js(home), "new day: an open sheet is disturbed")
+    p.js("KLAAR.closeSheet()"); time.sleep(0.4); p.js(back)
+    check("2 days" in p.js(home), "new day: Today still shows yesterday's days")
+    click(p, "[data-act=plan-date-edit]"); p.js(back)
+    check(p.js("!document.querySelector('#plan-date').hidden"), "new day: takes away the date someone is filling in")
+    p.js("KLAAR.start('practice'); window.__q = document.querySelector('#v-feed #qcard')"); p.js(back)
+    check(p.js("window.__q && window.__q.isConnected"), "new day: disturbs a question")
+    p.js("KLAAR.start('mock'); window.__q = document.querySelector('#v-exams .qcard')"); p.js(back)
+    check(p.js("window.__q && window.__q.isConnected && !!KLAAR.exam.now()"), "new day: disturbs an exam")
+    check("setInterval(function(){ newDay(false); }" in (WWW / "native/native.js").read_text(), "new day: only seen when someone comes back")
+    check(p.errors == [], f"new day: {p.errors}")
+
+    # exam dates that are no dates, in saved progress and in a backup
+    for bad in (20270101, {"a": 1}, "2027-02-31", "soon", ["2027-01-01"]):
+        p = phone(b, storage=state(exam={"drive": {"when": "date", "date": bad}}))
+        check(len(p.js("document.querySelector('#v-home').innerText")) > 80 and p.errors == [], f"exam date {bad}: Today is empty, {p.errors}")
+    p = phone(b, storage=state())
+    p.js("(function(){ var s = JSON.parse(JSON.stringify(KLAAR.state())); s.prof.exam = {drive:{when:'date', date:20270101}}; KLAAR.replace(s); KLAAR.start('home'); })()")
+    check(p.js("KLAAR.plan('drive').exam") is None and len(p.js("document.querySelector('#v-home').innerText")) > 80, "backup with a number as exam date: Today is empty")
+    p.js("(function(){ var s = JSON.parse(JSON.stringify(KLAAR.state())); s.prof.exam = {drive:{when:'date', date:'2099-01-02'}}; KLAAR.replace(s); })()")
+    check(p.js("KLAAR.plan('drive').exam.exact"), "a good exam date is thrown away")
+
+    # a date that has passed: refused in the setup and on Today
+    p = phone(b)
+    p.js("[...document.querySelectorAll('#setup .su-opt')].pop().click()"); p.wait("!!document.querySelector('#su-date')", 4)
+    fill = "(function(){ var d = document.querySelector('#su-date'); d.value = '%s'; d.dispatchEvent(new Event('input')); document.querySelector('#su-date-ok').click(); })()"
+    p.js(fill % day(-1))
+    check("That date has passed" in p.js("document.querySelector('#setup').innerText"), "setup: takes a date that has passed")
+    p.js(fill % day(0))
+    check(p.js("!document.querySelector('#su-date')"), "setup: does not take today")
+    p = phone(b, storage=state())
+    click(p, "[data-act=plan-date-edit]")
+    p.js("document.querySelector('#plan-date-in').value = '%s'" % day(-1)); click(p, "[data-act=plan-date-ok]")
+    check(p.js("!(KLAAR.profile().exam || {}).drive") and "That date has passed" in p.js("document.body.innerText"), "Today: takes a date that has passed")
+
+    java = (STORE / "android/app/src/main/java/klaar/drive/MainActivity.java").read_text()
+    check(re.search(r"LAUNCHED_FROM_HISTORY[\s\S]*if \(again\) forgetAddress\(\);\s*super\.onCreate\(savedInstanceState\);\s*forgetAddress\(\);", java), "Android: an old shortcut is used again")
+    notes = (ROOT / "docs/store/SUBMISSION.md").read_text(encoding="utf-8")
+    check("under Profile, and today" not in notes and '"Add exam date"' in notes, "review notes: the wrong place for the exam date")
 
 
 def reviewed(b):
@@ -613,7 +763,7 @@ if __name__ == "__main__":
     left_out()
     store_texts()
     with Browser() as b:
-        for part in (first_topic, reviewed, second_screens, exam_kept, reminders, going_back, native_side, layout):
+        for part in (first_topic, reviewed, second_screens, exam_kept, exam_ways_out, fourth_screens, reminders, going_back, native_side, layout):
             try:
                 part(b)
             except Exception as e:

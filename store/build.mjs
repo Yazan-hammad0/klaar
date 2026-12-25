@@ -89,7 +89,32 @@ edit("js/app.js", [
   ["exam: stops at Start from scratch", "function resetProgress(){ ", 'function dropRun(){ stopTimer(); run = null; native("mockend"); }\nfunction resetProgress(){ dropRun(); '],
   ["exam: stops at a new setup from zero", "  if (fresh){ var keep", "  if (fresh){ dropRun(); var keep"],
   ["exam: stops when the progress is replaced", "replace:function(raw){ S = ", "replace:function(raw){ dropRun(); S = "],
-  ["exam from a shortcut, also for someone who can exchange a licence", '  if (swapFirst()){ setView("home"); return true; }\n  if (what === "mock")', '  if (what !== "mock" && swapFirst()){ setView("home"); return true; }\n  if (what === "mock")'],
+  ["shortcuts: also for someone who can exchange a licence", '  if (swapFirst()){ setView("home"); return true; }\n  if (what === "mock")', '  if (what === "mock")'],
+  ["ten questions: someone who can exchange a licence can drive, so no lesson has to come first", "(!teachFirst() || !topicLesson(t, q.topic) || dn[", "(canSwap() || !teachFirst() || !topicLesson(t, q.topic) || dn["],
+  ["exam: a new setup in the middle goes back to the exam, or to its result", '  cur = null; save(); view = "home"; renderAll(); setView("home");\n}', '  cur = null; save();\n  if (run || view === "exams"){ if (view !== "exams") setView("exams"); return; }\n  view = "home"; renderAll(); setView("home");\n}'],
+  ["exam: when time runs out on another screen, the result is shown, not lost", "function finishExam(timedOut){\n", 'function finishExam(timedOut){\n  if (run && view !== "exams") setView("exams");   /* before the result is drawn: opening Exams without a running exam draws the list */\n'],
+  ["exam: the result does not take the cursor out of a form", 'if (sc){ sc.setAttribute("tabindex", "-1"); sc.focus(', 'if (sc && !$("#setup") && !$("#ov")){ sc.setAttribute("tabindex", "-1"); sc.focus('],
+  ["sheets: above the setup", '\'<div class="overlay" id="ov" role="dialog"', '\'<div class="overlay\' + ($("#setup") ? " front" : "") + \'" id="ov" role="dialog"'],
+  ["progress from an account: widgets and reminders follow at once", "Object.assign(tr, m.t[t]); });\n  lsSet(LS, S);\n", 'Object.assign(tr, m.t[t]); });\n  lsSet(LS, S); native("save");\n'],
+  ["exam date: only a real date is kept when progress is read", "  if (!isMap(s.prof)) delete s.prof;\n", "  if (!isMap(s.prof)) delete s.prof; else cleanExam(s.prof);\n"],
+  ["exam date: the check", "function mergeState(raw){\n", `/* a date that is not a date would leave Today empty */
+function realDate(x){ if (typeof x !== "string" || !/^\\d{4}-\\d\\d-\\d\\d$/.test(x)) return false; var p = x.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return d.getMonth() === +p[1] - 1 && d.getDate() === +p[2]; }
+function cleanExam(p){
+  if (!isMap(p.exam)){ delete p.exam; return; }
+  Object.keys(p.exam).forEach(function(t){ var x = p.exam[t]; if (!isMap(x) || (x.when === "date" || x.date != null) && !realDate(x.date) || typeof x.when !== "string" && !realDate(x.date)) delete p.exam[t]; });
+}
+function mergeState(raw){
+`],
+  ["exam date on Today: not one that has passed", 'return toast("Pick a date first.");\n', 'return toast("Pick a date first.");\n    if (val < dayKey()) return toast("That date has passed. Pick today or a later date.");\n'],
+  ["a new day: what native.js can redraw", "window.KLAAR = {exam:", `/* draws what depends on the day again, unless someone is in the middle of something. false: try again later */
+function freshDay(){
+  if ($("#ov") || $("#setup") || $("#onb")) return false;
+  if (view === "home"){ var d = $("#plan-date", $("#v-home")); if (d && !d.hidden) return false; if (homeSub === "plan") renderLicencePlan(); else renderHome(); }
+  else if (view === "learn") renderLearn();
+  else if (view === "feed" && !lesson && !focus && !cur && !practiceMode) renderPicker();
+  return true;
+}
+window.KLAAR = {freshDay:freshDay, exam:`],
   ["exam: leaving it without an answer ends it too (else the tab bar stays away)", "  if (!run || run.done || openCount() >= run.qs.length) return true;", "  if (!run || run.done) return true;\n  if (openCount() >= run.qs.length){ dropRun(); return true; }"],
   ["ten questions: a mix, not mistakes, from the first question on", 'practiseSet(t, "Ten questions", qs); focus.mix = true;', 'practiseSet(t, "Ten questions", qs, true);'],
   ["ten questions: how the set is marked", /function practiseSet\(t, name, qs\)\{([\s\S]*?)ids:\{\}, set:set\};/, "function practiseSet(t, name, qs, mix){$1ids:{}, set:set, mix:!!mix};"],
@@ -110,6 +135,10 @@ edit("js/setup.js", [
   ["usage counts: the answer", /^  var box = document\.getElementById\("su-stats"\).*\n/m, ""],
   ["usage counts: the question", /^function consent\(\)\{\n.*\n\}\n/m, ""],
   ["usage counts: where it stood", /^ +(\(last \? consent\(\) : ""\)|consent\(\)) \+\n/gm, ""],
+  ["sign in first: the setup stays behind the form, so closing the form in any way leaves it there", /      try\{ sessionStorage\.setItem\("klaarSetupLater", "1"\); \}catch\(e\)\{\}\n      close\(\);\n      KLAAR_SYNC\.signInFirst\(.*\n/, "      KLAAR_SYNC.signInFirst(function(ok){ if (!ok) return; if (K.needsSetup()) open(false); else { close(); K.start(\"home\"); } });\n"],
+  ["exam date: not one that has passed", 'okb.addEventListener("click", function(){ a[key] =', 'okb.addEventListener("click", function(){ var n = new Date(), pad = function(x){ return (x < 10 ? "0" : "") + x; };\n        if (d.value < n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate())){ $("#su-date-err", el).textContent = "That date has passed. Pick today or a later date."; return; }\n        a[key] ='],
+  ["exam date: where that is said", ">Continue</button></div>' +\n      (quick", ">Continue</button></div><p class=\"su-err\" id=\"su-date-err\" role=\"alert\"></p>' +\n      (quick"],
+  ["exam date: today and tomorrow in words", '" exam: in " + Math.max(0, until) + " days"', '" exam: " + (until <= 0 ? "today" : until === 1 ? "tomorrow" : "in " + until + " days")'],
   ["name: where it is kept", "Only for this app. It stays on your phone.", "Only for this app. It stays on your phone, unless you make an account. Then it is saved in your account too."]
 ]);
 edit("js/shell.js", [

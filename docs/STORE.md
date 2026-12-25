@@ -97,7 +97,12 @@ From [Apple's upcoming requirements](https://developer.apple.com/support/upcomin
 | Terms: GitHub, and a notice in the app that we cannot give | Both reworded | Have the terms read before launch: founder |
 | The shortcut "Start a mock exam" only opened Today for someone who can exchange a licence | Starts the exam | Nothing |
 
-The lost exam, the report while offline and the sentence about the name also exist on the website. They wait for the founder's yes.
+The lost exam, the report while offline and the sentence about the name also exist on the website. They wait for the founder's yes. From round 4, tried on the website in Chrome, these exist there too:
+- A new setup during a mock exam opens Today while the exam runs on. The tab bar stays, so the Exams tab leads back to it. If the time runs out on another screen, the result is saved but never shown.
+- "I already have an account": closing the form brings the setup back, but reloading the page while the form is open does not.
+- Today keeps yesterday's days when the page stays open overnight, unless there is new news.
+- A number as exam date in a backup leaves Today empty.
+- The setup accepts an exam date that has passed.
 
 ## Strict review, round 3 (fresh reviewer)
 
@@ -109,3 +114,19 @@ The lost exam, the report while offline and the sentence about the name also exi
 | Google: with text at 200% on a narrow Android phone the profile button was off the screen, and with it privacy and Delete account | The top line wraps. Checked at 360 pixels in Chrome, not on a phone | Look at it on a real Android phone: founder |
 | Google: every app must file the financial and health forms | Drafts in [store/AGE.md](store/AGE.md) | File them: founder |
 | "10 questions" marked its first question "Mistakes" | It is a mix from the first question on | Nothing |
+
+## Strict review, round 4 (fresh reviewer)
+
+25 December 2026. Tests for these are in `tests/store.py` (`exam_ways_out`, `fourth_screens`, `second_screens`).
+
+| Finding | What changed | What is left, and who |
+|---|---|---|
+| Would reject: a new setup during a mock exam opened Today with the exam still running, no tab bar and no way back | The iPhone tab bar is hidden only while the exam itself is on the screen, so Exams always leads back to it. A new setup returns to the exam. If the time runs out elsewhere, the result is shown | Nothing |
+| "I already have an account" and then back: no setup until a restart | The setup stays open behind the sign-in form | Nothing |
+| Today was out of date after midnight | It is drawn again on return and when the date changes, but not during a question, an exam, an open sheet or a date being filled in | Nothing |
+| "Start 10 questions" opened Today for someone who can exchange a licence | It starts questions | Nothing |
+| Android could start a new exam from an old shortcut when reopened from recent apps | The address is forgotten after use. New phone test `g_shortcutCountsOnce`. It covers the app being made again, not the list of recent apps | Run that test in GitHub Actions after the push. Try recent apps on a real Android phone: founder |
+| Review note 4 named the wrong place for the exam date | It says Today, "Add exam date" | Nothing |
+| After signing in during setup the widget stayed empty | It is updated at once | See it on a real phone: founder |
+| A backup with a number as exam date left Today empty for good | Only a real date is kept, in backups and in saved progress | Nothing |
+| The setup accepted an exam date that has passed | "That date has passed. Pick today or a later date." Also on Today | Nothing |

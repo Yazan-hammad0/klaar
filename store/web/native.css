@@ -41,3 +41,7 @@ html.big-text .brand-word{font-size:22px}
   html.native .overlay{align-items:center}
   html.native .overlay .sheet{border-radius:24px;max-width:520px;zoom:1.12}
 }
+
+/* a message is never hidden behind the setup or a sheet above it */
+html.native .toast{z-index:90}
+.su-err{color:var(--bad,#B3261E);margin:8px 0 0;min-height:1.4em}

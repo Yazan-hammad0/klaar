@@ -172,6 +172,21 @@ public class AppTest {
     }
 
     @Test
+    public void g_shortcutCountsOnce() throws Exception {
+        seeded();
+        SystemClock.sleep(1500);   // the page's storage reaches the disk
+        scene.close();
+        scene = ActivityScenario.launch(new Intent(Intent.ACTION_VIEW, Uri.parse("klaardrive://mock"), app, MainActivity.class));
+        until("!!document.getElementById('x-timer')");
+        js("document.querySelector('[data-act=quit]').click()");
+        until("!document.getElementById('x-timer')");
+        scene.recreate();
+        until("!!(window.KLAAR && window.KLAAR_NATIVE && document.readyState==='complete')");
+        SystemClock.sleep(3000);
+        assertEquals("the old shortcut started another exam", "false", js("!!document.getElementById('x-timer')"));
+    }
+
+    @Test
     public void f_permissions() throws Exception {
         PackageInfo p = app.getPackageManager().getPackageInfo(app.getPackageName(), PackageManager.GET_PERMISSIONS);
         List<String> asked = Arrays.asList(p.requestedPermissions);

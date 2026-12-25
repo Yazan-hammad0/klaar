@@ -172,7 +172,7 @@ function widget(){
 }
 function tabs(){
   if (!ios) return;
-  var d = {selected:view, hidden:!!(mock || $("#setup") || $("#onb") || $("#overlay-root .overlay:not(.out)"))}, s = JSON.stringify(d);
+  var d = {selected:view, hidden:!!((mock && view === "exams") || $("#setup") || $("#onb") || $("#overlay-root .overlay:not(.out)"))}, s = JSON.stringify(d);
   if (s === lastTabs) return;
   lastTabs = s; quiet(call("KlaarNative", "tabs", d));
 }
@@ -307,5 +307,14 @@ window.addEventListener("load", function(){
   tabs(); restoreCopy(); sweepShared(); settle();
   if (waiting){ var w = waiting; waiting = null; if (exam !== "late") go(w); }   /* a result that was never seen comes first */
 });
-document.addEventListener("visibilitychange", function(){ if (!document.hidden){ shown = null; settle(); } });
+/* An app can stay open for days. Today is drawn again when someone comes back, and when a new day starts while it is open. */
+var drawn = dayKey(new Date());
+function newDay(back){
+  var d = dayKey(new Date());
+  if (!window.KLAAR || document.hidden || (d === drawn && !(back && view === "home"))) return;
+  if (d !== drawn) settle();
+  if (KLAAR.freshDay()) drawn = d;
+}
+setInterval(function(){ newDay(false); }, 20000);
+document.addEventListener("visibilitychange", function(){ if (!document.hidden){ shown = null; settle(); newDay(true); } });
 })();
