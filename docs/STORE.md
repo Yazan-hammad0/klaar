@@ -1,6 +1,6 @@
 # The store apps
 
-What was built, what the stores ask, and what a strict reviewer would say. How to build: [../store/README.md](../store/README.md). Texts, forms and choices: [store/TEXTS.md](store/TEXTS.md), [store/PRIVACY.md](store/PRIVACY.md), [store/SUBMISSION.md](store/SUBMISSION.md).
+What was built, what the stores ask, and what a strict reviewer would say. How to build: [../store/README.md](../store/README.md). Texts, forms and choices: [store/TEXTS.md](store/TEXTS.md), [store/PRIVACY.md](store/PRIVACY.md), [store/SUBMISSION.md](store/SUBMISSION.md), [store/AGE.md](store/AGE.md).
 
 Nothing is registered, submitted or signed.
 
@@ -15,7 +15,7 @@ Nothing is registered, submitted or signed.
 | Feel | Haptics, share sheet, launch picture that turns into the opening | The same |
 | Reading | Follows Dynamic Type, dark mode, VoiceOver labels | Follows font size and dark mode |
 
-**Left out of the apps:** the home-screen banner, the install guide, the service worker, the update card, remote news, usage counts, the switched-off inburgering screens and exams, the switched-off question writing by an AI, the welcome page.
+**Left out of the apps:** the home-screen banner, the install guide, the service worker, the update card, remote news, usage counts, the switched-off Arabic, the switched-off inburgering screens and exams, the switched-off question writing by an AI, the welcome page.
 
 **What stays of inburgering:** the storage key `civic` in saved progress, so a backup or account from the website keeps its data, and unused style rules with that name in `css/app.css`. Nobody can see or open either. `store/driving.mjs` does the cutting. The build stops if text about inburgering, integration exams or AI question writing is still in a script or page.
 
@@ -79,3 +79,22 @@ From [Apple's upcoming requirements](https://developer.apple.com/support/upcomin
 | Review notes said too much (internet, websites, "skip it", the timer) | Now say what the code does | Test account, if accounts stay: founder |
 | Accounts: reset mail and the pausing database | Advice: leave accounts out of version 1, with what that takes | Decide: founder |
 | 4.2: no native title bar on each screen | Left on purpose: the titles are part of the pages, and a second bar above them would repeat them and take room from the question | Ask Apple in the appointment (question 1) |
+
+## Strict review, round 2 (fresh reviewer)
+
+25 December 2026. A second new reviewer walked through the built app and confirmed the fixes of round 1. The fixes below were checked on the built files and in headless Chrome with a pretend phone, not on a phone.
+
+| Finding | What changed | What is left, and who |
+|---|---|---|
+| Upload would be refused: `PrivacyInfo.xcprivacy` did not declare file dates, which `@capacitor/filesystem` reads | Added with reason C617.1, as its README asks. [Apple's list](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons) gives 1C8F.1 for settings shared in an App Group, which we had. The widgets now have their own file with it. The other plugins' READMEs ask for nothing | Only an upload proves it: founder |
+| Apple 2.3.10: the privacy page named both stores | "The Klaar Drive app". No text in the iPhone app or the App Store texts names the other platform | Nothing |
+| Apple 2.1(a): a running mock exam was lost when the phone closed the app | Kept on the phone after every answer (`store/web/native.js`). Opening the app goes on with it, or marks it once when time is up. Later answers do not count | Try it on a real phone: founder |
+| Apple 2.1(a): a question report said "Thank you" while offline | Says it was not sent, like "Confusing?" | Nothing |
+| Google's age groups and Apple's age rating | Drafts in [store/AGE.md](store/AGE.md) | Decide: founder |
+| Apple 2.5.19: debug text and a code as version, unused counts, languages and speech | Shows the version from `store/app.json`. Cut: the debug text, usage counts, the Arabic language switch and Dutch speech | Style rules for right-to-left text stay in `css/app.css`. Nothing uses them |
+| The name "stays on your phone", also with an account | Now says it is saved in the account too | Nothing |
+| "Delete everything" left a shared backup file | Shared files are removed then and at every start. Reminders already shown on the phone are removed too, and the widgets are emptied | Nothing |
+| Terms: GitHub, and a notice in the app that we cannot give | Both reworded | Have the terms read before launch: founder |
+| The shortcut "Start a mock exam" only opened Today for someone who can exchange a licence | Starts the exam | Nothing |
+
+The lost exam, the report while offline and the sentence about the name also exist on the website. They wait for the founder's yes.

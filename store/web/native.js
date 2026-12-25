@@ -21,10 +21,19 @@ root.classList.add("native", platform);
 
 /* ---- share: the phone's own share sheet, for links and for the backup file ---- */
 function toBase64(file){ return new Promise(function(ok, no){ var r = new FileReader(); r.onload = function(){ ok(String(r.result).split(",")[1]); }; r.onerror = no; r.readAsDataURL(file); }); }
+/* files handed to the share sheet wait in the app's cache. They are removed at the next start, and by "Delete everything on this phone" */
+var shared = [];
+function dropShared(name){ quiet(call("Filesystem", "deleteFile", {path:name, directory:"CACHE"})); }
+function sweepShared(){
+  call("Filesystem", "readdir", {path:"", directory:"CACHE"}).then(function(r){
+    ((r && r.files) || []).forEach(function(f){ var n = f && f.name || f; if (/^klaar-backup-[\w-]*\.json$/.test(n) && shared.indexOf(n) < 0) dropShared(n); });
+  }).catch(function(){});
+}
 function share(d){
   d = d || {};
   if (!d.files || !d.files.length) return call("Share", "share", {title:d.title, text:d.text, url:d.url});
   return Promise.all([].map.call(d.files, function(f){
+    shared.push(f.name);
     return toBase64(f).then(function(b){ return call("Filesystem", "writeFile", {path:f.name, data:b, directory:"CACHE"}); }).then(function(r){ return r.uri; });
   })).then(function(uris){ return call("Share", "share", {title:d.title, files:uris}); });
 }
@@ -168,6 +177,7 @@ function tabs(){
   lastTabs = s; quiet(call("KlaarNative", "tabs", d));
 }
 function onMock(d){
+  keepExam();
   if (!d.end) { mock = {}; tabs(); return; }
   var first = !mock || mock.end !== d.end, s = JSON.stringify(d);
   if (!first && mock.sent === s) return;
@@ -175,6 +185,58 @@ function onMock(d){
   quiet(call("KlaarNative", first ? "mockStart" : "mockUpdate", {title:d.title, at:d.at, total:d.n, answered:d.n - d.open, end:d.end}));
 }
 function endMock(){ if (!mock) return; mock = null; tabs(); quiet(call("KlaarNative", "mockEnd")); }
+
+/* ---- the exam that is running, kept on the phone: a phone may close an app that is in the background ----
+   app.js keeps it only in memory. Every answer is written down here, so opening the app again goes on with the exam, or marks it
+   when its time is over. Only one exam is kept, in its own key: it is not in the progress, a backup file or an account. */
+var EXAM = "klaarExam", noted = null;
+/* what a question looked like: after an app update an answer may belong to another question */
+function print(q){ var t = JSON.stringify([q.q, q.o, q.c, q.cs, q.a, q.ans]), h = 5381; for (var i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h; }
+function keepExam(){
+  var r = KLAAR.exam.now(); if (!r) return;
+  if (r.end && Date.now() >= r.end){   /* an answer after the end, before the clock could tick: it does not count */
+    if (noted) setTimeout(function(){ var now = KLAAR.exam.now(); if (now && now.end === r.end) markLate(); }, 0);
+    return;
+  }
+  noted = {m:r.m.id, q:r.qs.map(function(q){ return [q.id, print(q)]; }), i:r.i, ans:r.ans, mark:r.mark, order:r.order, end:r.end};
+  noted = JSON.parse(JSON.stringify(noted));   /* a copy: the lists in it go on changing */
+  put(EXAM, noted);
+}
+function forgetExam(){ noted = null; try{ localStorage.removeItem(EXAM); }catch(e){} }
+function whole(n, max){ return typeof n === "number" && n % 1 === 0 && n >= 0 && n < max; }
+function each(a, ok){ return Array.isArray(a) && a.every(function(x, i){ return ok(x) && a.indexOf(x) === i; }); }
+function fits(q, a){
+  if (a === null) return true;
+  if (q.kind === "multi") return each(a, function(x){ return whole(x, q.o.length); });
+  if (q.kind === "order"){ var ids = ((q.map && q.map.items) || []).map(function(x){ return x.id; }); return each(a, function(x){ return typeof x === "string" && ids.indexOf(x) >= 0; }); }
+  if (q.kind === "num" || q.kind === "type") return typeof a === "string" && a.length < 200;
+  return whole(a, q.o ? q.o.length : 26);
+}
+/* back to the exam as app.js knows it, or null if anything in the saved copy is not right */
+function readExam(x){
+  try{
+    var m = KLAAR.exam.mode(x.m), n = x.q.length, seen = {};
+    if (!m || !n || n > m.n || !whole(x.i, n) || x.ans.length !== n || x.mark.length !== n || x.order.length !== n || !(x.end > 0)) return null;
+    var qs = x.q.map(function(p){ var q = KLAAR.exam.question(p[0]); if (!q || seen[p[0]] || print(q) !== p[1]) throw new Error("question"); seen[p[0]] = 1; return q; });
+    if (!qs.every(function(q, k){ return fits(q, x.ans[k]) && (q.o ? each(x.order[k], function(o){ return whole(o, q.o.length); }) && x.order[k].length === q.o.length : true); })) return null;
+    /* a phone whose clock was set back must not give more time than the exam has */
+    return {t:"drive", m:m, qs:qs, i:x.i, ans:x.ans, mark:x.mark.map(Boolean), order:x.order.map(function(o){ return o || null; }), grid:false, end:Math.min(x.end, Date.now() + m.mins * 60000)};
+  }catch(e){ return null; }
+}
+function markLate(){ var r = readExam(noted); forgetExam(); if (r){ showExams(); KLAAR.exam.go(r, true); } }
+function showExams(){ if (view !== "exams") $('.tab[data-view="exams"]').click(); }
+/* at the start of the app: "on" goes on, "late" has just been marked, "" there was none */
+function resumeExam(){
+  var raw = null; try{ raw = localStorage.getItem(EXAM); }catch(e){}
+  if (!raw) return "";
+  var r = KLAAR.needsSetup() ? null : readExam(get(EXAM));
+  if (!r){ forgetExam(); if (!KLAAR.needsSetup()) KLAAR.toast("Your last mock exam could not be opened again. It was not counted."); return ""; }
+  noted = get(EXAM);
+  if (Date.now() >= r.end){ markLate(); KLAAR.toast("The time of your mock exam ran out while the app was closed. This is your result."); return "late"; }
+  showExams(); KLAAR.exam.go(r, false);
+  KLAAR.toast("Your mock exam goes on. The clock kept running.");
+  return "on";
+}
 
 /* ---- a second copy of the progress in the app's own files: a phone that runs low on space may clear a web view's storage ---- */
 var COPY = {path:"klaar-progress.json", directory:"DATA", encoding:"utf8"};
@@ -200,12 +262,13 @@ window.KLAAR_NATIVE = {
     else if (what === "answer") buzz(d.ok);
     else if (what === "unit"){ if (d.lesson && !remind().asked && !remind().on) setTimeout(askSheet, 1200); }
     else if (what === "mock") onMock(d);
-    else if (what === "mockend") endMock();
+    else if (what === "mockend"){ forgetExam(); endMock(); }
     else if (what === "view"){ view = d === "glossary" || d === "profile" ? "" : d; tabs(); }
     else if (what === "profile") profileReminders(d);
     else if (what === "wipe"){
       sessionStorage.setItem("klaarWiped", "1"); clearTimeout(timer);
-      quiet(call("LocalNotifications", "cancel", {notifications:allIds()})); quiet(call("Filesystem", "deleteFile", {path:COPY.path, directory:COPY.directory})); quiet(call("KlaarNative", "clear"));
+      forgetExam(); shared.forEach(dropShared);
+      quiet(call("LocalNotifications", "cancel", {notifications:allIds()})); quiet(call("LocalNotifications", "removeAllDeliveredNotifications")); quiet(call("Filesystem", "deleteFile", {path:COPY.path, directory:COPY.directory})); quiet(call("KlaarNative", "clear"));
     }
   }
 };
@@ -236,12 +299,13 @@ listen("KlaarNative", "textScale", textSize);
 /* ---- start ---- */
 window.addEventListener("load", function(){
   ready = true;
-  quiet(call("KlaarNative", "mockEnd"));   /* a timer left over from an app that was closed during a mock */
+  var exam = resumeExam();
+  if (exam !== "on") quiet(call("KlaarNative", "mockEnd"));   /* a timer left over from an app that was closed during a mock. Going on starts a new one, which ends the old one */
   if (ios) call("KlaarNative", "textScale").then(textSize, function(){});
   if (android) quiet(call("LocalNotifications", "createChannel", {id:"reminders", name:"Reminders", description:"Your daily reminder and the ones around your exam", importance:3}));
   new MutationObserver(tabs).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["class"]});
-  tabs(); restoreCopy(); settle();
-  if (waiting){ var w = waiting; waiting = null; go(w); }
+  tabs(); restoreCopy(); sweepShared(); settle();
+  if (waiting){ var w = waiting; waiting = null; if (exam !== "late") go(w); }   /* a result that was never seen comes first */
 });
 document.addEventListener("visibilitychange", function(){ if (!document.hidden){ shown = null; settle(); } });
 })();

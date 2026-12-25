@@ -8,7 +8,7 @@ A pretend phone proves our side only: the real plugins are checked by the simula
 .github/workflows/store.yml, and docs/STORE.md lists what still needs a real phone.
 Needs Python, Google Chrome and Node (for the build). Without Node it says so and skips.
 """
-import json, re, shutil, subprocess, sys, time
+import json, plistlib, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -27,9 +27,13 @@ BRIDGE = """
     'LocalNotifications.requestPermissions': function(){ perm = window.__deny ? 'denied' : 'granted'; localStorage.setItem('__perm', perm); return {display: perm}; },
     'Filesystem.writeFile': function(a){ if (a.directory === 'DATA') localStorage.setItem('__file', a.data); return {uri: 'file:///cache/' + a.path}; },
     'Filesystem.readFile': function(){ var f = localStorage.getItem('__file'); if (!f) throw new Error('no file'); return {data: f}; },
-    'Filesystem.deleteFile': function(){ localStorage.removeItem('__file'); return {}; },
+    'Filesystem.deleteFile': function(a){ if (a.directory === 'DATA') localStorage.removeItem('__file'); gone(a.directory + '/' + a.path); return {}; },
+    'Filesystem.readdir': function(){ return {files: [{name: 'klaar-backup-2026-12-01.json'}, {name: 'someone-else.json'}]}; },
+    'LocalNotifications.removeAllDeliveredNotifications': function(){ gone('delivered'); return {}; },
+    'KlaarNative.clear': function(){ gone('widgets'); return {}; },
     'KlaarNative.textScale': function(){ return {scale: window.__scale || 1}; }
   };
+  function gone(what){ sessionStorage.setItem('__gone', (sessionStorage.getItem('__gone') || '') + what + ' '); }   /* outlives the reload after "Delete everything" */
   function plugin(name){ return new Proxy({}, {get: function(_, m){
     if (m === 'then') return undefined;
     if (m === 'addListener') return function(ev, fn){ (subs[name + '.' + ev] = subs[name + '.' + ev] || []).push(fn); return {remove: function(){}}; };
@@ -90,7 +94,7 @@ def built():
             check("Content-Security-Policy\" content=\"default-src 'self';" in s, f"built app: {n} has no Content Security Policy")
     html = text["index.html"]
     check('rel="manifest"' not in html, "built app: index.html links a web manifest")
-    check(html.index("native/native.js") < html.index("js/i18n-data.js"), "built app: the store layer does not load first")
+    check(html.index("native/native.js") < html.index("js/content.js"), "built app: the store layer does not load first")
     check(not re.search(r'<script[^>]+src="(?!js/|native/|look/)', html), "built app: a script from an unknown place")
     csp = re.search(r'Content-Security-Policy" content="([^"]+)"', html).group(1)
     check("script-src 'self';" in csp, "built app: scripts are allowed from elsewhere: " + csp)
@@ -116,6 +120,8 @@ def left_out():
             check(not m, f"built app: {n} still has {bad}: {s[max(0, m.start() - 30):m.end() + 40] if m else ''}")
     check('civic:freshTrack()' in text["js/app.js"], "built app: the key for older saved progress is gone")
     check("STATIC[t].concat" not in text["js/app.js"] and len(re.findall(r"\bB1\b", text["js/content.js"])) > 0, "built app: written questions still in, or the traffic sign B1 cut by mistake")
+
+    second_round(text)
 
     # the guard itself: a web copy with such a text must stop the build
     import tempfile
@@ -153,6 +159,135 @@ def left_out():
     check("#delete-account" in docs["SUBMISSION.md"] and "`shareUrl`" in docs["SUBMISSION.md"], "SUBMISSION.md: deletion address or share link missing")
     check("Works fully without internet" not in docs["TEXTS.md"] and "iCloud" in docs["TEXTS.md"], "TEXTS.md: internet or backup claim")
     check("Strict review, round 1" in (ROOT / "docs/STORE.md").read_text(encoding="utf-8"), "STORE.md: the review round is not logged")
+
+
+def second_round(text):
+    """Strict review, round 2: what the files must say."""
+    everything = "\n".join(text.values())
+    for bad in (r"google play", r"app store", r"on github", r"github\.com", r"KLAAR_DIAG", r"I18N\b", r"[\u0600-\u06FF]", r"speechSynthesis", r"KLAAR_STATS\.(view|answer|lesson|mock|set)", r"klaarStats"):
+        m = re.search(bad, everything, re.I)
+        check(not m, f"built app: still has {bad}: {everything[max(0, m.start() - 40):m.end() + 40] if m else ''}")
+    check(not (WWW / "js/i18n.js").exists(), "built app: the language switch is still in")
+    check(sorted(re.findall(r'send\("(\w+)/', text["js/stats.js"])) == ["confusing", "report"], "stats.js: sends more than the two reports")
+    reasons = lambda f: {a["NSPrivacyAccessedAPIType"]: a["NSPrivacyAccessedAPITypeReasons"] for a in plistlib.loads((STORE / f).read_bytes())["NSPrivacyAccessedAPITypes"]}
+    defaults, files = "NSPrivacyAccessedAPICategoryUserDefaults", "NSPrivacyAccessedAPICategoryFileTimestamp"
+    check(reasons("ios/App/App/PrivacyInfo.xcprivacy") == {defaults: ["1C8F.1"], files: ["C617.1"]}, "PrivacyInfo.xcprivacy: reasons for the app")
+    check(reasons("ios/App/Widgets/PrivacyInfo.xcprivacy") == {defaults: ["1C8F.1"]}, "PrivacyInfo.xcprivacy: reasons for the widgets")
+    check("we tell you in the app" not in text["terms/index.html"] and "open an issue" not in text["terms/index.html"], "terms: a notice we do not give, or the project page")
+    for f in list((STORE / "ios/App").rglob("*.swift")):
+        check(not re.search(r'"[^"\n]*(android|google)[^"\n]*"', f.read_text(encoding="utf-8"), re.I) or "Tests" in str(f), f"{f.name}: names another platform")
+    age = (ROOT / "docs/store/AGE.md").read_text(encoding="utf-8")
+    check("founder" in age.lower() and "Ages 16-17" in age and "13+" in age, "AGE.md: the two drafts")
+    check("Strict review, round 2" in (ROOT / "docs/STORE.md").read_text(encoding="utf-8"), "STORE.md: round 2 is not logged")
+
+
+SAVED = "localStorage.getItem('klaarExam')"
+RESULTS = "(KLAAR.state().t.drive.mocks.full || []).length"
+
+
+def exam_kept(b):
+    """A running mock exam survives a closed app: it goes on, or is marked once when the time is over."""
+    def fresh():
+        p = phone(b, storage=state())
+        check(p.js("KLAAR.start('mock')"), "exam: does not start")
+        return p
+    answer = """(function(n){ for (var done = 0, i = 0; done < n && i < 50; i++){ var o = document.querySelector('#v-exams .opt[data-o]'); if (o){ o.click(); done++; }
+      if (done < n) document.querySelector('#v-exams [data-act=fwd]').click(); } return done; })(%d)"""
+    now = "(function(){ var r = KLAAR.exam.now(); return r && {q:r.qs.map(function(q){return q.id}), i:r.i, ans:r.ans, mark:r.mark, order:r.order, end:r.end}; })()"
+
+    p = fresh()
+    check(p.js(answer % 3) == 3, "exam: could not answer")
+    click(p, "#v-exams [data-act=mark]")
+    was = p.js(now)
+    p.open("store/www/"); p.wait("!!KLAAR.exam.now()", 5)
+    check(p.js(now) == was, "exam: not the same after closing the app")
+    check(p.js("document.body.getAttribute('data-view')") == "exams" and p.js("!!document.querySelector('#x-timer')"), "exam: not on screen after closing the app")
+    check(len(calls(p, "KlaarNative.mockStart")) == 1 and not calls(p, "KlaarNative.mockEnd"), "exam: the timer on the lock screen does not go on")
+    check(p.js(RESULTS) == 0 and p.js("KLAAR.state().t.drive.ans") == 0, "exam: counted before it was handed in")
+
+    # the time runs out while the app is closed: marked once, with the answers given in time
+    right = p.js("(function(){ var r = KLAAR.exam.now(); return r.qs.filter(function(q, k){ return r.ans[k] !== null && r.ans[k] === q.c; }).length; })()")
+    p.js("(function(){ var x = JSON.parse(localStorage.getItem('klaarExam')); x.end = Date.now() - 5000; localStorage.setItem('klaarExam', JSON.stringify(x)); })()")
+    p.open("store/www/"); p.wait("!!document.querySelector('#v-exams .score')", 5)
+    check(p.js(RESULTS) == 1 and p.js("KLAAR.state().t.drive.mocks.full[0].s") == right and p.js("KLAAR.state().t.drive.ans") == 3, "exam: late result " + p.js("JSON.stringify(KLAAR.state().t.drive.mocks.full)"))
+    check("Time's up" in p.js("document.querySelector('#v-exams').innerText") and p.js(SAVED) is None, "exam: late result does not say so, or the copy stays")
+    p.open("store/www/")
+    check(p.js(RESULTS) == 1 and p.js("KLAAR.state().t.drive.ans") == 3 and not p.js("!!KLAAR.exam.now()"), "exam: counted twice")
+    check(p.errors == [], f"exam: {p.errors}")
+
+    # a phone that wakes up after the end: the answer that is tapped first does not count
+    p = fresh()
+    p.js(answer % 2)
+    p.js("document.querySelector('#v-exams [data-act=fwd]').click()")
+    p.js("(function(){ var real = Date.now; Date.now = function(){ return real() + 31 * 60000; }; for (var i = 0; i < 40; i++){ var o = document.querySelector('#v-exams .opt[data-o]'); if (o){ o.click(); break; } document.querySelector('#v-exams [data-act=fwd]').click(); } })()")
+    p.wait("!!document.querySelector('#v-exams .score')", 5)
+    time.sleep(1.2)
+    check(p.js("KLAAR.state().t.drive.ans") == 2 and p.js(RESULTS) == 1, f"exam: an answer after the end counts: {p.js('KLAAR.state().t.drive.ans')}")
+    check(p.errors == [], f"exam, late answer: {p.errors}")
+
+    # handed in, stopped, start from scratch, delete everything: nothing stays
+    p = fresh()
+    check(p.js(SAVED) is not None, "exam: not kept from the first question")
+    p.js("window.confirm = function(){ return true; }")
+    click(p, "#v-exams [data-act=quit]")
+    check(p.js(SAVED) is None, "exam: kept after stopping")
+    for act in ("reset", "wipe"):
+        p = fresh()
+        p.js("window.confirm = function(){ return true; }")
+        click(p, "#prof-btn")
+        p.js("document.querySelector('#v-profile .more').open = true; document.querySelector('[data-act=%s]').click()" % act)
+        if act == "reset":
+            p.js("document.querySelector('[data-act=reset]').click()")
+        time.sleep(1.2)
+        check(p.js(SAVED) is None and not p.js("!!KLAAR.exam.now()"), f"exam: kept after {act}")
+        if act == "wipe":
+            gone = p.js("sessionStorage.getItem('__gone')") or ""
+            check("CACHE/klaar-backup-2026-12-01.json" in gone and "someone-else" not in gone, f"delete everything: the shared backup stays: {gone}")
+            check("delivered" in gone and "widgets" in gone and "DATA/klaar-progress.json" in gone, f"delete everything: something stays: {gone}")
+
+    # a damaged copy: the app opens as always, says so, and nothing is counted
+    p = fresh()
+    p.js(answer % 2)
+    for how in ("'{'", "'null'", "'{}'", "'[1,2]'", "bad(function(x){ x.q[3][1] = 1; })", "bad(function(x){ x.q[1] = x.q[0]; })", "bad(function(x){ x.q[0][0] = '__proto__'; })", "bad(function(x){ x.ans[0] = {a:1}; })",
+                "bad(function(x){ x.i = 99; })", "bad(function(x){ x.end = 'soon'; })", "bad(function(x){ x.order = null; })", "bad(function(x){ x.m = 'none'; })"):
+        p.js("(function(){ var ok = window.name || localStorage.getItem('klaarExam'); window.name = ok; function bad(f){ var x = JSON.parse(ok); f(x); return JSON.stringify(x); } localStorage.setItem('klaarExam', %s); })()" % how)
+        p.open("store/www/"); time.sleep(0.2)
+        check(not p.js("!!KLAAR.exam.now()") and p.js(SAVED) is None and p.js(RESULTS) == 0, f"exam: damaged copy {how} is used")
+        check("could not be opened again" in p.js("document.body.innerText"), f"exam: damaged copy {how}: nothing is said")
+    check(p.errors == [], f"exam, damaged copy: {p.errors}")
+
+    # a clock that was set back gives no extra time
+    p.js("(function(){ var x = JSON.parse(window.name); x.end = Date.now() + 9e7; localStorage.setItem('klaarExam', JSON.stringify(x)); })()")
+    p.open("store/www/")
+    check(p.js("KLAAR.exam.now().end - Date.now() <= 1800000"), "exam: a changed clock gives more time")
+
+
+def second_screens(b):
+    """Round 2 on the screens: reports offline, the version, the name, and the exam shortcut for someone who can exchange."""
+    p = phone(b, storage=state())
+    p.js("window.__sent = []; navigator.sendBeacon = function(u){ __sent.push(u); return true; }; Object.defineProperty(navigator, 'onLine', {configurable:true, get:function(){ return !window.__off; }}); window.__off = true")
+    p.js("(function(){ for (var i = 0; i < 30; i++){ KLAAR.start('practice'); var o = document.querySelector('#v-feed .opt[data-o]:not([disabled])'); if (o){ o.click(); return; } } })()")
+    rep = "document.querySelector('#rep').innerText"
+    click(p, "#v-feed [data-act=report]"); click(p, "#rep [data-rep]")
+    check("Thank you" not in p.js(rep) and "You are offline, so it was not sent" in p.js("document.body.innerText") and p.js("__sent") == [], "report offline: says it was sent")
+    p.js("window.__off = false")
+    click(p, "#rep [data-rep]")
+    check("Thank you" in p.js(rep) and len(p.js("__sent")) == 1 and "report" in p.js("__sent")[0], "report online: not sent")
+    click(p, "#prof-btn")
+    p.js("document.querySelector('#v-profile .more').open = true; document.querySelector('#diag').click()")
+    check(p.js("document.querySelector('#diag').textContent") == "Version " + json.loads((STORE / "app.json").read_text())["version"], "version: " + p.js("document.querySelector('#diag').textContent"))
+    click(p, "[data-act=redo-prof]")
+    p.wait("!!document.querySelector('#su-name')", 5)
+    p.js("KLAAR.isProfiled()")
+    check("stays on your phone." not in p.js("document.querySelector('#setup').innerText"), "name: says it always stays on the phone")
+    check("Then it is saved in your account too" in (WWW / "js/setup.js").read_text(encoding="utf-8"), "name: does not mention the account")
+    check(p.errors == [], f"round 2: {p.errors}")
+
+    p = phone(b, storage=dict(state(drive="abroad"), klaarLicenceCountry="Germany", klaarLicenceSwap="eu"))
+    check(p.js("KLAAR.start('practice'), !!document.querySelector('[data-act=sw-anyway]')"), "exchange: Today does not show the steps, so this test proves nothing")
+    p.js("__fire('KlaarNative.route', {place:'mock'})")
+    check(p.js("!!document.querySelector('#x-timer')"), "exchange: the shortcut does not start the exam")
+    check(p.errors == [], f"exchange: {p.errors}")
 
 
 def reviewed(b):
@@ -457,7 +592,7 @@ if __name__ == "__main__":
     left_out()
     store_texts()
     with Browser() as b:
-        for part in (first_topic, reviewed, reminders, going_back, native_side, layout):
+        for part in (first_topic, reviewed, second_screens, exam_kept, reminders, going_back, native_side, layout):
             try:
                 part(b)
             except Exception as e:

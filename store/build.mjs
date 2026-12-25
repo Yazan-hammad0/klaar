@@ -63,6 +63,7 @@ edit("index.html", [
   ["content rules: only our own files, and two hosts the person can choose to use", /default-src 'self'; script-src 'self';/, "default-src 'self'; script-src 'self'; frame-src 'none';"],
   ["store style sheet", /(<link rel="stylesheet" href="css\/app\.css">\n)/, '$1<link rel="stylesheet" href="native/native.css">\n'],
   ["store script before every other script", /(<script src=)/, '<script src="native/config.js"></script>\n<script src="native/native.js"></script>\n$1'],
+  ["languages: this app is English only", /^<script src="js\/i18n(-data)?\.js"><\/script>\n/gm, ""],
   ["switch to inburgering (not in this app)", /^.*id="mode-sw".*\n/m, "", true],
   ["its tip", /^<div class="ms-(tip|wipe)".*\n/gm, "", true]
 ]);
@@ -82,6 +83,36 @@ edit("js/app.js", [
   ["its button", /^  var stb = \$\('\[data-act="stats"\]', v\);.*\n/m, ""]
 ]);
 edit("js/setup.js", [["question about counts", /^  return window\.KLAAR_STATS && KLAAR_STATS\.ready\(\) .*anonymous counts.*\n/m, '  return "";\n']]);
+edit("js/app.js", [
+  /* a running exam: app.js keeps it in memory, native.js keeps it on the phone and brings it back */
+  ["exam: what native.js needs", "window.KLAAR = {back:goBack,", 'window.KLAAR = {exam:{now:function(){ return run && !run.done ? run : null; }, question:function(id){ return INDEX[id]; }, mode:function(id){ return modes("drive").filter(function(m){ return m.id === id; })[0]; },\n  go:function(r, late){ stopTimer(); run = r; if (late) return finishExam(true); tick = setInterval(updTimer, 1000); renderRun(); }}, back:goBack,'],
+  ["exam: stops at Start from scratch", "function resetProgress(){ ", 'function dropRun(){ stopTimer(); run = null; native("mockend"); }\nfunction resetProgress(){ dropRun(); '],
+  ["exam: stops at a new setup from zero", "  if (fresh){ var keep", "  if (fresh){ dropRun(); var keep"],
+  ["exam: stops when the progress is replaced", "replace:function(raw){ S = ", "replace:function(raw){ dropRun(); S = "],
+  ["exam from a shortcut, also for someone who can exchange a licence", '  if (swapFirst()){ setView("home"); return true; }\n  if (what === "mock")', '  if (what !== "mock" && swapFirst()){ setView("home"); return true; }\n  if (what === "mock")'],
+  ["report: say so when offline", "      if (window.KLAAR_STATS && KLAAR_STATS.report) KLAAR_STATS.report(rq,", '      if (navigator.onLine === false){ toast("You are offline, so it was not sent. Try again when you have internet."); return; }\n      if (window.KLAAR_STATS && KLAAR_STATS.report) KLAAR_STATS.report(rq,'],
+  ["version: the app's own, no debug text", /^  var dg = \$\("#diag", v\);.*\n/m, '  $("#diag", v).textContent = "Version " + KLAAR_STORE.version;\n'],
+  ["usage counts", /^ *if \((changed && )?window\.KLAAR_STATS\) KLAAR_STATS\.(lesson|answer|mock|view)\(.*\);\n/gm, ""],
+  ["languages: names", 'window.I18N ? I18N.loc() : "en-GB"', '"en-GB"'],
+  ["languages: lesson text", 'window.I18N && I18N.get() !== "en" ? esc(st.t) : mark(L.track, st.t)', "mark(L.track, st.t)"],
+  ["languages: swipe", "rtl = window.I18N && I18N.rtl()", "rtl = false"],
+  ["languages: tab", "window.I18N && I18N.rtl() ? -1 : 1", "1"],
+  ["languages: choice in the profile", /^  if \(window\.I18N && Object[\s\S]*?^  \}\n/m, ""],
+  ["languages: its buttons", /^  \$\$\("\[data-lang\]", v\).*\n/m, ""],
+  ["languages: a change", /^(window\.)?addEventListener\("klaar-lang".*\n/m, ""]
+]);
+edit("js/setup.js", [
+  ["languages: no first step", /window\.I18N && Object\.keys\(I18N\.langs\)\.length > 1 \? \["lang"\] : \[\]/, "[]"],
+  ["languages: no screen", /^  lang:function\(\)\{[\s\S]*?^  \},\n/m, ""],
+  ["usage counts: the answer", /^  var box = document\.getElementById\("su-stats"\).*\n/m, ""],
+  ["usage counts: the question", /^function consent\(\)\{\n.*\n\}\n/m, ""],
+  ["usage counts: where it stood", /^ +(\(last \? consent\(\) : ""\)|consent\(\)) \+\n/gm, ""],
+  ["name: where it is kept", "Only for this app. It stays on your phone.", "Only for this app. It stays on your phone, unless you make an account. Then it is saved in your account too."]
+]);
+edit("js/shell.js", [
+  ["debug text", /^  window\.KLAAR_DIAG = .*\n/m, ""],
+  ["news of the website", /, KLAAR_NEWS = "(?:[^"\\]|\\.)*"/, ""]
+]);
 /* parts that are switched off in the web app stay out of the package (store/driving.mjs) */
 drivingOnly({ read, write, stop });
 edit("js/sync.js", [
@@ -92,11 +123,13 @@ edit("js/sync.js", [
 edit("js/stats.js", [
   ["reports a person sends themselves work from the app", /var LIVE = "[^"]*";/, 'var LIVE = "localhost";   /* the name of the page inside the app */'],
   ["comment about counts", /^\/\* Anonymous usage counts[\s\S]*?\*\/\n/, "/* Reports a person sends themselves (js/stats.js of the website, without its usage counts) */\n"],
-  ["no usage counts in this app", /function off\(\)\{.*\}\n/, "function off(){ return true; }   /* the store app counts nothing */\n"],
-  ["no switch for counts", /ready: function\(\)\{ return !!SITE; \}/, "ready: function(){ return false; }"],
-  ["counts stay off", /on: function\(\)\{ return !!SITE && !off\(\); \}/, "on: function(){ return false; }"]
+  ["no switch for counts", /^function off\(\).*\n/m, ""],
+  ["nothing is sent by itself", " || (off() && !asked)", " || !asked"],
+  ["no usage counts", /^  ready: function[\s\S]*?(?=^  report: )/m, ""],
+  ["no usage counts for lessons and exams", /,\n  lesson: function[\s\S]*?(?=\n\};)/, ""],
+  ["no counts of errors and openings", /^\/\* a crash is counted[\s\S]*?(?=^\}\)\(\);)/m, ""]
 ]);
-write("js/i18n-data.js", "/* English only */\nwindow.I18N_DATA = {rows:[], pats:[], parts:[]};\n");
+for (const f of ["js/i18n-data.js", "js/i18n.js"]) fs.rmSync(path.join(out, f), { force: true });   /* English only */
 write("news.json", '{"items":[]}\n');                        /* no news from outside: nothing is fetched from the internet */
 for (const p of ["privacy", "terms"]) edit(p + "/index.html", [
   ["web page tags", /^<(meta (property="og:|name="twitter:)|link rel="(canonical|icon)").*\n/gm, ""],
@@ -105,11 +138,15 @@ for (const p of ["privacy", "terms"]) edit(p + "/index.html", [
 ]);
 
 /* the apps have their own policy text: the website's one is about the website (counts you can switch on, a browser, a web host) */
-edit("privacy/index.html", [["the policy of the apps", /<main[\s\S]*<\/main>/, () => fs.readFileSync(path.join(here, "web/privacy.html"), "utf8").trim()]]);
+edit("privacy/index.html", [["the policy of the apps", /<main[\s\S]*<\/main>/, () => fs.readFileSync(path.join(here, "web/privacy.html"), "utf8").replace(/<!--[\s\S]*?-->\s*/g, "").trim()]]);
 /* nothing is sold in the apps, so no terms for a plan that does not exist */
 edit("terms/index.html", [
   ["paid plan", /  <div class="card">\n    <h2>Paid plan<\/h2>[\s\S]*?\n  <\/div>\n\n/, ""],
-  ["paid plan under Changes", "We may change these terms, for example when the paid plan starts.", "We may change these terms."]
+  ["paid plan under Changes", "We may change these terms, for example when the paid plan starts.", "We may change these terms."],
+  ["Changes: no notice in the app, because the app shows no news", " If a change matters to you, we tell you in the app before it applies. The date at the bottom shows the latest version.", " A new version comes with an update of the app. The date at the bottom shows when they last changed."],
+  ["no link to the project page: a mistake", / For mistakes in a question you can also open an issue on <a [^>]*>the project page on GitHub<\/a>\./, " For a mistake in a question, tap <b>Report a problem with this question</b> under the answer."],
+  ["no link to the project page: the code", "The source code is public on GitHub; that lets you read it, not reuse the content.", "The source code can be read online. That does not let you reuse the content."],
+  ["date of these terms", "Last updated: 24 December 2026.", "Last updated: 25 December 2026."]
 ]);
 
 /* ---- the store layer ---- */
@@ -141,7 +178,7 @@ for (const f of files.filter(f => /\.(js|html)$/.test(f))) {
   for (const bad of ["serviceWorker.register", "beforeinstallprompt", "klaarInstallHint", "web-only:", 'id="upd"', "Add to Home Screen"])
     if (s.includes(bad)) problems.push(f + " still has " + bad);
   if (/<script[^>]+src="https?:/.test(s) || /\bimport\(|\beval\(|new Function\(/.test(s)) problems.push(f + " can load or run outside code");
-  for (const bad of [/coming soon/i, /paid plan/i, /anonymous (stats|counts)/i, /CBR mock exam/i, /person who told you about/i, /on your home screen, open it there/i]) {
+  for (const bad of [/coming soon/i, /paid plan/i, /anonymous (stats|counts)/i, /CBR mock exam/i, /person who told you about/i, /on your home screen, open it there/i, /google play|app store|on github|github\.com/i, /[\u0600-\u06FF]/, /KLAAR_DIAG|I18N\b/, /goatcounter\.com\/count[\s\S]*send\("(open|view|q|topic|lesson|mock|error)\//]) {
     const m = s.match(bad); if (m) problems.push(f + " still says: " + m[0]);
   }
   for (const [word, what] of BANNED) { const m = s.match(word); if (m) problems.push(f + " still has " + what + ": " + s.slice(Math.max(0, m.index - 40), m.index + 60).replace(/\s+/g, " ")); }

@@ -12,7 +12,7 @@ No sign-in is needed. Lessons, practice, mock exams, reminders and widgets work 
 How to see the main parts in three minutes:
 1. Open the app and answer the short setup: one tap per question, no typing. "Never" on the first question is the shortest way.
 2. Learn, Priority: go through the lesson and answer its questions. After the first finished topic the app explains reminders and asks if you want them. Only then does iOS ask for permission.
-3. Exams: start a full mock exam and go to the home screen. The timer shows in the Dynamic Island and on the lock screen (Live Activity). It ends when you finish or leave the exam. If iOS has suspended the app when the 30 minutes are over, the timer stays and says "Time is up. Open Klaar for your result." until you open the app or remove it.
+3. Exams: start a full mock exam and go to the home screen. The timer shows in the Dynamic Island and on the lock screen (Live Activity). It ends when you finish or leave the exam. If iOS has suspended the app when the 30 minutes are over, the timer stays and says "Time is up. Open Klaar for your result." until you open the app or remove it. If iOS closes the app during an exam, opening it goes on with the exam, or shows the result when the time is over.
 4. Add the Today widget (small, medium, or on the lock screen). It shows the days to the exam, if you typed a date under Profile, and today's goal.
 5. Spotlight or Shortcuts: "Start 10 questions" and "Start a mock exam". They are also there when you hold the app icon.
 

@@ -119,5 +119,5 @@ Licence exchange: https://www.rdw.nl/en/driving-licence/foreign-driving-licence/
 | Support URL and email | Founder: a page or address that works before you submit (guideline 1.5) |
 | Privacy policy URL | A public page with the apps' own text (`store/web/privacy.html`), after the blanks in it are filled. The website's policy describes the website, not the apps |
 | Account deletion URL (Google) | That same page, with `#delete-account` at the end. See [SUBMISSION.md](SUBMISSION.md) |
-| Age rating | No violence, no gambling, no chat, no user content others can see, no open web. Alcohol and drugs appear only as traffic rules: answer "infrequent, informative" where a question fits |
+| Age rating and target age | Drafts in [AGE.md](AGE.md). Your decision |
 | Ads | No |

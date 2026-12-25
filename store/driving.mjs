@@ -68,7 +68,6 @@ export function drivingOnly({ read, write, stop }) {
     ["saving to it", /^  if \(DB\)\{ dbDirty = true;.*\n/m, ""],
     ["starting it", /^renderSync\(\);\n/m, ""],
     ["starting it", /^initSample\(\);\ninitCloud\(\);\n/m, ""],
-    ["starting it again", 'addEventListener("klaar-lang", function(){ renderSync(); ', 'addEventListener("klaar-lang", function(){ '],
     ["written questions", /^\(function\(\)\{ var g = lsGet\(LSG\);.*\n/m, "reindex();\n"],
     ["written questions", '["drive", "civic"].forEach(function(t){ STATIC[t].concat(GEN[t]).forEach(function(q){ INDEX[q.id] = q; }); });', "STATIC.drive.forEach(function(q){ INDEX[q.id] = q; });"],
     ["written questions", "return STATIC[t].concat(GEN[t]);", "return STATIC[t];"],
@@ -128,6 +127,14 @@ export function drivingOnly({ read, write, stop }) {
     ["profile line", /^  if \(goals\(\)\.indexOf\("civic"\).*\n/m, ""],
     ["Dutch level", /^  if \(p\.civicLevel && [\s\S]*?S\.t\.civic\.level = 2;\n/m, ""],
     ["Dutch check", /^  if \(t === "drive"\) (return PLACE_DRIVE.*\n)  var rungs = .*\n  return rungs.*\n/m, "  $1"],
+    /* Dutch speech: only inburgering questions and lessons used it */
+    ...drop("CLIP", "SPEAKER", "PLAY", "stopSound", "speak", "ttsSpeak", "wireAudio"),
+    ["speech in questions", /^  if \(q\.audio\) h \+= .*\n/m, ""],
+    ["speech in answers", /^    if \(q\.audio\) html2 \+= .*\n/m, ""],
+    ["speech in lessons", /^    \(st\.say \? .*\n/m, ""],
+    ["speech in lessons, buttons", /^  \$\$\("\[data-say\]", v\).*\n/m, ""],
+    ["speech, wiring", /^  (if \(cur\) )?wireAudio\(.*\n/gm, ""],
+    ["speech, stopping", /^  stopSound\(\);\n/gm, ""],
     ["one choice left", fold]
   ].map(r => typeof r[1] === "function" ? [r[0], /^[\s\S]*$/, r[1]] : r));
 
