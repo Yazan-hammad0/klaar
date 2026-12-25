@@ -148,6 +148,13 @@ def form(qs):
         check(not other or right in rest or rest.count(other) < 2, f"{q['id']}: the right answer is the only one with {right!r}: {q['o']}")
         check(right in rest or len(set(rest)) > 1 or rest[0] in ("a", "the", "you"), f"{q['id']}: all wrong answers start with {rest[0]!r}, the right one does not: {q['o']}")
 
+    # an answer that starts with "Only" is right about as often as any other answer: neither a sure miss nor a sure hit
+    only = lambda x: bool(re.match(r"only\b", x.strip().lower()))
+    have = [q for q in qs if q["kind"] in ("mc", "hazard") and any(map(only, q["o"]))]
+    hits, even = sum(only(q["o"][q["c"]]) for q in have), sum(sum(map(only, q["o"])) / len(q["o"]) for q in have)
+    print(f'"Only" starts an answer in {len(have)} questions and is right in {hits} (by chance: {even:.0f})')
+    check(0.6 * even <= hits <= 1.5 * even, f'an answer that starts with "Only" is right in {hits} of {len(have)} questions, by chance it would be {even:.0f}')
+
 
 SIGN_CODE = re.compile(r"\b[A-HJ-L]\d{1,2}\b")
 
