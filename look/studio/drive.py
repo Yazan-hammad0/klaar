@@ -1,14 +1,18 @@
-"""The test drive: one route with three decisions, built from the same blocks as the pictures.
-`items(web)` gives every fixed thing on the route. The full version is what the light is worked out with, the web version is what the phone draws.
+"""The test drive: one route with three decisions through an ordinary neighbourhood of our own.
+`items(mood, web)` gives every fixed thing on the route, `props()` the things that stand there more than once (trees, parked cars, bikes) and where people walk.
 Route: along the avenue (+y), right into a street with cycle lanes (+x), over a crossing with trams. Metres."""
-import numpy as np, shapely.geometry as sg, shapely.ops as so
-import city, street
+import json, numpy as np, shapely.geometry as sg, shapely.ops as so
+import city, homes, street
 from street import sheet, rect, rounded, give_way, litter
 from shapes import *
 
-S, XC, XE = 4.4, 112., 380.                      # half the street with cycle lanes; where the tram street crosses; the far end
+S, XC, XE = 4.4, 112., 262.                      # half the street with cycle lanes; where the tram street crosses; the far end
+BAY, FRONT = 6.5, 9.1                            # parking bays from S to here; the fronts of the houses
+SIGN = 17.                                       # the zone signs: 30 from here
 J = {"main": 3.2, "side": S, "verge": [3.2, 5.0], "cyclePath": [5.0, 7.2], "walk": [7.2, 9.4], "tram": {"tracks": [-5.6, -8.8]}}
 ROUTE = np.vstack([np.column_stack([np.full(40, 1.6), np.linspace(-150, -3, 40)]), np.column_stack([np.linspace(4, 175, 40), np.full(40, -1.45)])])
+# parking bays (from, to, side): never within 5 m of a junction (RVV 1990 article 24), and none where the second question is asked
+BAYS = [(31, 51.4, -1), (77, 98, -1), (31, 51.4, 1), (57.5, 77.5, 1)] + [(a, a + 20.4, s) for a in (131, 155, 179, 203) for s in (1,)] + [(a, a + 20.4, -1) for a in (143, 167, 191)]
 
 
 def bike_sign(x, y, turn, k=1.):
@@ -20,76 +24,103 @@ def bike_sign(x, y, turn, k=1.):
 
 def ground():
     """Every flat piece, from exact outlines: (material, outline, height, side wall)."""
-    m = J["main"]; v0, v1 = J["verge"]; c0, c1 = J["cyclePath"]; w0 = J["walk"][0]; c = 3.4; P = []
-    road = rect(-m, -190, v1, 190).union(rect(v0, -S, XE, S)).union(rect(XC - c, -120, XC + c, 150))
-    near, far = rounded(rect(v0, -200, v1, -S - 1.9), .55), rounded(rect(v0, S + 1.6, v1, 200), .55); verge = near.union(far)
-    b = lambda *q: rounded(rect(*q), 3.); quarter = [b(w0, -210, XC - c, -S), b(w0, S, XC - c, 230), b(XC + c, -210, XE + 40, -S), b(XC + c, S, XE + 40, 230)]
-    quarter = [q.union(rect(w0, -210, w0 + 3, -S - 1.2)) if i == 0 else q.union(rect(w0, S + 1.2, w0 + 3, 230)) if i == 1 else q for i, q in enumerate(quarter)]; walk = so.unary_union(quarter)
-    fill = road.union(rect(v0, -S - 5, w0 + 4, S + 5)).union(rect(XC - 9, -S - 5, XC + 9, S + 5)).difference(walk)
-    lane = [rect(13.5, s * 3.55 - .8, XC - c - 3.2, s * 3.55 + .8) for s in (-1, 1)] + [rect(XC + c + 3.2, s * 3.55 - .8, XE, s * 3.55 + .8) for s in (-1, 1)]
-    P += [("asphalt", fill, 0, 0), ("redasphalt", rect(c0, -190, c1, 190), .006, 0), ("redasphalt", so.unary_union(lane), .005, 0)]
-    pt = [rect(-.065, y, .065, y + 3) for y in np.arange(-188, 188, 6) if y + 3 < -6.4 or y > 6.4]
+    m = J["main"]; v0, v1 = J["verge"]; c0, c1 = J["cyclePath"]; w0 = J["walk"][0]; c = 3.4; P = []; Z = XE + 8
+    road = rect(-m, -205, v1, 200).union(rect(v0, -S, Z, S))
+    near, far = rounded(rect(v0, -210, v1, -S - 1.9), .55), rounded(rect(v0, S + 1.6, v1, 210), .55); verge = near.union(far)
+    b = lambda *q: rounded(rect(*q), 3.); quarter = [b(w0, -210, XC - c, -S), b(w0, S, XC - c, 210), b(XC + c, -130, Z, -S), b(XC + c, S, Z, 140)]
+    quarter = [q.union(rect(w0, -210, w0 + 3, -S - 1.2)) if i == 0 else q.union(rect(w0, S + 1.2, w0 + 3, 210)) if i == 1 else q for i, q in enumerate(quarter)]
+    bays = so.unary_union([sg.Polygon([(a, s * S), (a + 1.2, s * BAY), (e - 1.2, s * BAY), (e, s * S)]) for a, e, s in BAYS]); walk = so.unary_union(quarter).difference(bays).union(rect(Z, -60, Z + 12, 60))
+    tram = rect(XC - c, -125, XC + c, 130).union(rect(XC - c - 3, -S, XC + c + 3, S)).union(rect(XC - 7, -S - 3, XC + 7, S + 3).difference(so.unary_union(quarter)))
+    fill = road.union(rect(v0, -S - 5, w0 + 4, S + 5)).difference(walk).difference(tram)
+    a0, a1, e0, e1 = 13.5, XC - c - 3.2, XC + c + 3.2, Z
+    lane = [rect(a, s * 3.575 - .825, e, s * 3.575 + .825) for a, e in ((a0, a1), (e0, e1)) for s in (-1, 1)]
+    P += [("asphalt", fill, 0, 0), ("redasphalt", rect(c0, -205, c1, 200), .006, 0), ("redasphalt", so.unary_union(lane), .005, 0), ("clinkers", tram, .001, 0), ("clinkers", bays, .004, 0), ("clinkers", rect(a0, -.3, a1, .3).union(rect(e0, -.3, e1, .3)), .006, 0)]
+    pt = [rect(-.065, y, .065, y + 3) for y in np.arange(-200, 198, 6) if y + 3 < -6.4 or y > 6.4]
     pt += [rect(x - .12, y, x + .12, y + .5) for x in (c0 + .02, c1 - .02) for y in np.arange(-S + .2, S - .4, 1.)]                     # the cycle path goes on over the side street
     pt += [sg.Polygon([(7.85, z - .02), (8.55, z + .22), (7.85, z + .46)]) for z in np.arange(.22, S - .5, .55)]                       # shark teeth look at the driver who leaves the side street
-    for a, e in ((13.5, XC - c - 3.2), (XC + c + 3.2, 290)): pt += [rect(x, s * 2.75 - .06, min(x + 1, e), s * 2.75 + .06) for x in np.arange(a, e, 2.) for s in (-1, 1)]
-    pt += [bike_sign(x - .9, -3.55, -90) for x in (19, 47, 78, 130, 160)] + [bike_sign(x + .9, 3.55, 90) for x in (22, 52, 83, 130, 160)]
-    P += [("paint", so.unary_union(pt), .011, 0)]
-    kerb = verge.difference(verge.buffer(-.13)).union(walk.difference(walk.buffer(-.16))); P += [("kerb", kerb, .12, .13), ("grass", verge.buffer(-.13), .105, 0), ("tiles", walk.buffer(-.16), .118, 0)]
-    xs = J["tram"]["tracks"]; a, e = min(xs) - 1.9, max(xs) + 1.85; rl = lambda x, w, y0, y1: [rect(x + k * .7175 - w, y0, x + k * .7175 + w, y1) for k in (-1, 1)]; slab = so.unary_union(sum((rl(x, .16, -190, 190) for x in xs), []))
-    P += [("kerb", rect(-3.36, -190, -3.2, 190), .12, .13), ("tiles", rect(e, -190, -3.36, 190).union(rect(a - 3.2, -190, a, 190)), .118, 0), ("grass", rect(a, -190, e, 190).difference(slab), .10, 0), ("kerb", slab, .108, 0), ("rails", so.unary_union(sum((rl(x, .035, -190, 190) for x in xs), [])), .116, 0), ("quay", rect(a - 3.7, -190, a - 3.2, 190), .32, 3.)]
-    P += [("rails", so.unary_union(sum((rl(XC + x, .035, -120, 150) for x in (-1.65, 1.65)), [])), .008, 0), ("kerb", so.unary_union(sum((rl(XC + x, .075, -120, 150) for x in (-1.65, 1.65)), [])), .004, 0)]
+    for a, e in ((a0, a1), (e0, e1)): pt += [rect(x, s * 2.75 - .06, min(x + 1, e), s * 2.75 + .06) for x in np.arange(a, e, 2.) for s in (-1, 1)]
+    signs = [bike_sign(x - .9, -3.58, -90) for x in (21, 47, 78, 99, 126, 156, 186)] + [bike_sign(x + .9, 3.58, 90) for x in (24, 52, 83, 128, 158, 188)] + [bike_sign(6.1, y, 0) for y in (-150, -110, -72, -40, 14, 52)]
+    paint = so.unary_union(pt + signs); P += [("paint", paint, .011, 0)]
+    kerb = verge.difference(verge.buffer(-.13)).union(walk.difference(walk.buffer(-.16))); inner = walk.buffer(-.16); P += [("kerb", kerb, .12, .13), ("grass", verge.buffer(-.13), .105, 0), ("clinkers", inner.difference(walk.buffer(-.56)), .119, 0), ("tiles", walk.buffer(-.56), .118, 0)]
+    xs = J["tram"]["tracks"]; a, e = min(xs) - 1.9, max(xs) + 1.85; rl = lambda x, w, y0, y1: [rect(x + k * .7175 - w, y0, x + k * .7175 + w, y1) for k in (-1, 1)]; slab = so.unary_union(sum((rl(x, .16, -205, 200) for x in xs), []))
+    P += [("kerb", rect(-3.36, -205, -3.2, 200), .12, .13), ("tiles", rect(e, -205, -3.36, 200).union(rect(a - 3.2, -205, a, 200)), .118, 0), ("grass", rect(a, -205, e, 200).difference(slab), .10, 0), ("kerb", slab, .108, 0), ("rails", so.unary_union(sum((rl(x, .035, -205, 200) for x in xs), [])), .116, 0), ("quay", rect(a - 3.7, -205, a - 3.2, 200), .32, 3.)]
+    P += [("rails", so.unary_union(sum((rl(XC + x, .035, -125, 130) for x in (-1.65, 1.65)), [])), .008, 0), ("kerb", so.unary_union(sum((rl(XC + x, .075, -125, 130) for x in (-1.65, 1.65)), [])), .004, 0)]
+    P += [("quay", rect(-58.6, -205, -58.1, 200), .32, 3.), ("clinkers", rect(-66, -205, -58.6, 200), .118, 0), ("water", rect(-58.2, -205, a - 3.6, 200), -1.3, 0)]
+    P += [("soil", so.unary_union([rect(x - .55, y - .55, x + .55, y + .55) for x, y, *_ in TREES if x > 6]), .128, 0)]
+    free = paint.buffer(.12); lie = lambda area, n, z, k: P.append(("fallen%d" % k, (area.difference(free), n), z, "leaves"))
+    lie(rect(2.2, -150, 3.1, 60), 420, 0, 0); lie(rect(5.05, -140, 7.1, 60), 260, .008, 1); lie(verge.buffer(-.2).intersection(rect(0, -150, 9, 60)), 420, .11, 2); lie(rect(14, -4.4, 200, -2.9).union(rect(14, 2.9, 200, 4.4)), 420, .008, 0); lie(bays, 300, .008, 1); lie(walk.buffer(-.3).intersection(rect(7, -8.8, 200, 20)), 520, .125, 1); lie(rect(14, -2.6, 200, 2.6), 90, .01, 2); lie(rect(.3, -150, 2.2, 60), 60, .003, 1)
     return P
 
 
-def houses(Q, lit):
-    """Rotterdam round the route: a row of brick on both sides, a small square where the trams cross, towers at the end."""
-    B = city.block; y = S + 2.8; k = dict(z0=.12)
-    kinds = [dict(H=13.4, bay=3.3, floor=3.35, win=(1.7, 2.1), sill=.75, wall="brick", frame="frame2"), dict(H=16.8, bay=3.7, floor=3.36, win=(2.5, 2.0), sill=.8, wall="brick2", frame="frame", mull=1, balcony=.35), dict(H=10.4, bay=3., floor=3.45, win=(1.6, 2.2), sill=.7, wall="brick3", frame="frame2"),
-             dict(H=20.4, bay=3.9, floor=3.4, win=(3.1, 2.1), sill=.7, wall="concrete", frame="frame", mull=2, band="white"), dict(H=13.6, bay=3.5, floor=3.4, win=(2.0, 2.3), sill=.6, wall="brick", frame="frame", mull=1)]
-    def row(side, x0, x1, first, set_back=0.):
-        x, i = x0, first
-        while x < x1 - 6:
-            q = dict(kinds[i % 5]); w = min((17.5, 22.2, 15., 27.3, 21.)[i % 5], x1 - x); H = q.pop("H"); yy = y + set_back; a, b = (yy, yy + 13) if side > 0 else (-yy - 13, -yy); f = ("S" if side > 0 else "N") + "WE"
-            if i % 3 == 1: B(Q, x, a, x + w, b, 3.9, 300 + i, bay=3.7, floor=3.9, win=(3.1, 3.0), sill=.4, deep=.35, wall="darkmetal", frame="frame", mull=1, lit=.8, top=0, faces=f, **k); B(Q, x, a, x + w, b, H - 3.4, 320 + i, lit=lit, faces=f, **{**q, "z0": 4.02})
-            else: B(Q, x, a, x + w, b, H, 320 + i, lit=lit, faces=f, **q, **k)
-            x += w + (0 if i % 4 else .0); i += 1
-    row(1, 33.4, 88, 2); row(1, 88, XC - 4, 1, 13.); row(-1, 29.4, XC - 6.6, 0); row(1, XC + 6.4, 198, 4); row(-1, XC + 6.4, 202, 3)
-    for i, (a, b) in enumerate(((-180, -146), (-146, -112), (-112, -76))): B(Q, 9.4, a, 27, b, (13.4, 16.8, 13.2)[i], 340 + i, lit=lit, faces='WNS', bay=3.4, floor=3.35, win=(2., 2.1), sill=.7, wall=('brick', 'brick3', 'brick2')[i], frame='frame2', **k)
-    B(Q, XC + 6.4, 26, XC + 22, 70, 20, 360, bay=3.6, floor=3.4, win=(2.4, 2.1), sill=.7, wall="brick2", frame="frame", lit=lit, faces="WS", **k); B(Q, XC - 22, 38, XC - 6.6, 78, 16, 361, bay=3.4, floor=3.3, win=(2., 2.), sill=.7, wall="brick", frame="frame2", lit=lit, faces="ES", **k)
-    for i, (x, yy, a, b, H, w) in enumerate(((224, 14, 26, 24, 92, "darkmetal"), (292, -44, 30, 28, 128, "white"), (230, -52, 24, 30, 62, "brick2"), (334, 22, 30, 30, 148, "bronze"), (402, -16, 40, 34, 84, "concrete"), (212, 70, 30, 30, 70, "white"))): B(Q, x, yy, x + a, yy + b, H, 380 + i, bay=3.2, floor=3.5, win=(2.6, 2.4), sill=.6, wall=w, frame="frame", mull=0, lit=lit, faces="WSN", band="white" if i % 2 else None, **k)
+# where the trees stand: x, y, size, which of the two shapes, turn
+TREES = [(4.1, y, 1. + .05 * (i % 3), i % 2, i * 1.7) for i, y in enumerate((-190, -171, -152, -133, -114, -95, -76, -57, -38, 17, 36, 55, 74, 93, 112, 150))] + [(-12.3, y, .8, i % 2, i * 2.1) for i, y in enumerate((-180, -150, -120, -96, -36, -8, 18, 44, 70, 100, 140))]
+TREES += [(x, s * 5.5, .84 + .05 * (i % 3), i % 2, i * 1.3 + 1) for i, (x, s) in enumerate(((29, 1), (54.4, -1), (54.6, 1), (74.8, -1), (80.2, 1), (127.5, -1), (128.6, 1), (140.8, -1), (153.2, 1), (165.2, -1), (177.2, 1), (189.2, -1), (201.2, 1), (215, -1), (226, 1)))] + [(91, 15.5, .95, 0, .4), (99, 19., .85, 1, 2.)] + [(-61, y, .7, i % 2, i * 1.1) for i, y in enumerate(range(-170, 200, 34))]
+LAMPS = [(7.55, y, 0) for y in (-190, -162, -124, -86, -48, -14, 26, 64, 104)] + [(-3.75, y, np.pi) for y in (-176, -143, -105, -67, -29, 6, 45, 84)] + [(x, -6.95, -np.pi / 2) for x in (25, 52.6, 76.4, 101, 126, 152, 176, 204)] + [(x, 6.95, np.pi / 2) for x in (38, 66, 84, 137, 164, 190, 216)]
 
 
+def town(Q):
+    """The houses. A row is joined; where it ends the side has windows too."""
+    row = homes.row; W, E, N, S_ = (0, -1), (0, 1), (-1, 0), (1, 0)                       # which way a front looks -> which way is right
+    row(Q, (9.4, -FRONT), W, 150, 11, ends=(1, 0), shops=(0, 5), plain=8, lo=3, hi=5); row(Q, (9.4, -FRONT - 150), W, 46, 12, near=False)                # the avenue
+    row(Q, (9.4, 78), W, 78 - FRONT, 13, ends=(0, 1), shops=(-1, 3), lo=3, hi=5, plain=3); row(Q, (9.4, 200), W, 122, 14, near=False, plain=6, lo=3, hi=6)
+    row(Q, (XC - 7, -FRONT), N, XC - 7 - 19.4, 25, ends=(1, 0), shops=(0,), lo=3, hi=5, plaster=.22); row(Q, (19.4, FRONT), S_, 66.6, 22, ends=(0, 1), shops=(-1, 4), lo=3, hi=5, plaster=.2)      # the second street
+    row(Q, (86, 24), S_, 19, 23, ends=(0, 1), shops=(1,), lo=3, hi=4)                                                                                   # the small square
+    row(Q, (XC + 7, FRONT), S_, 76, 34, ends=(1, 0), shops=(0,), lo=3, hi=5, plain=4); row(Q, (XC + 83, FRONT), S_, XE - XC - 83, 25, near=False)
+    row(Q, (XC + 83, -FRONT), N, 76, 26, ends=(0, 1), shops=(-1,), lo=3, hi=5); row(Q, (XE, -FRONT), N, XE - XC - 83, 27, near=False, plain=3)
+    row(Q, (XE + 12, 46), W, 92, 28, near=False, lo=3, hi=5)
+    row(Q, (XC - 7, 34), E, 60, 29, near=False); row(Q, (XC - 7, -80), E, 80 - 19.1, 30, near=False); row(Q, (XC + 7, 100), W, 100 - 19.1, 31, lo=3, hi=5); row(Q, (XC + 7, -19.1), W, 61, 32, near=False); row(Q, (XC - 24, 130), S_, 48, 33, near=False); row(Q, (XC + 24, -125), N, 48, 35, near=False)
+    row(Q, (-66, -205), E, 405, 36, near=False, lo=2, hi=3, depth=8.); row(Q, (-16, 206), S_, 40, 37, near=False, lo=4, hi=5); row(Q, (30, -207), N, 60, 38, near=False)
+    for x, y, a, b, H, w, i in ((-46, 272, 22, 22, 58, "white", 1), (312, 12, 20, 24, 46, "bronze", 2)): city.block(Q, x, y, x + a, y + b, H, 380 + i, bay=3.2, floor=3.3, win=(2.5, 2.0), sill=.6, wall=w, frame="frame", mull=0, lit=.1, faces="WSN", z0=.12)
+
+
+GLOW = []
 def items(mood, web=False):
-    """[(name, mesh, material)] of everything that stands still."""
-    out = []; put = lambda n, m, mat=None: out.append((n, m, mat or n)); lit = {"evening": .07, "night": .30, "morning": .07}[mood]; wind = {"evening": .15, "night": .2, "morning": .9}[mood]
-    for i, (mat, p, z, e) in enumerate(ground()): put("g%d" % i, sheet(p, z, {"asphalt": 4., "redasphalt": 4., "tiles": 2.4, "grass": 1.6}.get(mat, 1.), e), mat)
-    keep = city.facade
+    """[(name, mesh, material)] of everything that stands still and stands there once."""
+    out = []; put = lambda n, m, mat=None: out.append((n, m, mat or n)); each = lambda n, d, at, turn=0.: [put(n, move(m[:3], (*at, .12), turn), k) for k, m in d.items()]
+    for i, (mat, p, z, e) in enumerate(ground()):
+        if e == "leaves": v, n, t = litter(p[0], z, p[1] * 2, 40 + i); s = np.random.default_rng(i).uniform(1.2, 2.2, len(v) // 4).repeat(4)[:, None]; c = v.reshape(-1, 4, 3).mean(1).repeat(4, 0); v = c + (v - c) * s; v[:, 2] = np.maximum(v[:, 2], z + .004); put("leaves", (v, n, t), mat); continue
+        put("g%d" % i, sheet(p, z, {"asphalt": 4., "redasphalt": 4., "tiles": 2.4, "grass": 1.6, "clinkers": 1.6}.get(mat, 1.), e), mat)
+    keep = city.facade; Q = city.Quads(); Q.glow = GLOW; GLOW.clear()
     if web: city.facade = lite
-    try:
-        town = street.centre_rotterdam(J, mood); Q = city.Quads(); houses(Q, lit); more = Q.all()
+    try: town(Q)
     finally: city.facade = keep
-    for part in (town, more):
-        for k, m in part.items(): put("town", m, k)
-    for a, f in (((9.1, S + .55), np.radians(80)),):
-        for k, m in give_way(a, f).items() if not web else [("steel", give_way(a, f)["steel"])]: put("sign", m, k)
-    for k, m in street.zone_sign((13., -S - .55), np.pi * 1.5).items(): put("sign", m, k)
-    lamps = [(7.55, y, 0) for y in (-148, -124, -100, -76, -52, -29, 16.5, 44)] + [(-3.75, y, np.pi) for y in (-160, -136, -112, -88, -64, -40, -14, 4, 32, 60)] + [(x, -S - .5, -np.pi / 2) for x in (24, 50, 76, 98, 134, 160)] + [(x, S + .5, np.pi / 2) for x in (37, 63, 84, 122, 147)]
-    for x, y, t in lamps:
-        for k, m in city.lamp().items(): put("lamp", move(m, (x, y, .12), t), k)
-    tr = [(4.1, y, 9.4) for y in (-140, -122, -104, -86, -70, -54, -38, -25, 13, 24, 35, 47, 60)] + [(-12.3, y, 8.8) for y in (-140, -110, -80, -50, -20, 20, 44, 70)] + [(x, yy, 7.2) for x, yy in ((94, 12.5), (101.5, 15.5), (123, 9.4), (44, S + 1.5), (72, S + 1.5), (58, -S - 1.5), (90, -S - 1.5), (140, S + 1.5), (150, -S - 1.5))]
-    for i, (x, y, h) in enumerate(tr):
-        k = i % 3; n = 1000 if web else 5000
-        for q, m in street.cached("drive-tree%d-%d-%.1f" % (k, n, wind), lambda: city.tree(11 + k, 9., n, wind, .165 if web else .10), "city.py", "shapes.py").items():
-            if web and q == "bark": m = thin(m, 900)
-            put("tree", move((m[0] * h / 9., m[1], m[2]), (x, y, .1), i * 1.3), q)
-    import rider
-    bike = street.cached("bike-parked", lambda: rider.bike(0, .1, 1.2), "rider.py", "shapes.py")
-    for x, y, a in ((8.95, 10.4, 1.5), (8.95, 11.1, 1.45), (69, S + 2.2, .1), (69.7, S + 2.2, .05), (82, -S - 2.2, .1), (82.8, -S - 2.2, .15), (96, 10.2, .7), (96.8, 10.2, .75)):
-        for k, m in bike.items():
-            if k not in ("bag", "spoke"): put("pbike", move(thin(m, 160) if web else m, (x, y, .12), a, roll=.1), "pb_" + k if k in ("frame", "chrome", "taillight") else "pb_dark")
-    for i, (x, y, turn, ph) in enumerate(((8.5, -31, 0, .7), (8.3, 21, 0, 1.2), (40, S + 1.9, np.pi / 2, .8), (87, -S - 1.8, -np.pi / 2, .7), (80, S + 1.9, -np.pi / 2, 1.1), (103, 11, 2.4, .6), (128, -S - 1.8, -np.pi / 2, .9))):
-        for k, m in street.cached("walker%d%d" % (i % 3, mood == "night"), lambda: city.walker((.7, 1.2, .8)[i % 3], umbrella=mood == "night", seed=i % 3), "city.py", "rider.py", "shapes.py").items(): put("walker", move(thin(m, 420) if web else m, (x, y, .12), turn), "coat%d" % (i % 3) if k == "coat" else "w_" + k)
+    for k, m in Q.all().items(): put("town", m, k)
+    for k, m in give_way((9.1, S + .6), np.radians(80)).items(): put("sign", m, k)
+    for y in (-S - .55, S + .55):
+        for k, m in street.zone_sign((SIGN, y), np.pi * 1.5).items(): put("sign", m, k)
+    for x, y, t in LAMPS:
+        for k, m in city.lamp().items(): put("lamp", move(thin(m, 60), (x, y, .12), t), k)
+    each("stop", homes.shelter(), (-12.9, -64)); each("stop", homes.stop_post(), (-11.3, -58))
+    for y in range(-190, 190, 27): each("mast", homes.mast((-1.6, 1.6)), (-7.2, y))
+    for y in (-100, -72, -44, -16, 15, 42, 70, 98): each("mast", homes.mast((-2.95, -6.25)), (XC + 4.6, y))
+    wires = [homes.wire((x, y, 6.22), (x, y + 27, 6.22)) for x in (-5.6, -8.8) for y in range(-190, 190, 27)] + [homes.wire((XC + x, a, 6.22), (XC + x, b, 6.22)) for x in (-1.65, 1.65) for a, b in zip((-100, -72, -44, -16, 15, 42, 70), (-72, -44, -16, 15, 42, 70, 98))]; put("wire", join(wires))
+    for i, (x, y, t) in enumerate(((7.75, -72, 0), (7.75, -33, 0), (7.75, 21, 0), (44, 7.1, 0), (62, -7.1, 0), (88.5, 11, 0), (124, 7.1, 0), (-11.4, -69, 0), (141, -7.1, 0))): each("bin", homes.bin_(), (x, y), t)
+    for x, y in ((57.8, -7.2), (59.9, -7.2), (81.6, 7.0), (133.2, -7.6)): each("bin", homes.container(), (x, y))
+    for i, (x, y, t) in enumerate([(9.05, y, np.pi / 2) for y in (-20, -27, -41, -66, -88, 14.5, 30, 44)] + [(x, s * 8.78, 0) for x, s in ((26, 1), (33, -1), (45, 1), (49, -1), (60, 1), (66, -1), (72, 1), (81, -1), (95, -1), (123, 1), (126, -1), (139, 1), (148, -1), (160, 1))] + [(89, 23.6, 0), (97, 23.6, 0), (94, 11.4, 0), (96, 11.4, 0)]): each("box", homes.planter(i), (x, y), t)
+    for x, y, t in ((95, 13.2, 0), (88.6, 19, np.pi / 2), (69.5, -6.0, np.pi)): each("bench", homes.bench(), (x, y), t)
+    for x, y, t in ((99.6, 22.4, .3), (102, 22.2, 1.2), (121.6, 7.9, .2), (124.4, 7.8, 1.), (102.5, -7.9, .4)): each("bench", homes.terrace(), (x, y), t)
+    each("stand", homes.stand(4), (89.6, 13.6)); each("stand", homes.stand(4), (62.6, -5.6))
+    if not web:
+        for x, y, k, s, t in TREES:
+            for q, m in homes.tree(3 + s, True).items(): put("tree", move(m, (x, y, .1), -t, scale=k), "bark" if q == "bark" else "fallen0")
     return out
+
+
+COATS = {"car": ["#1D2B40", "#8A8D90", "#D9DAD7", "#17191B", "#5A1D1E", "#3E4A44", "#A9B0B5", "#2F4E6B"], "who": ["#2B3A55", "#7A3B2E", "#54584A", "#8C7A5B", "#1F2326", "#6B2F45", "#3F6B62", "#A8A294"]}
+def props():
+    """Things that stand there many times: {mesh: [[x, y, z, turn, length, height, colour]]}, turn clockwise from +y. And where people walk."""
+    r = np.random.default_rng(8); out = {"tree0": [], "tree1": [], "car": [], "van": [], "pbike": [], "stands": []}; q = np.pi / 2
+    for x, y, k, s, t in TREES: out["tree%d" % s].append([x, y, .1, t % 6.283, k, k, None])
+    for b, (a, e, s) in enumerate(BAYS):
+        n = 3; step = (e - a - 2.6) / n; empty = r.integers(0, n) if b in (1, 3, 5) else -1
+        for i in range(n):
+            if i == empty or b == 8 and i < 2: continue                 # two free places: there the drive ends
+            v = (b * 3 + i) % 8 == 5; out["van" if v else "car"].append([a + 1.3 + (i + .5) * step + r.uniform(-.25, .25), s * (5.5 + r.uniform(-.04, .04)), .004, -s * q * 1. + r.uniform(-.012, .012), 1. if v else r.uniform(.88, 1.04), 1. if v else r.uniform(.97, 1.09), "#D9DAD7" if v else COATS["car"][r.integers(0, 8)]])
+    for x, y, t in [(9.02, y, 0) for y in (-13.5, -14.2, -30, -47, -47.7, -79, -100, 12.6, 24, 36, 36.7)] + [(x, s * 8.72, q) for x, s in ((23, 1), (29, -1), (36.5, 1), (41, -1), (53, 1), (56, -1), (57.8, -1), (69, 1), (76, 1), (86.5, -1), (92, -1), (130, 1), (134, -1), (146, 1), (155, -1))] + [(89.2 + i * .8 + .12, 13.6, .05) for i in (0, 1, 3)] + [(62.2 + i * .8 + .1, -5.6, 3.1) for i in (0, 2, 3)]: out["pbike"].append([x, y, .12, t, 1, 1, ["#24433F", "#2B2E31", "#5C1F1C", "#26405E"][r.integers(0, 4)]])
+    who = COATS["who"]; out["stands"] = [[-12.0, -64.8, .12, 1.3, 1, 1., who[0]], [-11.7, -62.6, .12, 2.2, 1, .95, who[5]], [-12.2, -59.3, .12, 1.6, 1, 1.03, who[3]], [99.5, 13.6, .12, 2.4, 1, 1, who[1]], [100.2, 13.1, .12, 5.4, 1, .94, who[6]]]
+    walks = [[8.3, -150, 8.3, -96, 1.3, 0], [8.4, -94, 8.4, -30, 1.35, 8], [8.2, -26, 8.2, -92, 1.25, 20], [8.5, -11, 8.5, -60, 1.4, 3], [8.3, 11, 8.3, 48, 1.3, 14], [8.4, 60, 8.4, 13, 1.2, 9], [-12.6, -20, -12.6, -52, 1.2, 5],
+             [22, -7.6, 52, -7.6, 1.3, 4], [97, -7.7, 40, -7.7, 1.35, 12], [24, 7.7, 84, 7.7, 1.25, 16], [82, 7.9, 28, 7.9, 1.4, 30], [90, 16.6, 103, 21, 1.1, 2], [121, 8.2, 160, 8.2, 1.3, 10], [185, 7.7, 122, 7.7, 1.2, 22], [122, -7.7, 176, -7.7, 1.35, 6], [170, -7.9, 125, -7.9, 1.25, 27]]
+    out["walks"] = [w + [who[i % 8], [1., .95, 1.03, .98][i % 4]] for i, w in enumerate(walks)]; return out
 
 
 def thin(m, n):

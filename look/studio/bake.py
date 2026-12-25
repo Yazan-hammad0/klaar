@@ -3,13 +3,13 @@ python3 bake.py shared evening night morning   writes to look/a2/drive/data (siz
 import gzip, json, os, sys, time
 import numpy as np
 from draw import *
-import tram, drive, drjit as dr, sky, street, ground, city
+import tram, drive, homes, drjit as dr, sky, street, ground, city
 from cast import car_materials
 from shapes import move
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get("KLAAR_OUT", os.path.join(HERE, "..", "a2", "drive", "data"))
-EXTRA = {"pb_dark": "#17191B", "pb_frame": "#24433F", "pb_chrome": "#A0A5A8", "pb_taillight": "#7A0D0B", "coat0": "#2B3A55", "coat1": "#7A3B2E", "coat2": "#54584A", "w_trousers": "#262A30", "w_shoes": "#1A1A1A", "w_skin": "#B9866A", "w_hair": "#3A2A20", "w_umbrella": "#7E2A30", "w_chrome": "#999999"}
+EXTRA = {"pb_dark": "#17191B", "pb_frame": "#24433F", "pb_chrome": "#A0A5A8", "pb_taillight": "#7A0D0B", "w_coat": "#2B3A55", "w_trousers": "#262A30", "w_shoes": "#1A1A1A", "w_skin": "#B9866A", "w_hair": "#3A2A20", "w_umbrella": "#7E2A30", "w_chrome": "#999999"}
 PROBES = [(1.6, y) for y in range(-170, -9, 20)] + [(4., -3.)] + [(x, -1.45) for x in range(12, 213, 10)]
 
 
@@ -17,18 +17,28 @@ sky.MOODS["evening"]["sun"] = (-82, 12)                 # the evening sun shines
 def air(mood): return cached("sky-drive2-" + mood, lambda: sky.make(mood, 1024), "sky.py", "ground.py")
 
 
+ROOM = {"evening": .85, "night": .55, "morning": .8}
+LATE = {"evening": (1, 0, 0), "night": (1, 1, .8), "morning": (0, 1, 0)}      # which rooms have their light on
+
+
+def lookup_(k, mood, F, X):
+    """What a material is for the full renderer."""
+    if k[:4] == "wall": k = homes.WALLS[int(k[4])][0]
+    if k in X: b = X[k]; return b if isinstance(b, tuple) else (b,)
+    if k[:4] == "late" or k == "shoplit":
+        on = 1.3 if k == "shoplit" else LATE[mood][int(k[4])]; return (pbr("#201A10", .1), lamp("#FFDCA8", ROOM[mood] * on)) if on else (pbr("#141B20", .03, .35, .8),)
+    if k in homes.FINISH: return (pbr(*homes.FINISH[k]),)
+    if k in EXTRA: return (pbr(EXTRA[k], .6),)
+    return F[k]
+
+
 def scene(mood, extra=None, grass=False):
     """The full version for the renderer, one mesh per material."""
     F = street.finishes(mood); X = street.surfaces(mood); by = {}; D = {}
     for n, m, k in drive.items(mood):
-        u = m[3] if len(m) > 3 else np.zeros((len(m[0]), 2)); z = street.SIZE.get(k); u = u / np.array(z) if z and len(m) > 3 else u; by.setdefault(k, []).append((m[0], m[1], m[2], u))
+        u = m[3] if len(m) > 3 else np.zeros((len(m[0]), 2)); z = (2.2, 2.) if k[:4] == "wall" else street.SIZE.get(k); u = u / np.array(z) if z and len(m) > 3 else u; by.setdefault(k, []).append((m[0], m[1], m[2], u))
     for k, l in by.items():
-        c = np.cumsum([0] + [len(m[0]) for m in l]); m = (np.vstack([q[0] for q in l]), np.vstack([q[1] for q in l]), np.vstack([q[2] + c[i] for i, q in enumerate(l)]), np.vstack([q[3] for q in l])); b = X.get(k)
-        if k.startswith("leaf"): D[k] = mesh(m[:3], two(pbr(street.LEAVES[mood][int(k[-1])], .6, 0, .3)))
-        elif k in EXTRA: D[k] = mesh(m[:3], two(pbr(EXTRA[k], .6)))
-        elif isinstance(b, tuple): D[k] = mesh(m, two(b[0]), b[1])
-        elif b: D[k] = mesh(m, two(b))
-        else: D[k] = mesh(m[:3], two(F[k][0]), F[k][1] if len(F[k]) > 1 else None)
+        c = np.cumsum([0] + [len(m[0]) for m in l]); m = (np.vstack([q[0] for q in l]), np.vstack([q[1] for q in l]), np.vstack([q[2] + c[i] for i, q in enumerate(l)]), np.vstack([q[3] for q in l])); b = lookup_(k, mood, F, X); D[k] = mesh(m, two(b[0]), b[1] if len(b) > 1 else None)
     if grass:
         import shapely.geometry as sg
         for i, m in enumerate(cached("drive-grass", lambda: street.blades(sg.box(3.33, -24, 4.87, -6.5).union(sg.box(3.33, 6.2, 4.87, 12)), .10, 4200), "street.py")): D["blade%d" % i] = mesh(m, two(pbr(street.LAWN[mood][i], .5, 0, .3)))
@@ -49,7 +59,9 @@ def static():
     for n, m, mat in drive.items("evening", True):
         mat = gname(n, mat)
         if mat not in names: names.append(mat)
-        v, nn, t = m[:3]; u = m[3] if len(m) > 3 and mat not in ("lit0", "lit1", "lit2", "lit3") or mat.startswith("far") else (m[3] if len(m) > 3 else v[:, :2]); V.append(v); N_.append(nn); U.append(u); M.append(np.full(len(v), names.index(mat))); I.append(t + k); k += len(v)
+        v, nn, t = m[:3]; u = m[3] if len(m) > 3 else v[:, :2]
+        if mat[:4] == "wall": u = u / [2.2, 2.]
+        V.append(v); N_.append(nn); U.append(u); M.append(np.full(len(v), names.index(mat))); I.append(t + k); k += len(v)
     return np.vstack(V), np.vstack(N_), np.vstack(U), np.concatenate(M), np.vstack(I), names
 
 
@@ -70,8 +82,8 @@ def bake(mood):
 
 
 # ---------- what all moods share: shapes, surfaces, the car, the cyclist, the tram ----------
-LAYERS = ["asphalt", "redasphalt", "tiles", "brick", "brick2", "brick3", "grass", "plate"]
-METRES = [4., 4., 2.4, 1., 1., 1., 1.6, 1.]                 # the fronts already count in whole stones
+LAYERS = ["asphalt", "redasphalt", "tiles", "brick", "brick2", "clinkers", "grass", "plate"]
+METRES = [4., 4., 2.4, 1., 1., 1.6, 1.6, 1.]                 # the fronts already count in whole stones
 LIVE = {"car": 15000, "bike": 4600}
 
 
@@ -84,7 +96,17 @@ def live():
     out = [("car", slim(c, LIVE["car"]))]
     for i in range(8):
         a = i / 8 * 2 * np.pi; r = {**cached("drive-anna%d" % i, lambda: rider.person(a, .15, 0.), "rider.py", "shapes.py"), **cached("drive-bike%d" % i, lambda: rider.bike(0, .3, a), "rider.py", "shapes.py")}; out.append(("bike%d" % i, slim(r, LIVE["bike"])))
-    out.append(("tram", list(tram.build().items()))); return out
+    out.append(("tram", list(tram.build().items())))
+    # what stands or drives there many times, near and far away
+    flat_ = lambda d: [(k, m[:3]) for k, m in d.items()]; other = {k: m for k, m in c.items() if k not in ("lboard", "letter", "plate", "steel", "dark", "seam", "blinkL", "blinkR", "reflector")}; other["platey"] = c["plate"]
+    out += [("other", slim(other, 5200)), ("otherfar", flat_(homes.hatch())), ("van", flat_(homes.van()))]
+    for i in range(2): out += [("tree%d" % i, flat_(homes.tree(3 + i))), ("tree%dfar" % i, flat_(homes.tree(3 + i, True)))]
+    b = cached("bike-parked", lambda: rider.bike(0, .1, 1.2), "rider.py", "shapes.py"); b = {k: move(m, (0, 0, 0), 0, roll=.1) for k, m in b.items() if k != "bag"}; out += [("pbike", slim(b, 1500)), ("pbikefar", slim({k: m for k, m in b.items() if k not in ("spoke", "chrome", "headlight")}, 330))]
+    for k, u in (("who", False), ("whou", True)): w = cached("walker-" + k, lambda: city.walker(0., umbrella=u, seed=1), "city.py", "rider.py", "shapes.py"); out += [(k, slim(w, 1900)), (k + "far", slim(w, 420))]
+    return out
+
+
+FAMILY = {"other": "car", "otherfar": "car", "van": "car", "tree0": "", "tree1": "", "tree0far": "", "tree1far": "", "pbike": "pb", "pbikefar": "pb", "who": "w", "whofar": "w", "whou": "w", "whoufar": "w", "tram": ""}
 
 
 def gname(n, k): return ("g:" if n[0] == "g" and n[1:].isdigit() else "") + k
@@ -97,10 +119,17 @@ def pal(names, mood):
     WALL = {"brick": "#7C483A", "brick2": "#52413D", "brick3": "#9B7D60", "concrete": "#8F9190", "white": "#C9CBC9", "darkmetal": "#33393E", "bronze": "#6A5846"}; room = {"evening": .85, "night": .55, "morning": .8}[mood]
     for n in names:
         g = n.startswith("g:"); k = n[2:] if g else n.split(".")[-1]; r = [0, 0, 0, .7, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, int(g)]
-        if k in LAYERS and "." not in n: w = X * (k != "grass" and g); r[0:4] = [1 - .5 * min(1, w * 1.3) * (w > .2)] * 3 + [(.8 if w <= .2 else .30 if w < .5 else .16) if k != "grass" else .95]; r[6] = LAYERS.index(k)
+        if k[:4] == "wall": l, c = homes.WALLS[int(k[4])]; r[0:4] = [*c, .85]; r[6] = LAYERS.index(l)
+        elif k[:4] == "late" or k == "shoplit":
+            on = 1.5 if k == "shoplit" else LATE[mood][int(k[4])]; r[0:4] = srgb("#141B20" if not on else "#201A10") + [.04 if not on else .1]
+            if on: r[7:10] = [x * ROOM[mood] * .75 * on for x in srgb(("#FFC98A", "#FFE2BC", "#FFB870")[int(k[4])] if k != "shoplit" else "#FFDDAE")]; r[14] = 2.
+        elif k == "bark": r[0:4] = srgb("#8F8468") + [.9]; r[14] = 5.
+        elif k == "leaf": r[0:4] = srgb("#8A5A24") + [.8]
+        elif n[:2] == "w." or n[:3] == "pb.": q = n.split(".")[0] + "_" + k; r[0:4] = srgb(EXTRA.get(q, EXTRA["pb_dark"])) + [.65 if n[0] == "w" else .35]
+        elif k in homes.FINISH: r[0:4] = srgb(homes.FINISH[k][0]) + [homes.FINISH[k][1]]
+        elif k in LAYERS and "." not in n: w = X * (k != "grass" and g); r[0:4] = [1 - .5 * min(1, w * 1.3) * (w > .2)] * 3 + [(.8 if w <= .2 else .30 if w < .5 else .16) if k != "grass" else .95]; r[6] = LAYERS.index(k); r[0:3] = [x * c for x, c in zip(r[0:3], (.55, .66, .72) if k == "clinkers" else (1, 1, 1))]
         elif k in far: wl, a, b, c, l = far[k]; r[0:4] = srgb(WALL[wl]) + [.7]; r[10:15] = [a, b, c, l, 1.]; r[7:10] = [x * room * .6 for x in srgb("#FFD9A6")]
         elif k in EXTRA: r[0:4] = srgb(EXTRA[k]) + [.6]
-        elif k.startswith("leaf"): r[0:4] = srgb(street.LEAVES[mood][int(k[-1])]) + [.7]
         else:
             d = (C if n.startswith("car.") else R if n.startswith("bike.") else F)[k]; b = d[0]
             if b["type"] == "thindielectric": r[0:6] = [.006, .008, .009, .04, 0, 1]
@@ -116,31 +145,32 @@ def pal(names, mood):
 def shared():
     os.makedirs(OUT, exist_ok=True); v, n, u, m, t, names = static(); blob = bytearray(); info = {"mats": list(names), "live": {}}
     # corners near each other first, so neighbours are neighbours in the file; cut in pieces so the phone can skip what is behind you
-    mid = v[t].mean(1); cell = np.where(mid[:, 0] < 9, np.clip((mid[:, 1] + 190) // 40, 0, 9), 10 + np.clip((mid[:, 0] - 9) // 40, 0, 7)).astype(int); order = np.argsort(cell, kind="stable"); t = t[order]; cell = cell[order]
+    mid = v[t].mean(1); cell = np.where(mid[:, 0] < -40, np.clip((mid[:, 1] + 210) // 140, 0, 2), np.where((mid[:, 0] < 21) & (np.abs(mid[:, 1]) > 19), 3 + np.clip((mid[:, 1] + 210) // 42, 0, 9), 13 + np.clip((mid[:, 0] - 9) // 44, 0, 6))).astype(int); order = np.argsort(cell, kind="stable"); t = t[order]; cell = cell[order]
     lo, hi = v.min(0), v.max(0); q = np.round((v - lo) / (hi - lo) * 65535).astype("<u2"); uq = np.clip(np.round(u * 128), -32768, 32767).astype("<i2"); info["box"] = [lo.tolist(), hi.tolist()]; info["corners"] = len(v); info["index"] = int(t.size); info["parts"] = [[int(np.searchsorted(cell, c) * 3), int((cell == c).sum() * 3), *[round(float(x), 1) for x in (*v[t[cell == c]].reshape(-1, 3).min(0), *v[t[cell == c]].reshape(-1, 3).max(0))]] for c in np.unique(cell)]
     dl = lambda a: np.diff(a.astype(np.int64), axis=0, prepend=0)
     def planes(a, ty): b = dl(a).astype(ty); w = b.dtype.itemsize; return b"".join(b[:, i].tobytes()[j::w] for i in range(b.shape[1]) for j in range(w))
     st = planes(q, "<u2") + planes(uq, "<i2") + m.astype("u1").tobytes() + planes(t.reshape(-1, 1), "<i4"); size = {"street": pack(f"{OUT}/street.bin.gz", st)}
     k = 0
     for name, parts in live():
-        vs, ns, ms, ts, c = [], [], [], [], 0; pre = "bike" if name.startswith("bike") else name
+        vs, ns, ms, ts, c = [], [], [], [], 0; pre = "bike" if name.startswith("bike") else FAMILY.get(name, name)
         for part, (a, b, f) in parts:
-            nm = (pre + "." + part) if pre != "tram" else part
+            nm = pre + "." + part if pre else part
             if nm not in info["mats"]: info["mats"].append(nm)
             vs.append(a); ns.append(b); ms.append(np.full(len(a), info["mats"].index(nm))); ts.append(f + c); c += len(a)
         a, b, mm, f = np.vstack(vs), np.vstack(ns), np.concatenate(ms), np.vstack(ts); b = b / np.maximum(np.linalg.norm(b, axis=1, keepdims=True), 1e-9); s = float(np.abs(a).max()); info["live"][name] = {"v": len(a), "i": int(f.size), "s": s}
         blob += planes(np.round(a / s * 32767), "<i2") + planes(np.round(b * 127), "i1") + mm.astype("u1").tobytes() + planes(f.reshape(-1, 1), "<i4")
-    size["cars and people"] = pack(f"{OUT}/live.bin.gz", bytes(blob)); info["layers"] = METRES; json.dump(info, open(f"{OUT}/shared.json", "w"), separators=(",", ":")); size["list"] = os.path.getsize(f"{OUT}/shared.json")
+    size["cars and people"] = pack(f"{OUT}/live.bin.gz", bytes(blob)); info["layers"] = METRES; p = drive.props(); hexa = lambda c: [round(x, 3) for x in srgb(c)] if c else None
+    num = lambda l: [[round(float(x), 3) if not isinstance(x, (str, type(None))) else hexa(x) for x in q] for q in l]; info["walks"] = num(p.pop("walks")); info["props"] = {k: num(q) for k, q in p.items()}; info["glow"] = num(drive.GLOW); info["lamps"] = [[round(x - 1.6 * np.cos(t), 2), round(y - 1.6 * np.sin(t), 2)] for x, y, t in drive.LAMPS]; info["bays"] = drive.BAYS; json.dump(info, open(f"{OUT}/shared.json", "w"), separators=(",", ":")); size["list"] = os.path.getsize(f"{OUT}/shared.json")
     import cast; strip = []
     for l in LAYERS:
         if l == "grass":
             gs = np.random.default_rng(4); g = ground.noise(512, 6, 90, 7, .7)[..., None]; f = ground.noise(512, 200, 91, 2)[..., None]; h = ground.noise(512, 60, 93, 4)[..., None]; c = np.array(srgb("#5B6B30")) * np.clip(1 + .35 * g + .75 * f + .35 * h, .1, 2.6)
         elif l == "plate": c = np.asarray(Image.fromarray((np.array(cast.plate_picture()["bitmap"]) * 255).clip(0, 255).astype("u1")).resize((512, 512))) / 255.
-        else: c = [np.load(x) if isinstance(x, str) else x for x in cached("tx-" + l, lambda: 1 / 0, "ground.py")][0]; q_ = c.shape[0] // 512; c = c.reshape(512, q_, 512, q_, 3).mean((1, 3))
+        else: c = [np.load(x) if isinstance(x, str) else x for x in cached("tx-" + l, lambda: ground.clinkers(2048), "ground.py")][0]; q_ = c.shape[0] // 512; c = c.reshape(512, q_, 512, q_, 3).mean((1, 3))
         strip.append(np.where(c < .0031308, 12.92 * c, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055))
     Image.fromarray((np.vstack(strip) * 255).clip(0, 255).astype("u1")).save(f"{OUT}/surfaces.webp", quality=72, method=6); size["surfaces"] = os.path.getsize(f"{OUT}/surfaces.webp")
     for mood in ("evening", "night", "morning"): json.dump(pal(info["mats"], mood), open(f"{OUT}/{mood}-mats.json", "w"), separators=(",", ":"))
-    print("shared", {k: round(x / 1024) for k, x in size.items()}, "KB together", round(sum(size.values()) / 1024), "| street", len(t), "triangles,", {k: x["i"] // 3 for k, x in info["live"].items() if k in ("car", "bike0", "tram")}, len(info["mats"]), "materials")
+    print("shared", {k: round(x / 1024) for k, x in size.items()}, "KB together", round(sum(size.values()) / 1024), "| street", len(t), "triangles,", {k: x["i"] // 3 for k, x in info["live"].items() if k in ("car", "bike0", "tram", "other", "otherfar", "tree0", "tree0far", "who", "whofar", "van")}, len(info["mats"]), "materials")
 
 
 if __name__ == "__main__":

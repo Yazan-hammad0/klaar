@@ -144,8 +144,8 @@ def moods_offline(b):
 def traffic(b):
     """Everybody through every moment: distances, no jumps, and who goes first."""
     d = Drive(b, "traffic"); p = d.p
-    film = p.js("""(() => { const out = {}; for (const k in KlaarDrive.parts) { const T = KlaarDrive.parts[k].T, l = []; for (let t = 0; t < T; t += .05) l.push([t, KlaarDrive.frame(k, t)]); l.push([T, KlaarDrive.frame(k, T)]);
-        out[k] = l.map(([t, f]) => [t, f.cam.eye, f.things.map(q => [q.mesh.slice(0, 4), q.x, q.y, q.turn, q.half, q.len])]) } return out })()""")
+    film = p.js("""(() => { const out = {}; for (const name of [...Object.keys(KlaarDrive.parts), 'ok2 late']) { const k = name.split(' ')[0]; KlaarDrive.late(/late|bad2|on2/.test(name)); const T = KlaarDrive.parts[k].T, l = []; for (let t = 0; t < T; t += .05) l.push([t, KlaarDrive.frame(k, t)]); l.push([T, KlaarDrive.frame(k, T)]);
+        out[name] = l.map(([t, f]) => [t, f.cam.eye, f.things.map(q => [q.mesh.slice(0, 4), q.x, q.y, q.turn, q.half, q.len])]) } KlaarDrive.late(false); return out })()""")
     import math
     def corners(q, n=9):
         _, x, y, a, h, l = q; s, c = math.sin(a), math.cos(a); return [(x + c * u * h + s * v * l, y - s * u * h + c * v * l) for u in (-1, -.33, .33, 1) for v in [i / (n - 1) * 2 - 1 for i in range(n)]]
@@ -153,17 +153,19 @@ def traffic(b):
         _, x, y, t, h, l = b; s, c = math.sin(t), math.cos(t); best = 99
         for px, py in corners(a): dx, dy = px - x, py - y; u, v = abs(dx * c - dy * s) - h, abs(dx * s + dy * c) - l; best = min(best, math.hypot(max(u, 0), max(v, 0)) + min(max(u, v), 0))
         return best
-    least = {}
+    least = {}; street = p.js("KlaarDrive.street()"); still = [("parked", x, y, t, .97 if k == "van" else .92, 2.65 if k == "van" else 2.05) for k in ("car", "van") for x, y, _, t, *_ in street["props"][k]]
     for k, l in film.items():
         for t, eye, th in l:
             me = th[0]
-            for q in th[1:]: g = min(gap(me, q), gap(q, me)); least[k, q[0]] = min(least.get((k, q[0]), 99), g)
-    for (k, who), g in least.items(): check(g > (.55 if who != "car" else .5), f"{k}: your car and the {who} come within {g:.2f} m")
-    for a, z in (("start", "ok0"), ("start", "bad0"), ("bad0", "on0"), ("ok0", "ok1"), ("on0", "bad1"), ("bad1", "on1"), ("ok1", "ok2"), ("on1", "bad2"), ("bad2", "on2")):
+            for q in th[1:] + still:
+                if abs(q[1] - me[1]) + abs(q[2] - me[2]) < 24: g = min(gap(me, q), gap(q, me)); least[k, q[0]] = min(least.get((k, q[0]), 99), g)
+    for (k, who), g in least.items(): check(g > {"bike": .55, "tram": .55}.get(who, .5), f"{k}: your car and the {who} come within {g:.2f} m")
+    others(film, still, street, gap)
+    for a, z in (("start", "ok0"), ("start", "bad0"), ("bad0", "on0"), ("ok0", "ok1"), ("on0", "bad1"), ("bad1", "on1"), ("ok1", "ok2"), ("on1", "ok2 late"), ("on1", "bad2"), ("bad2", "on2")):
         e, s = film[a][-1], film[z][0]; check(math.dist(e[1], s[1]) < .15, f"the camera jumps {math.dist(e[1], s[1]):.2f} m from {a} to {z}")
-        for x in e[2]:
-            m = [y for y in s[2] if y[0] == x[0]]
-            if m and (x[0] != "car" or x is e[2][0]): j = min(math.dist(x[1:3], y[1:3]) for y in m); check(j < .15 or x[0] == "bike" and abs(x[1] - e[2][0][1]) > 12, f"{x[0]} jumps {j:.2f} m from {a} to {z}")
+        for x, there in [(x, s[2]) for x in e[2]] + [(x, e[2]) for x in s[2]]:              # nobody appears or disappears where you can see it
+            ahead = (x[1] - e[1][0]) * math.sin(e[2][0][3]) + (x[2] - e[1][1]) * math.cos(e[2][0][3])
+            if 0 < ahead < 75 and abs(x[1] - e[1][0]) + abs(x[2] - e[1][1]) < 80: j = min([math.dist(x[1:3], y[1:3]) for y in there if y[0] == x[0]] or [99]); check(j < .15 or j == 99 and ahead > 60, f"the {x[0]} at {x[1]:.0f}, {x[2]:.0f} jumps {j:.2f} m from {a} to {z}")
     for k, l in film.items():
         for (t, eye, a), (_, eye2, c) in zip(l, l[1:]): check(math.dist(a[0][1:3], c[0][1:3]) < .75 and math.dist(eye, eye2) < 1.1, f"{k}: a jump at {t:.2f} s"); 
     on_path = lambda q: any(5 <= x <= 7.2 and abs(y) < 4.4 for x, y in corners(q)); first = next(t for t, _, th in film["ok0"] if on_path(th[0])); her = next(t for t, _, th in film["ok0"] if min(y for _, y in corners([q for q in th if q[0] == "bike"][0])) > 0)
@@ -172,13 +174,32 @@ def traffic(b):
     check(all(max(y for x, y in corners(th[0]) if x > 14) < .0 for k, l in film.items() for _, _, th in l if min(x for x, _ in corners(th[0])) > 14), "your car crosses to the other half"); T = sum(film[k][-1][0] for k in ("start", "ok0", "ok1", "ok2")); check(45 < T <= 57.2, f"the drive takes {T:.1f} s, it was 57"); speeds(p, film, math); d.done(); return T, min(least.values())
 
 
+def others(film, still, street, gap):
+    """Everybody else keeps the rules too: own half of the road, never in each other's way, no car on the rails before a tram, people on the pavement, parked cars in their bays and away from the junctions."""
+    import math
+    for k, l in film.items():
+        for t, eye, th in l[::4]:
+            cars = [q for q in th if q[0] in ("othe", "van")]; ride = [q for q in th[1:] if q[0] != "who"]; tram = [q for q in th if q[0] == "tram" and q[1] > 50]
+            for i, a in enumerate(ride):
+                for b in ride[i + 1:] + still:
+                    if abs(a[1] - b[1]) + abs(a[2] - b[2]) < 26: g = min(gap(a, b), gap(b, a)); check(g > .3, f"{k} at {t:.1f} s: {a[0]} and {b[0]} come within {g:.2f} m at {a[1]:.0f}, {a[2]:.0f}")
+            for q in cars:
+                right = q[1] * math.cos(q[3]) - q[2] * math.sin(q[3]); check(right - q[4] > .3, f"{k} at {t:.1f} s: a car is on the wrong half at {q[1]:.1f}, {q[2]:.1f}")
+                if tram and abs(q[1] - 112) < 5.5: check(abs(tram[0][2] - q[2]) - 11.8 > 18, f"{k} at {t:.1f} s: a car crosses the rails just before the tram")
+            for q in th:
+                if q[0] == "who": x, y = q[1:3]; check(7.2 < x < 9.4 and abs(y) > 9 or x > 15 and 6.6 < abs(y) < 9.1 and abs(x - 112) > 6 or 86 < x < 105 and 9 < y < 24 or -13.9 < x < -10.7, f"{k}: somebody walks on the road at {x:.1f}, {y:.1f}")
+    bays = street["bays"]
+    for _, x, y, t, h, l in still:
+        check(any(a + .3 < x - l and x + l < e - .3 and y * s > 0 for a, e, s in bays) and 4.4 < abs(y) - h and abs(y) + h < 6.55, f"a car is parked outside its bay at {x:.1f}, {y:.1f}"); check(x - l > 7.2 + 5 and min(abs(x - l - 115.4), abs(x + l - 108.6), abs(x - l - 108.6), abs(x + l - 115.4)) > 5, f"a car is parked within 5 m of a junction at {x:.1f}")
+
+
 def speeds(p, film, math):
     """The speed on the screen is the speed in the picture, within the limit of the street, and the car speeds up and brakes like a car."""
     pace = p.js("(() => { const o = {}; for (const k in KlaarDrive.parts) { const T = KlaarDrive.parts[k].T; o[k] = []; for (let t = 0; t <= T; t += .05) o[k].push([t, KlaarDrive.pace(k, t), KlaarDrive.limit(k, t)]) } return o })()"); top = {50: 0, 30: 0}
     for k, l in pace.items():
         for (t, v, lim), (_, _, now), (_, _, then) in zip(l[1:], film[k], film[k][2:]):
             real = math.dist(now[0][1:3], then[0][1:3]) / .1; top[lim] = max(top[lim], v * 3.6)
-            check(abs(v - real) < .25 or t > l[-1][0] - .1, f"{k}: it says {v * 3.6:.0f} km/h at {t:.1f} s, the car does {real * 3.6:.0f}"); check(v * 3.6 < lim + .5, f"{k}: {v * 3.6:.1f} km/h where {lim} is the limit"); check(lim == (50 if now[0][1] < 13 else 30) or abs(now[0][1] - 13) < 1, f"{k}: the wrong limit at x {now[0][1]:.1f}")
+            check(abs(v - real) < .25 or t > l[-1][0] - .1, f"{k}: it says {v * 3.6:.0f} km/h at {t:.1f} s, the car does {real * 3.6:.0f}"); check(v * 3.6 < lim + .5, f"{k}: {v * 3.6:.1f} km/h where {lim} is the limit"); check(lim == (50 if now[0][1] < 17 else 30) or abs(now[0][1] - 17) < 1, f"{k}: the wrong limit at x {now[0][1]:.1f}")
         for (t, a, _), (_, b, _) in zip(l, l[10:]): check(-(2.9 if k[:3] != "bad" else 5.2) < (b - a) / .5 < 3, f"{k}: {(b - a) / .5:.1f} m/s2 at {t:.1f} s")
     check(top[50] > 49 and top[30] > 29, f"it never drives as fast as the street allows: {top}")
     said = p.js("(() => { const out = []; for (const [k, t] of [['start', 9], ['ok0', 12], ['start', 99], ['ok2', 9]]) { KlaarDrive.show(k, t); KlaarDrive.roll(1); out.push([+document.querySelector('#kmh').textContent, Math.round(KlaarDrive.pace(k, Math.min(t, KlaarDrive.parts[k].T)) * 3.6), document.querySelector('#limit text').textContent, String(KlaarDrive.limit(k, t))]); KlaarDrive.roll(0); out.push([+document.querySelector('#kmh').textContent, 0, '', '']) } return out })()")

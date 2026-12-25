@@ -4,7 +4,7 @@ from bake import *
 import street
 from cast import put_car, put_rider
 
-MOMENT = {1: dict(eye=(2.0, -22.2, 4.9), at=(4.6, -1, 1.7), car=(1.6, -8.4, 0), bike=(6.1, -10.6, 0)), 2: dict(eye=(63.2, -.2, 5.2), at=(84, -2.9, .9), car=(80, -1.35, -90), bike=(74.4, -3.72, -90)), 3: dict(eye=(122.6, -3.6, 7.2), at=(147, 3.9, .9), car=(143.4, -1.35, -90), tram=21.6)}
+MOMENT = {1: dict(eye=(2.0, -22.2, 4.9), at=(4.6, -1, 1.7), car=(1.6, -8.4, 0), bike=(6.1, -10.6, 0)), 2: dict(eye=(43.2, -.2, 5.2), at=(64, -2.9, .9), car=(60, -1.35, -90), bike=(54.4, -3.72, -90)), 3: dict(eye=(84.6, -3.6, 7.2), at=(109, 3.9, .9), car=(105.4, -1.35, -90), tram=21.6)}
 
 
 def things(m, mood):
@@ -12,7 +12,7 @@ def things(m, mood):
     if "bike" in m: D |= put_rider((*m["bike"][:2], .006), np.radians(m["bike"][2]), wind=.15, night=n)
     if "tram" in m:
         F = street.finishes(mood)
-        for k, q in tram.build().items(): D["tr-" + k] = mesh(move(q, (148.35, m["tram"], .02)), two(F[k][0]), F[k][1] if len(F[k]) > 1 else None)
+        for k, q in tram.build().items(): D["tr-" + k] = mesh(move(q, (110.35, m["tram"], .02)), two(F[k][0]), F[k][1] if len(F[k]) > 1 else None)
     if n: x, y, a = m["car"]; a = np.radians(a); f = np.array([-np.sin(a), np.cos(a)]); D["beam"] = {"type": "spot", "to_world": T().look_at(origin=[x + f[0] * 2.2, y + f[1] * 2.2, .7], target=[x + f[0] * 17, y + f[1] * 17, 0], up=[0, 0, 1]), "intensity": rgb("#FFF1DC", 270.), "cutoff_angle": 34, "beam_width": 12}
     return D
 
