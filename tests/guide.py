@@ -88,6 +88,16 @@ def phase(p, ph):
     p.wait(f"(KLAAR_GUIDE_LESSON.state()||{{}}).ph === '{ph}'", 60)
 
 
+def settled(p):
+    """Until the picture stands still: it slides up to make room for a panel, which takes seconds on a slow computer."""
+    for _ in range(30):
+        n = p.js("KLAAR_STREET.drawn")
+        time.sleep(1.5)
+        if p.js("KLAAR_STREET.drawn") == n:
+            return
+    check(False, "the picture never stands still")
+
+
 def beat(p):
     return text(p, ".gd-beats [aria-current]")
 
@@ -127,6 +137,7 @@ def lesson(b):
     panel = text(p, ".gd-p")
     check("whoever comes from your right" in panel and "Why?" in panel and "Source" in panel, f"watch: rule, why or source is missing: {panel[:200]!r}")
     check(p.js("document.querySelectorAll('.gd-pts b').length") > 0, "watch: nothing is pointed at")
+    settled(p)
     low = p.js("(function(){ var top = document.querySelector('.gd-p').getBoundingClientRect().top; return [...document.querySelectorAll('.gd-pts i')].every(i => i.getBoundingClientRect().bottom < top); })()")
     check(low, "watch: the panel covers what the picture points at")
     tap(p, "[data-act=gd-on]"); skip(p); phase(p, "end")
