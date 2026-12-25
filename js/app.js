@@ -971,6 +971,7 @@ function wireFeed(v){
     box.innerHTML = '<p class="note">What is wrong? This sends the question number and your reason. Nothing about you.</p><div class="rep-row">' +
       why.map(function(r){ return '<button class="chip" data-rep="' + r[0] + '">' + r[1] + '</button>'; }).join("") + '</div>';
     $$("[data-rep]", box).forEach(function(b){ b.addEventListener("click", function(){
+      if (navigator.onLine === false){ toast("You are offline, so it was not sent. Try again when you have internet."); return; }
       if (window.KLAAR_STATS && KLAAR_STATS.report) KLAAR_STATS.report(rq, b.getAttribute("data-rep"));
       if (cur && cur.q === rq) cur.reported = true;
       box.innerHTML = '<span class="note">Reported. Thank you.</span>';
