@@ -77,8 +77,9 @@ def render(scene, sensor, spp=64, depth=8, passes=None, limit=None):
 def clean(light, al, nn):
     import pyoidn as o
     try:
-        d = o.Device(); d.commit(); f = o.Filter(d, "RT"); out = np.zeros_like(light)
-        for n, x in (("color", light), ("albedo", np.clip(al, 0, 1)), ("normal", nn)): f.set_image(n, np.ascontiguousarray(x, np.float32), o.OIDN_FORMAT_FLOAT3, x.shape[1], x.shape[0])
+        d = o.Device(); d.commit(); f = o.Filter(d, "RT"); light = np.ascontiguousarray(light, np.float32); out = np.zeros(light.shape, np.float32)
+        keep = {n: np.array(x, np.float32, order="C") for n, x in (("color", light), ("albedo", np.clip(al, 0, 1)), ("normal", nn))}   # the filter only holds pointers, so these must live until it has run
+        for n, x in keep.items(): f.set_image(n, x, o.OIDN_FORMAT_FLOAT3, x.shape[1], x.shape[0])
         f.set_image("output", out, o.OIDN_FORMAT_FLOAT3, out.shape[1], out.shape[0]); f.set_bool("hdr", True); f.commit(); f.execute(); return out
     except Exception as e:
         print("  not cleaned:", repr(e)); return light

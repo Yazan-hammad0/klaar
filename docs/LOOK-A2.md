@@ -1,6 +1,6 @@
 # Look A2: the same idea, a real city
 
-25 December 2026. The founder chose look A, but its drawing felt like Minecraft: blocky, flat colours, a toy car. This branch tries a new way of drawing. The idea, the screens, the cyclist and the clear traffic stay. **One scene is built, in three moods. Nothing else, until the founder picks a mood.**
+25 December 2026. The founder chose look A, but its drawing felt like Minecraft: blocky, flat colours, a toy car. This branch tries a new way of drawing. The idea, the screens, the cyclist and the clear traffic stay. **Built: one scene in three moods, and one test drive of about a minute with three decisions. Nothing else, until the founder has tried it.**
 
 | Golden evening | Rainy night | Grey windy morning |
 |---|---|---|
@@ -8,26 +8,60 @@
 
 These are real output at iPhone size (390 by 844 points), with the question as real text on top. To see them live: `python3 -m http.server 8765`, then `/look/a2/?m=evening`, `night` or `morning`.
 
+## The test drive
+Asked by the founder on 25 December: a lesson is a drive. Open it with `python3 -m http.server 8765`, then `/look/a2/drive/` (add `?m=night` or `?m=morning`).
+
+About 57 seconds of driving without mistakes, 300 metres of street, three decisions: the right turn with the cyclist beside you, the cycle lane painted on the street, the tram from the left. The questions, answers, explanations and sources are copied word for word from `js/content.js` by `look/studio/questions.mjs`; a test fails if they differ.
+
+- **Hold your thumb anywhere and the car drives; let go and the whole world slows to a stop.** At a decision the car stops by itself, the question is at the top, the four answers slide up at the bottom where the thumb is. Letting go never chooses an answer: a touch counts only if it also began on that answer.
+- **A wrong answer plays out:** the cyclist or the tram has to brake. Nobody is touched. The car stops by itself, and one line says why, with the official rule. There is no score for speed and no steering.
+- **Other ways to drive:** tap to drive and tap to stop; a real button for a keyboard and a screen reader; still pictures, which come by themselves when a phone asks for less movement. Pause button, mood and way of driving are in the pause screen and are remembered.
+- **Offline:** the street, the cars and the mood you chose are kept on the phone. Another mood is kept once you have opened it.
+- **Seen from just behind the car, not from the driver's seat.** The cyclist who matters is beside you and a little behind. From the seat she is only in the mirror or over your shoulder; from behind the car you see her, your own car, the indicator and the lines together. The real exam shows a driver's view, so the clips for the mock exam should use that one.
+
 ## Which way to draw: advice
-**Render the scenes in advance, and play the movement as short clips made from the same scene.** Not live 3D.
+**Live 3D: the phone draws the street, the car and the people itself.** Our computer only works out small mirror pictures and the colour of the light in advance, about 45 KB per street and mood. This replaces the earlier advice of rendered pictures and clips.
 
-Both ways were built from the same meshes, the same camera and the same light, and compared:
+Why: you can stop at any moment, every decision can have two endings, it is by far the smallest download, a new situation costs no computer time, and side by side it holds up. The first live test looked like a phone game because its light was simple; this one has real sun shadows, haze, mirror pictures and an exposure like an eye.
 
-![Live 3D on the left, rendered in advance on the right](looks/a2/live-3d-left-prerendered-right.jpg)
+The same moment three ways, same street, same camera. More: [cycle lane](looks/a2/drive-2.jpg), [tram](looks/a2/drive-3.jpg), [night](looks/a2/drive-night.jpg).
 
-| | Live 3D in the app | Rendered in advance (advised) |
-|---|---|---|
-| Beauty | Decent, but it looks like a phone game: hard edges, no light that bounces, shadows without softness | Soft shadows, haze, real reflections. Three critics said: not a toy |
-| Size | This one corner: 850,000 triangles in 189 pieces, 32 MB (11 MB compressed), plus 4 MB of surfaces and sky and 0.15 MB of code. The pieces can be shared, and more work would make them smaller | 77 to 91 KB for a picture. 160 pictures: about 13 MB. Clips: @CLIP@ |
-| Older phone | Not measured. This many triangles is a real risk for speed, heat and battery | Shows a picture. Any phone that runs the app can do that |
-| Offline | Yes, once stored | Yes, once stored |
-| 160 situations | One description each. Every phone draws them itself | One description each. Our computer draws them once |
-| Freedom | Camera can move anywhere | Fixed camera per scene. A change means rendering that scene again |
+![Live 3D, the mix, and a picture rendered in advance](looks/a2/drive-1.jpg)
 
-What it costs:
-- **Time to render, measured on a machine with 4 processors and no graphics card:** about 1 minute for a picture, so about 3 hours for 160. @CLIPTIME@
-- **Moving parts live on top of a picture** (the car as live 3D, the street as a picture) was not built. The car would lose its shadow and reflection, and look pasted on. Clips keep them.
-- **Work before 160 is real:** the generator knows one road shape (a side street on the right). The app's questions also need crossroads, straight roads, lanes, roundabouts, motorway and exits. It has a car, a bike, a tram and a walker, and still needs a lorry, a bus, a scooter, a child and parked cars. That is the larger part of the work. A picture of every situation has to be checked by eye against the rule.
+| | **Live 3D (advised)** | Mix: the street's light worked out in advance | Clips rendered in advance |
+|---|---|---|---|
+| Beauty | Clear sun and shadow. Night is clear, but without the rich wet reflections | Softer corners, a little richer fronts. Most people will not see the difference | Best: grass blades, true reflections, soft shadows |
+| Stop at any moment, two endings | Yes | Yes | Yes, but every ending is its own film |
+| **First download, one mood** | **1.5 MB** | 2.1 MB | 14 to 29 MB |
+| **A next drive of three situations, one mood** | **0.8 MB** | 1.4 MB | 14 to 29 MB |
+| **160 situations, one mood**, streets used again (12 streets) | **11 MB** | 18 MB | about 80 to 140 MB as short clips with a still camera; 750 MB to 1.5 GB as whole drives |
+| **160 situations, three moods**, streets used again | **12 MB** | 34 MB | three times that |
+| 160 situations, one / three moods, if every drive had its own street (53) | 45 / 49 MB | 77 / 147 MB | the same as above |
+| Drawn per picture, measured through the whole drive | Evening: 321,000 triangles on average, 407,000 at most. Night: 131,000 on average | Evening: 167,000 on average, 251,000 at most. Night: the same as live | none, it is a film |
+| Speed on an older phone | Not measured. The largest risk, in the evening | Not measured | Not measured, the least risk |
+| Computer time for a new street | about 1 minute per mood | 6 to 11 minutes per mood | about 8 hours per drive and mood |
+| Computer time for a new situation in a street that exists | none | none | the same again: a new film |
+
+The page can still show the mix: `?light=mix`. If the evening is too slow on an older phone, there are two ways out without drawing anything again: work out the street's shadows once instead of for every picture (they do not move), or the mix.
+
+How to read the numbers:
+- **Measured here:** every file of this drive. Street 788 KB (all moods share it), mirrors, sky and colours 37 to 50 KB per mood, car, cyclist, tram, surfaces and lists 623 KB once for the whole app, code 21 KB. The mix adds 611 to 622 KB of light per mood. Compressed as sent.
+- **Worked out from that:** the totals. "12 streets" is an estimate: about 13 situations per street, by changing who is where, who comes from which side and what the question is. Different signs or lines need another street or a sign that can be swapped. 53 streets is the worst case.
+- **Clips:** 14 frames of this drive were rendered with a moving camera, 586 wide, 12 a second: 130 to 270 KB per second of film and about 22 seconds of computer time per frame. A whole drive with all its endings is 109 seconds. The totals are worked out from that small sample, so read them as a size, not as a promise. The short clips are 5 seconds before the question and 5 for each ending, with the still camera measured below. Twelve frames a second is also less smooth than the live drive.
+- **Only the mood you chose is loaded.** That is how the test drive works. With live 3D it hardly matters for the size: a second mood is about 45 KB per street.
+- **Lesson packs:** a drive is one pack of about 0.8 MB. Loading the next two lessons ahead on wifi is less than 2 MB. An iPhone does not tell a web page whether it is on wifi, so there it has to be a button ("Download the next lessons") or be done by the store app.
+- **AVIF or WebP:** it matters for pictures, hardly for live 3D, where pictures are only about 0.17 MB of 1.5. The three mood pictures (780 by 1688): AVIF at quality 60 is 62 to 69 KB, WebP at 75 is 58 to 71 KB, so there is no clear winner. They come from the WebP files in this branch, not from the originals. 160 still pictures in one mood are about 10 MB, in three about 31 MB; with a right and a wrong ending for each, three times that.
+- **Work for a new situation in a street that exists:** 10 to 15 lines that say who drives where and when, both endings, a question from the bank, the traffic test, and a look by eye in every mood. **A new street:** a plan of its road, lines and houses (this one is `look/studio/drive.py`), then the mirrors. Roundabouts, motorways, traffic lights, lorries, buses and children still have to be made once.
+- **An older phone:** when pictures take too long, the page draws fewer pixels, not fewer pictures per second. That was not tried on a real phone. **This is the largest open question. Try it on yours before more is built.** If it is too slow, still pictures of the same street are the way back.
+
+The first comparison, with one very detailed corner (850,000 triangles, 11 MB compressed), is in [this picture](looks/a2/live-3d-left-prerendered-right.jpg). The test drive has a far lighter street.
+
+## Clips for the mock exam
+The CBR says some real questions start with a clip of at most 5 seconds that ends in a still picture. **Yes, the same scenes can make those.** Two ways, neither is built:
+- The app plays the situation itself from the driver's seat for 5 seconds and stops. No extra download.
+- A rendered film. One was made to measure it: 4.5 seconds, still camera, 586 wide: 151 to 258 KB, about 9 minutes of computer time. With a moving camera: 130 to 270 KB a second, so 0.7 to 1.3 MB for 5 seconds.
+
+The mock exam stays as it is: 50 questions, 30 minutes, 44 to pass, no drive and no feedback in between.
 
 ## One set of building blocks for every place
 Asked by the founder on 25 December: more cities later, and places that fit the lesson, so you remember the scene. Nothing of this is built yet.
@@ -41,6 +75,8 @@ Asked by the founder on 25 December: more cities later, and places that fit the 
 
 ## Is the traffic right?
 The road, the paint and the positions come from look A, which was checked before: right-hand traffic, the red cycle path goes on over the side street with white blocks, shark teeth point at the traffic that comes out of the side street, their give-way sign faces them (we see its back), the car indicates right, the cyclist goes straight on and goes first. The tram has its own grass track on the other side of the road and does not cross anybody. She stands 1.1 m further back than in look A, so she does not hide the shark teeth. Three critics looked for traffic mistakes and found none. That is not a check by a driving instructor.
+
+**In the test drive** a test follows everybody through every moment, right and wrong: nobody comes closer than 0.8 metre, the one with priority goes first, your car stays on its own half, and the tram junction has no signs or priority markings. The cycle lanes there have a broken line and a bicycle symbol, and stop before the junction.
 
 The camera is a compromise: about 4.9 metres high. Really low, like in a city game, the shark teeth become a line and the question unclear.
 
@@ -68,7 +104,9 @@ Nothing in the pictures comes from outside. The car, the bike, the cyclist, the 
 | NumPy 2.5.5, SciPy 1.18.1, scikit-image 0.26.0, Shapely 2.2.0 | BSD 3-clause (NumPy also has parts under 0BSD, MIT, Zlib and CC0) | No, tools |
 | mapbox_earcut 2.1.0 | ISC | No, a tool |
 | Pillow 13.0.0, fast-simplification 0.2.0 | MIT-CMU, MIT | No, tools |
-| three.js 0.188.0, esbuild 0.28.2 | MIT | Only for the live 3D comparison, not in this repo |
+| three.js 0.188.0, esbuild 0.28.2 | MIT | Only for the first live 3D comparison, not in this repo |
+
+The test drive uses no library: `draw.js` and `drive.js` are our own code.
 
 Blender was not used. The number plate letters come from the font inside Pillow.
 
@@ -77,7 +115,9 @@ Blender was not used. The number plate letters come from the font inside Pillow.
 pip install mitsuba==3.10.0 pyoidn==2.5.1.0 numpy scipy scikit-image shapely mapbox_earcut pillow
 python3 look/studio/street.py evening 780 48     # or night, morning: one picture, a few minutes the first time
 ```
+The test drive: `python3 look/studio/bake.py shared evening night morning` writes `look/a2/drive/data/`, `python3 look/studio/still.py evening 1 780 48` renders one of its three moments, and `?light=mix` shows it with the light worked out in advance.
+
 The result is in `$KLAAR_CACHE` (default `/tmp/klaar-look`). `live.py` and `live.mjs` are the live 3D side, `clip.py` the movement.
 
 ## Not tested
-A real phone, Safari, large text, a small phone, a screen reader and the answers. The buttons do nothing yet: this page shows a look.
+A real phone, Safari, how smooth or warm the drive is on any phone, a screen reader used by a person, and vibration. `tests/drive.py` plays the drive in Chrome: thumb, tap, keyboard, still pictures, four screen sizes, all three moods and without internet. The buttons of the first page (`/look/a2/`) do nothing: it shows a look. No critic has seen the test drive.

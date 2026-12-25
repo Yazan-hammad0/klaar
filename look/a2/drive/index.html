@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0E141B">
+<title>Klaar: test drive</title>
+<link rel="icon" href="../../../icons/icon-192.png">
+<link rel="stylesheet" href="drive.css">
+</head>
+<body>
+<main id="stage" inert>
+  <canvas id="view" aria-hidden="true"></canvas>
+  <header class="top"><button type="button" id="pause">Pause</button><div id="bar" aria-hidden="true"><i id="done"></i></div></header>
+  <section id="ask" aria-labelledby="asked" hidden><h2 id="asked" tabindex="-1"></h2></section>
+  <section id="why" aria-hidden="true"><b></b> <span></span> <a target="_blank" rel="noopener noreferrer">Official rule</a></section>
+  <div id="low"><p id="hint" aria-hidden="true">Hold anywhere. Let go to stop.</p><button type="button" id="go" aria-pressed="false">Hold to drive</button><div id="answers" role="group" aria-label="Answers" hidden></div></div>
+  <section id="end" hidden><h2 tabindex="-1"></h2><p></p><ol></ol><button type="button" id="more" class="main">Drive again</button></section>
+</main>
+<p id="say" class="sr" role="status" aria-live="polite"></p>
+<section id="menu" role="dialog" aria-modal="true" aria-labelledby="paused" hidden><div>
+  <h2 id="paused" tabindex="-1">Paused</h2>
+  <h3 id="g1">Mood</h3><div class="pick" role="group" aria-labelledby="g1"><button type="button" data-mood="evening">Evening</button><button type="button" data-mood="night">Night</button><button type="button" data-mood="morning">Morning</button></div><p id="note" role="status"></p>
+  <h3 id="g2">How you drive</h3><div class="pick" role="group" aria-labelledby="g2"><button type="button" data-way="hold">Hold</button><button type="button" data-way="tap">Tap</button><button type="button" data-way="stills">Still pictures</button></div>
+  <button type="button" id="on" class="main">Go on</button><button type="button" id="again">Start again</button>
+</div></section>
+<div id="load"><p role="status">Loading the drive</p></div>
+<script src="questions.js"></script><script src="draw.js"></script><script src="drive.js"></script>
+</body>
+</html>

@@ -13,7 +13,7 @@ A home-screen web app for the Dutch CBR car theory exam, in English. Free. Optio
 ## Branches
 | Branch | What it is | State |
 |---|---|---|
-| `look/a2` | Look A with a new way of drawing: one scene in a modern Rotterdam street, in three moods. Trial page in `look/a2/`, tools in `look/studio/`. See [LOOK-A2.md](LOOK-A2.md) | **Not merged.** The founder picks the mood first |
+| `look/a2` | Look A with a new way of drawing: one scene in a modern Rotterdam street in three moods (`look/a2/`), and a playable test drive of about a minute with three decisions (`look/a2/drive/`). Tools in `look/studio/`. See [LOOK-A2.md](LOOK-A2.md) | **Not merged.** The founder tries the drive on a real phone and picks the mood first |
 | `look/a` | Look A, "The road is the app": seven connected screens in `look/`, apart from the app. See [LOOK-A.md](LOOK-A.md) | **Not merged.** A design to choose from, made from `fix/walkthrough` |
 | `fix/walkthrough` | The problems from walking through as new people: exchange steps before an exam plan, Priority in four parts, Done only after 8 of 10 | **Not merged** |
 | `feature/tester-feedback` | A "Confusing?" button on every screen, for testers without an account | Merged into `main` on 24 December |
