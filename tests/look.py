@@ -117,7 +117,7 @@ def wrong(b):
     p.wait("!!document.getElementById('verdict')", 3)
     check(p.js("LOOK.clock.list.length") == 0, "reduced motion: something still moves")
     check(p.js("LOOK.stage().last.brake === true && document.querySelectorAll('.crack').length === 1"), "wrong answer: no braking cyclist or no broken tile")
-    check(p.js("(function(){var c=document.querySelector('.crack').getBoundingClientRect(),m=14;return Array.from(document.querySelectorAll('.you,.shout')).every(function(e){var r=e.getBoundingClientRect();return r.right<c.left+m||r.left>c.right-m||r.bottom<c.top+m||r.top>c.bottom-m})})()"), "wrong answer: the broken tile touches a label")
+    check(p.js("(function(){var c=document.querySelector('.crack'),r=c.getBoundingClientRect(),s=LOOK.stage(),b=s.box.getBoundingClientRect(),q=JUNCTION.pr(4.9,s.last.bike+3.1),x=b.left+(q[0]-s.left)*s.k,y=b.top+(q[1]-s.up)*s.k;return x>r.left+20&&x<r.right-20&&y>r.top+20&&y<r.bottom-20&&c.style.zIndex==='0'})()"), "wrong answer: the broken tile is not under the place where they meet")
     check("Wrong. The cyclist had to brake." in p.js("document.getElementById('live').textContent"), "wrong answer: not announced")
     tap(p, "[data-act=retry]"); tap(p, "[data-ans='1']")
     p.wait("(document.getElementById('verdict')||{}).textContent.indexOf('Correct.') === 0", 3)
@@ -136,11 +136,14 @@ def traffic(b):
         for (var t = 0; t <= P.ms / 1000 + .001; t += .02){ var o = P.at(t), c = LOOK.onPath(o.car), k = corners(c), at = n + " " + t.toFixed(2) + ": ";
           if (k.some(function(q){ return Math.abs(q[0] - X) < .35 && Math.abs(q[1] - o.bike) < BIKE; })) out.push(at + "car and cyclist touch");
           if (k.some(function(q){ return q[0] < 0; })) out.push(at + "car over the centre line");
-          if (k.some(function(q){ return q[0] > 7.3 && (q[1] < 0 || q[1] > 2.75); })) out.push(at + "car outside the near lane of the side street");
-          if (k.some(function(q){ return q[0] > 3.1 && q[0] < 6 && q[1] < 0 && Math.hypot(q[0] - 6, q[1] + 3) < 2.95; })) out.push(at + "car over the kerb");
+          if (k.some(function(q){ return q[0] > 7.3 && (q[1] < JUNCTION.N || q[1] > JUNCTION.M); })) out.push(at + "car outside the near lane of the side street");
+          if (k.some(function(q){ return q[0] > 3.1 && q[0] < 6 && q[1] < JUNCTION.N && Math.hypot(q[0] - 6, q[1] + 3 - JUNCTION.N) < 2.95; })) out.push(at + "car over the kerb");
           var on = k.some(function(q){ return q[0] > 3.8 && q[0] < 5.8; });
           if (on && n !== "wrong" && o.bike < 2) out.push(at + "car on the cycle path before the cyclist is past");
-          if (o.walk != null && k.some(function(q){ return Math.abs(q[0] - 6.6) < .6 && Math.abs(q[1] - o.walk) < .6; })) out.push(at + "car and walker touch");
+          if (o.walk != null && k.some(function(q){ return Math.abs(q[0] - LOOK.walkX) < .6 && Math.abs(q[1] - o.walk) < .6; })) out.push(at + "car and walker touch");
+          if (o.walk != null && (LOOK.walkX - .6 < 5.8 || LOOK.walkX + .6 > 7.5)) out.push(at + "walker off the line of the pavement");
+          if (on && o.walk != null && o.walk < 3) out.push(at + "car on the cycle path before the walker is past");
+          if (o.tip && (o.bike < 5 || k.some(function(q){ return q[0] > 3.8 && q[0] < 5.8 && q[1] > o.bike; }))) out.push(at + "a hand off the bars in front of the car");
           if (o.other != null && k.some(function(q){ return q[0] < -.4 && Math.abs(q[1] - o.other) < 2.4; })) out.push(at + "cars touch"); } });
       var w = LOOK.plays.wrong.at(2.3); if (!w.brake || w.skid !== 1) out.push("wrong: the cyclist does not end up braked");
       return out.slice(0, 6); })()""")

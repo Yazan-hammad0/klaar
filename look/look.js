@@ -171,21 +171,23 @@ function warm(){ clearTimeout(warmT); warmT = setTimeout(function(){ if (S.scree
   var d = document.createElement("div"); d.className = "tableau"; d.dataset.need = 150; d.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;width:" + app.clientWidth + "px"; document.body.appendChild(d); var jobs = stage(d, "question", true); d.remove();
   (function next(){ if (!jobs.length || (S.screen !== "today" && S.screen !== "learn")) return; var j = jobs.shift(); j[0].get(j[1]); warmT = setTimeout(next, 40); })(); }, 500); }
 /* the path the turning car follows: straight up its lane, then a tight right turn into the near lane */
-var LANE = 1.7, R = 4.3, Y1 = -3.1, ARC = R * Math.PI / 2;
+var LANE = 1.7, R = 4.3, Y1 = -4.2, ARC = R * Math.PI / 2;
 function onPath(s){ /* s = 0 where the turn starts */ if (s < 0) return {x:LANE, y:Y1 + s, h:0}; if (s < ARC){ var a = s / R; return {x:LANE + R - R * Math.cos(a), y:Y1 + R * Math.sin(a), h:a * 180 / Math.PI}; } return {x:LANE + R + s - ARC, y:Y1 + R, h:90}; }
-var WAIT = 1.35, HOLD = -1.7, BIKE0 = -6.9;
+var WAIT = 1.35, HOLD = -.7, BIKE0 = -7.6;
 function mix(a, b, u){ return a + (b - a) * Math.max(0, Math.min(1, u)); }
+/* both hands stay on the bars until he is well past the car: a hand in the air before that would read as a signal */
+var PAST = 5.2, WALK = 6.85;
 /* where everything is at second t. Pure, so a frame can be checked on its own. */
 var PLAYS = {
   arrive:{ms:1500, at:function(t){ var u = out(Math.min(1, t / 1.5)); return {car:mix(-13, HOLD, u), bike:mix(-19, BIKE0, u), ped:u < 1 ? t * 1.1 : 0, blink:1}; }},
-  right:{ms:3700, at:function(t){ var u = soft(Math.min(1, t / 2.5)); return {car:t < 1.62 ? mix(HOLD, WAIT, soft(Math.min(1, t / 1.1))) : mix(WAIT, 9.1, soft(Math.min(1, (t - 1.62) / 1.9))), bike:mix(BIKE0, 7.4, u), ped:u * 3.6, tip:t > 1.5, blink:t < 3.1 ? 1 : 0}; }},
-  wrong:{ms:2300, at:function(t){ var u = Math.min(1, t / 1.35), b = t / 1.25; return {car:mix(HOLD, 5.5, u < .82 ? u * 1.08 : .8856 + .1144 * out((u - .82) / .18)), bike:mix(BIKE0, -4.7, b < .55 ? b * 1.36 : .748 + .252 * out((Math.min(1, b) - .55) / .45)), ped:Math.min(b, .5) * 1.4, brake:b >= .55, skid:Math.max(0, Math.min(1, (b - .55) / .45)), shout:t > .95 ? Math.min(1, (t - .95) / .12) : 0, feather:mix(0, 1, (t - .75) / 1.5), blink:1, look:t > .9}; }},
-  lesson:{ms:6200, at:function(t){ var w = mix(-7.6, 7.5, (t - .2) / 4.4), go = 3.75; return {car:t < go ? mix(HOLD - 2.2, WAIT, soft(Math.min(1, t / 1.4))) : mix(WAIT, 9.6, soft(Math.min(1, (t - go) / 2.2))), bike:mix(-10.5, 7.2, soft(Math.min(1, t / 2.8))), tip:t > 1.9, ped:t * 1.3, walk:Math.min(w, 6.4), blink:t < 5.5 ? 1 : 0, nums:1}; }}
+  right:{ms:3700, at:function(t){ var u = soft(Math.min(1, t / 2.5)); return {car:t < 1.62 ? mix(HOLD, WAIT, soft(Math.min(1, t / 1.1))) : mix(WAIT, 9.4, soft(Math.min(1, (t - 1.62) / 1.9))), bike:mix(BIKE0, 7, u), ped:u * 3.6, tip:mix(BIKE0, 7, u) > PAST, blink:t < 3.1 ? 1 : 0}; }},
+  wrong:{ms:2300, at:function(t){ var u = Math.min(1, t / 1.35), b = t / 1.25; return {car:mix(HOLD, 5.5, u < .82 ? u * 1.08 : .8856 + .1144 * out((u - .82) / .18)), bike:mix(BIKE0, -5.7, b < .55 ? b * 1.36 : .748 + .252 * out((Math.min(1, b) - .55) / .45)), ped:Math.min(b, .5) * 1.4, brake:b >= .55, skid:Math.max(0, Math.min(1, (b - .55) / .45)), shout:t > .95 ? Math.min(1, (t - .95) / .12) : 0, feather:mix(0, 1, (t - .75) / 1.5), blink:1, look:t > .9}; }},
+  lesson:{ms:6200, at:function(t){ var w = mix(-9.4, 7.6, (t - .2) / 4.4), go = 3.75; return {car:t < go ? mix(HOLD - 2.2, WAIT, soft(Math.min(1, t / 1.4))) : mix(WAIT, 9.6, soft(Math.min(1, (t - go) / 2.2))), bike:mix(-10.5, 18, soft(Math.min(1, t / 4.2))), tip:mix(-10.5, 18, soft(Math.min(1, t / 4.2))) > PAST, ped:t * 1.3, walk:Math.min(w, 7), blink:t < 5.5 ? 1 : 0, nums:1}; }}
 };
 /* calm version: no travel, one clear still per moment */
-var STILL = {arrive:1.5, right:3.7, wrong:2.3, lesson:1.9};
+var STILL = {arrive:1.5, right:3.7, wrong:2.3, lesson:2.05};
 function stage(box, kind, quiet){
-  var w = box.clientWidth, t = w / 4, rows = Math.max(4, Math.min(5, Math.floor((innerHeight - 46 - parseFloat(getComputedStyle(app).paddingTop) - box.dataset.need) / t))), h = rows * t, zoom = Math.max(1.15, Math.min(1.5, h / w * 390 / 345)), k = w / 390 * zoom, left = 217 - 195 / zoom, up = 454 - h / k; box.style.height = h + "px"; box.innerHTML = "";
+  var w = box.clientWidth, t = w / 4, rows = Math.max(4, Math.min(5, Math.floor((innerHeight - 46 - parseFloat(getComputedStyle(app).paddingTop) - box.dataset.need) / t))), h = rows * t, zoom = Math.max(1.15, Math.min(1.5, h / w * 390 / 345)), k = w / 390 * zoom, left = 217 - 195 / zoom, up = 462 - h / k; box.style.height = h + "px"; box.innerHTML = "";
   var ground = layer(box, w, h, function(b){ b.at(-left * k, -up * k, k, function(){ J.ground(b); }); b.grain(); });
   /* the painter leaves a light rim round whoever matters, so nobody gets lost in the blue */
   function rim(f, shade, sw, sh){ var o = document.createElement("canvas"), b = new P.Brush(o, sw * k, sh * k, mode(), 22), x = b.c, s = document.createElement("canvas"), y = s.getContext("2d"), q = 2.6 * b.dpr; b.at(0, 0, k, function(){ shade(b); });
@@ -199,7 +201,7 @@ function stage(box, kind, quiet){
   var m = mode(), lid = m + k.toFixed(4), lights = LIGHTS[lid] || (LIGHTS[lid] = {});
   var skid = document.createElement("canvas"); skid.className = "actor"; box.appendChild(skid);
   (function(){ var a = J.pr(5.05, -9.4), z = J.pr(5.05, -6.9), sw = z[0] - a[0] + 8, sh = a[1] - z[1] + 6, b = new P.Brush(skid, sw * k, sh * k, m, 4); b.at(0, 0, k, function(){ b.line("M4 " + (sh - 3) + "L" + (sw - 4) + " 3", 3.4, {color:m === "day" ? "#3a1512" : "#1c0a14", a:.75}); }); skid.style.transform = "translate(" + (a[0] - 4 - left) * k + "px," + (z[1] - 3 - up) * k + "px)"; skid.style.opacity = 0; })();
-  var heron = sprite("heron", 66, 92, function(b, n, part){ if (part === "figure") J.heron(b, 33, 57, 1.1, n === "look"); }, 1), walker = kind === "lesson" ? sprite("walker", 50, 80, function(b, n, part){ if (part === "figure") J.walker(b, 22, 49.6, n); }, 1) : null;
+  var heron = sprite("heron", 66, 92, function(b, n, part){ if (part === "figure") J.heron(b, 33, 57, 1.1, n === "look"); }, 1), walker = kind === "lesson" ? sprite("walker", 70, 110, function(b, n, part){ J.walker(b, 28, 68.2, n, part); }, 1) : null;
   var bike = sprite("bike", 84, 130, function(b, n, part){ J.bike(b, 42, 80.6, n === "tip" ? 1 : n * Math.PI / 4, {brake:n === "brake", tip:n === "tip", part:part}); }, 3), car = sprite("car", 130, 120, function(b, n, part){ var l = J.car(b, 65, 74.4, n * 7.5, {tone:.76, hat:1, part:part}); if (l) lights[n] = l; }, 2), plume = sprite("plume", 34, 26, function(b, n, part){ if (part === "figure") J.feather(b, 17, 13); }, 3);
   var hp = J.pr(9.2, -6.2); heron.show("rest"); heron.to(hp[0], hp[1]); plume.show(0);
   var jobs = []; [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].forEach(function(n){ jobs.push([car, n]); }); [0, 1, 2, 3, 4, 5, 6, 7, "brake", "tip"].forEach(function(n){ jobs.push([bike, n]); }); jobs.push([heron, "look"]);
@@ -221,7 +223,7 @@ function stage(box, kind, quiet){
     heron.show(o.look ? "look" : "rest");
     if (o.feather){ var u = o.feather, fx = bp[0] + 4 + u * 26 + Math.sin(u * 9) * 5, fy = bp[1] - 74 - Math.sin(Math.min(1, u * 2) * 1.57) * 12 + u * u * 100; plume.to(fx, fy + 3); } else plume.to(0, 0, false);
     var tg = $$(".target"); if (tg.length && kind === "question"){ [[p[0] + 4, p[1] + 26, 104, tg[0]], [bp[0] + 15, bp[1] + 20, 112, tg[1]]].forEach(function(q){ q[3].style.height = Math.round(q[2] * k) + "px"; q[3].style.top = box.offsetTop + "px"; q[3].style.transform = "translate(" + ((q[0] - left) * k).toFixed(1) + "px," + ((q[1] - up) * k).toFixed(1) + "px) translate(-50%,-100%)"; }); you.style.visibility = "hidden"; } else you.style.visibility = "visible";
-    if (walker){ var wp = J.pr(6.6, o.walk); walker.show(Math.floor((o.ped || 0) * 1.6) % 2); walker.to(wp[0], wp[1], o.walk > -9); put(two, wp[0] + 30, wp[1] - 26); put(one, bp[0] + 4, bp[1] - 66); }
+    if (walker){ var wp = J.pr(WALK, o.walk); walker.show(Math.floor((o.ped || 0) * 2.4) % 4); walker.to(wp[0], wp[1], o.walk > -9); put(two, wp[0] + 38, wp[1] - 22); put(one, bp[0] + 2, bp[1] - (o.tip ? 100 : 84)); }
   }};
   return api;
 }
@@ -237,13 +239,11 @@ function fire(then){
   var s = document.createElement("div"); s.className = "shine"; s.style.zIndex = 8; sc.box.appendChild(s);
   run(700, function(u){ s.style.transform = "translateX(" + (-160 + u * 640) + "%) skewX(-18deg)"; }, {delay:900, ease:soft, done:function(){ s.remove(); if (then) then(); }}); if (calm()) s.remove();
 }
-/* one tile comes loose: four shards, raw clay behind them, close to him but never over a person or a word */
+/* the tile where the two paths meet comes loose, under the wheels: four shards, raw clay between them, and hairlines running on into its neighbours */
 function crack(then){
-  var sc = scene, t = sc.w / 4, box = sc.box.getBoundingClientRect(), busy = $$(".actor,.you,.shout", sc.box).filter(function(e){ return e.style.visibility !== "hidden" && e.style.opacity !== "0"; }).map(function(e){ var q = e.getBoundingClientRect(), m = e.className === "actor" ? .2 : 0; return [q.left - box.left + q.width * m, q.top - box.top + q.height * m, q.right - box.left - q.width * m, q.bottom - box.top - q.height * m]; });
-  var bp = J.pr(5.05, sc.last.bike), bx = (bp[0] - sc.left) * sc.k, by = (bp[1] - sc.up) * sc.k - 40, best = null, i, j;
-  for (j = 0; j < sc.rows - 1; j++) for (i = 0; i < 4; i++){ var x0 = i * t, y0 = j * t, over = busy.reduce(function(a, q){ return a + Math.max(0, Math.min(q[2], x0 + t) - Math.max(q[0], x0)) * Math.max(0, Math.min(q[3], y0 + t + 14) - Math.max(q[1], y0)); }, 0) / t / t, d = Math.hypot(x0 + t / 2 - bx, y0 + t / 2 - by) / t + over * 14; if (!best || d < best[0]) best = [d, x0, y0]; }
-  var X = best[1], Y = best[2], pad = 16, c = document.createElement("canvas"), dpr = Math.min(2, devicePixelRatio || 1), W = t + pad * 2, x = c.getContext("2d"), n = mode() === "night"; c.className = "paint crack"; c.width = c.height = W * dpr; c.style.cssText = "width:" + W + "px;height:" + W + "px;left:" + (X - pad) + "px;top:" + (Y - pad) + "px;z-index:8"; c.setAttribute("aria-hidden", "true"); sc.box.appendChild(c);
-  var S4 = [[[0, 0], [.62, 0], [.58, .2], [.66, .3], [.54, .47], [.3, .5], [.2, .58], [0, .55]], [[.62, 0], [1, 0], [1, .44], [.8, .5], [.72, .43], [.54, .47], [.66, .3], [.58, .2]], [[1, .44], [1, 1], [.46, 1], [.5, .8], [.44, .66], [.54, .47], [.72, .43], [.8, .5]], [[.46, 1], [0, 1], [0, .55], [.2, .58], [.3, .5], [.54, .47], [.44, .66], [.5, .8]]], GO = [[-1, -1, -.012], [4, -4, .05], [8, 13, .16], [-4, 5, -.05]];
+  var sc = scene, t = sc.w / 4, at = J.pr(4.9, sc.last.bike + 3.1), mx0 = (at[0] - sc.left) * sc.k, my0 = (at[1] - sc.up) * sc.k, best = [0, Math.floor(mx0 / t) * t, Math.floor(my0 / t) * t];
+  var X = best[1], Y = best[2], pad = 24, c = document.createElement("canvas"), dpr = Math.min(2, devicePixelRatio || 1), W = t + pad * 2, x = c.getContext("2d"), n = mode() === "night"; c.className = "paint crack"; c.width = c.height = W * dpr; c.style.cssText = "width:" + W + "px;height:" + W + "px;left:" + (X - pad) + "px;top:" + (Y - pad) + "px;z-index:0"; c.setAttribute("aria-hidden", "true"); sc.ground.insertAdjacentElement("afterend", c);
+  var S4 = [[[0, 0], [.62, 0], [.58, .2], [.66, .3], [.54, .47], [.3, .5], [.2, .58], [0, .55]], [[.62, 0], [1, 0], [1, .44], [.8, .5], [.72, .43], [.54, .47], [.66, .3], [.58, .2]], [[1, .44], [1, 1], [.46, 1], [.5, .8], [.44, .66], [.54, .47], [.72, .43], [.8, .5]], [[.46, 1], [0, 1], [0, .55], [.2, .58], [.3, .5], [.54, .47], [.44, .66], [.5, .8]]], GO = [[-9, -10, -.07], [6, -5, .07], [8, 9, .12], [-13, 10, -.17]];
   function path(q, ox, oy){ x.beginPath(); q.forEach(function(p, i){ x[i ? "lineTo" : "moveTo"](p[0] * t + ox, p[1] * t + oy); }); x.closePath(); }
   run(300, function(u){
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W); x.translate(pad, pad);
@@ -251,6 +251,7 @@ function crack(then){
     S4.forEach(function(q, i){ var g = GO[i], mx = 0, my = 0; q.forEach(function(p){ mx += p[0] * t / q.length; my += p[1] * t / q.length; }); x.save(); x.translate(g[0] * u + mx, g[1] * u + my); x.rotate(g[2] * u); x.translate(-mx, -my);
       path(q, 2.4, 3.6); x.fillStyle = n ? "#C98A62" : "#8A5634"; x.fill(); path(q, 0, 0); x.save(); x.clip(); x.drawImage(sc.ground, X * dpr, Y * dpr, t * dpr, t * dpr, 0, 0, t, t); x.restore(); x.strokeStyle = n ? "#FFF1D8" : "#FBFBF6"; x.lineWidth = 1.8; x.stroke(); x.restore(); });
   }, {ease:out, done:then});
+  var hair = layer(sc.box, sc.w, sc.h, function(b){ [[.62, 0, .5, -.2, .6, -.34], [1, .44, 1.2, .5, 1.3, .38, 1.52, .44], [0, .55, -.2, .48, -.34, .6, -.6, .55], [.46, 1, .52, 1.16, .42, 1.3]].forEach(function(l){ for (var d = "", i = 0; i < l.length; i += 2) d += (i ? "L" : "M") + (X + l[i] * t) + " " + (Y + l[i + 1] * t); b.line(d, 3.4, {color:n ? "#FFF1D8" : "#FBFBF6", px:1}); b.line(d, 1.5, {color:n ? "#1a0d12" : "#5a3018", px:1}); }); }, 4, "paint crackhair"); hair.style.zIndex = 0; c.insertAdjacentElement("afterend", hair);
 }
 
 /* two ordinary-question pictures: the light that gave up, and a heron who has seen it before */
@@ -361,7 +362,7 @@ var rz, lastW = 0; addEventListener("resize", function(){ clearTimeout(rz); rz =
 function redraw(){ if (S.screen === "words" && S.word != null) return; if (S.screen === "question" && S.verdict){ var ok = S.verdict === "right", o = scene && scene.last; scene = stage($("#scene"), "question"); if (o) scene.put(o); if (ok) scene.veils.forEach(function(v){ v.veil.style.opacity = 0; }); else crack(); paintAll($("#panel")); rest(); return; } go(S.screen, true); }
 darkQ.addEventListener("change", redraw);
 
-window.LOOK = {state:S, go:go, haptic:haptic, clock:clock, step:function(t){ clock.manual = true; tick(t); }, plays:PLAYS, onPath:onPath, stage:function(){ return scene; }};
+window.LOOK = {state:S, go:go, haptic:haptic, clock:clock, step:function(t){ clock.manual = true; tick(t); }, plays:PLAYS, onPath:onPath, walkX:WALK, stage:function(){ return scene; }};
 lastW = innerWidth;
 Promise.all(["700 20px 'Grenze Gotisch'", "700 20px 'Atkinson Hyperlegible Next'"].map(function(f){ return document.fonts.load(f); })).then(function(){ var h = location.hash.slice(1); go(SCREENS[h] ? h : "today", true); document.documentElement.dataset.ready = "1"; });
 })();
