@@ -130,3 +130,16 @@ The lost exam, the report while offline and the sentence about the name also exi
 | After signing in during setup the widget stayed empty | It is updated at once | See it on a real phone: founder |
 | A backup with a number as exam date left Today empty for good | Only a real date is kept, in backups and in saved progress | Nothing |
 | The setup accepted an exam date that has passed | "That date has passed. Pick today or a later date." Also on Today | Nothing |
+
+## Strict review, round 5 (fresh reviewer), the last one
+
+25 December 2026. Nothing new above polish. This reviewer would approve the app once the founder's points are done; guideline 4.2 stays a judgement call, and it still needs real phones. Google's pages were not opened this round. Not fixed, on purpose, so the list ends here:
+
+| Polish, for later | Where |
+|---|---|
+| "Start 10 questions" opens a lesson on a random topic for a new person with a licence that can be exchanged and no lesson done. Round 4 fixed it only for someone who has done lessons | `store/build.mjs`, "ten questions" |
+| Coming back to the app draws Your plan again: opened steps close and the page jumps. Caused by the fix for midnight | `store/web/native.js`, `newDay` |
+| Swiping back with "Confusing?" open on the privacy page closes the page, not the sheet on top | `store/web/native.js` |
+| A double tap on "I don't know" in the quick check counts twice | `js/setup.js`, website too |
+| A slow double tap in the setup also answers the next question. Back repairs it | `js/setup.js`, website too |
+| Going back within a second of an answer opens the quick check again | `js/setup.js`, website too |
