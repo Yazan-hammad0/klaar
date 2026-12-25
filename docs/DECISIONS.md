@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 25 December 2026: look A, drawn as a real city
+- **Look A is the look.** "The road is the app" stays; the toy town goes. The city is a modern Rotterdam, in our own style.
+- **One set of building blocks** makes every place, chosen to fit the lesson: city centre, suburb with a 30 zone, motorway, country road. More cities later.
+- **Two signature scenes:** a street that bikes and cars share, and trams. They confused the founder most.
+- **Advice, not decided yet:** scenes rendered in advance instead of live 3D. Why, and what it costs: [LOOK-A2.md](LOOK-A2.md).
+
 ## 24 December 2026: the name
 - **The app is Klaar Drive. Klaar stays the main brand.** The app still calls itself Klaar when it speaks ("Hi, I'm Klaar"), and the logo stays `klaar`.
 - **Driving first. Inburgering comes later under its own name**, not as part of Klaar Drive. This replaces "as a bundle or extra" below.
