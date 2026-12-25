@@ -263,7 +263,7 @@ function walker(b, cx, cy, ph, part){
       b.body(el(0, -42, 3, 2.4), .04, .7);
       b.body("M-5 -45R-5.6 -41 -2.6 -39.6 0 -39.2 2.6 -39.6 5.6 -41 5 -45Z", .92, .8);
       /* the cap from behind: a round crown, gathered, with two short wings */
-      b.body("M-5 -45R-9.4 -44 -9 -41 -5.6 -41.6 0 -42.6 5.6 -41.6 9 -41 9.4 -44 5 -45Z", 0, .9); b.body("M-6 -44.4R-7 -50 -4 -54.4 0 -55.4 4 -54.4 7 -50 6 -44.4 0 -43.4Z", .1, 1.1); b.line("M-5.6 -46.4Q0 -44.4 5.6 -46.4", 1.4, {red:1, tone:.6}); b.line("M-2.4 -47.4R-3.2 -50 -1.6 -53M2.4 -47.4R3.2 -50 1.6 -53M0 -47L0 -52", .8, {tone:.6});
+      b.body("M-5 -45R-9.4 -44 -9 -41 -5.6 -41.6 0 -42.6 5.6 -41.6 9 -41 9.4 -44 5 -45Z", 0, .9); b.body("M-6 -44.4R-7 -50 -4 -54.4 0 -55.4 4 -54.4 7 -50 6 -44.4 0 -43.4Z", .1, 1.1); b.line("M-4.6 -46R-3.6 -51 -.6 -54M4.6 -46R3.6 -51 .6 -54M-1.8 -45.4L-.4 -53M1.8 -45.4L.4 -53", .8, {tone:.6}); b.body(el(0, -42.8, 4.6, 3), .95, .9); b.line("M-2.6 -43.4Q0 -41.4 2.6 -43.4", .8, {tone:.2});
     }); });
 }
 window.JUNCTION = {ground:ground, car:car, bike:bike, walker:walker, feather:feather, heron:heron, tree:tree, house:house, pr:pr, N:N, M:M, F:F, S:S, W:390, H:487.5};

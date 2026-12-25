@@ -189,7 +189,7 @@ function onPath(s){ /* s = 0 where the turn starts */ if (s < 0) return {x:LANE,
 var WAIT = 1.35, HOLD = -.7, BIKE0 = -7.6;
 function mix(a, b, u){ return a + (b - a) * Math.max(0, Math.min(1, u)); }
 /* both hands stay on the bars until he is well past the car: a hand in the air before that would read as a signal */
-var PAST = 5.2, WALK = 6.85;
+var PAST = 5.2, WALK = 7;
 /* where everything is at second t. Pure, so a frame can be checked on its own. */
 var PLAYS = {
   arrive:{ms:1500, at:function(t){ var u = out(Math.min(1, t / 1.5)); return {car:mix(-13, HOLD, u), bike:mix(-19, BIKE0, u), ped:u < 1 ? t * 1.1 : 0, blink:1}; }},

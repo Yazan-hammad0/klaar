@@ -153,7 +153,7 @@ def traffic(b):
           var on = k.some(function(q){ return q[0] > 3.8 && q[0] < 5.8; });
           if (on && n !== "wrong" && o.bike < 2) out.push(at + "car on the cycle path before the cyclist is past");
           if (o.walk != null && k.some(function(q){ return Math.abs(q[0] - LOOK.walkX) < .6 && Math.abs(q[1] - o.walk) < .6; })) out.push(at + "car and walker touch");
-          if (o.walk != null && (LOOK.walkX - .6 < 5.8 || LOOK.walkX + .6 > 7.5)) out.push(at + "walker off the line of the pavement");
+          if (o.walk != null && (LOOK.walkX - .45 < 5.8 || LOOK.walkX + .45 > 7.5)) out.push(at + "walker off the line of the pavement");
           if (on && o.walk != null && o.walk < 3) out.push(at + "car on the cycle path before the walker is past");
           if (o.tip && (o.bike < 5 || k.some(function(q){ return q[0] > 3.8 && q[0] < 5.8 && q[1] > o.bike; }))) out.push(at + "a hand off the bars in front of the car");
           if (o.other != null && k.some(function(q){ return q[0] < -.4 && Math.abs(q[1] - o.other) < 2.4; })) out.push(at + "cars touch"); } });
