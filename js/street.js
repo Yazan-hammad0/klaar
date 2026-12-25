@@ -105,6 +105,9 @@ function get(f){ return fetch(DATA + f).then(function(r){ if (!r.ok) throw new E
 function json(f){ return get(f).then(function(r){ return r.json(); }); }
 function packed(f){ return get(f).then(function(r){ return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }); }
 function image(f){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = function(){ no(new Error(f)); }; i.src = DATA + f; }); }
+function ofMood(m){ return [m + ".json", m + "-mats.json", m + "-sky.webp", m + "-mirror.webp"]; }
+/* the first time, the street is here before the service worker is: tell it what to keep for a start without internet */
+function keep(files){ if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(function(r){ if (r.active) r.active.postMessage({street:files.map(function(f){ return DATA + f; }).concat(["today", "strip"].map(function(n){ return STILLS + n + "-" + mood + ".webp"; }), MOODS.map(function(m){ return STILLS + "mood-" + m + ".webp"; }))}); }).catch(function(){}); }
 function moodFiles(m){ return moods[m] || (moods[m] = Promise.all([json(m + ".json"), json(m + "-mats.json"), image(m + "-sky.webp"), image(m + "-mirror.webp")]).then(function(q){ return {mood:m, numbers:q[0], mats:q[1], sky:q[2], mirror:q[3]}; }).catch(function(e){ delete moods[m]; throw e; })); }
 function fallback(){ if (state === "still") return; state = "still"; draw = null; box.classList.remove("live"); document.body.classList.add("no-street"); picture(shown || "today"); waiting.splice(0).forEach(function(f){ f(); }); }
 function capable(){ if (!window.DecompressionStream || !window.KlaarDraw || !window.WebGL2RenderingContext || /[?&]still\b/.test(location.search)) return false; try{ return !!document.createElement("canvas").getContext("webgl2", {failIfMajorPerformanceCaveat:false}); }catch(e){ return false; } }
@@ -112,7 +115,7 @@ function load(){
   if (state !== "wait") return; if (!capable()) return fallback(); state = "loading";
   Promise.all([json("shared.json"), packed("street.bin.gz"), packed("live.bin.gz"), image("surfaces.webp"), moodFiles(mood)]).then(function(q){
     draw = window.KlaarDraw(canvas, {shared:q[0], street:q[1], live:q[2], surfaces:q[3]}); if (!draw) return fallback();
-    extra = Extra(draw.gl); numbers = q[4].numbers; draw.setMood(q[4]); state = "live"; paint(); waiting.splice(0).forEach(function(f){ f(); });
+    extra = Extra(draw.gl); numbers = q[4].numbers; draw.setMood(q[4]); state = "live"; paint(); keep(["shared.json", "street.bin.gz", "live.bin.gz", "surfaces.webp"].concat(ofMood(mood))); waiting.splice(0).forEach(function(f){ f(); });
   }).catch(function(e){ console.warn("street: " + (e && e.message)); fallback(); });
 }
 /* a picture made in advance: the first thing you see, and all there is without WebGL */
@@ -122,7 +125,7 @@ function setMood(m){
   if (MOODS.indexOf(m) < 0) return Promise.resolve(false);
   function done(){ mood = m; picked = true; try{ localStorage.setItem(KEY, m); }catch(e){} document.body.setAttribute("data-mood", m); if (state !== "live") picture(shown || "today"); }
   if (state !== "live"){ done(); return Promise.resolve(true); }
-  return moodFiles(m).then(function(f){ done(); numbers = f.numbers; draw.setMood(f); Object.keys(moods).forEach(function(k){ if (k !== m) delete moods[k]; }); need(); return true; }, function(){ return false; });
+  return moodFiles(m).then(function(f){ done(); numbers = f.numbers; draw.setMood(f); keep(ofMood(m)); Object.keys(moods).forEach(function(k){ if (k !== m) delete moods[k]; }); need(); return true; }, function(){ return false; });
 }
 canvas.addEventListener("webglcontextlost", function(e){ e.preventDefault(); box.classList.remove("live"); seen = false; draw = null; loop = null; if (state === "live"){ state = "lost"; picture(shown || "today"); } });
 canvas.addEventListener("webglcontextrestored", function(){ if (state === "lost"){ state = "wait"; moods = {}; load(); } });
