@@ -11,7 +11,7 @@ function json(url){ return once(url, function(u){ return get(u).then(function(r)
 function packed(url){ return once(url, function(u){ return get(u).then(function(r){ return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }); }); }
 function image(url){ return once(url, function(u){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = function(){ no(new Error(u)); }; i.src = u; }); }); }
 
-var P = window.KLAAR_PLACE = {names:["roundabout","shops"], paths:{drive:"../drive/data/", places:""},
+var P = window.KLAAR_PLACE = {names:["roundabout","shops","homes"], paths:{drive:"../drive/data/", places:""},
   load:function(name){ var d = P.paths.drive, at = P.paths.places + name + "/";
     return Promise.all([json(d + "shared.json"), packed(d + "live.bin.gz"), image(d + "surfaces.webp"), json(at + "place.json"), packed(at + "street.bin.gz")]).then(function(q){
       var D = q[0], own = q[3];

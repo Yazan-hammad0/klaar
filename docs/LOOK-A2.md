@@ -72,10 +72,12 @@ Things that stand there many times (parked cars, trees, bikes, people) are now d
 |---|---|---|---|---|
 | Roundabout with a cycle path around it | 0.28 MB | 0.38 MB | up to 254,000 / 139,000 | 22 |
 | Shopping street with a zebra crossing and a bus stop | 0.2 MB | 0.30 MB | up to 237,000 / 140,000 | 27 |
+| Quiet residential street in a 30 zone | 0.47 MB | 0.54 MB | up to 302,000 / 160,000 | 23 |
 
 Signs and markings, from [Road Traffic Signs and Regulations in the Netherlands](https://www.government.nl/site/binaries/site-content/collections/documents/2024/02/09/road-traffic-signs-and-regulations-in-the-netherlands/Road+Traffic+Signs+and+Regulations+in+the+Netherlands.pdf) (page numbers of the PDF):
 - Roundabout: B6 give way (page 7), D1 roundabout and D2 keep this side (page 9), shark teeth (article 80, page 46). No parking within 5 metres of a junction (article 24, page 29).
 - Shopping street: L2 pedestrian crossing and L3b bus stop (page 14), B6 and shark teeth where the side street comes out. Nobody parks within 5 metres of the zebra or a junction, or within 12 metres of the bus stop (articles 23 and 24, page 29). The booklet does not say if the 12 metres also count across the road, so both sides are kept clear.
+- Residential street: A1 with zone 30 at every way in (page 7, article 66). The junction is equal, so it has no signs, lines or shark teeth: drivers from the right go first (article 15). Parked cars stay 5 metres from the junction and never stand in front of a driveway (article 24, page 29).
 - The booklet does not give the sizes of markings. Those are ordinary sizes, **not checked** against the official text on wetten.overheid.nl, which refuses automatic visitors.
 
 ## Which way to draw: live 3D
