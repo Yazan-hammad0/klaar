@@ -84,13 +84,15 @@ def walk(b, tag, **kw):
     """Today, Learn, lesson, question, wrong, right, not ready; then the missed one again, right, and the green light."""
     s = Look(b, tag, **kw)
     calm = kw.get("calm")
-    s.at("today", "Turn right, mind the cyclist")
+    s.at("today", "Go on with Priority")
     s.p.js("look.show('words')")
     s.step(2)
     s.at("words", "When may you use your rear fog light?")
     check(s.p.js("document.querySelectorAll('.ways button').length === 4 && !document.querySelector('.ways .mark')"), f"{tag}: not four plain answers")
+    check(s.p.js("look.state.fog") == 0, f"{tag}: fog before the answer gives it away")
     s.tap(".ways [data-k='1']")
     s.at("words", "Only when visibility is below 50 m")
+    check(s.p.js("look.state.fog > 0"), f"{tag}: no fog after the answer")
     check(s.p.js("document.querySelector('.ways .yes').textContent") == "Fog or snow, under 50 m", f"{tag}: the right line is not marked")
     s.tap(".stop")
     s.at("today", "Not klaar yet")
@@ -105,12 +107,13 @@ def walk(b, tag, **kw):
     s.at("question", "Who goes first?")
     check(s.p.js("!document.querySelector('.mark')"), f"{tag}: the question shows a mark before you answer")
     s.tap(".pick[data-k='wrong']", 5)
-    s.at("wrong", "Wrong. She had to brake for you.")
+    s.at("wrong", "She had to brake. For you.")
+    check(s.p.js("document.querySelector('.mark').getAttribute('aria-label')") == "Wrong", f"{tag}: the cross has no name")
     check("Wrong" in s.p.js("new Promise(r => setTimeout(() => r(document.getElementById('say').textContent), 80))"), f"{tag}: a screen reader is not told it was wrong")
     check(s.p.js("[45,45,45].join() === buzz.map(String).find(x => x === '45,45,45')") or calm, f"{tag}: no buzz for a wrong answer")
     s.tap(".plank")
     s.tap(".pick[data-k='right']", 6)
-    s.at("right", "Correct. She rode on")
+    s.at("right", "She rode on. Nobody had to brake.")
     s.tap(".plank", 3)
     s.at("result", "Not klaar yet")
     check(s.p.js("look.state.light") == "red", f"{tag}: the light is not red at 7 out of 10")
@@ -122,9 +125,10 @@ def walk(b, tag, **kw):
     check(s.p.js("look.state.light") == "green", f"{tag}: the light is not green at 8 out of 10")
     check(s.p.js("[...document.querySelectorAll('.plate')].map(e => e.textContent).join()") == "klaar", f"{tag}: green has no word with it")
     s.tap(".plank.back")
-    s.at("today", "Next: the roundabout")
+    s.at("today", "Next lesson: roundabouts")
     s.tap("[data-tab=learn]")
-    s.at("learn", "Done")
+    s.at("learn", "Done, 8 of 10 right")
+    check(s.p.js("(() => { const r = document.querySelector('.spot.done .mark').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight })()") or kw.get("text"), f"{tag}: the finished lesson is out of sight")
     s.done()
 
 
@@ -134,7 +138,7 @@ def slow_phone(b):
     s.p.js("look.slow(); look.show('question')")
     s.step(.1)
     s.tap(".pick[data-k='right']", .2)
-    s.at("right", "Correct. She rode on")
+    s.at("right", "She rode on. Nobody had to brake.")
     s.done()
 
 
@@ -146,6 +150,9 @@ def nobody_touches(b):
         check(r["kerb"] == 0, f"{kind}: your car drives over the kerb")
         check(r["centre"] == 0 and r["over"] < 0, f"{kind}: your car crosses the middle of the road {r}")
     check(r["bikeEnd"] < -3, "wrong: the cyclist did not stop before the side street")
+    # one arm out to the side is a turn signal, and she goes straight on: hands on the bars until she has crossed
+    arms = json.loads(s.p.js("JSON.stringify(['right','wrong'].map(k => { let bad = 0, off = 0; for (let w = -1.7; w < look.plan[k].end; w += .05){ const q = look.turnState(k, w); if (k === 'right' && q.bike.up > 0 && q.bike.z < 5) bad++; if (!q.you.blink && q.you.dir < 1.2) off++; } return [bad, off] }))"))
+    check(arms == [[0, 0], [0, 0]], f"a hand off the bars while crossing, or a turn without the indicator: {arms}")
     s.done()
 
 

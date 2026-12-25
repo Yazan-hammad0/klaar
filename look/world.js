@@ -118,10 +118,12 @@ function buildTurn(){
   row(M, WALK, 14.4, -90, 0, 1, 9, 11, {shop:true}); row(M, 21, 5.4, 180, 1, 0, 8, 14); 
   /* south: an open corner, so you can see into the street. Houses stand back */
   row(M, 24, -5.4, 0, 1, 0, 7, 15); row(M, 24, -14.6, -90, 0, -1, 3, 18);
+  /* windows in the end wall you see behind her when she stops */
+  [1.1, 4.3, 7.5].forEach(function(y, i){ [-7.6, -11.2].forEach(function(z){ M.box(23.90, y - .1, z - .72, 24, y + 1.95, z + .72, C.white); M.box(23.86, y, z - .6, 23.95, y + 1.85, z + .6, "#35505E", i === 1 || z > -8 ? MAT.window || MAT.glass : MAT.glass); M.box(23.83, y + .9, z - .6, 23.9, y + .98, z + .6, C.white); M.box(23.8, y - .2, z - .85, 24, y - .1, z + .85, C.kerb); }); });
   K.rack(M, 12.3, -9.6, 7, Math.PI / 2);
   K.flowers(M, 9.2, -4.6, 3); K.flowers(M, 9.2, -8.6, 8); K.tree(M, 17.6, -6.6, .8, 91); K.tree(M, 14.8, -12.5, .85, 92); K.bench(M, 13.6, -10.2, -Math.PI / 2); [11.2, 15, 19].forEach(function(x){ K.bollard(M, x, -3.7); });
   [18, 31, 45].forEach(function(z, i){ K.tree(M, 4.1, z, .8, 80 + i); }); K.tree(M, 4.1, -31, .8, 88);
-  K.lamp(M, 4.1, 9.6, -1, 0); K.lamp(M, -4.3, -4.2, 1, 0); K.lamp(M, 13, 4.1, 0, -1, 5.4); K.lamp(M, 27, -3.9, 0, 1, 5.4); K.lamp(M, 8.3, -8.2, -1, 0, 5.4);
+  K.lamp(M, 4.1, 9.6, -1, 0); K.lamp(M, -4.3, -4.2, 1, 0); K.lamp(M, 21, 4.1, 0, -1, 5.4); K.lamp(M, 33, -3.9, 0, 1, 5.4); K.lamp(M, 8.3, -21, -1, 0, 5.4);
   church(M, -2, 108);
   return M;
 }
@@ -157,7 +159,7 @@ function gone(prof, t){ var d = 0, t0 = 0, v0 = prof[0][1]; if (t < 0) return v0
 function speed(prof, t){ if (t < 0) return prof[0][1]; for (var i = 1; i < prof.length; i++) if (t <= prof[i][0]) return lerp(prof[i-1][1], prof[i][1], (t - prof[i-1][0]) / (prof[i][0] - prof[i-1][0])); return prof[prof.length-1][1]; }
 var PLAN = {
   /* wait: roll up to the corner, let her pass, then turn */
-  right:{you:[[0,4],[.9,0],[1.95,0],[2.9,4.4],[4.6,5],[8,9]], bike:[[0,4.4],[9,4.4]], end:9, show:4.75, still:1.9},
+  right:{you:[[0,4],[.9,0],[1.95,0],[2.9,4.4],[4.6,5],[8,9]], bike:[[0,4.4],[9,4.4]], end:9, show:4.1, still:1.9},
   /* turn now: she sees you come across and brakes hard, well short of you */
   wrong:{you:[[0,4],[.5,4.2],[2.4,5],[3.5,0]], bike:[[0,4.4],[.5,4.4],[1.25,0]], end:4.2, show:4.2, still:4.2}
 };
@@ -165,7 +167,7 @@ var PLAN = {
 function turnState(kind, w){
   var p = PLAN[kind] || PLAN.right, y = mine(S0 + gone(p.you, w)), v = speed(p.you, w), v2 = speed(p.you, w + .12), b = gone(p.bike, w), wrong = kind === "wrong";
   return {you:{x:y.x, z:y.z, dir:y.dir, brake:w > 0 && (v < .05 || v2 < v - .15) ? 1 : 0, blink:!(y.dir > 1.4 && v > 3)},
-    bike:{x:BIKE, z:-9.5 + b, dir:0, far:b, stand:wrong ? ease((w - 1.1) / .45) : 0, brake:wrong ? ease((w - .47) / .2) * (1 - ease((w - 1.25) / .35)) : 0, arm:wrong ? ease((w - 1.5) / .35) : ease((w - 1.0) / .4) * (1 - ease((w - 3.0) / .5)), skid:wrong ? clamp((gone(p.bike, w) - gone(p.bike, .57)), 0, 9) : 0}};
+    bike:{x:BIKE, z:-9.5 + b, dir:0, far:b, stand:wrong ? ease((w - 1.1) / .45) : 0, brake:wrong ? ease((w - .47) / .2) * (1 - ease((w - 1.25) / .35)) : 0, huh:wrong ? ease((w - 1.45) / .35) : 0, up:wrong ? 0 : ease((w - 3.45) / .35) * (1 - ease((w - 5.4) / .4)), skid:wrong ? clamp((gone(p.bike, w) - gone(p.bike, .57)), 0, 9) : 0}};
 }
 
 /* room between two road users at a moment, in metres, and whether you stay on the asphalt you belong on. Used by tests/look.py */

@@ -12,8 +12,8 @@ Open `look/index.html` from a local server (`python3 -m http.server 8765`, then 
 
 ## What is real
 - Seven connected screens: Today, Learn, a lesson step, a question, the right answer, the wrong answer, the result. All by tapping, in light and dark.
-- The town is drawn by our own code (`gl.js`, `kit.js`, `world.js`, `road.js`, `stage.js`), without a library or a picture file. The JavaScript and CSS are 53 KB compressed. The font is Overpass (open licence, in `look/fonts/`).
-- An ordinary question with four answers in words, as an extra state behind Practice: the same street and board, the answers as four lines on one direction sign. Its text and source also come from the app.
+- The town is drawn by our own code (`gl.js`, `kit.js`, `world.js`, `road.js`, `stage.js`), without a library or a picture file. The JavaScript and CSS are 54 KB compressed. The font is Overpass (open licence, in `look/fonts/`).
+- An ordinary question with four answers in words, as an extra state behind Practice: you stand behind your own car, with the answers as four lines on one direction sign. Fog comes only after you answer. Its text and source also come from the app.
 - The question, the lesson step, the lesson names, their order, the step counts and both source links come from the app's own files (`js/content.js`, `js/lessons.js`).
 - The scene is worked out from the answer: the same positions draw the picture and feed the test that measures the room between road users.
 
@@ -24,13 +24,32 @@ Open `look/index.html` from a local server (`python3 -m http.server 8765`, then 
 - The short line on the lesson ("You turn, she goes straight on...") is a shorter version of the app's own text, which is one tap away with its source.
 
 ## Motion and touch
-- The camera drives to the next place. The town slows down and stops while you think, then plays out your answer. When it is wrong the cyclist rings, brakes, stops well clear and waves her arm. Nobody is ever hit.
+- The camera drives to the next place. The town slows down and stops while you think, then plays out your answer. When it is wrong the cyclist rings, brakes, stops well clear and throws both hands up. Nobody is ever hit.
 - `haptic(kind)` is the one place for every buzz: `tap` 8 ms, `right` 14, pause, 22, `wrong` three of 45, `green` two of 50 and one of 70, `arrive` 6. An iPhone browser cannot buzz, so there it needs the phone app.
 - With reduced motion on, every scene is a still at the moment that matters and the camera cuts instead of driving.
 - Without WebGL the signs, text and buttons stay, on plain asphalt.
 
 ## Critique log
 Asked each round, with the logo and name covered: which parts could belong to any app, and what looks broken or hard to read?
+
+### Fresh round 2
+By another critic who had not seen it before, and saw the screens without the logo.
+
+| What the critic said | What changed |
+|---|---|
+| The fog question over a sunny tram junction is any quiz | You stand behind your own yellow car. Before the answer the weather is clear. After it, fog rolls in and the rear fog light goes on |
+| "Wrong." and "Correct." are where the friend goes quiet | It opens with what happened: "She had to brake. For you." The mark carries the verdict: a cross on an octagon or a check on a circle, and both have a name for a screen reader |
+| Her arm to the left can read as a turn signal | Hands on the bars until she has crossed. A thank you is one hand straight up. When you cut her off she stops and throws both hands up. The test checks this |
+| The indicator is dark | It is on in the lesson, the question and both answers, bigger, and it never goes fully dark. The test checks this too |
+| The result is a small payoff | The camera stands next to her. She looks back, smiles and puts a hand up. "Priority is done." says what is done, and "klaar" is there once |
+| "Turn right" under a red light is a driving order | "Go on with Priority", with the lesson and step under it |
+| "Is the light green?" is a puzzle | "See your result" |
+| Learn shows little progress | A finished lesson has a check and its score, and stays in view below you. The next one shows your step. Place names are quieter. Houses and road are both seen from above |
+| Clutter | Lamp posts moved away from the shop and out of the picture. "Me" and "Her" stand above their rings. The hint is "Tap the car or the bike." |
+| At night the car turns brown and she sinks away | Light falls on both, from the side you look from |
+| She is what people remember | She has a face with three moods, and is on Today, the lesson, the question, both answers and the result. After the wrong answer the camera cuts to the front, so you see it |
+
+Left as it is: the learner in this preview is on lesson 1, so Learn opens with nothing behind the car. Do the question right to see the check. She is not in the fog question.
 
 ### Fresh round 1
 By a critic who had not seen the work before.
@@ -88,6 +107,7 @@ A real iPhone or Android phone, and Safari on any device. Before anyone builds o
 ## Weak spots
 - Every new question needs its own staged scene. This one took hand work. The app has hundreds, so most would need a kit of junctions that builds them from the existing map specs.
 - Today is the heaviest scene to draw.
-- At double text size the signs cover most of the street.
+- At double text size the signs cover most of the street, and the question has to be scrolled to see it.
+- The cut to her face looks at the junction from the other side. Whether people keep their bearings has not been tried on anyone.
 - The light counts one lesson. Whether it should count the lesson or the whole exam is still a choice.
 - Tapping in the scene only works for questions about who or where. All others use the sign with four lines.

@@ -26,7 +26,7 @@ function lerp(a, b, t){ return a + (b - a) * t; }
 
 /* what a surface is made of; the shader draws the pattern */
 var MAT = {plain:0, brick:1, asphalt:2, tiles:3, water:4, grass:5, clinker:6, glass:7, glow:8, paint:9, roof:10, lit:11, red:12, leaf:13, sign:14, cloud:15,
-           lensR:16, lensA:17, lensG:18, check:19, indR:20, indL:21, brake:22, head:23, tail:24, glow2:25};
+           lensR:16, lensA:17, lensG:18, check:19, indR:20, indL:21, brake:22, head:23, tail:24, glow2:25, fog:26};
 
 var hexes = {};
 function rgb(h){
@@ -178,12 +178,12 @@ void main(){
   else if (m == 7 || m == 11){ float d = fract((wall.x + wall.y) * .23); c = mix(c, vec3(.82, .93, .96), .32 * (step(d, .22) + step(.32, d) * step(d, .4))); }
   if (m == 11 && uNight > .5){ c = vec3(1., .80, .45) * (.86 + .14 * step(.5, fract(wall.y * 1.1))); glow = 1.; }
   if (m >= 16){
-    float s = uSig[m == 16 ? 0 : m == 17 ? 1 : (m == 18 || m == 19) ? 2 : m == 20 ? 3 : m == 21 ? 4 : m == 22 ? 5 : m == 23 ? 6 : 7];
+    float s = uSig[m == 16 ? 0 : m == 17 ? 1 : (m == 18 || m == 19) ? 2 : m == 20 ? 3 : m == 21 ? 4 : m == 22 ? 5 : m == 23 ? 6 : m == 26 ? 8 : 7];
     if (m == 19) c = mix(vec3(.13, .22, .19), vec3(1.), s); else c = mix(vC * .30, min(vC * 1.12, 1.), s);
     if (m == 24) c = mix(vC, vec3(1., .22, .16), max(s, uNight * .55));
     if (m == 23) c = mix(vC, vec3(1., .97, .84), uNight);
     if (m == 20 || m == 21) { c = mix(vC, vec3(1., .50, .04), s); glow = max(glow, s); }
-    glow = max(s, m >= 22 ? uNight : 0.);
+    glow = max(s, m >= 22 && m != 26 ? uNight : 0.);
   }
   if (m == 25){ c = vC; glow = 1.; }
   if (m == 8) glow = uNight;
@@ -210,7 +210,7 @@ void main(){
     }
   }
   col = mix(col, c, glow);
-  float far = smoothstep(uHaze.x, uHaze.y, distance(vW, uEye)); if (uHaze.y > 0.) col = mix(col, uSky, m == 15 ? 0. : far * .8);
+  float far = smoothstep(uHaze.x, uHaze.y, distance(vW, uEye)); if (uHaze.y > 0.) col = mix(col, uSky, m == 15 ? 0. : far * (uHaze.y < 60. && m != 26 ? 1. : .8));
   o = vec4(col, 1.);
 }`;
 var DVS = `#version 300 es

@@ -13,6 +13,7 @@ var STEPS = window.LESSONS.drive.Priority, stepNo = STEPS.findIndex(function(s){
 var Q = {q:"You turn right. A cyclist on the separate cycle path beside you goes straight on. Who goes first?"};
 Object.keys(window.DRIVE).some(function(k){ var l = window.DRIVE[k]; if (!Array.isArray(l)) return false; var f = l.find(function(x){ return x && x.q === Q.q; }); if (f) Q = f; return !!f; });
 var ORDER = window.LESSON_ORDER.drive;
+var STEPS2 = window.LESSONS.drive[ORDER[1]].length;
 var FOG = window.DRIVE.QUESTIONS.find(function(x){ return x && x.q === "When may you use your rear fog light?"; }), MIX = [1, 2, 0, 3];
 /* what is made up for this preview: one learner, on the first lesson */
 var NEED = 8, ME = {days:23, score:7, done:false, missed:false};
@@ -26,8 +27,8 @@ function haptic(kind){
 /* ---- drawings used in the signs ---- */
 var LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0E1726"/><circle cx="16" cy="16" r="9.5" fill="#19B35C"/><path d="M11.6 16.3l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-var OK = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#137A40"/><path d="M9 16.5l5 5 9.4-10.4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-var NO = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 1.5h12L30.500 10v12L22 30.500H10L1.500 22V10z" fill="#B3241B"/><path d="M10.500 10.500l11 11M21.500 10.500l-11 11" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+var OK = '<svg class="mark" viewBox="0 0 32 32" role="img" aria-label="Correct"><circle cx="16" cy="16" r="15" fill="#137A40"/><path d="M9 16.5l5 5 9.4-10.4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var NO = '<svg class="mark" viewBox="0 0 32 32" role="img" aria-label="Wrong"><path d="M10 1.5h12L30.500 10v12L22 30.500H10L1.500 22V10z" fill="#B3241B"/><path d="M10.500 10.500l11 11M21.500 10.500l-11 11" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 var HALF = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#14202E" stroke-width="4"/><path d="M16 3a13 13 0 0 0 0 26z" fill="#14202E"/></svg>';
 var RIDER = '<svg viewBox="0 0 54 61" aria-hidden="true"><g class="ride" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="wheel"><circle cx="12" cy="47" r="9.500" stroke="#14202E" stroke-width="2.600"/><path d="M12 38v18M3 47h18" stroke="#C9CED1" stroke-width="1"/></g><g class="wheel"><circle cx="42" cy="47" r="9.500" stroke="#14202E" stroke-width="2.600"/><path d="M42 38v18M33 47h18" stroke="#C9CED1" stroke-width="1"/></g>' +
   '<path d="M12 47l8-15h15l7 15M20 32l5 15h-13M25 47l10-15-1.500-6h-4" stroke="#F6B719" stroke-width="2.600"/><path d="M16.500 30.500h7" stroke="#14202E" stroke-width="3.600"/><path d="M22 28l7 7-3 11M22 28l3 9-3 8" stroke="#1D2A3A" stroke-width="4.600"/><path d="M21.500 27c0-6 1-11 3.500-13" stroke="#5FB0D8" stroke-width="8.500"/><path d="M25.500 16l3 7 5 2" stroke="#4A97BE" stroke-width="3.600"/><path d="M24 11.500l-7 3" stroke="#F6B719" stroke-width="3.600"/><circle cx="27" cy="6.500" r="4.700" fill="#EDC09B"/><path d="M22.500 7c-.5-5 3-6.500 5.500-5.700 2 .6 3 1.800 3.200 2.700-3 .3-5 .3-5.500 4z" fill="#4A2A1E" stroke="#4A2A1E" stroke-width="1"/></g></svg>';
@@ -41,7 +42,7 @@ function light(n, no, label){ var x = ""; for (var i = 0; i < NEED; i++) x += '<
 /* the dark message board over the road: questions */
 function board(html, cls){ return '<div class="board ' + (cls || "") + '"><i class="arm" aria-hidden="true"></i><div class="led">' + html + '</div></div>'; }
 /* the chalk board on the pavement: what just happened, and why if you ask */
-function chalk(ok, head, why, src, page){ return '<div class="chalk up"><div class="slate">' + (ok ? OK : NO) + '<div><h1 tabindex="-1"><b>' + (ok ? "Correct." : "Wrong.") + '</b> ' + head + '</h1><details><summary>Why?</summary><p>' + why + '</p><a class="src" href="' + esc(src) + '" target="_blank" rel="noopener">The rule: ' + page + '</a></details></div></div></div>'; }
+function chalk(ok, head, why, src, page){ return '<div class="chalk up"><div class="slate">' + (ok ? OK : NO) + '<div><h1 tabindex="-1"><span class="sr">' + (ok ? "Correct. " : "Wrong. ") + '</span>' + head + '</h1><details><summary>Why?</summary><p>' + why + '</p><a class="src" href="' + esc(src) + '" target="_blank" rel="noopener">The rule: ' + page + '</a></details></div></div></div>'; }
 function plank(act, text, cls, small, delay){ return '<button class="plank ' + (cls || "") + '" data-act="' + act + '"' + (delay ? ' style="animation-delay:' + delay + 's"' : "") + '><span>' + text + (small ? '<small>' + small + '</small>' : "") + '</span></button>'; }
 function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
@@ -59,17 +60,20 @@ function free(){
 }
 function fit(f, want){ return clamp((f[1] - f[0]) / want, .5, 1); }   /* a short phone gets a wider view, so nothing on the street hides behind a sign */
 var CAMS = {
-  today:function(){ var f = free(), k = fit(f, 520); return {eye:[1.7, 6.6, -27.5], at:[2.05, 2.05, -8], zoom:2.55 * k, cx:W / 2, cy:lerp(f[0], f[1], .44), focus:[1, 0, -6], span:36, haze:[60, 190]}; },
-  words:function(){ var f = free(); return {eye:[5.2, 4.6, -24], at:[1.9, 1.5, -9], zoom:2.0 * fit(f, 430), cx:W / 2, cy:lerp(f[0], f[1], .62), focus:[1, 0, -6], span:36, haze:[60, 190]}; },
+  today:function(){ var f = free(), k = fit(f, 520); return {eye:[1.7, 6.6, -27.5], at:[2.75, 2.05, -8], zoom:2.5 * k, cx:W / 2, cy:lerp(f[0], f[1], .44), focus:[1, 0, -6], span:36, haze:[60, 190]}; },
+  words:function(){ var f = free(); return {eye:[-.6, 2.7, -51], at:[1.62, .95, -39.5], zoom:3.3 * fit(f, 330), cx:W / 2, cy:lerp(f[0], f[1], .56), focus:[1, 0, -36], span:34, haze:[60, 200]}; },
   light:function(){ return {eye:[2.2, 4.3, -19.5], at:[3.0, 3.6, -7.9], zoom:2.1, cx:W / 2, cy:H * .42, focus:[1, 0, -4], span:34, haze:[60, 190]}; },
   result:function(){ var f = free(); return {eye:[1.6, 6.8, -28.5], at:[3.1, 2.2, -6], zoom:2.4 * fit(f, 500), cx:W / 2, cy:lerp(f[0], f[1], H < 720 ? .36 : .46), focus:[1, 0, -4], span:34, haze:[60, 190]}; },
+  /* the green light: next to her, with the road open in front of you */
+  thanks:function(){ var f = free(); return {eye:[1.7, 4.6, -22.5], at:[3.55, 2.3, -8.6], zoom:2.05 * fit(f, H < 720 ? 520 : 430), cx:W / 2, cy:lerp(f[0], f[1], .50), focus:[2, 0, -4], span:34, haze:[60, 190]}; },
   question:function(){ var f = free(); return {eye:[-7.4, 17, -34], at:[3.9, 0, -6.4], zoom:3.1 * fit(f, 470), cx:W / 2, cy:lerp(f[0], f[1], .5), focus:[4, 0, 0], span:34, haze:[60, 200]}; },
   lesson:function(){ var w = $(".wall", screen), top = w ? w.offsetTop : H * .6, k = clamp((top - 60) / 445, .72, 1); return {eye:[-5.5, 19, -30], at:[4.0, 0, -5.0], zoom:2.75 * k, cx:W / 2, cy:60 + (top - 60) * lerp(.56, .46, clamp((k - .72) / .28, 0, 1)), focus:[4, 0, 2], span:34, haze:[70, 220]}; },
   learn:function(){ var s = mapScale(); return {map:true, at:[0, 0, (learnH() - learnPad() - screen.scrollTop - H * .8) / (s * .8)], cx:W / 2 - col / 2 + 7.7 * s * (rem > 20 ? .4 : 1), cy:H * .8, scale:s, focus:null, span:Math.max(44, H / s * .72), back:40, front:H / s * 1.25 + 20, sun:[.5, .8, -.42]}; }
 };
 CAMS.play = function(){ return {eye:[-6.4, 15, -29], at:[4.4, 0, -4.2], zoom:2.75, cx:W / 2, cy:H * .48, focus:[4, 0, 0], span:34, haze:[60, 200]}; };
-CAMS.wrong = function(){ var f = free(), c = CAMS.play(); c.cy = lerp(f[0], f[1], .5); c.at = [6.7, .5, -3.7]; c.zoom = 4.0 * fit(f, 480); return c; };
-CAMS.right = function(){ var f = free(), c = CAMS.play(); c.cy = lerp(f[0], f[1], .5); c.at = [4.5, .4, -4.0]; c.zoom = 3.7 * fit(f, 480); return c; };
+/* cut to the front, so you see her face */
+CAMS.wrong = function(){ var f = free(); return {eye:[-6.6, 4.4, -.6], at:[6.8, 1.2, -4.35], zoom:2.6 * fit(f, 480), cx:W / 2, cy:lerp(f[0], f[1], .55), focus:[5, 0, -2], span:34, haze:[60, 200]}; };
+CAMS.right = function(){ var f = free(), c = CAMS.play(); c.cy = lerp(f[0], f[1], .5); c.at = [5.0, .5, .6]; c.zoom = 3.6 * fit(f, 480); return c; };
 function blend(a, b, t){ if (!a || a.map || b.map || t >= 1) return b; var o = Object.assign({}, b); ["eye", "at", "focus"].forEach(function(k){ o[k] = b[k].map(function(v, i){ return lerp(a[k][i], v, t); }); }); ["zoom", "cx", "cy"].forEach(function(k){ o[k] = lerp(a[k], b[k], t); }); return o; }
 function camTo(name, secs){ S.camFrom = S.camNow || null; S.cam = name; S.camAt = clock.t; S.camLong = calm.matches ? 0 : secs || 0; }
 
@@ -84,14 +88,15 @@ var drawn = "", slow = 0, frames = 0;
 function render(force){
   if (!stage || !S.cam || document.hidden && !clock.manual) return;
   var k = S.camLong ? ease((clock.t - S.camAt) / S.camLong) : 1, c = blend(S.camFrom, CAMS[S.cam](), k); S.camNow = c; if (c.map) c.focus = [2, 0, c.at[2] + (c.cy - H / 2) / c.scale / .8];
-  var s = {place:S.place, t:S.t, kind:S.kind, w:S.w, night:dark.matches, light:S.light, since:clock.t - S.greenAt, gone:S.gone, her:S.name === "result", tram:S.tram, lamps:S.lamps, rings:S.rings ? calm.matches ? 1 : ease((clock.t - S.rings) / .35) : 0, blink:calm.matches || S.solid ? true : (clock.t * 1.45) % 1 < .55, cam:c};
+  var s = {place:S.place, t:S.t, kind:S.kind, w:S.w, night:dark.matches, light:S.light, since:clock.t - S.greenAt, gone:S.gone, behind:S.name === "words", fog:S.fog ? calm.matches ? 1 : ease((clock.t - S.fog) / 1.8) : 0, close:S.name === "wrong", tram:S.tram, lamps:S.lamps, rings:S.rings ? calm.matches ? 1 : ease((clock.t - S.rings) / .35) : 0, blink:calm.matches || S.solid ? true : (clock.t * 1.45) % 1 < .72, cam:c};
   if (S.place === "learn"){ s.you = Road.spots[nextLesson()].z - 1; s.youX = 1.45; }
-  var key = [s.place, S.t.toFixed(3), S.w.toFixed(3), s.night, s.light, S.light === "green" ? s.since.toFixed(2) : "", s.blink, S.kind, s.lamps, s.rings.toFixed(2), c.map ? c.at[2].toFixed(3) : c.eye.concat(c.at, c.zoom, c.cy).map(function(v){ return v.toFixed(3); }), W, H, ratio].join("|");
+  var key = [s.place, S.t.toFixed(3), S.w.toFixed(3), s.night, s.light, S.light === "green" ? s.since.toFixed(2) : "", s.blink, S.kind, s.lamps, s.rings.toFixed(2), s.fog.toFixed(3), c.map ? c.at[2].toFixed(3) : c.eye.concat(c.at, c.zoom, c.cy).map(function(v){ return v.toFixed(3); }), W, H, ratio, screen.scrollTop].join("|");
   if (key === drawn && !force) return; drawn = key; frames++;
   stage.frame(s);
   S.marks.forEach(function(m){ var w = m.el.offsetWidth, h = m.el.offsetHeight, deep = m.m * h / w * m.long; m.el.style.transform = stage.onRoad(w, h, m.x - m.m / 2, m.z + deep / 2, m.m, deep, .03); });
   S.notes.forEach(function(n){ var p = stage.project(n.at()); n.el.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) translate(" + (n.dx || "-50%") + "," + (n.dy || "-50%") + ")"; });
-  S.picks.forEach(function(n){ var p = stage.project(n.at()); n.el.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) translate(-50%," + n.dy + ")"; });
+  if (S.picks[0]) S.picks[0].el.parentNode.style.transform = "translateY(" + screen.scrollTop + "px)";
+  S.picks.forEach(function(n){ var p = stage.project(n.at()); if (rem > 20) p.x = clamp(p.x, 72, W - 72); n.el.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) translate(-50%," + n.dy + ")"; });
 }
 function tick(dt, unseen){
   clock.t += dt;
@@ -116,7 +121,7 @@ function resize(){
 /* ---- the screens ---- */
 function mark(html, x, z, m, long){ var e = document.createElement("div"); e.className = "road"; e.innerHTML = html; paint.appendChild(e); S.marks.push({el:e, x:x, z:z, m:m, long:long}); return e; }
 function note(html, cls, at, dx, dy){ var e = document.createElement("div"); e.className = cls; e.innerHTML = html; notes.appendChild(e); S.notes.push({el:e, at:at, dx:dx, dy:dy}); return e; }
-function clear(){ S.marks = []; S.notes = []; S.picks = []; S.rings = 0; paint.textContent = notes.textContent = ""; clock.jobs = []; S.kind = null; S.held = null; S.loop = S.gone = S.solid = false; screen.scrollTop = 0; }
+function clear(){ S.marks = []; S.notes = []; S.picks = []; S.rings = S.fog = 0; paint.textContent = notes.textContent = ""; clock.jobs = []; S.kind = null; S.held = null; S.loop = S.gone = S.solid = false; screen.scrollTop = 0; }
 function top(no, label, n){ if (n === false) return '<div class="top"><button class="stop" data-act="today"><span>Today</span></button><span class="sr">' + label + ' ' + no + '</span></div>';
   return '<div class="top"><button class="stop" data-act="today"><span>Today</span></button>' + light(n == null ? ME.score : n, no, label) + '</div>'; }
 function nextLesson(){ return ME.done ? 1 : 0; }
@@ -128,7 +133,7 @@ var SCREENS = {
     var done = ME.done; S.lamps = done ? 0 : ME.score;
     screen.innerHTML = '<section class="scr tabs lights"><div class="top"><span class="brand">' + LOGO + 'klaar</span></div>' +
       '<h1 class="sr" tabindex="-1">Today</h1><div class="gap"></div><p class="sr">' + ME.days + ' days to your exam. The light is red: not klaar yet. ' + S.lamps + ' of the ' + NEED + ' right answers you need.</p><div class="signpost">' +
-      plank(done ? "learn" : "lesson", done ? "Next: the roundabout" : "Turn right, mind the cyclist", "go in") + '</div></section>';
+      plank(done ? "learn" : "lesson", done ? "Next lesson: roundabouts" : "Go on with Priority", "go in", done ? STEPS2 + " steps" : "Lesson 1, step " + (stepNo + 1) + " of " + STEPS.length) + '</div></section>';
     mark("<b style='font-size:7rem;line-height:.8'>" + ME.days + "</b><span style='font-size:2.1rem;margin-top:.7rem'>days to go</span>", 1.6, -15.45, 1.8, 1.25);
     note("Not klaar yet", "plate big", function(){ return [3.75, 2.42, -7.9]; }, "-50%", "0");
     camTo("today", .9);
@@ -138,10 +143,10 @@ var SCREENS = {
     var next = nextLesson();
     screen.innerHTML = '<h1 class="sr" tabindex="-1">Learn. ' + ORDER.length + ' lessons on one road, up to the exam.</h1><div class="drive"><ol>' + ORDER.map(function(k, i){
       var st = i === next ? "next" : i < next ? "done" : "open", steps = window.LESSONS.drive[k].length;
-      var small = st === "next" ? "You are here" : st === "done" ? OK.replace(' class="mark"', "") + "Done" : steps + " steps";
-      return '<li class="spot ' + st + '" data-i="' + i + '"><span class="leg" aria-hidden="true"></span><button data-act="spot" data-i="' + i + '"><span class="name">' + esc(k) + '<small>' + small + '</small></span></button></li>'; }).join("") + '</ol>' +
+      var small = st === "next" ? "You are here" + (i ? "" : ", step " + (stepNo + 1) + " of " + steps) : st === "done" ? "Done, " + ME.score + " of 10 right" : steps + " steps";
+      return '<li class="spot ' + st + '" data-i="' + i + '"><span class="leg" aria-hidden="true"></span><button data-act="spot" data-i="' + i + '"><span class="name">' + (st === "done" ? OK.replace('role="img" aria-label="Correct"', 'aria-hidden="true"') : "") + '<span>' + esc(k) + '<small>' + small + '</small></span></span></button></li>'; }).join("") + '</ol>' +
       Road.heads.map(function(h, i){ return '<h2 class="place" data-h="' + i + '">' + h.name + '</h2>'; }).join("") + '</div>';
-    layRoad(); screen.scrollTop = learnY(Road.spots[next].z) - H * .66; camTo("learn", 0);
+    layRoad(); screen.scrollTop = learnY(Road.spots[next].z) - H * (next ? .40 : .66); camTo("learn", 0);
   },
   lesson:function(){
     S.place = "turn"; S.kind = "right"; S.loop = true; S.from = clock.t + 1.5; if (calm.matches) S.held = T.PLAN.right.still;
@@ -153,17 +158,17 @@ var SCREENS = {
   },
   question:function(){
     S.place = "turn"; S.from = clock.t; S.w = calm.matches ? 0 : -1.7;
-    screen.innerHTML = '<section class="scr">' + top("10 of 10", "Question") + board('<h1 tabindex="-1">' + esc(Q.q) + '</h1><p>Tap who goes first.</p>', "come") + '<div class="gap tall"></div></section><div class="picks" role="group" aria-label="Who goes first?"></div>';
+    screen.innerHTML = '<section class="scr">' + top("10 of 10", "Question") + board('<h1 tabindex="-1">' + esc(Q.q) + '</h1><p>Tap the car or the bike.</p>', "come") + '<div class="gap tall"></div></section><div class="picks" role="group" aria-label="Who goes first?"></div>';
     var box = $(".picks", screen);
-    [["wrong", "Me", "Me, in the yellow car", function(){ var y = T.turnState("right", S.w).you; return [y.x, .7, y.z]; }, "-43px"], ["right", "Her", "Her, on the bicycle", function(){ var b = T.turnState("right", S.w).bike; return [b.x, .8, b.z]; }, "-54px"]].forEach(function(a){
-      var b = document.createElement("button"); b.className = "pick"; b.dataset.act = "answer"; b.dataset.k = a[0]; b.setAttribute("aria-label", a[2]); b.innerHTML = "<span>" + a[1] + "</span>"; box.appendChild(b); S.picks.push({el:b, at:a[3], dy:a[4]}); });
+    [["wrong", "Me", "Me, in the yellow car", function(){ var y = T.turnState("right", S.w).you; return [y.x, .7, y.z]; }, "-94px"], ["right", "Her", "Her, on the bicycle", function(){ var b = T.turnState("right", S.w).bike; return [b.x, .8, b.z]; }, "-98px"]].forEach(function(a){
+      var b = document.createElement("button"); b.className = "pick"; b.dataset.act = "answer"; b.dataset.k = a[0]; b.setAttribute("aria-label", a[2]); b.innerHTML = "<span>" + a[1] + "</span>"; box.appendChild(b); if (rem > 20) b.classList.add("low"); S.picks.push({el:b, at:a[3], dy:rem > 20 ? "-48px" : a[4]}); });
     if (calm.matches) S.rings = .01; else { box.classList.add("wait"); after(1.35, function(){ S.rings = clock.t; box.classList.remove("wait"); }); }
-    camTo("question", 1.1);
+    camTo("question", S.cam === "wrong" ? 0 : 1.1);
   },
-  /* most questions are words. Same street, same board, and the answers are four lines on one direction sign */
+  /* most questions are words. You stand behind your own car, and the answers are four lines on one direction sign */
   words:function(){
-    S.place = "lights"; S.light = "red"; S.tram = 10; S.lamps = 6;
-    screen.innerHTML = '<section class="scr">' + top("9 of 10", "Question", false) + board('<h1 tabindex="-1">' + esc(FOG.q) + '</h1>', "come") + '<div class="gap"></div><div class="ways"><div role="group" aria-label="Answers">' +
+    S.place = "turn";
+    screen.innerHTML = '<section class="scr">' + top("9 of 10", "Question", 6) + board('<h1 tabindex="-1">' + esc(FOG.q) + '</h1>', "come") + '<div class="gap"></div><div class="ways"><div role="group" aria-label="Answers">' +
       MIX.map(function(k){ return '<button data-act="word" data-k="' + k + '"><span>' + esc(FOG.o[k]) + '</span></button>'; }).join("") + '</div></div></section>';
     camTo("words", .9);
   },
@@ -172,14 +177,14 @@ var SCREENS = {
     var ok = ME.score >= NEED, q = calm.matches; S.place = "lights"; S.light = "red"; S.tram = 47; S.t = 3; S.lamps = ok ? NEED - 1 : ME.score; if (ok) ME.done = true;
     var late = function(s){ return q ? 0 : s; };
     screen.innerHTML = '<section class="scr lights"><div class="top" style="visibility:hidden"></div>' +
-      (ok ? banner('<h1 tabindex="-1">Klaar. Look, she waves.</h1>', "drop", late(4.2)) : '<h1 class="sr" tabindex="-1">Not klaar yet. One to go.</h1>') + '<div class="gap"></div><div class="signpost">' +
-      (ok ? plank("learn", "Next: the roundabout", "go in", null, late(4.8)) : plank("retry", "Do the cyclist again", "go in", null, late(.9))) + plank("today", "Back to today", "back in", null, late(ok ? 4.9 : 1.0)) + '</div></section>';
-    mark("<b style='font-size:8rem;line-height:.8'>" + ME.score + "</b><span style='font-size:1.7rem;margin-top:.5rem'>out of 10</span>", 1.6, ok ? -14.6 : -15.35, 1.65, 1.35);
+      (ok ? banner('<h1 tabindex="-1">' + esc(ORDER[0]) + ' is done. Even she agrees.</h1>', "drop", late(4.2)) : '<h1 class="sr" tabindex="-1">Not klaar yet. One to go.</h1>') + '<div class="gap"></div><div class="signpost">' +
+      (ok ? plank("learn", "Next: roundabouts", "go in", null, late(4.8)) : plank("retry", "Do the cyclist again", "go in", null, late(.9))) + plank("today", "Back to today", "back in", null, late(ok ? 4.9 : 1.0)) + '</div></section>';
+    var num = mark("<b style='font-size:8rem;line-height:.8'>" + ME.score + "</b><span style='font-size:1.7rem;margin-top:.5rem'>out of 10</span>", 1.6, ok ? -12.4 : -15.35, ok ? 1.5 : 1.65, ok ? 1.5 : 1.35); if (ok && !q){ num.style.opacity = 0; num.style.transition = "opacity .4s"; after(5.0, function(){ num.style.opacity = 1; }); }
     var pl = note("Not klaar yet", "plate big", function(){ return [3.75, 2.42, -7.9]; }, "-50%", "0");
     function full(){ S.lamps = NEED; haptic("tap"); }
     function green(){ S.light = "green"; S.greenAt = clock.t; pl.textContent = "klaar"; pl.className = "plate on"; if (q) S.gone = true; haptic("green"); tell("Green light. Klaar. " + ME.score + " out of 10 right."); }
-    if (ok){ if (q) { S.lamps = NEED; green(); } else { after(1.3, full); after(2.4, green); after(3.2, function(){ camTo("result", 1.5); }); } } else tell("Red light. Not klaar yet. " + ME.score + " out of 10 right.");
-    camTo(ok && !q ? "light" : "result", 0);
+    if (ok){ if (q) { S.lamps = NEED; green(); } else { after(1.3, full); after(2.4, green); after(3.2, function(){ camTo("thanks", 1.4); }); } } else tell("Red light. Not klaar yet. " + ME.score + " out of 10 right.");
+    camTo(ok ? q ? "thanks" : "light" : "result", 0);
   }
 };
 function tell(t){ say.textContent = ""; setTimeout(function(){ say.textContent = t; }, 30); }
@@ -201,13 +206,13 @@ function answer(btn){
 /* the same street, a moment later, with the reason on the banner */
 function verdict(kind){
   var ok = kind === "right", live = S.kind === kind && !calm.matches; S.place = "turn";
-  if (!live){ S.kind = kind; S.held = T.PLAN[kind][calm.matches ? "still" : "show"]; }
+  if (!live){ S.kind = kind; S.held = T.PLAN[kind].show; }
   if (ok) ME.score = ME.missed ? 7 : 8;
-  screen.innerHTML = '<section class="scr">' + top("10 of 10", "Question", ok ? 7 + (ME.missed ? 0 : 1) : 7) + '<div class="gap"></div>' + chalk(ok, ok ? "She rode on, nobody braked." : "She had to brake for you.", esc(Q.e), Q.source, "traffic booklet, page " + tail) + '<div class="signpost">' +
-    (ok ? plank("result", "Is the light green?", "go in", null, .25) : plank("retry", "Try that again", "go in", null, .25)) + '</div></section>';
+  screen.innerHTML = '<section class="scr">' + top("10 of 10", "Question", ok ? 7 + (ME.missed ? 0 : 1) : 7) + '<div class="gap"></div>' + chalk(ok, ok ? "She rode on. Nobody had to brake." : "She had to brake. For you.", esc(Q.e), Q.source, "traffic booklet, page " + tail) + '<div class="signpost">' +
+    (ok ? plank("result", "See your result", "go in", null, .25) : plank("retry", "Try that again", "go in", null, .25)) + '</div></section>';
   S.solid = true;
   if (!ok){ notes.textContent = ""; S.notes = []; }
-  camTo(kind, .7); tell((ok ? "Correct. " : "Wrong. ") + $("h1", screen).lastChild.textContent + " " + Q.e);
+  camTo(kind, ok ? .7 : 0); tell($("h1", screen).textContent + " " + Q.e);
 }
 
 /* a question in words: the line you chose and the right line get their mark, the reason is underneath */
@@ -215,16 +220,16 @@ function word(btn){
   var k = +btn.dataset.k, ok = k === FOG.c, box = $(".ways", screen); haptic(ok ? "right" : "wrong");
   $$(".ways button", screen).forEach(function(b){ var n = +b.dataset.k; b.disabled = true; if (n === FOG.c){ b.insertAdjacentHTML("beforeend", OK); b.classList.add("yes"); } else if (b === btn){ b.insertAdjacentHTML("beforeend", NO); b.classList.add("no"); } else b.classList.add("dim"); });
   var src = new URL(FOG.source).hostname.replace("www.", ""), d = document.createElement("div"); $(".gap", screen).classList.add("low");
-  d.innerHTML = '<div class="chalk up"><div class="slate">' + (ok ? OK : NO) + '<div><h2 tabindex="-1"><b>' + (ok ? "Correct." : "Wrong.") + '</b></h2><p>' + esc(FOG.e) + '</p><a class="src" href="' + esc(FOG.source) + '" target="_blank" rel="noopener">The rule: ' + src + '</a></div></div></div><div class="signpost">' + plank("question", "Next question", "go in", null, .2) + '</div>';
+  d.innerHTML = '<div class="chalk up"><div class="slate">' + (ok ? OK : NO) + '<div><h2 tabindex="-1"><span class="sr">' + (ok ? "Correct. " : "Wrong. ") + '</span>' + (ok ? "Fog in, light on." : "Not then. In fog like this.") + '</h2><p>' + esc(FOG.e) + '</p><a class="src" href="' + esc(FOG.source) + '" target="_blank" rel="noopener">The rule: ' + src + '</a></div></div></div><div class="signpost">' + plank("question", "Next question", "go in", null, .2) + '</div>';
   while (d.firstChild) box.parentNode.appendChild(d.firstChild);
-  $("h2", screen).focus({preventScroll:true}); tell((ok ? "Correct. " : "Wrong. ") + FOG.e); drawn = "";
+  $("h2", screen).focus({preventScroll:true}); tell((ok ? "Correct. " : "Wrong. ") + FOG.e); drawn = ""; S.fog = clock.t - .001; camTo("words", .5);
 }
 
 /* ---- Learn: hang every sign at its spot along the road ---- */
 function layRoad(){
   var s = mapScale(), d = $(".drive", screen), x0 = rem > 20 ? 3.9 * rem : (7.7 + 8.6) * s; if (!d) return; d.style.height = learnH() + "px"; 
   $$(".spot", d).forEach(function(e){ var p = Road.spots[+e.dataset.i], wide = p.place === "ring" ? 6.6 : p.place === "motor" ? 8.6 : 0; e.style.top = learnY(p.z) + "px"; e.style.left = (rem > 20 ? x0 : Math.max(x0, (7.7 + wide + 1.4) * s)) + "px"; e.style.maxWidth = "calc(100% - " + ((rem > 20 ? x0 : Math.max(x0, (7.7 + wide + 1.4) * s)) + 8) + "px)"; });
-  $$(".place", d).forEach(function(e){ var h = Road.heads[+e.dataset.h]; e.style.top = learnY(h.z) - h.up * .6 * s + "px"; if (rem > 20){ e.style.left = "auto"; e.style.right = "10px"; } else { e.style.right = "auto"; e.style.left = (7.7 + h.x - h.up * .34) * s + "px"; } });
+  $$(".place", d).forEach(function(e){ var h = Road.heads[+e.dataset.h]; e.style.top = learnY(h.z) - h.up * .30 * s + "px"; if (rem > 20){ e.style.left = "auto"; e.style.right = "10px"; } else { e.style.right = "auto"; e.style.left = (7.7 + h.x - h.up * .15) * s + "px"; } });
 }
 
 /* ---- the menu ---- */
@@ -250,7 +255,7 @@ function go(name, how){
   var keep = (name === "right" || name === "wrong") && S.kind === name;
   if (location.hash.slice(1) !== name) history[how === "back" ? "replaceState" : "pushState"](null, "", "#" + name);
   if (keep){ var w0 = S.from, n = S.notes; S.name = name; clock.jobs = []; SCREENS[name](); S.from = w0; menu(name); $("h1", screen).focus({preventScroll:true}); return; }
-  var town = {today:"lights", result:"lights", lesson:"turn", question:"turn", words:"lights", right:"turn", wrong:"turn", learn:"learn"}, same = town[name] === S.place;
+  var town = {today:"lights", result:"lights", lesson:"turn", question:"turn", words:"turn", right:"turn", wrong:"turn", learn:"learn"}, same = town[name] === S.place;
   if (calm.matches || !S.name || same){ show(name); return; }
   /* another part of town: a tram passes, and there you are */
   busy = true; var left = name === "today" || name === "learn" && S.name !== "today" ; tramEl.style.visibility = "visible"; tramEl.innerHTML = TRAM; var svg = tramEl.firstChild, wide = svg.getBoundingClientRect().width, a = left ? W : -wide, b = left ? -wide : W;
