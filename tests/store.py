@@ -104,6 +104,24 @@ def built():
     subprocess.run(["node", str(STORE / "build.mjs")], check=True, capture_output=True)
 
 
+def store_texts():
+    """docs/store/TEXTS.md: every text inside its limit, and nothing we may not say."""
+    s = (ROOT / "docs/store/TEXTS.md").read_text(encoding="utf-8")
+    found = re.findall(r"^### (.+?) \((\d+)\)\n```\n(.*?)\n```", s, re.M | re.S)
+    check(len(found) == 9, f"store texts: found {len(found)} blocks, not 9")
+    for name, limit, text in found:
+        size = len(text.encode()) if name == "Keywords" else len(text)
+        check(size <= int(limit), f"store texts: {name} is {size}, the limit is {limit}")
+        low = text.lower()
+        for bad in ("guarantee", "pass the first time", "you will pass", "official app", "real exam questions.", "\u2014", "#1", "best app", "free"):
+            check(bad not in low.replace("are not real exam questions.", ""), f"store texts: {name} says {bad!r}")
+        if "escription" in name and int(limit) == 4000:
+            check("Klaar is independent" in text, f"store texts: {name} does not say Klaar is independent")
+    apple = "".join(t for n, l, t in found[:6]).lower()
+    check("android" not in apple and "google" not in apple, "store texts: the App Store texts name another platform")
+    check("cbr" not in found[3][2].lower(), "store texts: another organisation's name in the keywords")
+
+
 def first_topic(b):
     """A new person: no permission question, no install page, nothing asked outside; after the first topic we explain, then the phone asks."""
     p = phone(b)
@@ -345,6 +363,7 @@ if __name__ == "__main__":
     if r.returncode:
         sys.exit("store build failed: " + r.stderr)
     built()
+    store_texts()
     with Browser() as b:
         for part in (first_topic, reminders, going_back, native_side, layout):
             try:

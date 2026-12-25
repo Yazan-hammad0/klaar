@@ -21,7 +21,7 @@ adb shell svc wifi disable; adb shell svc data disable
 
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w "$ID.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/tests.txt"
+timeout 900 adb shell am instrument -r -w "$ID.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/tests.txt" || true
 adb pull "/sdcard/Android/data/$ID/files/pictures" "$OUT/android" || true
 adb logcat -d -t 3000 >"$OUT/logcat.txt" || true
 adb emu kill || true

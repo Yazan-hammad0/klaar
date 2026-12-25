@@ -34,19 +34,21 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: klaar-android-test-app, path: store/android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 14 }
       - name: Run it on an emulator without internet
+        timeout-minutes: 25
         run: store/ci/android.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pictures-android, path: store/ci-out, retention-days: 14 }
   iphone:
-    runs-on: macos-26
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { device: "iPhone 17 Pro", tag: iphone }
-          - { device: "iPad (A16)", tag: ipad }
+          - { device: "iPhone 17 Pro", tag: iphone, on: macos-26 }
+          - { device: "iPhone 17 Pro", tag: iphone-intel, on: macos-26-intel }
+          - { device: "iPad (A16)", tag: ipad, on: macos-26-intel }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
