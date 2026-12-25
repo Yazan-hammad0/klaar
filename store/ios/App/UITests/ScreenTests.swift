@@ -6,7 +6,8 @@ final class ScreenTests: XCTestCase {
     (function(){if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');var d=new Date(),k=function(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)},p={},r={};
     LESSON_ORDER.drive.forEach(function(t){p[t]=-1});r[k(d)]=12;var e=new Date(d.getTime()+12*864e5);
     KLAAR.replace({v:1,onboarded:true,track:'drive',goal:30,prof:{v:2,at:Date.now(),exam:{drive:{when:'date',date:k(e)}}},t:{drive:{primers:p,right:r,days:r,ans:20,ok:12}}});
-    var s=document.getElementById('setup');if(s)s.remove();document.body.style.overflow=''})()
+    var s=document.getElementById('setup');if(s)s.remove();document.body.style.overflow='';
+    document.querySelector('.tab[data-view="home"]').click()})()
     """
 
     private let app = XCUIApplication()
@@ -84,6 +85,11 @@ final class ScreenTests: XCTestCase {
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0)).press(forDuration: 0.1, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
         Thread.sleep(forTimeInterval: 3)
         picture("9-timer-on-the-lock-screen-\(mode)")
+        // the phone closes the app during the exam: opening it again goes on with the exam
+        app.terminate()
+        launch(seeded: false)
+        XCTAssertTrue(text("/ 50").waitForExistence(timeout: 10), "the exam did not go on after the app was closed")
+        picture("16-exam-goes-on-\(mode)")
     }
 
     func testD_LargeText() {

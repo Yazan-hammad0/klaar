@@ -49,7 +49,7 @@ public class AppTest {
         "(function(){var d=new Date(),k=function(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)},p={},r={};" +
         "LESSON_ORDER.drive.forEach(function(t){p[t]=-1});r[k(d)]=12;var e=new Date(d.getTime()+12*864e5);" +
         "localStorage.clear();KLAAR.replace({v:1,onboarded:true,track:'drive',goal:30,prof:{v:2,at:Date.now(),exam:{drive:{when:'date',date:k(e)}}},t:{drive:{primers:p,right:r,days:r,ans:20,ok:12}}});" +
-        "var s=document.getElementById('setup');if(s)s.remove();document.body.style.overflow='';return true})()";
+        "var s=document.getElementById('setup');if(s)s.remove();document.body.style.overflow='';document.querySelector('.tab[data-view=\"home\"]').click();return true})()";
 
     private String js(String code) throws Exception {
         String[] out = new String[1];
