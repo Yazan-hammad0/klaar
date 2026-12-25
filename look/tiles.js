@@ -36,8 +36,24 @@ function head(b, mood){
   b.at(13, -24, 1, function(){ b.at(0, -128, 1, function(){ b.at(0, 128, 1, hat); }, .3); });
   b.line("M20 -66R46 -84 46 -112 37 -139", 11, {tone:.8, taper:0}); b.line("M50 -106R49 -120 43 -134", 1.2, {tone:.3}); b.body("M32 -138L44 -142L43 -133L34 -130Z", 0, .9); b.body(el(37, -144, 6, 5), .06, 1.1);
 }
-/* the same man, close by: he answers for the traffic */
+/* close by, and always about the rule. "tip": thanks to a driver who waited. "sign": he points at what still counts.
+   "judge": the heron takes over when you were wrong, in the man's own ruff. "sigh": the same heron, looking away. "glare": he had to brake */
+function judge(b, away){
+  b.body("M-46 -54R-44 -78 -24 -92 2 -88 16 -76 22 -54Z", .5, 1.6, {dir:-.6, bw:6}); b.line("M-38 -56R-30 -76 -12 -82M-26 -56R-20 -70 -4 -76M-12 -56R-6 -64 6 -68", 1.3, {tone:.95});
+  b.body("M-14 -84R-4 -96 -10 -106 -16 -118 -14 -134 2 -138 6 -128 0 -120 6 -106 10 -92 6 -82Z", .05, 1.5, {dir:1.4}); b.line("M-2 -114L0 -108M1 -106L4 -99M4 -96L5 -90", 1.4, {tone:.7});
+  b.body(el(-2, -88, 21, 7, -.05), 0, 1.3); for (var i = 0; i < 17; i++){ var a = i / 17 * 6.283; b.line("M" + (-2 + Math.cos(a) * 8) + " " + (-88 + Math.sin(a) * 2.4) + "L" + (-2 + Math.cos(a) * 19) + " " + (-88 + Math.sin(a) * 6), .9, {tone:.6, wob:0}); }
+  b.body("M-16 -130R-15 -143 -2 -146 11 -141 12 -130 4 -124 -8 -124Z", .04, 1.5); b.body("M8 -139L" + (away ? "50 -146" : "46 -118") + "L7 -127Z", .3, 1.3, {color:b.m.yellow, streak:.2, pool:0}); b.line(away ? "M9 -133L42 -142" : "M9 -132L38 -120", 1);
+  b.body("M9 -143R0 -150 -18 -144 -40 -128 -46 -114 -28 -126 -12 -134 2 -139Z", .92, 1.1);
+  if (away) b.line("M-3 -134Q1 -130.6 5.4 -133.6", 2); else { b.wash(el(2, -133.6, 4.2, 3.8), 0, {color:b.m.yellow, streak:0, pool:0}); b.wash(el(3, -132.8, 1.8, 2), 1, {flat:1}); b.line("M-5 -139.6L9.4 -134.6", 2.6); }
+}
 function bust(b, mood){
+  if (mood === "judge" || mood === "sigh") return judge(b, mood === "sigh");
+  if (mood === "sign") return b.at(-9, 0, 1, function(){ man(b, "");
+    b.body("M46.6 -118L50 -118L50 -54L46.6 -54Z", .3, 1); b.body(poly([[30, -142], [67, -142], [48.5, -111]], 4), .5, 1.5, {red:1}); b.body(poly([[38, -137.4], [59, -137.4], [48.5, -120]], 2), 0, .8, {});
+    b.line("M18 -72R30 -66 38 -72 46 -84", 11, {tone:.8, taper:0}); b.body("M39 -84L50 -78L53 -86L43 -91Z", 0, .9); b.body(el(49, -91, 5.4, 4.8), .06, 1.1); });
+  man(b, mood);
+}
+function man(b, mood){
   b.body("M-42 -54R-38 -84 -18 -97 4 -97 22 -88 30 -54Z", .8, 1.6, {dir:1.4, bw:6}); for (var i = 0; i < 4; i++) b.wash(el(13 + i * .6, -88 + i * 9, 1.7, 1.7), 0, {flat:1});
   b.body("M-44 -54R-42 -84 -22 -99 -8 -98 -10 -84 -20 -54Z", .52, 1.5, {red:1, dir:1.3}); b.line("M-16 -92R-28 -78 -30 -56", 1.2, {red:1, tone:1});
   head(b, mood);
@@ -67,7 +83,7 @@ function burgher(b, o){
   /* doublet */
   b.body("M-18 -60R-20 -80 -14 -98 2 -99 9 -84 9 -62 -4 -56Z", .78, 1.6, {dir:1.4, bw:5}); for (i = 0; i < 5; i++) b.wash(el(6 - i * .4, -91 + i * 6.6, 1.3, 1.3), 0, {flat:1}); b.line("M-17 -64Q-4 -58 9 -65", 2.4, {tone:.05});
   /* arm to the bars */
-  b.line("M22 -57Q30 -66 34 -58L20 -56", 2.8); b.line("M-4 -92R4 -76 20 -62", 11, {tone:.9, taper:.2}); b.line("M-1 -94R9 -78 22 -66", 1.1, {tone:b.mode === "night" ? .1 : .3}); b.body("M14 -70L21 -64L16 -57L9 -64Z", 0, .9); b.body(el(22, -59, 4, 3.4), .1, 1);
+  b.line("M22 -57Q30 -66 34 -58L20 -56", 2.8); if (o.mood !== "tip"){ b.line("M-4 -92R4 -76 20 -62", 11, {tone:.9, taper:.2}); b.line("M-1 -94R9 -78 22 -66", 1.1, {tone:b.mode === "night" ? .1 : .3}); b.body("M14 -70L21 -64L16 -57L9 -64Z", 0, .9); b.body(el(22, -59, 4, 3.4), .1, 1); }
   head(b, o.mood);
 }
 /* tram 23, 300 long, rails on y = 0, going right */
@@ -99,7 +115,7 @@ function row(b, list, x){ list.forEach(function(h){ var w = h[0], H = h[1], t = 
     var d = ("M" + x + " 0" + top + "L" + (x + w) + " 0Z").replace(/,/g, " "); b.body(d, t, 1.2, {dir:1.4, streak:.25});
     var c = 2, f = 3; for (j = 0; j < f; j++) for (i = 0; i < c; i++){ var a = x + w * (.16 + i * .4), y = -H + 5 + j * (H - 4) / f, ww = w * .27, hh = (H - 4) / f * .58, lit = b.m.window && (i + j * 2 + Math.round(w)) % 3 === 0; b.wash("M" + a + " " + y + "h".replace("h", "L") + (a + ww) + " " + y + "L" + (a + ww) + " " + (y + hh) + "L" + a + " " + (y + hh) + "Z", t > .4 ? .03 : .75, lit ? {color:b.m.window, streak:0, pool:0} : {streak:.2}); b.line("M" + (a + ww / 2) + " " + y + "V" + (y + hh) + "M" + a + " " + (y + hh * .45) + "H" + (a + ww), .6, {tone:t > .4 && !lit ? .7 : .1, wob:0, taper:0}); }
     x += w + 1; }); }
-function duck(b, x, y, s, flip){ b.at(x, y, s, function(){ b.body("M-14 -2R-12 -9 -2 -8 5 -10 5 -17 11 -19 14 -14 11 -9 12 -2 2 4 -10 3Z", .35, 1.2, {dir:.3}); b.wash("M4.8 -11R5 -18 11 -19 14 -14 11 -10Z", .85, {streak:0}); b.line("M4.6 -10Q8 -8 11.4 -9.4", 1.4, {tone:0}); b.body("M13 -15L19 -13.4L13.4 -12Z", 0, .7, {color:b.m.yellow, streak:0}); b.line("M-10 -5R-4 -8 2 -4 -2 0 -8 0", 1); b.wash(el(10.6, -15.4, .9, .9), 0, {flat:1}); b.line("M-18 4Q-8 7 0 4.6M4 6Q12 8 20 5", 1, {tone:.55}); }, 0, flip); }
+function duck(b, x, y, s, flip, fly){ b.at(x, y, s, function(){ if (fly) b.body("M2 -6R-2 -22 -14 -34 -30 -36 -22 -28 -24 -22 -16 -18 -12 -4Z", .55, 1.2, {dir:1}); b.body("M-14 -2R-12 -9 -2 -8 5 -10 5 -17 11 -19 14 -14 11 -9 12 -2 2 4 -10 3Z", .35, 1.2, {dir:.3}); b.wash("M4.8 -11R5 -18 11 -19 14 -14 11 -10Z", .85, {streak:0}); b.line("M4.6 -10Q8 -8 11.4 -9.4", 1.4, {tone:0}); b.body("M13 -15L19 -13.4L13.4 -12Z", 0, .7, {color:b.m.yellow, streak:0}); b.line("M-10 -5R-4 -8 2 -4 -2 0 -8 0", 1); b.wash(el(10.6, -15.4, .9, .9), 0, {flat:1}); b.line("M-18 4Q-8 7 0 4.6M4 6Q12 8 20 5", 1, {tone:.55}); }, 0, flip); }
 function ring(b, r, inner){ b.body(el(0, -6, r, r), .5, 1, {red:1}); b.body(el(0, -6, r * .78, r * .78), inner == null ? 0 : inner, .8, {}); }
 function tri(b, y, up){ var k = up ? -1 : 1, a = [[-31, y - 18 * k], [31, y - 18 * k], [0, y + 34 * k]]; b.body(poly(a, 7), .5, 1.2, {red:1}); var c = [[-20.5, y - 12 * k], [20.5, y - 12 * k], [0, y + 22 * k]]; b.body(poly(c, 3), 0, .8); }
 

@@ -56,7 +56,7 @@ var SCREENS = {
       '<div class="tableau" id="tram" role="img" aria-label="Tram ' + S.days + ' to Exam: ' + S.days + ' days until your exam"></div></main>';
   },
   learn:function(){
-    return '<main class="wall">' + mark('<span class="where">' + count() + ' of 27 done</span>') + '<section class="slab w4 lead"><h1>Your wall</h1><p>Tap a tile. Do its lesson and it gets its colour.</p></section>' + tiles(false) +
+    return '<main class="wall">' + mark('<span class="where">' + count() + ' of 27 done</span>') + '<section class="slab w4 lead"><h1>Your wall</h1><p>Tap a tile for its name. Learn it, colour it.</p></section>' + tiles(false) +
       '<div class="slab w4 plate" id="plate" aria-live="polite">' + plate() + '</div></main>';
   },
   lesson:function(){
@@ -68,20 +68,19 @@ var SCREENS = {
     return '<main class="wall">' + mark('<span class="where">Question 10 of 10</span>' + leave("Stop")) + '<div class="tableau" id="scene" data-need="150" role="img" aria-label="' + esc("Your car, signalling right, before a side street on the right. A cyclist rides on the red cycle path to the right of your car, in the same direction.") + '"></div><div class="wall w4" id="panel" style="padding:0">' + ask() + '</div></main>';
   },
   words:function(){
-    return '<main class="wall">' + mark('<span class="where">Question 4 of 10</span>' + leave("Stop")) + '<div class="tableau" id="amber" role="img" aria-label="A traffic light with only the amber lamp on"></div><section class="slab w4 ask"><h1 id="q">' + esc(WQ.q) + '</h1></section><div class="wall w4 lines" id="lines">' +
-      WQ.o.map(function(o, i){ return '<button class="slab w4 line' + v(i) + '" data-word="' + i + '"><span>' + esc(o) + '</span><b class="mk" aria-hidden="true"></b></button>'; }).join("") + '</div></main>';
+    return '<main class="wall">' + mark('<span class="where">Question 9 of 10</span>' + leave("Stop")) + '<div class="tableau" id="amber" role="img" aria-label="A traffic light with only the amber lamp on"></div><section class="slab w4 ask"><h1 id="q">' + esc(WQ.q) + '</h1></section><div class="wall w4" id="lines">' +
+      WQ.o.map(function(o, i){ return '<button class="slab ans" data-word="' + i + '"><canvas class="paint" data-paint="blank"></canvas><span>' + esc(o) + '</span></button>'; }).join("") + '</div></main>';
   },
   result:function(){
     var ok = fired(), n = score();
-    return '<main class="wall">' + mark('<span class="where">Priority</span>') + '<section class="slab w4 score"><canvas class="paint" data-paint="score"></canvas><div class="n" aria-hidden="true">' + n + '</div><div><small aria-hidden="true">out of 10</small><h1><span class="sr">' + n + ' out of 10. </span>' + (ok ? "Enough." : "One short.") + '</h1></div></section>' + strip() +
-      '<p class="slab w4 caption">' + (ok ? "Priority is done. Up on the wall it goes." : "8 of 10 makes a lesson done. Yours stays pale until then.") + '</p><div class="five w4">' +
-      ORDER.slice(0, 10).map(function(t, i){ var s = state(t); return '<div class="tile mini ' + (i === 0 ? "hole" : s === "clay" ? "clay" : s === "next" ? "slip" : "") + v(i) + '" role="img" aria-label="' + esc(t + ": " + WORDS(t).toLowerCase()) + '">' + (i === 0 ? '<div class="drop ' + (ok ? "" : "slip") + '" id="drop"><canvas class="paint" data-paint="mini" data-t="Priority" data-s="' + s + '"></canvas>' + (ok ? '<div class="shine" id="dropshine"></div>' : "") + '</div>' : '<canvas class="paint" data-paint="mini" data-t="' + esc(t) + '" data-s="' + s + '"></canvas>') + '</div>'; }).join("") + '</div>' +
-      '<p class="slab w4 caption">' + (ok ? "Next: <b>Traffic controllers</b>. " + SAY["Traffic controllers"] : "Read it once more, then ten new questions.") + '</p>' +
-      (ok ? act("go-learn", "Back to your wall") : act("go-lesson", "Read Priority again")) + act("go-words", "See a question with written answers", "plain") + '</main>';
+    function cell(t, i){ var s = state(t); return '<div class="tile mini ' + (i > 7 ? "nx nx2 " : i > 3 ? "nx " : "") + (s === "clay" ? "clay" : s === "next" ? "slip" : "") + v(i) + '" role="img" aria-label="' + esc(t + ": " + WORDS(t).toLowerCase()) + '"><canvas class="paint" data-paint="mini" data-t="' + esc(t) + '" data-s="' + s + '"></canvas></div>'; }
+    return '<main class="wall">' + mark('<span class="where">Priority</span>') + '<section class="slab w4 score"><div class="n" aria-hidden="true">' + n + '</div><div><small aria-hidden="true">out of 10</small><h1><span class="sr">' + n + ' out of 10. </span>' + (ok ? "Enough." : n === 7 ? "One short." : "Not yet.") + '</h1><p>' + (ok ? "Priority goes up on the wall." : "Eight makes a lesson done. The heron counted.") + '</p></div></section>' + strip() +
+      '<div class="set w4"><div class="hole" role="img" aria-label="' + (ok ? "Your Priority tile, painted, being set into the wall" : "Your Priority tile, still pale, leaning in its gap in the wall. A heron looks at it.") + '"><div class="drop ' + (ok ? "" : "slip") + '" id="drop"><canvas class="paint" data-paint="mini" data-t="Priority" data-s="' + state("Priority") + '"></canvas>' + (ok ? '<div class="shine" id="dropshine"></div>' : "") + '</div>' + (ok ? '<canvas class="paint" id="mortar" data-paint="mortar"></canvas>' : '<canvas class="paint" data-paint="watch"></canvas>') + '</div>' + ORDER.slice(1, 12).map(function(t, i){ return cell(t, i + 1); }).join("") + '</div>' +
+      (ok ? act("go-learn", "Back to your wall") : act("go-lesson", "Read Priority again")) + '</main>';
   },
   finished:function(){
     return '<main class="wall">' + mark('<span class="where">Preview</span>' + leave("Your wall")) + tiles(true) +
-      '<section class="slab w4 fin"><h1><span class="g">Klaar.</span> Go take your exam.</h1><p>27 lessons done, and the light is green. Klaar is Dutch for ready.</p></section></main>';
+      '<div class="slab w4 road" id="road"></div><section class="slab w4 fin"><h1><span class="g">Klaar.</span> Go take your exam.</h1><p>27 lessons done. Klaar is Dutch for ready.</p></section>' + act("mock", "Start a mock exam") + '</main>';
   }
 };
 function count(){ return ORDER.filter(function(t){ return state(t) === "done"; }).length; }
@@ -89,15 +88,18 @@ function WORDS(t){ var s = state(t); return s === "done" ? "Done, " + (t === "Pr
 /* the wall: 27 lessons in the app's order, and one traffic light over eight tiles that waits for you from the first day */
 function tiles(all){
   return '<div class="five w4">' + ORDER.map(function(t, i){ var s = all ? "done" : state(t), c = '<canvas class="paint" data-paint="mini" data-t="' + esc(t) + '" data-s="' + s + '"></canvas>'; return all ? '<div class="tile mini' + v(i) + '">' + c + '<div class="glow"></div></div>' :
-      '<button class="tile mini ' + (s === "clay" ? "clay" : s === "read" || s === "next" ? "slip" : "") + v(i) + '" data-lesson="' + esc(t) + '" aria-label="' + esc(t + ". " + WORDS(t)) + '"' + (sel() === t ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + c + '</button>'; }).join("") +
+      '<button class="tile mini ' + (s === "clay" ? "clay" : s === "read" || s === "next" ? "slip" : "") + v(i) + '" data-lesson="' + esc(t) + '" aria-label="' + esc(t + ". " + WORDS(t)) + '"' + (sel() === t ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + c + (s === "next" ? '<span class="soon">Next</span>' : "") + '</button>'; }).join("") +
     (all ? '<div class="light" id="bigL"><canvas class="paint" data-paint="tower" data-s="red"></canvas><canvas class="paint" id="greenlight" data-paint="tower" data-s="green" style="opacity:0"></canvas><canvas class="paint" data-paint="joints"></canvas>' + [0, 1, 2, 3, 4, 5, 6, 7].map(function(i){ return '<i class="cover" style="left:' + (i % 2) * 50 + '%;top:' + (i >> 1) * 25 + '%"></i>'; }).join("") + '</div>' :
-      '<button class="light slip" data-act="go-finished" aria-label="The last piece: a green light, when all 27 lessons are done. See the finished wall."><canvas class="paint" data-paint="tower" data-s="next"></canvas><canvas class="paint" data-paint="joints"></canvas></button>') + '</div>';
+      '<button class="light slip" data-act="go-finished" aria-label="The last piece: a green light, when all 27 lessons are done. See the finished wall."><canvas class="paint" data-paint="tower" data-s="next"></canvas><canvas class="paint" data-paint="joints"></canvas></button><span class="you name" id="name" aria-hidden="true"></span>') + '</div>';
 }
+/* the tapped tile wears its name, inside the wall whatever its place */
+function name(){ var e = $("#name"), t = $("[data-lesson][aria-pressed=true]"); if (!e || !t) return; var p = e.parentNode, low = t.offsetTop + t.offsetHeight * 2 > p.offsetHeight; e.textContent = short(sel()); var x = Math.max(4, Math.min(p.offsetWidth - e.offsetWidth - 4, t.offsetLeft + t.offsetWidth / 2 - e.offsetWidth / 2));
+  e.style.transform = "translate(" + x + "px," + (low ? t.offsetTop - e.offsetHeight + 8 : t.offsetTop + t.offsetHeight - 8) + "px)"; }
 function sel(){ return S.sel || (fired() ? "Traffic controllers" : "Priority"); }
 function plate(){ var t = sel(), s = state(t); return '<div><b>' + esc(short(t)) + '</b><span>' + WORDS(t) + '</span></div>' + (t === "Priority" ? '<button class="open" data-act="go-lesson">' + (s === "done" ? "Read again" : "Finish it") + '</button>' : '<span class="only">Only Priority opens in this sample</span>'); }
 function strip(){
-  var a = S.before.concat([S.first === Q.c ? 1 : 0]);
-  return '<div class="ten" role="img" aria-label="Wrong: question 4, question 7' + (S.first === Q.c ? "" : " and question 10") + '. The rest were right.">' + a.map(function(x, i){ return '<i><canvas class="paint" data-paint="' + (x ? "wheel" : "cracked") + '" data-i="' + i + '"></canvas></i>'; }).join("") + '</div>';
+  var a = S.before.concat([S.first === Q.c ? 1 : 0]), bad = []; a.forEach(function(x, i){ if (!x) bad.push("question " + (i + 1)); });
+  return '<div class="ten" role="img" aria-label="Wrong: ' + bad.join(", ") + '. The rest were right.">' + a.map(function(x, i){ return '<i><canvas class="paint" data-paint="' + (x ? "wheel" : "cracked") + '" data-i="' + i + '"></canvas></i>'; }).join("") + '</div>';
 }
 /* the answers are in the street: two real buttons, one over the car and one over the rider */
 function ask(){ return '<section class="slab w4 ask"><div><h1 id="q">' + esc(Q.q) + '</h1><p>Tap who goes first.</p></div></section><button class="target" data-ans="0" aria-label="You go first"><span>You</span></button><button class="target" data-ans="' + Q.c + '" aria-label="The cyclist goes first"><span>The cyclist</span></button>'; }
@@ -106,7 +108,7 @@ function reply(ok, head, blunt, text, src, mood){
   return '<section class="slab w4 verdict ' + (ok ? "yes" : "no") + '"><h1 tabindex="-1" id="verdict"><span class="word">' + (ok ? "Correct." : "Wrong.") + '</span> ' + head + '</h1></section><div class="tile why"><canvas class="paint" data-paint="him" data-mood="' + mood + '"></canvas></div><div class="slab w3 whytext v2"><p>' + (blunt ? "<b>" + blunt + "</b> " : "") + esc(text) + '</p><p><a class="src" href="' + esc(src) + '" target="_blank" rel="noopener">The rule in English, page ' + pg[1] + '</a></p></div>';
 }
 function verdict(ok){
-  return reply(ok, ok ? SAY.Priority : "He had to brake.", ok ? "" : BLUNT[S.pick], Q.e + (ok && S.first !== S.pick ? " Your first answer is the one that counts." : ""), Q.source, ok ? "tip" : "glare") +
+  return reply(ok, ok ? SAY.Priority : "He had to brake.", ok ? "" : BLUNT[S.pick], Q.e + (ok && S.first !== S.pick ? " Your first answer is the one that counts." : ""), Q.source, ok ? "tip" : "judge") +
     (ok ? act("go-result", "See your score") : act("retry", "Try it again", "plain half") + act("go-result", "Your score", "half"));
 }
 
@@ -122,12 +124,23 @@ function motif(c, w, h, cx, cy, s, t, st, r){
 /* what the kiln adds: the window of the room, caught in the glaze */
 function gloss(b, w, h, r){ var x = r * 1.1, y = r * 1.25, k = w > 130 ? 1 : .62, a = mode() === "day" ? 1 : .62; [[0, 0, 0, 24], [6, -3, 6, 11]].forEach(function(l){ b.line("M" + (x + l[0] * k) + " " + (y + (l[1] + 18) * k) + "Q" + (x + (l[0] - 2) * k) + " " + (y + (l[1] + 4) * k) + " " + (x + (l[0] + 9) * k) + " " + (y + (l[1] - 9) * k), 3.4 * k, {color:mode() === "day" ? "#fff" : "#FFE2B0", a:a}); }); }
 var PAINTERS = {
+  /* dotted corners on bare clay slip: waiting for paint */
+  blank:function(c){ var p = c.parentNode, w = p.clientWidth, h = p.clientHeight, b = new P.Pounce(c, w, h, mode(), 5, css("--slipink")); [[0, 0, 0], [w, 0, 90], [w, h, 180], [0, h, 270]].forEach(function(q){ var d = "", i, a; for (i = 0; i <= 8; i++){ a = (q[2] + i / 8 * 90) * Math.PI / 180; d += (i ? "L" : "M") + (q[0] + Math.cos(a) * 24) + " " + (q[1] + Math.sin(a) * 24); } b.line(d, 1.4); }); },
+  glazed:function(c){ sized(c, function(b, w, h){ T.corners(b, w, h, 26); /* a brushed border, a tulip in the middle of each long side */
+    b.line("M30 5Q" + w / 2 + " 8 " + (w - 30) + " 5M30 " + (h - 5) + "Q" + w / 2 + " " + (h - 8) + " " + (w - 30) + " " + (h - 5), 2); b.line("M5 30Q7 " + h / 2 + " 5 " + (h - 30) + "M" + (w - 5) + " 30Q" + (w - 7) + " " + h / 2 + " " + (w - 5) + " " + (h - 30), 2);
+    (h > 135 ? [[w / 2, 5, 1], [w / 2, h - 5, -1]] : [[w * .76, h - 5, -.8]]).forEach(function(q){ b.at(q[0], q[1], 1.3, function(){ var f = q[2]; b.body("M-7 0R-9 " + 9 * f + " -5 " + 13 * f + " 0 " + 8 * f + " 5 " + 13 * f + " 9 " + 9 * f + " 7 0Z", .5, 1.1, {red:1}); b.line("M-9 " + f + "Q-20 " + 9 * f + " -28 " + 2 * f + "M9 " + f + "Q20 " + 9 * f + " 28 " + 2 * f, 2.4, {tone:.6}); }); }); }, 8); },
+  broken:function(c){ var p = c.parentNode, w = p.clientWidth, h = p.clientHeight, b = new P.Brush(c, w, h, mode(), 8), x = b.c, n = mode() === "night", q = [[.66, 1], [1, 1], [1, .5], [.93, .56], [.86, .52], [.82, .7], [.74, .78]];
+    function path(dx, dy, r){ x.save(); x.translate(w * .85 + dx, h * .8 + dy); x.rotate(r); x.translate(-w * .85, -h * .8); x.beginPath(); q.forEach(function(a, i){ x[i ? "lineTo" : "moveTo"](a[0] * w, a[1] * h); }); x.closePath(); x.restore(); }
+    path(0, 0, 0); x.fillStyle = n ? "#7A4430" : "#C08A63"; x.fill(); x.save(); x.clip(); x.strokeStyle = n ? "#54301F" : "#9C6A47"; x.lineWidth = 1.4; for (var i = 0; i < 9; i++){ x.beginPath(); x.moveTo(w * .5, h - i * 9); x.quadraticCurveTo(w * .75, h - i * 9 - 5, w, h - i * 9 + 2); x.stroke(); }
+    path(8, 12, .13); x.fillStyle = n ? "#C98A62" : "#8A5634"; x.fill(); path(8, 9, .13); x.fillStyle = css("--slip"); x.fill(); x.restore(); x.strokeStyle = n ? "#1a0d12" : "#7A4A2C"; x.lineWidth = 1.6; path(0, 0, 0); x.stroke();
+    b.line("M" + w * .86 + " " + h * .52 + "L" + w * .9 + " " + h * .34 + "L" + w * .87 + " " + h * .2 + "L" + w * .92 + " 0", 1.8, {color:n ? "#1a0d12" : "#7A4A2C"}); b.line("M" + w * .9 + " " + h * .34 + "L" + w * .96 + " " + h * .26 + "L" + w + " " + h * .29, 1.2, {color:n ? "#1a0d12" : "#7A4A2C"}); },
+  mortar:function(c){ sized(c, function(b, w, h){ var g = {color:css("--grout"), px:1, taper:0, wob:1.4}, r = P.rng(6); b.line("M2 2L" + (w - 2) + " 2L" + (w - 2) + " " + (h - 2) + "L2 " + (h - 2) + "L2 1", 9, g); for (var i = 0; i < 26; i++){ var a = r(), s = Math.floor(r() * 4), q = 3 + r() * 5; b.wash(P.el(s === 0 ? 3 : s === 1 ? w - 3 : a * w, s === 2 ? 3 : s === 3 ? h - 3 : a * h, q, q * .8), .1, {color:css("--grout"), streak:0, pool:0}); } }, 6); },
+  watch:function(c){ sized(c, function(b, w, h){ J.heron(b, w * .84, h - 10, w / 78, true); }, 6); },
   him:function(c){ sized(c, function(b, w, h){ b.at(w * .53, h - 2 + 58 * w / 97, w / 97, function(){ T.bust(b, c.dataset.mood); }); }, 6); },
-  score:function(c){ sized(c, function(b, w, h){ var ok = fired(), k = w / 390; if (ok) b.at(w * .74, h - 22 * k, .45 * k, function(){ T.burgher(b, {heron:1}); }); else J.heron(b, w * .82, h - 12 * k, 1.7 * k, true); ground(b, w, h - 6 * k, k); }, 6); },
   corners:function(c){ sized(c, function(b, w, h){ T.corners(b, w, h, 19); }, 3); },
   wheel:function(c){ sized(c, function(b, w){ var k = w / 2; b.at(k, k, w / 40, function(){ b.line(P.el(0, 0, 12, 12), 2.2); for (var i = 0; i < 8; i++){ var a = i / 8 * 6.283 + .2; b.line("M0 0L" + Math.cos(a) * 11 + " " + Math.sin(a) * 11, .8, {tone:mode() === "night" ? .1 : .6}); } b.wash(P.el(0, 0, 2.4, 2.4), .9, {flat:1}); }); }, 3 + +c.dataset.i); },
   cracked:function(c){ sized(c, function(b, w){ b.at(w / 2, w / 2, w / 40, function(){ b.line(P.el(0, 0, 12, 12), 2, {tone:mode() === "night" ? .4 : .3}); b.line("M-9 -20L-3 -8L-6 -1L3 5L1 12L8 20M-6 -1L-20 5M3 5L20 0", 1.5); }); }, 4); },
-  mini:function(c){ var w = c.parentNode.clientWidth; motif(c, w, w, w / 2, w / 2, w / 100 * .76, c.dataset.t, c.dataset.s, 12); },
+  mini:function(c){ var w = c.parentNode.clientWidth; motif(c, w, w, w / 2, w / 2, w / 100 * .76, c.dataset.t, c.dataset.s, w > 130 ? 36 : 12); },
   tower:function(c){ var p = c.parentNode, w = p.clientWidth, h = p.clientHeight, st = c.dataset.s, k = h / 104, b = st === "next" ? new P.Pounce(c, w, h, mode(), 9, css("--slipink")) : new P.Brush(c, w, h, mode(), 9), on = st === "green"; if (st === "next") b.dots = function(d, gap, q, o){ return P.Pounce.prototype.dots.call(b, d, 6.4, 1.7, o); };
     b.at(w / 2, h * .485, k, function(){ if (on || st === "red"){ var y = on ? 12 : -32, i, a; for (i = 0; i < 18; i++){ a = i / 18 * 6.283; b.line("M" + Math.cos(a) * 18.5 + " " + (y + Math.sin(a) * 16) + "L" + Math.cos(a) * (i % 2 ? 23 : 25) + " " + (y + Math.sin(a) * (i % 2 ? 21 : 25)), .9, {color:on ? (mode() === "day" ? "#138A4A" : "#5BE08F") : (mode() === "day" ? "#C44E36" : "#FF8A70")}); } } T.T.light(b, {on:on ? "green" : "red"}); }); b.grain(); if (on) c.style.opacity = 0; },
   joints:function(c){ var p = c.parentNode; grout(p, p.clientWidth, p.clientHeight, 2, 4); c.remove(); },
@@ -256,24 +269,27 @@ function crack(then){
 
 /* two ordinary-question pictures: the light that gave up, and a heron who has seen it before */
 function amberScene(box){
-  var w = box.clientWidth, t = w / 4, rows = Math.max(2, Math.min(4, Math.floor((innerHeight - 46 - inset() - 395) / t))), h = rows * t, k = w / 390; box.style.height = h + "px"; box.innerHTML = "";
-  layer(box, w, h, function(b){ b.at(0, h, k, function(){ var n = b.mode === "night";
-    T.row(b, [[70, 128, .14, "s"], [58, 150, .5, "b"], [66, 118, .3, "g"]], -14); T.row(b, [[60, 140, .42, "s"], [72, 120, .12, "b"]], 262);
+  var w = box.clientWidth, t = w / 4, rows = innerHeight > 760 ? 3 : 2, h = rows * t, k = w / 390, z = rows / 3; box.style.height = h + "px"; box.innerHTML = "";
+  layer(box, w, h, function(b){ b.at(0, h, k, function(){ var n = b.mode === "night", L = (rows * 97.5 - 30) / 97;
+    b.at(0, 0, 1.42 * z, function(){ T.row(b, [[70, 128, .14, "s"], [58, 158, .5, "b"], [66, 118, .3, "g"]], -26); T.row(b, [[60, 146, .42, "s"], [72, 122, .12, "b"], [60, 160, .5, "s"]], 262 / 1.42 / z); });
     b.wash("M-6 -34L396 -34L396 4L-6 4Z", .22, {dir:.02, bw:7}); b.line("M-4 -34H394", 1.8); b.wash("M-6 -34L396 -34L396 -26L-6 -26Z", .06, {flat:1});
-    b.at(214, -120 * Math.min(1, rows / 3), 2.1 * Math.min(1, rows / 3), function(){ for (var i = 0; i < 12; i++){ var a = i / 12 * 6.283; b.line("M" + Math.cos(a) * 21 + " " + (-10 + Math.sin(a) * 13) + "L" + Math.cos(a) * 27 + " " + (-10 + Math.sin(a) * 18), 1.3, {color:n ? "#FFC95C" : "#C9780C"}); } T.T.light(b, {on:"amber"}); });
-    J.heron(b, 118, -18, 2.2); }); b.grain(); }, 9);
+    b.at(224, -24 - 47 * L, L, function(){ for (var i = 0; i < 12; i++){ var a = i / 12 * 6.283; b.line("M" + Math.cos(a) * 21 + " " + (-10 + Math.sin(a) * 13) + "L" + Math.cos(a) * 27 + " " + (-10 + Math.sin(a) * 18), 1.1, {color:n ? "#FFC95C" : "#C9780C"}); } T.T.light(b, {on:"amber"}); });
+    J.heron(b, 84, -14, 1.1 + 2.1 * z); }); b.grain(); }, 9);
   var g = document.createElement("div"); g.className = "paint"; box.appendChild(g); grout(g, w, h, 4, rows);
 }
-/* what is left of the wall below the last tile gets a row of low tiles: grass and somebody passing by */
+/* the ducks wait under the question and do what the street does: they cross when you were right, and scatter when somebody has to brake */
+var flock = [];
 function rest(){
-  var m = $(".wall", app), o = $(".rest", m), l, gap; if (o) o.remove(); if (S.screen === "today" || S.screen === "learn") return;
-  l = m.lastElementChild; gap = m.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom; if (gap < 24) return;
-  o = document.createElement("canvas"); o.className = "rest"; o.setAttribute("aria-hidden", "true"); m.appendChild(o);
-  var w = m.clientWidth, h, z = Math.max(1, Math.min(2.6, gap / 48)), b = new P.Brush(o, w, h = gap, mode(), 21), i, r = P.rng(5), y = h - 5; o.style.height = h + "px";
-  b.wash("M-4 " + (y - 3) + "Q" + w / 2 + " " + (y - 7) + " " + (w + 4) + " " + (y - 3) + "L" + (w + 4) + " " + (h + 3) + "L-4 " + (h + 3) + "Z", .4, {dir:.02});
-  for (i = 0; i < 46; i++){ var x = i * w / 46 + r() * 6; b.line("M" + x + " " + (y + 1) + "Q" + (x + 1) + " " + (y - 5) + " " + (x + 2 + r() * 4) + " " + (y - 6 - r() * 5), 1, {tone:mode() === "night" ? .2 : .7}); }
-  if (S.screen === "result") b.at(w * .24, y - 10 * z, .42 * z, function(){ T.T["Speed limits"](b, {}); }); else { T.duck(b, w * .3, y - 4 * z, .8 * z); T.duck(b, w * .3 - 21 * z, y - 3 * z, .46 * z); T.duck(b, w * .3 - 34 * z, y - 3 * z, .46 * z); }
+  var m = $(".wall", app); $$(".rest", m).forEach(function(e){ e.remove(); }); flock = []; if (S.screen !== "question" || S.verdict || S.pick != null) return;
+  var gap = m.getBoundingClientRect().bottom - m.lastElementChild.getBoundingClientRect().bottom, w = m.clientWidth, z = Math.min(2.2, gap / 52); if (gap < 40) return;
+  function put(W, H, x, fn){ var c = document.createElement("canvas"); c.className = "rest"; c.setAttribute("aria-hidden", "true"); m.appendChild(c); var b = new P.Brush(c, W, H, mode(), 21); fn(b); c.style.left = x + "px"; return c; }
+  put(w, 22, 0, function(b){ var r = P.rng(5), i, x; b.wash("M-4 17Q" + w / 2 + " 13 " + (w + 4) + " 17L" + (w + 4) + " 25L-4 25Z", .4, {dir:.02}); for (i = 0; i < 46; i++){ x = i * w / 46 + r() * 6; b.line("M" + x + " 19Q" + (x + 1) + " 13 " + (x + 2 + r() * 4) + " " + (12 - r() * 5), 1, {tone:mode() === "night" ? .2 : .7}); } });
+  [[112, .8], [66, .46], [32, .46]].forEach(function(q){ var s = q[1] * z, W = 62 * s, H = 58 * s, x = q[0] * z - W / 2; flock.push({w:W, x:x, sit:put(W, H, x, function(b){ T.duck(b, W * .52, H - 9 * s, s); }), fly:put(W, H, x, function(b){ T.duck(b, W * .52, H - 9 * s, s, false, true); })}); });
+  flock.forEach(function(d){ d.fly.style.visibility = "hidden"; });
 }
+function ducks(ok){ if (calm()) return; var w = app.clientWidth;
+  flock.forEach(function(d, i){ if (ok) run(2700, function(u){ d.sit.style.transform = "translate(" + u * (w - d.x) + "px," + -Math.abs(Math.sin(u * 34 + i)) * 4 + "px) rotate(" + Math.sin(u * 34 + i) * 4 + "deg)"; }, {delay:150 + i * 90});
+    else run(1050, function(u){ d.sit.style.visibility = "hidden"; d.fly.style.visibility = "visible"; var s = [1, -1, .25][i]; d.fly.style.transform = "translate(" + s * u * w * .8 + "px," + -(Math.sin(u * 1.9) * 70 + Math.abs(Math.sin(u * 22)) * 7) + "px) rotate(" + -14 * Math.abs(s) + "deg) scaleX(" + (s < 0 ? -1 : 1) + ")"; d.fly.style.opacity = u > .8 ? (1 - u) * 5 : 1; }, {delay:900 + i * 70}); }); }
 /* today's tram: its number is the days that are left */
 function tramScene(box){
   var w = box.clientWidth, t = w / 4, rows = innerHeight > 760 ? 3 : 2, z = rows / 2, k = w / 390 * z, h = rows * t, dx = rows === 3 ? -121 * k : 0; box.style.height = h + "px"; box.innerHTML = "";
@@ -300,29 +316,40 @@ function setTiles(){
   var box = $("#setting"), t = app.clientWidth / 4, rows = Math.ceil(innerHeight / t), i, j; box.innerHTML = ""; if (calm()) return;
   for (j = 0; j < rows; j++) for (i = 0; i < 4; i++) (function(i, j){ var e = document.createElement("i"); e.style.cssText = "left:" + i * t + "px;top:" + j * t + "px;width:" + t + "px;height:" + t + "px"; box.appendChild(e); run(170, function(u){ e.style.opacity = 1 - u; }, {delay:(i + j) * 26, done:function(){ e.remove(); }}); })(i, j);
 }
-function go(name, quiet){
-  stopAll(); scene = null; S.screen = name; S.seen[name] = 1; hush(); if (name === "question") S.pick = null; S.word = null; S.verdict = null;
-  var nav = name === "today" || name === "learn"; app.className = "app" + (nav ? "" : " nonav"); $("#skirting").hidden = !nav;
+function go(to, quiet){
+  stopAll(); scene = null; S.screen = to; S.seen[to] = 1; hush(); if (to === "question") S.pick = null; S.word = null; S.verdict = null;
+  var nav = to === "today" || to === "learn"; app.className = "app" + (nav ? "" : " nonav"); $("#skirting").hidden = !nav;
   /* very large text: one column, so nothing is squeezed */
   document.documentElement.classList.toggle("large", parseFloat(getComputedStyle(document.documentElement).fontSize) > 21);
-  app.innerHTML = SCREENS[name](); $$("#skirting button").forEach(function(b){ if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  document.title = {today:"Today", learn:"Your wall", lesson:"Lesson", words:"Question", question:"Question", result:"Result", finished:"The finished wall"}[name] + ", Klaar Drive"; scrollTo(0, 0);
+  app.innerHTML = SCREENS[to](); $$("#skirting button").forEach(function(b){ if (b.dataset.go === to) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.title = {today:"Today", learn:"Your wall", lesson:"Lesson", words:"Question", question:"Question", result:"Result", finished:"The finished wall"}[to] + ", Klaar Drive"; scrollTo(0, 0);
   if (!quiet){ setTiles(); var h = $("h1", app); if (h){ h.tabIndex = -1; h.style.outline = "none"; h.focus({preventScroll:true}); } }
   paintAll(app);
-  if (name === "today" || name === "learn") warm();
-  if (name === "words") amberScene($("#amber"));
-  if (name === "today") tramScene($("#tram"));
-  if (name === "lesson"){ scene = stage($("#scene"), "lesson"); if (!calm()) scene.put(PLAYS.lesson.at(0)); play("lesson"); }
-  if (name === "question"){ scene = stage($("#scene"), "question"); if (!calm()) scene.put(PLAYS.arrive.at(0)); play("arrive", idle); }
-  if (name === "result") resultMoves();
+  if (to === "today" || to === "learn") warm();
+  if (to === "learn") name();
+  if (to === "words"){ amberScene($("#amber")); /* the four tiles share what is left of the wall */
+    var L = $("#lines"), left = $(".wall", app).getBoundingClientRect().bottom - L.getBoundingClientRect().bottom - 2; if (left > 0){ var tall = Math.min(196, $(".ans").offsetHeight + left / 2) + "px"; $$(".ans").forEach(function(b){ b.style.minHeight = tall; }); } $$("[data-paint=blank]").forEach(PAINTERS.blank); }
+  if (to === "today") tramScene($("#tram"));
+  if (to === "lesson"){ scene = stage($("#scene"), "lesson"); if (!calm()) scene.put(PLAYS.lesson.at(0)); play("lesson"); }
+  if (to === "question"){ scene = stage($("#scene"), "question"); if (!calm()) scene.put(PLAYS.arrive.at(0)); play("arrive", idle); }
+  if (to === "result") resultMoves();
   rest();
-  if (name === "finished") finale();
+  if (to === "finished") finale();
 }
-function resultMoves(){ var d = $("#drop"), ok = fired(), s = $("#dropshine");
-  run(420, function(u){ d.style.transform = "translate(" + (1 - u) * 26 + "px," + (1 - u) * -90 + "px) rotate(" + (1 - u) * 9 + "deg)"; d.style.opacity = Math.min(1, u * 3); }, {delay:650, ease:out, done:function(){ haptic("set"); }}); if (!calm()) d.style.opacity = 0;
-  if (ok) run(560, function(u){ s.style.transform = "translateX(" + (-160 + u * 640) + "%) skewX(-18deg)"; }, {delay:1180, ease:soft}); }
+/* the big tile: painted ones come down on the mortar and are pressed flat, pale ones slump in the gap */
+function resultMoves(){ var d = $("#drop"), ok = fired(), s = $("#dropshine"), m = $("#mortar"), A = ok ? [0, 0, 0, 1] : [-3, 13, -5, .8];
+  if (!calm()) d.style.opacity = 0; if (m && !calm()) m.style.opacity = 0;
+  run(560, function(u){ var q = 1 - u; d.style.transform = "translate(" + (A[0] * u + q * 46) + "px," + (A[1] * u - q * 150) + "px) rotate(" + (A[2] * u + q * 11) + "deg) scale(" + (A[3] + q * .16) + ")"; d.style.opacity = Math.min(1, u * 4); }, {delay:500, ease:out, done:function(){ haptic("set"); }});
+  if (ok){ run(160, function(u){ m.style.opacity = u; }, {delay:940}); run(620, function(u){ s.style.transform = "translateX(" + (-160 + u * 640) + "%) skewX(-18deg)"; }, {delay:1180, ease:soft}); } }
 /* the last tile goes in, the light goes from red straight to green, as Dutch lights do, and the wall takes it over tile by tile */
-function finale(){ var g = $("#greenlight"), glow = $$(".glow"), cov = $$(".cover");
+function road(){ var e = $("#road"), m = $(".wall", app), free = m.getBoundingClientRect().bottom - m.lastElementChild.getBoundingClientRect().bottom, w = app.clientWidth, h = Math.max(64, Math.min(120, e.clientHeight + free)), k = w / 390; e.style.height = h + "px";
+  layer(e, w, h, function(b){ var y = h - 16, n = b.mode === "night", i; b.at(w * .8, 0, 1, function(){ var r = 1.6 * (w * .4 * 2 / 104); b.body("M" + -r + " -3L" + r + " -3L" + r + " " + (y - 6) + "L" + -r + " " + (y - 6) + "Z", .3, .9); });
+    b.wash("M-4 " + (y - 12) + "L" + (w + 4) + " " + (y - 12) + "L" + (w + 4) + " " + (h + 4) + "L-4 " + (h + 4) + "Z", .5, {red:1, dir:.02, bw:6, streak:.4}); b.line("M-4 " + (y - 12) + "H" + (w + 4), 1.6); for (i = 0; i < 9; i++) b.wash("M" + (i * 48 - 6) + " " + (h - 5) + "h26".replace("h26", "L" + (i * 48 + 20) + " " + (h - 5)) + "L" + (i * 48 + 20) + " " + (h - 2) + "L" + (i * 48 - 6) + " " + (h - 2) + "Z", 0, {flat:1, color:n ? "#C9D8F6" : "#FDFDF8"}); b.grain(); }, 9);
+  /* the man from the first tile, hat off to the light he waited 27 lessons for, and the ducks who followed him */
+  var W = 330 * k, H = 176 * k, f = document.createElement("canvas"), b = new P.Brush(f, W, H, mode(), 12); b.at(W - 74 * k, H - 32 * .78 * k - 2, .78 * k, function(){ T.burgher(b, {heron:1, mood:"tip"}); }); [[92, 1], [58, .6], [32, .6]].forEach(function(q){ T.duck(b, q[0] * k, H - 7 * k, q[1] * .8 * k); }); b.grain();
+  var c = document.createElement("canvas"), x = c.getContext("2d"), s = document.createElement("canvas"), y = s.getContext("2d"), i; c.className = "rider"; c.width = s.width = f.width; c.height = s.height = f.height; c.style.cssText = "width:" + W + "px;height:" + H + "px;bottom:8px"; for (i = 0; i < 12; i++) y.drawImage(f, Math.cos(i / 12 * 6.283) * 2.6 * b.dpr, Math.sin(i / 12 * 6.283) * 2.6 * b.dpr); y.globalCompositeOperation = "source-in"; y.fillStyle = mode() === "day" ? "#FBFBF6" : "#FFF1D8"; y.fillRect(0, 0, s.width, s.height); x.drawImage(s, 0, 0); x.drawImage(f, 0, 0); e.appendChild(c);
+  function at(u){ c.style.transform = "translate3d(" + (-W + u * (w + 2 * k)).toFixed(1) + "px," + (Math.sin(u * 40) * .8 * (1 - u)).toFixed(2) + "px,0)"; } at(calm() ? 1 : 0); return at; }
+function finale(){ var ride = road(); run(2600, ride, {delay:2500, ease:out}); var g = $("#greenlight"), glow = $$(".glow"), cov = $$(".cover");
   cov.forEach(function(e, i){ run(130, function(u){ e.style.opacity = 1 - u; }, {delay:500 + (7 - i) * 150, done:function(){ if (i % 2) haptic("set"); }}); });
   run(60, function(u){ g.style.opacity = u; g.previousSibling.style.opacity = 1 - u; }, {delay:2300, done:function(){ haptic("ready"); say("The last piece is in. The light is green. Klaar is Dutch for ready."); }});
   glow.forEach(function(e, i){ var r = i < 15 ? Math.floor(i / 5) : 3 + Math.floor((i - 15) / 3), x = i < 15 ? i % 5 : (i - 15) % 3, n = Math.hypot(3.5 - x, 5 - r); run(700, function(u){ e.style.opacity = u < .3 ? u / .3 * .6 : .6 * (1 - (u - .3) / .7); }, {delay:2300 + n * 95}); }); }
@@ -334,6 +361,7 @@ function hush(){ clearTimeout(noteT); note.className = "note"; note.textContent 
 function answer(i){
   var ok = i === Q.c, sc = scene; if (S.pick != null) return; S.pick = i; if (S.first == null) S.first = i; stopAll(); haptic("tap");
   $$(".target").forEach(function(b){ b.remove(); });
+  ducks(ok);
   /* the kiln lights up while you are still finishing the turn */
   play(ok ? "right" : "wrong", ok && !calm() ? null : then); if (ok && !calm()) run(2900, function(){}, {done:then});
   function then(){
@@ -342,9 +370,13 @@ function answer(i){
     if (ok){ haptic("right"); fire(); show(); } else { haptic("wrong"); crack(); show(); }
   }
 }
-function word(i){ if (S.word != null) return; S.word = i; var ok = i === WQ.c; haptic(ok ? "right" : "wrong");
-  $$(".line").forEach(function(b, j){ b.disabled = true; b.lastChild.textContent = j === WQ.c ? "Right" : j === i ? "Not this" : ""; b.classList.add(j === WQ.c ? "good" : j === i ? "bad" : "dim"); });
-  $("#lines").insertAdjacentHTML("afterend", '<div class="wall w4" id="panel" style="padding:0">' + reply(ok, "Follow the signs.", "", WQ.e, WQ.source, ok ? "tip" : "glare") + act("go-learn", "Back to your wall") + '</div>'); paintAll($("#panel")); rest(); $("#verdict").focus({preventScroll:true}); $("#panel").scrollIntoView({block:"end"}); say((ok ? "Correct. " : "Wrong. ") + WQ.e); }
+/* four bare tiles: the right one gets painted, the one you got wrong breaks. Always with a mark and a word */
+var MARK = {good:'<b class="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5l6 6L21 5"/></svg>Right</b>', bad:'<b class="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Not this</b>'};
+function word(i){ if (S.word != null) return; S.word = i; var ok = i === WQ.c; S.before[8] = ok ? 1 : 0; haptic(ok ? "right" : "wrong");
+  /* the tiles close up a little, so the question, the four answers and the reason fit on one screen */
+  $$(".ans").forEach(function(b, j){ var k = j === WQ.c ? "good" : j === i ? "bad" : ""; b.disabled = true; b.dataset.k = k; b.style.minHeight = innerHeight > 760 ? app.clientWidth * .37 + "px" : ""; if (k){ b.classList.add(k); b.insertAdjacentHTML("beforeend", MARK[k]); } });
+  $$(".ans").forEach(function(b){ var k = b.dataset.k; if (!k) return PAINTERS.blank($("canvas", b)); var c = $("canvas", b), n = document.createElement("canvas"); n.className = "paint"; n.dataset.paint = k === "good" ? "glazed" : "broken"; c.replaceWith(n); PAINTERS[n.dataset.paint](n); if (!calm()) n.style.opacity = 0; run(k === "good" ? 420 : 120, function(u){ n.style.opacity = u; }, {delay:k === "good" && !ok ? 260 : 0}); });
+  $("#lines").insertAdjacentHTML("afterend", '<div class="wall w4" id="panel" style="padding:0">' + reply(ok, ok ? "Follow the signs." : "Signs still count.", "", WQ.e, WQ.source, ok ? "sign" : "sigh") + act("go-question", "Next question") + '</div>'); paintAll($("#panel")); $("#verdict").focus({preventScroll:true}); $("#panel").scrollIntoView({block:"end"}); say((ok ? "Correct. " : "Wrong. ") + WQ.e); }
 function retry(){ stopAll(); S.pick = null; S.verdict = null; $("#panel").innerHTML = ask(); $("#panel").removeAttribute("style"); $("#panel").style.padding = 0; paintAll($("#panel")); rest(); scene = stage($("#scene"), "question"); if (!calm()) scene.put(PLAYS.arrive.at(0)); play("arrive", idle); $("#q").tabIndex = -1; $("#q").focus({preventScroll:true}); scrollTo(0, 0); }
 
 document.addEventListener("click", function(e){
@@ -352,9 +384,10 @@ document.addEventListener("click", function(e){
   if (b.dataset.go){ haptic("tap"); go(b.dataset.go); }
   else if (b.dataset.ans != null) answer(+b.dataset.ans);
   else if (b.dataset.word != null) word(+b.dataset.word);
-  else if (b.dataset.lesson){ haptic("tap"); S.sel = b.dataset.lesson; $$("[data-lesson]").forEach(function(e){ e.setAttribute("aria-pressed", e === b); }); $("#plate").innerHTML = plate(); }
+  else if (b.dataset.lesson){ haptic("tap"); S.sel = b.dataset.lesson; $$("[data-lesson]").forEach(function(e){ e.setAttribute("aria-pressed", e === b); }); $("#plate").innerHTML = plate(); name(); }
   else if (a === "retry"){ haptic("tap"); retry(); }
   else if (a === "replay"){ haptic("tap"); stopAll(); scene.put(PLAYS.lesson.at(0)); play("lesson"); }
+  else if (a === "mock"){ haptic("tap"); tell("The mock exam is in the app itself, not in this sample."); }
   else if (a && a.indexOf("go-") === 0){ haptic("tap"); go(a.slice(3)); }
 });
 var rz, lastW = 0; addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(function(){ if (innerWidth === lastW) return; lastW = innerWidth; redraw(); }, 150); });

@@ -33,9 +33,9 @@ canvas{display:block}
 /* the wall */
 .app{min-height:100vh;min-height:100dvh}
 .app>.wall{background:repeating-linear-gradient(90deg,transparent 0 calc(var(--t) - 1px),var(--grout) 0 calc(var(--t) + 1px),transparent 0 calc(var(--t) + 1px),transparent 0 var(--t)) 0 0/var(--t) 100%,repeating-linear-gradient(0deg,var(--grout) 0 2px,var(--glaze) 0 var(--t));min-height:inherit;align-content:start}
-.app>.wall>.rest{position:absolute;left:0;bottom:0;outline:0;pointer-events:none}
+.app>.wall>.rest{position:absolute;left:0;bottom:0;outline:0;pointer-events:none;will-change:transform}
 .app>.wall{position:relative}
-.app>.wall>*{outline:var(--g) solid var(--grout)}
+.app>.wall>:not(.rest){outline:var(--g) solid var(--grout)}
 .wall{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g);padding-bottom:var(--g)}
 .tile,.slab{position:relative;min-width:0;background:var(--glaze);box-shadow:inset 0 0 0 1px var(--edge),inset 0 -3px 5px -3px var(--edge)}
 .v2{background:var(--glaze2)}.v3{background:var(--glaze3)}.v4{background:var(--glaze4)}
@@ -92,9 +92,13 @@ canvas{display:block}
 .target{position:absolute;left:0;top:0;z-index:4;min-width:5.5rem;display:flex;justify-content:center;align-items:flex-start;touch-action:manipulation}
 .target span{background:var(--cobalt);color:var(--oncobalt);font-weight:700;font-size:1.0625rem;line-height:1;padding:.55rem .7rem .6rem;border:2px solid var(--glaze);white-space:nowrap}
 .ask p{margin-top:.35rem;font-weight:600}
-/* answers in words: one long tile each */
-.line{min-height:3.5rem;padding:.7rem 1.1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:600;font-size:1.125rem;line-height:1.25;color:var(--ink)}
-.line.good{background:var(--cobalt);color:var(--oncobalt)}.line.bad{color:var(--red)}.line.bad>span{text-decoration:line-through}.line .mk{color:inherit}
+/* answers in words: four bare tiles waiting for paint */
+.ans{position:relative;grid-column:span 2;min-height:calc(var(--t)*1.12);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.45rem;padding:1.1rem 1.35rem;font-weight:600;font-size:1.1875rem;line-height:1.22;color:var(--slipink);background:var(--slip)}
+.ans>span,.ans .mk{position:relative}.ans.good{background:var(--glaze3);color:var(--ink)}
+.mk{display:flex;align-items:center;gap:.35rem;font-weight:700;font-size:1.0625rem;line-height:1;padding:.3rem .45rem}
+.mk svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.good .mk{background:var(--green);color:var(--glaze)}.bad .mk{background:var(--red);color:var(--glaze)}
+.app.nonav .mark{position:sticky;top:env(safe-area-inset-top);z-index:12}
 .text details{margin-top:.2rem}.text summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}.text details p+p{margin-top:.55rem}
 
 .whytext{padding:.8rem 1rem;display:flex;align-items:center}.why{min-height:var(--t)}
@@ -106,16 +110,22 @@ canvas{display:block}
 .src{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .ask{padding:.8rem 1.1rem .85rem;min-height:var(--t);display:flex;align-items:center}
 .ask h1{font-family:'Atkinson Hyperlegible Next',sans-serif;font-size:1.25rem;line-height:1.28;font-weight:700;text-wrap:pretty}
-.ans{position:relative;grid-column:span 2;min-height:var(--t);display:flex;align-items:center;justify-content:center;text-align:center;padding:.7rem 1.55rem .75rem;font:700 1.5rem/1.02 'Grenze Gotisch',serif;color:var(--ink);width:100%}
 .verdict{padding:.7rem 1.15rem .7rem}
 .verdict h1{font-size:2.2rem}
 .verdict .word{display:inline-block}
 .verdict.no .word{color:var(--red)}.verdict.yes .word{color:var(--green)}
 /* result */
-.score{padding:1rem 1.2rem .9rem;align-content:start;display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:start;min-height:calc(var(--t)*2)}
+.score{padding:1rem 1.2rem .9rem;align-content:start;display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:start;min-height:calc(var(--t)*1.8)}
 .score>div{position:relative}.score .n{font:700 11.5rem/.72 'Grenze Gotisch',serif;color:var(--ink);padding:.02em 0 .1em;margin-top:-1.3rem}
-.score h1{font-size:2.35rem;line-height:.95}
+.score h1{font-size:2.5rem;line-height:.95;margin-bottom:.5rem}
 .score .n+div small{display:block;font:500 1.75rem/1 'Grenze Gotisch',serif;color:var(--ink);margin-bottom:.5rem}
+/* the new tile is nine times the size of the ones that were there */
+.set{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g);background:var(--grout)}.set .hole{grid-area:1/1/4/4;position:relative;overflow:hidden}
+.set .drop{box-shadow:0 5px 0 rgba(0,0,30,.35)}
+@media (max-height:760px){.set .nx{display:none}}@media (max-height:825px){.set .nx2{display:none}}
+.road{overflow:visible;z-index:3;min-height:4rem}.rider{position:absolute;left:0;will-change:transform;pointer-events:none}
+.soon{position:absolute;left:0;right:0;bottom:0;text-align:center;font-weight:700;font-size:1rem;line-height:1.25;color:var(--slipink);background:var(--slip)}
+.name{z-index:2}
 .mini{position:relative;aspect-ratio:1;overflow:hidden}
 .hole{background:#8C8474;box-shadow:inset 0 5px 0 rgba(0,0,0,.2)}
 @media (prefers-color-scheme:dark){.hole{background:#060C26}}
@@ -140,7 +150,7 @@ canvas{display:block}
 
 /* very large text (200%) */
 .large .act.half{grid-column:span 4}.large .why,.large .score .paint,.large .big .paint{display:none}.large .whytext{grid-column:span 4}
-.large .mark{flex-wrap:wrap}.large .score{display:block}.large .score .n{font-size:9rem;margin:0 0 .5rem}.large .big h1{max-width:none;font-size:3.4rem}.large .text h1,.large .verdict h1{font-size:2rem}
+.large .ans{grid-column:span 4}.large .soon{font-size:.62rem}.large .mark{flex-wrap:wrap}.large .score{display:block}.large .score .n{font-size:9rem;margin:0 0 .5rem}.large .big h1{max-width:none;font-size:3.4rem}.large .text h1,.large .verdict h1{font-size:2rem}
 .large .you{font-size:.62rem}.large .shout{font-size:1.1rem}.large .target span{font-size:.62rem}.large .target[data-ans="0"] span{transform:translateY(-70%)}.large .target{min-width:0}.large .plate{position:relative;bottom:0;flex-wrap:wrap}
 div.whytext{display:block;padding:.6rem 1rem .5rem;font-size:1rem;line-height:1.36}.whytext>p+p{margin-top:.1rem}
 .score .n{font-variant-numeric:lining-nums}
