@@ -15,7 +15,6 @@ ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; n=sys
 xcrun simctl boot "$ID" || true
 xcrun simctl bootstatus "$ID" -b >/dev/null
 for _ in $(seq 60); do xcrun simctl io "$ID" screenshot "$WORK/awake.png" >/dev/null 2>&1 && break; sleep 2; done   # ready to be photographed
-xcrun simctl openurl "$ID" "about:blank" || true; sleep 20   # a fresh simulator needs long for its first web page; our tests should time the app, not that
 xcrun simctl ui "$ID" appearance light
 xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
 CODE=0
@@ -38,7 +37,20 @@ for t in json.loads(m.read_text()) if m.exists() else []:
             shutil.copy(raw / a["exportedFileName"], out / name)
 PY
 }
-run light test
+run build build-for-testing
+[ $CODE = 0 ] || exit 1
+# Open Klaar three times before anything is timed. The first time a fresh simulator is busy with itself (4 to 60 seconds on the
+# same app); the second and third show how fast the app is. If those are slow too, the app is the problem.
+APP=$(node -p "require('./app.json').appId")
+xcrun simctl install "$ID" "$WORK/Build/Products/Debug-iphonesimulator/App.app"
+for n in 1 2 3; do
+  : > "$WORK/ready-$n.txt"
+  xcrun simctl launch --terminate-running-process --stderr="$WORK/ready-$n.txt" "$ID" "$APP" >/dev/null || true
+  for _ in $(seq 120); do grep -q KLAAR_READY "$WORK/ready-$n.txt" && break; sleep 1; done
+  echo "Opening $n: $(grep KLAAR_READY "$WORK/ready-$n.txt" || echo 'not ready after 2 minutes')"
+done
+xcrun simctl terminate "$ID" "$APP" || true
+run light test-without-building
 xcrun simctl ui "$ID" appearance dark
 TEST_RUNNER_KLAAR_MODE=dark run dark test-without-building -only-testing:AppUITests/ScreenTests/testB_Screens -only-testing:AppUITests/ScreenTests/testC_MockExamAndItsTimer
 exit $CODE

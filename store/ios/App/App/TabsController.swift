@@ -128,6 +128,9 @@ final class PageController: CAPBridgeViewController {
         watch = webView?.observe(\.isLoading, options: [.new]) { [weak self] w, _ in
             guard !w.isLoading else { return }
             DispatchQueue.main.async { self?.onLoad?() }
+            #if DEBUG
+            self?.reportStart()
+            #endif
         }
         #if DEBUG
         // lets the picture tests start with some progress; left out of the store build
@@ -136,4 +139,21 @@ final class PageController: CAPBridgeViewController {
         }
         #endif
     }
+
+    #if DEBUG
+    /// For store/ci/ios.sh: how long opening took, from the start of the process and by the page's own clock.
+    private var reported = false
+    private func reportStart() {
+        webView?.evaluateJavaScript("window.KLAAR && document.readyState === 'complete' ? performance.now() : null") { [weak self] v, _ in
+            guard let self, let page = v as? Double, !self.reported else { return }
+            self.reported = true
+            var info = kinfo_proc(), size = MemoryLayout<kinfo_proc>.stride
+            var name = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
+            guard sysctl(&name, 4, &info, &size, nil, 0) == 0 else { return }
+            let began = info.kp_proc.p_starttime
+            let total = Date.now.timeIntervalSince1970 - Double(began.tv_sec) - Double(began.tv_usec) / 1e6
+            fputs(String(format: "KLAAR_READY %.1f s after the app was opened, %.1f s of that in the page\n", total, page / 1000), stderr)
+        }
+    }
+    #endif
 }
