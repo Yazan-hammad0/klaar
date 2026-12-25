@@ -144,7 +144,10 @@ function runPlacement(t, cur){
       (q.p ? '<div class="passage" translate="no">' + esc(q.p) + '</div>' : "") +
       '<p class="qtext" translate="no">' + esc(q.q) + '</p><div class="opts">' + order.map(function(k, n){ return '<button class="opt" data-o="' + k + '"><span class="k">' + String.fromCharCode(65 + n) + '</span><span translate="no">' + esc(q.o[k]) + '</span></button>'; }).join("") + '</div>' +
       '<button class="onb-link su-idk" id="su-idk">I don\'t know</button></div>';
+    var picked = false;
     function pick(k){
+      if (picked) return;   /* a double tap counts once */
+      picked = true; $("#su-idk", el).disabled = true;
       var ok = k === q.c;
       res.push({id:q.id, ok:ok, topic:q.topic, rung:rung < (a.rungs || []).length ? a.rungs[rung].rung : null});
       $$(".opt", el).forEach(function(b){ b.disabled = true; var o = +b.getAttribute("data-o"); if (o === q.c) b.classList.add("right"); else if (o === k) b.classList.add("wrong"); });
