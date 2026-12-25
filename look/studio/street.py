@@ -69,7 +69,7 @@ def junction(J, L0=-60, L1=190, R=120):
     near = rounded(rect(v0, L0 - 9, v1, -s - 1.9), .55); far = rounded(rect(v0, s + 1.6, v1, L1 + 9), .55)       # verges, open for the turn
     corner = [sg.Polygon([(v0, -s - 6.2), (v1 + .01, -s - 2.4), (v1 + .01, -s), (v0, -s)])]
     P["road"] = rect(-m, L0, v1, L1).union(rect(v0, -s, R, s)); P["verge"] = near.union(far); P["path"] = rect(c0, L0, c1, L1)
-    walk = rect(w0, L0, R, -s).difference(rect(w1 + 0, L0, R, -s - 2.4)).union(rect(w0, s, R, L1).difference(rect(w1, s + 2.4, R, L1)))
+    walk = rect(w0, L0, R, -s).difference(rect(w1 + 0, L0, R, -s - 2.4)).union(rect(w0, s, R, L1).difference(rect(w1, s + 4.2, R, L1)))
     P["walk"] = so.unary_union([walk])
     paint = [rect(-.065, y, .065, y + 3) for y in np.arange(L0, L1, 6) if y + 3 < -4.9 or y > 4.9] + [rect(x, -.05, x + 1.5, .05) for x in np.arange(9.6, R, 3)]
     paint += [rect(x - .12, y, x + .12, y + .5) for x in (c0 + .02, c1 - .02) for y in np.arange(-s + .25, s - .25, 1.0)]                 # the cycle path goes on over the side street
@@ -85,14 +85,14 @@ def tracks(J, L0=-60, L1=190):
 
 # ---------- what things are made of ----------
 def surfaces(mood):
-    wetness = {"evening": .10, "night": 1., "morning": .45}[mood]; out = {}
+    wetness = {"evening": .10, "night": .78, "morning": .40}[mood]; out = {}
     pud = cached("wet", lambda: ground.wet(1024), "ground.py")
-    def make(name, f, size, bump, w=wetness):
+    def make(name, f, size, bump, w=wetness, calm=1.):
         c, r, h = cached("tx-" + name, f, "ground.py"); n = c.shape[0]; p = np.tile(pud, (2, 2))[:n, :n] if n > 1024 else pud[:n, :n]
-        film_ = np.clip(p * 1.5 + (w - .55) * 1.1, 0, 1) * (w > .2); c = c * (1 - .50 * min(1, w * 1.3) * (w > .2)) ; r = r * (1 - film_) + .035 * film_; r = np.clip(r - .32 * w * (w > .2), .03, 1); h = h * (1 - .92 * film_)
+        film_ = np.clip(p * 1.5 + (w - .55) * 1.1, 0, 1) * (w > .2) * calm; c = c * (1 - .50 * min(1, w * 1.3) * (w > .2)) ; r = r * (1 - film_) + .035 * film_; r = np.clip(r - .32 * w * (w > .2), .03 if calm == 1 else .16, 1); h = h * (1 - .92 * film_)
         out[name] = {"type": "bumpmap", "scale": bump / size, "arbitrary": tex(h * 1., True), "bsdf": {"type": "principled", "base_color": tex(c), "roughness": tex(r, True), "specular": .5}}
     # colours are already linear, so tell the renderer to leave them alone
-    make("asphalt", lambda: ground.asphalt(2048), 4., 1.); make("redasphalt", lambda: ground.asphalt(2048, True, 3), 4., 1.); make("tiles", lambda: ground.tiles(2048), 2.4, 1.); make("clinkers", lambda: ground.clinkers(2048), 1.6, 1.)
+    make("asphalt", lambda: ground.asphalt(2048), 4., 1.); make("sideasphalt", lambda: ground.asphalt(2048), 4., 1., calm=.25); make("redasphalt", lambda: ground.asphalt(2048, True, 3), 4., 1., calm=.35); make("tiles", lambda: ground.tiles(2048), 2.4, 1.); make("clinkers", lambda: ground.clinkers(2048), 1.6, 1.)
     room = cached("rooms", ground.rooms, "ground.py"); k = {"evening": 1.0, "night": 1.0, "morning": 1.3}[mood]
     for i, c in enumerate(("#FFC98A", "#FFE2BC", "#FFB870", "#DCE8F2")):
         out["lit%d" % i] = (pbr("#0A0C0E", .05, 0, .6), {"type": "area", "radiance": tex((np.roll(room, 311 * i, 1) * np.array(srgb(c)) * k * (.9, .8, .6, .6)[i]).astype(np.float32), True)})
@@ -110,11 +110,11 @@ SIZE = {**{"lit%d" % i: (16., 3.6) for i in range(4)}, "brick": (2.2, 2.), "bric
 def finishes(mood):
     n = mood == "night"; wet = mood != "evening"; k = {"evening": .9, "night": .55, "morning": 1.1}[mood]
     return {"glass": (pbr("#141B20", .03, .35, .8),), "frame": (pbr("#1D2226", .35),), "frame2": (pbr("#C9CCCB", .4),), "stone": (pbr("#A9A59C", .65),), "concrete": (pbr("#8F9190", .7),), "white": (pbr("#C9CBC9", .5),), "darkmetal": (pbr("#33393E", .35, .6),), "bronze": (pbr("#6A5846", .35, .6),),
-            "roof": (pbr("#4A4C4E", .8),), "rail": (pbr("#30363A", .2, .3),), "steel": (pbr("#8B9094", .35, .9),), "signred": (pbr("#B3161B", .3), lamp("#B3161B", .35) if n else None), "signwhite": (pbr("#EFEFEA", .3), lamp("#EFEFEA", .3) if n else None),
+            "roof": (pbr("#4A4C4E", .8),), "rail": (pbr("#30363A", .2, .3),), "steel": (pbr("#6F7579", .75),), "signred": (pbr("#B3161B", .3), lamp("#B3161B", .35) if n else None), "signwhite": (pbr("#EFEFEA", .3), lamp("#EFEFEA", .3) if n else None),
             "lit0": (pbr("#201A10", .1), lamp("#FFC98A", k)), "lit1": (pbr("#201A10", .1), lamp("#FFE2BC", k * .8)), "lit2": (pbr("#201A10", .1), lamp("#FFB870", k * .6)), "lit3": (pbr("#201A10", .1), lamp("#DCE8F2", k * .55)),
             "bark": (pbr("#4B4038", .9),), "pole": (pbr("#3A4146", .4, .5),), "lamplight": (pbr("#EEEEEE", .3), lamp("#FFD9A6", 110. if n else (12. if mood == "evening" else 1.))), "kerb": (pbr("#9D9C97", .45 if wet else .75),), "grass": (pbr("#4C6032", .9),), "rails": (pbr("#A2A5A6", .22, 1.),),
-            "paint": (pbr("#D9D8D0", .22 if n else .55),), "awning": (pbr("#23594F", .8),), "shopsign": (pbr("#E9E2D0", .5), lamp("#FFE3B8", 2. if n else 1.)), "red": (pbr("#A32018", .3),),
-            "tramglass": (pbr("#0C1114", .04, .3, .8),) if not n else (pbr("#0C1114", .04, .3, .8), lamp("#FFE6C0", .4)), "tramdark": (pbr("#1D2124", .6),), "tramline": (pbr("#2F8F86", .3),), "trambody": (pbr("#E6E3DA", .25, 0, .5, .8),), "tramlamp": (pbr("#FFFFFF", .2), lamp("#FFF3DC", 60. if n else 30.)), "trampan": (pbr("#30353A", .4),),
+            "paint": (pbr("#EFEEE8", .45), lamp("#EFEEE8", {"evening": .02, "night": .035, "morning": .10}[mood])), "awning": (pbr("#23594F", .8),), "shopsign": (pbr("#E9E2D0", .5), lamp("#FFE3B8", 2. if n else 1.)), "red": (pbr("#A32018", .3),),
+            "tramglass": (pbr("#0C1114", .04, .3, .8),) if not n else (pbr("#0C1114", .04, .3, .8), lamp("#FFE6C0", .10)), "tramdark": (pbr("#1D2124", .6),), "tramline": (pbr("#2F8F86", .3),), "trambody": (pbr("#E6E3DA", .25, 0, .5, .8),), "tramlamp": (pbr("#FFFFFF", .2), lamp("#FFF3DC", 60. if n else 30.)), "trampan": (pbr("#30353A", .4),),
             "umbrella": (pbr("#8E2A2F", .5),), "chrome": (pbr("#A9AEB2", .2, 1.),), "bridge": (pbr("#DADCDB", .5),), "bollard": (pbr("#7E1B16", .4),), "quay": (pbr("#7B766C", .8),)}
 
 
@@ -126,9 +126,9 @@ LEAVES = {"evening": ("#8C7A22", "#A8661E", "#66702A"), "night": ("#5C6A2A", "#7
 # ---------- a place: a set of buildings and things round a junction ----------
 def centre_rotterdam(J, mood):
     """City centre: brick corner with shops, slabs of the fifties, towers, tram on grass, water with a bridge far away."""
-    Q = city.Quads(); lit = {"evening": .07, "night": .30, "morning": .07}[mood]; s, w1 = J["side"], J["walk"][1]; y = s + 2.4
+    Q = city.Quads(); lit = {"evening": .07, "night": .30, "morning": .07}[mood]; s, w1 = J["side"], J["walk"][1]; y = s + 4.2
     # far corner: shops below, five floors of brick above
-    city.block(Q, w1, y, w1 + 24, y + 21, 3.9, 1, z0=.12, bay=3.5, floor=3.9, win=(3.0, 3.1), sill=.35, deep=.35, wall="darkmetal", frame="frame", mull=1, lit=min(1, .55 + lit), top=0, faces="WSE")
+    city.block(Q, w1, y, w1 + 24, y + 21, 3.9, 3, z0=.12, bay=3.5, floor=3.9, win=(3.0, 3.1), sill=.35, deep=.35, wall="darkmetal", frame="frame", mull=1, lit=.92, top=0, faces="WSE")
     city.block(Q, w1, y, w1 + 24, y + 21, 16.5, 2, z0=4.02, bay=3.5, floor=3.3, win=(2.1, 2.05), sill=.7, deep=.28, wall="brick", frame="frame", mull=1, lit=lit, balcony=.30)
     Q.box("shopsign", (w1 - .05, y + 1.2, 3.62), (w1 + .02, y + 6.0, 3.80)); Q.box("stone", (w1 - .10, y - .10, 4.0), (w1 + 24, y + 21, 4.22))
     # further along: other houses, a slab, then towers
@@ -160,16 +160,16 @@ def build(spec, mood):
         if len(m) > 3 and size: m = (*m[:3], m[3] / np.array(size))
         b = S.get(mat); D["%s-%d" % (name, count[0])] = mesh(m, two(b[0]), b[1]) if isinstance(b, tuple) else mesh(m, two(b)) if b else mesh(m[:3], two(F[mat][0]), F[mat][1] if len(F[mat]) > 1 else None)
     # roads
-    put("road", sheet(P["road"], 0, 4.), "asphalt"); put("path", sheet(P["path"], .006, 4.), "redasphalt"); put("paint", sheet(P["paint"], .011, 1.))
+    near_ = rect(3.2, -3, 40, 3); put("road", sheet(P["road"].difference(near_), 0, 4.), "asphalt"); put("side", sheet(near_, 0, 4.), "sideasphalt"); put("path", sheet(P["path"], .006, 4.), "redasphalt"); put("paint", sheet(P["paint"], .011, 1.))
     kerb = P["verge"]; put("kerb", sheet(kerb.difference(kerb.buffer(-.13)), .12, 1., .13)); put("grass", sheet(kerb.buffer(-.13), .105, 2.5));
     gp = kerb.buffer(-.13); G = LAWN[mood]
     for part, dens in ((gp.intersection(rect(0, -21, 9, -4)), 5200), (gp.intersection(rect(0, 4, 9, 14)), 2600)):
         for i, m in enumerate(cached("grass%d-%.1f" % (dens, wind), lambda: blades(part, .10, dens, wind=wind), "street.py")): D["blade%d-%d" % (dens, i)] = mesh(m, two(pbr(G[i], .45 if wet_(mood) else .6, 0, .3)))
-    for i, c in enumerate(("#B8862B", "#9A5A22")):
-        D["fallen%d" % i] = mesh(litter(gp.intersection(rect(0, -21, 9, 40)), .16, 500, 5 + i), two(pbr(c, .6))); D["fallenroad%d" % i] = mesh(litter(rect(2.3, 4, 7.0, 26), .005, 170, 9 + i), two(pbr(c, .6)))
+    for i, c in enumerate(("#8E7034", "#74491F")):
+        D["fallen%d" % i] = mesh(litter(gp.intersection(rect(0, -21, 9, 40)), .15, 130, 5 + i), two(pbr(c, .6))); D["fallenroad%d" % i] = mesh(litter(rect(2.3, 4, 7.0, 26), .005, 70, 9 + i), two(pbr(c, .6)))
     put("walk", sheet(P["walk"], .12, 2.4, 0), "tiles")
-    edge = P["walk"].boundary.buffer(.07).difference(P["walk"].buffer(-.14)); put("kerb", sheet(P["walk"].difference(P["walk"].buffer(-.14)).difference(sg.box(9.2, -300, 400, -5.3)).difference(sg.box(9.2, 5.3, 400, 300)), .124, 1., .13))
-    (a, b), rail, slab = tracks(J); put("kerb", sheet(rect(-3.36, -60, -3.2, 190), .12, 1., .13)); put("tiles", sheet(rect(b, -60, -3.36, 190).union(rect(a - 3.2, -60, a, 190)), .118, 2.4)); put("grass", sheet(rect(a, -60, b, 190).difference(slab), .10, 2.5)); put("kerb", sheet(slab, .108, 1.)); put("rails", sheet(rail, .116, 1.))
+    edge = P["walk"].boundary.buffer(.07).difference(P["walk"].buffer(-.14)); put("kerb", sheet(P["walk"].difference(P["walk"].buffer(-.14)).difference(sg.box(9.2, -300, 400, -5.3)).difference(sg.box(9.2, 7.1, 400, 300)), .124, 1., .13))
+    (a, b), rail, slab = tracks(J); put("kerb", sheet(rect(-3.36, -60, -3.2, 190), .12, 1., .13)); put("tiles", sheet(rect(b, -60, -3.36, 190).union(rect(a - 3.2, -60, a, 190)), .118, 2.4)); put("grass", sheet(rect(a, -60, b, 190).difference(slab), .10, 2.5)); put("kerb", sheet(slab, .108, 1.)); put("rails", sheet(rail, .116, 1.)); put("frame", join([tube([(x, -60, 5.35), (x, 190, 5.35)], .014, 6) for x in J["tram"]["tracks"]]))
     put("quay", sheet(rect(a - 3.7, -60, a - 3.2, 190), .32, 1., 3.)); D["water"] = {"type": "rectangle", "to_world": T().translate([-90, 250, -1.6]).scale([75, 420, 1]), "bsdf": two({"type": "bumpmap", "scale": 14., "arbitrary": tex(cached("waves", lambda: ground.noise(1024, 60, 77, 4) * .004, "ground.py"), True) | {"to_uv": mi.ScalarTransform3f().scale([5, 28])}, "bsdf": pbr("#0F1B1E", .05, 0, .6)})}
     D["land"] = {"type": "rectangle", "to_world": T().translate([600, 300, -.05]).scale([612, 900, 1]), "bsdf": pbr("#4A4C4B", .8)}; D["bank"] = {"type": "rectangle", "to_world": T().translate([-600, 600, -.4]).scale([500, 900, 1]), "bsdf": pbr("#4A4C4B", .8)}
     # sign, lamps, trees, bollards
@@ -210,14 +210,14 @@ def build(spec, mood):
     return {"type": "scene", **D}
 
 
-VIEW = dict(eye=(2.45, -21.9, 3.6), at=(4.35, 0, 3.6), vfov=61, shift=.04)
+VIEW = dict(eye=(2.15, -22.6, 4.9), at=(5.0, 0, 4.9), vfov=60, shift=-.02)
 
 
 def look(spec, mood, size=(390, 844), spp=32, view=VIEW, limit=None, part=None):
     sc = mi.load_dict(build(spec, mood)); return render(sc, camera(view["eye"], view["at"], view["vfov"], size, view["shift"]), spp, 7, limit=limit)
 
 
-GRADE = {"evening": dict(ev=1.25, haze=("#EDB98C", 620, .80), bloom=.10, tint=((1.03, 1., .95), (.98, 1., 1.05))), "night": dict(ev=6.5, haze=("#5B5768", 260, .035), bloom=.22, tint=((1.02, 1., .97), (.95, 1., 1.08))), "morning": dict(ev=1.25, haze=("#C2CACE", 330, .72), bloom=.07, tint=((1., 1., .99), (.97, 1., 1.03)))}
+GRADE = {"evening": dict(ev=1.35, haze=("#E3BE9C", 760, .74), bloom=.10, tint=((1.03, 1., .95), (.98, 1., 1.05))), "night": dict(ev=6.5, haze=("#5B5768", 260, .035), bloom=.16, tint=((1.02, 1., .97), (.95, 1., 1.08))), "morning": dict(ev=1.95, haze=("#C6CDD0", 420, .50), bloom=.07, tint=((1., 1., .99), (.97, 1., 1.03)))}
 
 
 def grade(light, dist, mood, seed=1):
@@ -230,10 +230,11 @@ def grade(light, dist, mood, seed=1):
     r = np.random.default_rng(seed)
     if mood == "night":                                       # rain: three depths of short streaks, lit by what is behind them
         glow = gaussian_filter(np.minimum(x, 3), (w * .05, w * .05, 0)); rain = np.zeros((h, w))
-        for n, l, a, s in ((2600, .012, .10, .35), (900, .026, .14, .6), (160, .06, .15, 1.1)):
-            m = np.zeros((h, w)); px, py = r.uniform(0, w, n), r.uniform(0, h, n)
-            for q in np.linspace(0, 1, max(8, int(l * h * 1.5))): m[np.clip(py + q * l * h, 0, h - 1).astype(int), np.clip(px - q * l * h * .16, 0, w - 1).astype(int)] = 1
-            rain += gaussian_filter(m, (w * .0010 * s, w * .0006 * s)) * a * 2.2
+        from PIL import Image, ImageDraw
+        for n, l, a, s in ((900, .014, .10, .5), (300, .032, .13, .9), (40, .075, .12, 1.8)):
+            im = Image.new("L", (w * 2, h * 2)); d_ = ImageDraw.Draw(im)
+            for px, py, q in zip(r.uniform(0, w * 2.2, n), r.uniform(-.1, 1, n) * h * 2, r.uniform(.6, 1.2, n)): d_.line((px, py, px - l * q * h * 2 * .13, py + l * q * h * 2), fill=int(255 * r.uniform(.4, 1)), width=max(1, round(s * w / 390)))
+            rain += gaussian_filter(np.asarray(im.resize((w, h), Image.BOX), float) / 255, w * .0007 * s) * a
         x = x + rain[..., None] * (glow * 1.1 + .02)
     v = np.hypot((np.arange(w) / w - .5)[None], (np.arange(h) / h - .5)[:, None] * 1.1); x = x * (1 - .32 * np.clip(v - .30, 0, 1) ** 1.3)[..., None]
     y_ = film(x); l = y_.mean(-1, keepdims=True); hi, lo = (np.array(q) for q in g["tint"]); y_ = y_ * (lo * (1 - l) + hi * l); n = gaussian_filter(r.standard_normal((h, w)), w / 1400); return np.clip(y_ + (n / n.std() * .006)[..., None], 0, 1)

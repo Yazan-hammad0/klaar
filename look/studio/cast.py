@@ -6,24 +6,36 @@ PAINT = "#D79A1E"
 
 
 def car_materials(night=False, wet=0., blink=1., brake=0., paint=PAINT):
-    glass = pbr("#0A1013", .03, 0, .6, spec_trans=.0) if False else {"type": "thindielectric", "int_ior": 1.55, "specular_transmittance": rgb("#7C8A8C")}
+    glass = pbr("#0A1013", .03, 0, .6, spec_trans=.0) if False else {"type": "thindielectric", "int_ior": 1.55, "specular_transmittance": rgb("#A9B4B4")}
     m = {"paint": (pbr(paint, .34, .25, .55, 1., .985),), "glass": (glass,), "piano": (pbr("#07090B", .06, 0, .6, 1.),), "trim": (pbr("#0B0D10", .16, 0, .5, .6),), "plastic": (pbr("#15181B", .55),),
-         "seam": (pbr("#030303", .9),), "mirror": (pbr("#C8CED2", .02, 1.),), "plate": (pbr("#E9B41C", .45),), "reflector": (pbr("#7A0D0B", .12),), "inside": (pbr("#15171A", .7),), "person": (pbr("#23262B", .8),),
-         "dark": (pbr("#050505", .95),), "lboard": (pbr("#1B4E9B", .35),), "letter": (pbr("#F2F2EE", .5),), "headlamp": (pbr("#C6CED6", .08, .6),), "rubber": (pbr("#131416", .78),), "groove": (pbr("#040404", .95),), "alloy": (pbr("#8E9499", .26, 1.),), "steel": (pbr("#5A5550", .4, 1.),),
-         "tail": (pbr("#8E0E0C", .10, 0, .6, 1.), lamp("#FF1408", (7. if night else .9) + 9 * brake)), "blinkR": (pbr("#B65A12", .1, 0, .6, 1.), lamp("#FF7A08", 22. * blink) if blink else None), "blinkL": (pbr("#7A3A10", .1, 0, .6, 1.),)}
+         "seam": (pbr("#030303", .9),), "mirror": (pbr("#7E868B", .04, 1.),), "plate": (pbr("#E9B41C", .45),), "reflector": (pbr("#7A0D0B", .12),), "inside": (pbr("#5A5B5C", .7),), "person": (pbr("#5B4A40", .8),),
+         "dark": (pbr("#050505", .95),), "lboard": (pbr("#1B4E9B", .35),), "letter": (pbr("#F2F2EE", .5),), "headlamp": (pbr("#C6CED6", .08, .6),), "rubber": (pbr("#26282A", .85),), "groove": (pbr("#040404", .95),), "alloy": (pbr("#8E9499", .26, 1.),), "steel": (pbr("#5A5550", .4, 1.),),
+         "tail": (pbr("#8E0E0C", .10, 0, .6, 1.), lamp("#FF1408", (2.2 if night else .5) + 2.2 * brake)), "blinkR": (pbr("#B65A12", .1, 0, .6, 1.), lamp("#FF8A0A", (26. if night else 30.) * blink) if blink else None), "blinkL": (pbr("#7A3A10", .1, 0, .6, 1.),)}
     return m
+
+
+def plate():
+    """The number plate: made up, not a number that can exist."""
+    v = np.array([(-.26, -2.0535, .657), (.26, -2.0535, .657), (.26, -2.0535, .767), (-.26, -2.0535, .767)]); return v, np.tile([0, -1., 0], (4, 1)), np.array([[0, 1, 2], [0, 2, 3]]), np.array([(0, 0), (1, 0), (1, 1), (0, 1.)])
+
+
+def plate_picture():
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("RGB", (1040, 220), "#EDB51E"); d = ImageDraw.Draw(im); d.rectangle((0, 0, 92, 220), fill="#1C4A9C"); f = ImageFont.load_default(200); d.text((570, 104), "KLAAR", font=f, fill="#111111", anchor="mm", stroke_width=5, stroke_fill="#111111")
+    a = np.asarray(im)[::-1] / 255.; return tex(np.where(a < .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4).astype(np.float32))
 
 
 def put_car(at, turn=0, steer=0, **k):
     from shapes import move
     c = dict(cached("car", car.build, "car.py", "shapes.py")); w = cached("wheels%.2f" % steer, lambda: car.wheels(steer), "car.py", "shapes.py"); mats = car_materials(**k); out = {}
     for n, m in {**c, **w}.items():
+        if n == "plate": m = plate(); out["car-plate"] = mesh(move(m[:3], at, turn) + (m[3],), two(pbr(plate_picture(), .4))); continue
         b = mats[n]; out["car-" + n] = mesh(move(m, at, turn), b[0] if n == "glass" else two(b[0]), b[1] if len(b) > 1 else None)
     return out
 
 
 def rider_materials(night=False, coat="#2F9088"):
-    return {"coat": (pbr(coat, .62, 0, .35),), "trousers": (pbr("#23272F", .85),), "shoes": (pbr("#E9E6DF", .5),), "skin": (pbr("#C98F6B", .48),), "hair": (pbr("#4A2A1B", .42),), "scarf": (pbr("#D8B15A", .9),),
+    return {"coat": (pbr(coat, .62, 0, .35),), "trousers": (pbr("#23272F", .85),), "shoes": (pbr("#7A4B2C", .5),), "skin": (pbr("#C98F6B", .48),), "hair": (pbr("#4A2A1B", .42),), "scarf": (pbr("#D8B15A", .9),),
             "tyre": (pbr("#141414", .8),), "chrome": (pbr("#A9AEB2", .2, 1.),), "spoke": (pbr("#B9BEC2", .25, 1.),), "frame": (pbr("#161A1D", .25, 0, .5, 1.),), "rack": (pbr("#1A1D20", .4),), "grip": (pbr("#5A3A26", .6),),
             "guard": (pbr("#15181B", .22, 0, .5, 1.),), "bag": (pbr("#7C4A2C", .7),), "taillight": (pbr("#7A0D0B", .2), lamp("#FF150A", 40.) if night else lamp("#FF150A", 1.5)), "headlight": (pbr("#EEEEEE", .1), lamp("#FFF1D8", 60. if night else 2.))}
 

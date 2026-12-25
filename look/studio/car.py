@@ -2,7 +2,7 @@
 import numpy as np
 from shapes import *
 
-AX, WR, TRACK = 1.27, .325, .775          # axles from the middle, wheel radius, middle of the wheel from the middle of the car
+AX, WR, TRACK = 1.27, .332, .795          # axles from the middle, wheel radius, middle of the wheel from the middle of the car
 
 # seen from the side: (y, z)
 BODY = outline([(-1.98, .30), (-2.035, .50), (-2.03, .72), (-1.985, .93), (-1.93, 1.02), (-1.70, 1.04), (0, 1.03), (.95, 1.00), (1.30, .955), (1.66, .87), (1.90, .75), (2.015, .60),
@@ -20,7 +20,7 @@ def body(x, y, z):
     d = smax(side, ax - w, .13)
     for a in (-AX, AX):                                         # the body swells over the wheels
         r = np.hypot(y - a, z - WR)
-        d = smin(d, np.maximum(np.maximum(np.abs(r - .37) - .055, ax - .895), .60 - ax), .06)
+        d = smin(d, np.maximum(np.maximum(np.abs(r - .37) - .055, ax - .905), .60 - ax), .06)
     lean = np.clip((z - .98) / .50, 0, 1)
     cw = np.minimum(WIDE(y) - .045, .80 - .10 * np.clip((-y - 1.2) / .8, 0, 1) ** 2) - .20 * lean ** 1.25
     c = smax(_cabin(y, z), ax - cw, .115)
@@ -85,15 +85,15 @@ def build(step=.0085):
     tp = outline([(0, .945), (.60, .945), (.76, .955), (.90, .985), (.95, .93), (.93, .80), (.80, .775), (.55, .80), (0, .805), (-.1, .805), (-.1, .945)], 8)
     wrap = lambda q: Y(q) + 1.80 + .5 * (Z(q) - .88)
     g, m = split(*m, region(m, tp, (0, 2), wrap))
-    lamp = outline([(0, .905), (.55, .905), (.74, .915), (.90, .945), (.95, .90), (.93, .82), (.80, .800), (.70, .815), (.655, .865), (.60, .882), (0, .882), (-.1, .882), (-.1, .905)], 8)
+    lamp = outline([(.50, .925), (.74, .935), (.90, .968), (.96, .92), (.95, .80), (.80, .790), (.60, .805), (.535, .85)], 8)
     l, g = split(*g, region(g, lamp, (0, 2), lambda q: wrap(q) + .015)); add("piano", push(g, -.002))
-    blink = outline([(.735, .855), (.93, .872), (.95, .845), (.92, .822), (.80, .815), (.745, .83)], 6)
+    blink = outline([(.545, .868), (.75, .876), (.97, .895), (.99, .84), (.96, .78), (.80, .775), (.58, .795), (.535, .83)], 6)
     b, l = split(*l, region(l, blink, (0, 2), lambda q: Y(q) + 1.60)); add("blinkL", split(*b, X(b))[0]); add("blinkR", split(*b, X(b))[1]); add("tail", l)
     # plate, in a recess
     pl = np.array([(-.27, .655), (.27, .655), (.27, .768), (-.27, .768)])
     g, m = split(*m, np.maximum(poly_dist(pl, X(m), Z(m)), Y(m) + 1.6)); add("trim", push(g, -.012))
     # lower back: a dark skirt with a reflector on each side
-    sk = outline([(0, .43), (.62, .43), (.80, .47), (.92, .47), (.95, .30), (.8, .15), (0, .15), (-.1, .15), (-.1, .43)], 6)
+    sk = outline([(0, .41), (.62, .41), (.80, .45), (.92, .45), (.95, .30), (.8, .15), (0, .15), (-.1, .15), (-.1, .43)], 6)
     g, m = split(*m, region(m, sk, (0, 2), lambda q: Y(q) + 1.62)); add("plastic", g)
     # sills, a grille and head lamps
     g, m = split(*m, np.maximum(Z(m) - .295, np.abs(Y(m)) - 1.2)); add("plastic", g)
@@ -123,7 +123,7 @@ def build(step=.0085):
         a = np.sqrt(((x - .985) / .115) ** 2 + ((y - .56) / .075) ** 2 + ((z - 1.075) / .068) ** 2) - 1
         return smax(a * .07, .535 - y, .012)
     mm = surface(mirror_shape, (.82, .40, .95), (1.14, .70, 1.2), .01)
-    gl, mm = split(*mm, np.maximum(mm[0][:, 1] - .5405, np.sqrt(((mm[0][:, 0] - .985) / .098) ** 2 + ((mm[0][:, 2] - 1.075) / .052) ** 2) - 1))
+    gl, mm = split(*mm, np.maximum(mm[0][:, 1] - .5405, np.sqrt(((mm[0][:, 0] - .985) / .107) ** 2 + ((mm[0][:, 2] - 1.075) / .060) ** 2) - 1))
     arm = tube([(.78, .60, 1.035), (.88, .59, 1.04)], .022)
     for f in (lambda q: q, mirror): add("paint", f(mm)); add("mirror", f(gl)); add("trim", f(arm))
     def fin(x, y, z): return smax(np.sqrt((x / .022) ** 2 + ((y + 1.33) / .085) ** 2 + ((z - 1.485) / .055) ** 2) * .03 - .03, 1.46 - z, .004)

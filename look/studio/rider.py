@@ -41,14 +41,14 @@ def person(pedal=.35, wind=0., look=0., lean=.17):
     c, s_ = np.cos(look), np.sin(look)
 
     def folds(x, y, z, f=1.):
-        a = np.sin(44 * z + 8 * np.sin(9 * x + 2) + 26 * np.abs(x) + 10 * y); b = np.sin(71 * z - 40 * x + 5 * np.sin(19 * y) + 1); return .0021 * f * (np.sign(a) * np.abs(a) ** 1.6 + .55 * b)
+        a = np.sin(44 * z + 8 * np.sin(9 * x + 2) + 26 * np.abs(x) + 10 * y); b = np.sin(71 * z - 40 * x + 5 * np.sin(19 * y) + 1); return .0030 * f * (np.sign(a) * np.abs(a) ** 1.6 + .55 * b)
 
     def f_legs(x, y, z):
         p = (x, y, z); d = 9.
         for h, k, a in legs:
             one = smin(cone(p, h, k, .088, .058), cone(p, k, a, .058, .040), .03); one = smin(one, blob(p, k + (k - (h + a) / 2) * .1 + [0, -.10, -.09], (.052, .055, .11)), .05)
             d = np.minimum(d, one)
-        d = smin(d, blob(p, hip + [0, -.02, .01], (.165, .135, .12)), .06)
+        d = smin(d, blob(p, hip + [0, -.03, .0], (.162, .140, .105)), .06)
         return d + folds(x, y, z, 1.1)
 
     def f_shoes(x, y, z):
@@ -61,12 +61,14 @@ def person(pedal=.35, wind=0., look=0., lean=.17):
     def f_coat(x, y, z):
         p = (x, y, z)
         d = smin(blob(p, at(0, .0, .36), (.185, .118, .20), tilt=-lean), blob(p, at(0, .0, .14), (.150, .108, .20), tilt=-lean), .09)
-        skirt = blob(p, at(0, -.02, -.045), (.178, .150, .150), tilt=-lean); d = smin(d, skirt, .09)
+        skirt = blob(p, at(0, -.02, -.045), (.190, .160, .20), tilt=-lean); d = smin(d, skirt, .09)
         d = smin(d, cone(p, at(-.13, 0, .468), at(.13, 0, .468), .070, .070), .07)
         for (s, e, w) in arms: d = smin(d, smin(cone(p, s, e, .064, .053), cone(p, e, w, .053, .040), .025), .045)
         d = smin(d, blob(p, at(0, -.075, .505), (.105, .062, .060), tilt=-lean), .035)                 # the hood, down
         d = smin(d, cone(p, at(0, 0, .48), neck, .072, .060), .03)
-        seam = .004 * np.exp(-((z - hip[2] - .115 + .15 * (y - hip[1])) / .012) ** 2)                      # a belt line
+        u = (z - hip[2]) * np.cos(lean) + (y - hip[1]) * np.sin(lean) + .012 * np.sin(9 * x + 1); d = smax(d, -(u + .045), .010)             # the hem of the jacket
+        crease = np.sin(95 * u + 14 * np.sin(6 * x + 3 * y)) * np.exp(-((u - .12) / .07) ** 2) * .004; d = d + crease
+        seam = .006 * np.exp(-((z - hip[2] - .115 + .15 * (y - hip[1])) / .012) ** 2)                      # a belt line
         return d + folds(x, y, z) + seam
 
     def f_hands(x, y, z):

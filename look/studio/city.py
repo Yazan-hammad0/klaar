@@ -52,6 +52,9 @@ def block(Q, x0, y0, x1, y1, H, seed=0, roof="roof", top=.9, wall="brick", z0=0.
     side = {"S": ((x0, y0, 0), (1, 0, 0), x1 - x0), "E": ((x1, y0, 0), (0, 1, 0), y1 - y0), "N": ((x1, y1, 0), (-1, 0, 0), x1 - x0), "W": ((x0, y1, 0), (0, -1, 0), y1 - y0)}
     for n, f in enumerate(faces): o, a, W = side[f]; facade(Q, o, a, W, H, z0=z0, seed=seed * 7 + n, wall=wall, **k)
     z = z0 + H; Q.add(roof, (x0, y0, z), (x1 - x0, 0, 0), (0, y1 - y0, 0))
+    if H > 55:                                           # towers end in a stepped crown, each a little different
+        r = np.random.default_rng(seed + 900); a, b = (x1 - x0) * r.uniform(.12, .3), (y1 - y0) * r.uniform(.10, .25); hh = r.uniform(5, 14); k2 = k | dict(win=(k["win"][0], 2.2), band=None, balcony=0)
+        block(Q, x0 + a, y0 + b, x1 - a * r.uniform(.2, 1), y1 - b, min(hh, 14), seed + 77, wall=wall, z0=z, faces=faces, top=0, **k2); Q.box("frame", (x0 + a * 2, y0 + b * 2, z + hh), (x0 + a * 2 + .5, y0 + b * 2 + .5, z + hh + r.uniform(6, 16)))
     if top: t = .3; Q.box(wall, [(x0, y0, z), (x0, y1 - t, z), (x0, y0, z), (x1 - t, y0, z)], [(x1, y0 + t, z + top), (x1, y1, z + top), (x0 + t, y1, z + top), (x1, y1, z + top)])
 
 
@@ -84,7 +87,7 @@ def tram(length=24.):
         lean = L - .75 * np.clip((z - 1.05) / 2.2, 0, 1) ** 1.5 - .10 * np.clip((.9 - z) / .6, 0, 1); d = smax(np.abs(x) - w, np.maximum(z - top, .28 - z), .16); d = smax(d, np.abs(y) - lean, .22)
         joint = np.abs(np.abs(y) - L * .36); return np.maximum(d, .07 - joint) if False else smax(d, -(np.hypot(joint, 0) - .10) if False else d - 1, .001)
     m = surface(f, (-1.3, -L - .1, .2), (1.3, L + .1, 3.5), .05, 2); out = {}
-    X, Y, Z = m[0].T; side = np.maximum(.8 - np.abs(X), np.abs(Y) - (L - 1.5)); band = np.maximum(np.maximum(1.22 - Z, Z - 2.62), side); gl, m = split(*m, band)
+    X, Y, Z = m[0].T; side = np.maximum(.8 - np.abs(X), np.abs(Y) - (L - 1.5)); band = np.maximum(np.maximum(1.22 - Z, Z - 2.62), side); post = .055 - np.abs((Y + .8) % 1.6 - .8); gl, m = split(*m, np.maximum(band, post))
     X, Y, Z = m[0].T; fr = np.maximum(np.maximum(1.18 - Z, Z - 2.75), (L - 1.42) - np.abs(Y)); g2, m = split(*m, fr); out["tramglass"] = join([gl, g2])
     X, Y, Z = m[0].T; lo, m = split(*m, Z - .62); out["tramdark"] = lo; X, Y, Z = m[0].T; st, m = split(*m, np.maximum(np.abs(Z - .80) - .075, .3 - np.abs(X))); out["tramline"] = st; out["trambody"] = m
     lamps = [box(k * .72 - .16, s * (L - .06) - .03, .92, k * .72 + .16, s * (L - .06) + .03, 1.0) for k in (-1, 1) for s in (-1, 1)]; out["tramlamp"] = join(lamps[0::2]); out["trampan"] = join([tube([(-.7, 0, 3.4), (0, .5, 4.1), (0, -.3, 5.2)], .03), tube([(.7, 0, 3.4), (0, .5, 4.1)], .03), tube([(-.8, -.3, 5.2), (.8, -.3, 5.2)], .03)]); return out
