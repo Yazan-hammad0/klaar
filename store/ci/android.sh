@@ -10,9 +10,10 @@ ID=$(node -p "require('./app.json').appId")
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 (yes || true) | "$BIN/sdkmanager" --install "$IMG" emulator platform-tools >/dev/null
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"   # avdmanager and the emulator look in different places otherwise
 echo no | "$BIN/avdmanager" create avd -f -n klaar -k "$IMG" -d pixel_7
 "$SDK/emulator/emulator" -avd klaar -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >"$OUT/emulator.log" 2>&1 &
-adb wait-for-device
+timeout 180 adb wait-for-device || { cat "$OUT/emulator.log"; exit 1; }
 for _ in $(seq 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
 adb shell input keyevent 82
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done

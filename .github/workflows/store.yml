@@ -36,6 +36,9 @@ jobs:
       - name: Run it on an emulator without internet
         timeout-minutes: 25
         run: store/ci/android.sh
+      - name: Small copies in the log
+        if: always()
+        run: python3 -m venv /tmp/pil && /tmp/pil/bin/pip -q install pillow && /tmp/pil/bin/python store/ci/pictures.py store/ci-out
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pictures-android, path: store/ci-out, retention-days: 14 }
@@ -58,9 +61,16 @@ jobs:
         working-directory: store
         run: npm ci --no-audit --no-fund && npm run sync:ios && git diff --exit-code -- ios
       - name: XcodeGen
-        run: which xcodegen || brew install xcodegen
+        env: { VERSION: 2.44.1 }
+        run: |
+          curl -fsSL -o /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
+          shasum -a 256 /tmp/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp && echo /tmp/xcodegen/bin >> "$GITHUB_PATH"
       - name: Build and run on a simulator
         run: store/ci/ios.sh "${{ matrix.device }}" ${{ matrix.tag }}
+      - name: Small copies in the log
+        if: always()
+        run: python3 -m venv /tmp/pil && /tmp/pil/bin/pip -q install pillow && /tmp/pil/bin/python store/ci/pictures.py store/ci-out
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "pictures-${{ matrix.tag }}", path: store/ci-out, retention-days: 14 }
