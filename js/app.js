@@ -1104,6 +1104,59 @@ function civicUnlocked(i){
 }
 var run = null, tick = null;
 function stopTimer(){ if (tick){ clearInterval(tick); tick = null; } }
+/* A phone may close the app at any moment, so the driving exam that is running is written down after every answer, in its own key:
+   it is not part of the progress, a backup or an account. Opening the app again goes on with it, or marks it when its time is over. */
+var EXAM = "klaarExam";
+function examPrint(q){ return hashId(JSON.stringify([q.q, q.o, q.c, q.cs, q.a, q.ans])); }   /* after an update an answer may belong to another question */
+function keepExam(){
+  if (!run || run.done || run.t !== "drive" || Date.now() >= run.end) return;
+  lsSet(EXAM, {m:run.m.id, q:run.qs.map(function(q){ return [q.id, examPrint(q)]; }), i:run.i, ans:run.ans, mark:run.mark, order:run.order, end:run.end});
+}
+function forgetExam(){ try{ localStorage.removeItem(EXAM); }catch(e){} }
+function dropRun(){ stopTimer(); run = null; forgetExam(); }
+/* the saved exam as a run, or null when it cannot be read. A question that an update changed is asked again, one that is gone is left out. */
+function readExam(x){
+  function whole(n, max){ return typeof n === "number" && n % 1 === 0 && n >= 0 && n < max; }
+  function each(l, ok){ return Array.isArray(l) && l.every(function(v, k){ return ok(v) && l.indexOf(v) === k; }); }
+  function fits(q, v){
+    if (v === null) return true;
+    if (q.kind === "multi") return each(v, function(o){ return whole(o, q.o.length); });
+    if (q.kind === "order"){ var ids = orderItems(q).map(function(o){ return o.id; }); return each(v, function(o){ return ids.indexOf(o) >= 0; }); }
+    if (q.kind === "num" || q.kind === "type") return typeof v === "string" && v.length < 200;
+    return whole(v, q.o ? q.o.length : 26);
+  }
+  try{
+    var m = DRIVE_MODES.filter(function(d){ return d.id === x.m; })[0], seen = {}, r;
+    if (!m || !(x.end > 0) || !x.q.length || x.q.length > m.n) return null;
+    /* a clock that was set back gives no extra time */
+    r = {t:"drive", m:m, qs:[], i:0, ans:[], mark:[], order:[], grid:false, end:Math.min(x.end, Date.now() + m.mins * 60000)};
+    x.q.forEach(function(p, k){
+      var q = INDEX.hasOwnProperty(p[0]) && INDEX[p[0]]; if (!q || q.track !== "drive" || seen[p[0]]) return;
+      var o = x.order[k], same = examPrint(q) === p[1] && fits(q, x.ans[k]) && (!q.o || each(o, function(n){ return whole(n, q.o.length); }) && o.length === q.o.length);
+      seen[p[0]] = 1; if (k === x.i) r.i = r.qs.length;
+      r.qs.push(q); r.ans.push(same ? x.ans[k] : null); r.mark.push(!!x.mark[k]);
+      r.order.push(q.o ? (same ? o : q.o.map(function(_, n){ return n; })) : null);
+    });
+    return r.qs.length ? r : null;
+  }catch(e){ return null; }
+}
+function resumeExam(){
+  var raw = null; try{ raw = localStorage.getItem(EXAM); }catch(e){}
+  if (!raw) return;
+  function say(m){ setTimeout(function(){ toast(m); }, $("#intro") ? 1700 : 0); }   /* after the opening sign, which covers it */
+  var r = readExam(lsGet(EXAM));
+  if (!r){ try{ localStorage.setItem("klaarExamBad", raw); }catch(e){} forgetExam(); say("Your last mock exam could not be opened again. It was not counted."); return; }
+  run = r;
+  if (Date.now() >= r.end){ finishExam(true); say("The time of your mock exam ran out while the app was closed. This is your result."); return; }
+  setView("exams"); tick = setInterval(updTimer, 1000); renderRun();
+  say("Your mock exam goes on. The clock kept running.");
+}
+/* the same exam open in a second tab: once it is handed in or stopped in one, it stops in the other, so it never counts twice */
+window.addEventListener("storage", function(e){
+  if (e.key !== EXAM || e.newValue || !run || run.done || String(e.oldValue).indexOf('"end":' + run.end) < 0) return;
+  stopTimer(); run = null; if (view === "exams") renderExams();
+  toast("This mock exam was ended in another tab.");
+});
 function renderExams(){
   stopTimer(); run = null;
   var t = S.track, v = $("#v-exams"), html;
@@ -1156,7 +1209,7 @@ function updTimer(){
 }
 function answered(k){ var a = run.ans[k]; if (Array.isArray(a)) return run.qs[k].kind === "multi" ? a.length > 0 : a.length === orderItems(run.qs[k]).length; return a !== null && a !== ""; }
 function openCount(){ return run.ans.filter(function(_, k){ return !answered(k); }).length; }
-function refreshHint(){ var h = $("#v-exams .qcard .hint"); if (h) updHint(h); paintGrid(); }
+function refreshHint(){ var h = $("#v-exams .qcard .hint"); if (h) updHint(h); paintGrid(); keepExam(); }
 function markCount(){ return run.mark.filter(Boolean).length; }
 function hintText(){ var open = openCount(), m = markCount(); return (open ? open + " unanswered. They count as wrong." : "") + (m ? (open ? " " : "") + m + " marked to check." : ""); }
 function updHint(el){ el.textContent = hintText(); }
@@ -1237,9 +1290,11 @@ function renderRun(){
   });
   paintGrid();
   wireAudio(v, q);
+  keepExam();
 }
 function finishExam(timedOut){
-  stopTimer(); if (run) run.done = true;
+  if (view !== "exams") setView("exams");   /* time ran out on another screen: show the result. Before run.done, or Exams draws its list */
+  stopTimer(); if (run) run.done = true; forgetExam();
   var r = run, t = r.t, n = r.qs.length, s = 0, wrongBy = {}, missed = [];
   /* a question left empty scores as wrong, but it was not studied, so it is not recorded as seen or answered */
   r.qs.forEach(function(q, k){ var ok = isRight(q, r.ans[k]); if (ok) s++; else { wrongBy[q.topic] = (wrongBy[q.topic] || 0) + 1; missed.push(q); } if (answered(k)) record(q, ok, true); });
@@ -1281,7 +1336,7 @@ function finishExam(timedOut){
   var mb = $('[data-act="missed"]', v); if (mb) mb.addEventListener("click", function(){ practiseSet(t, "Missed in the mock", again); });
   $$("[data-topic]", v).forEach(function(b){ b.addEventListener("click", function(){ practiseTopic(t, b.getAttribute("data-topic")); }); });
   scrollTop0();
-  var sc = $(".score", v); if (sc){ sc.setAttribute("tabindex", "-1"); sc.focus({preventScroll:true}); }
+  var sc = $(".score", v); if (sc){ sc.setAttribute("tabindex", "-1"); if (!$("#setup") && !$("#ov")) sc.focus({preventScroll:true}); }
 }
 
 /* ---------------- PROGRESS ---------------- */
@@ -2259,9 +2314,9 @@ function smooth(fn){
 }
 /* leaving a mock with answers in it throws them away, so ask; true means go ahead */
 function confirmLeave(){
-  if (!run || run.done || openCount() >= run.qs.length) return true;
-  if (!confirm("Stop this mock exam? Your answers will be lost.")) return false;
-  stopTimer(); run = null; return true;
+  if (!run || run.done) return true;
+  if (openCount() < run.qs.length && !confirm("Stop this mock exam? Your answers will be lost.")) return false;
+  dropRun(); return true;
 }
 function setView(v){
   if (v === "progress") v = "home";
@@ -2314,7 +2369,10 @@ function applyProfile(p, fresh){
   else if (p.nl === "b1" && S.t.civic.level < 2) S.t.civic.level = 2;
   if (p.goals && p.goals.length && p.goals.indexOf(S.track) < 0 && (CIVIC_ON || p.goals[0] === "drive")) S.track = p.goals[0];
   applyTrack();
-  cur = null; save(); view = "home"; renderAll(); setView("home");
+  cur = null; save();
+  if (run) return setView("exams");
+  if (view === "exams" && $("#v-exams .score")) return;   /* a new setup in the middle of an exam: back to the exam, or to its result */
+  view = "home"; renderAll(); setView("home");
 }
 /* placement: a few questions per goal; drive = one per key topic, civic = a ladder of Dutch levels */
 var PLACE_DRIVE = ["Priority", "Signs", "Speed limits", "Distances", "Hazard perception", "Road markings", "Stopping & parking", "Motorway"];
@@ -2339,7 +2397,7 @@ function wipePhone(){
   [localStorage, sessionStorage].forEach(function(st){ try{ Object.keys(st).forEach(function(k){ if (k.indexOf("klaar") === 0) st.removeItem(k); }); }catch(e){} });
   location.reload();
 }
-function resetProgress(){ var keep = {arrived:S.arrived, prof:S.prof, goal:S.goal}; S = freshState(); S.arrived = keep.arrived; S.prof = keep.prof; S.goal = keep.goal; S.onboarded = true; if (window.KLAAR_SYNC && KLAAR_SYNC.signedIn()) S.wiped = Date.now(); cur = null; lesson = null; focus = null; lastId = null; save(); applyTrack(); setView("home"); }
+function resetProgress(){ dropRun(); var keep = {arrived:S.arrived, prof:S.prof, goal:S.goal}; S = freshState(); S.arrived = keep.arrived; S.prof = keep.prof; S.goal = keep.goal; S.onboarded = true; if (window.KLAAR_SYNC && KLAAR_SYNC.signedIn()) S.wiped = Date.now(); cur = null; lesson = null; focus = null; lastId = null; save(); applyTrack(); setView("home"); }
 /* accounts (js/sync.js): take a merged state into the one already on screen. Fields are copied into the existing objects,
    so a question or mock that is open keeps writing to the right place. Mode and screen stay as they are on this phone. */
 function adoptState(m){
@@ -2360,6 +2418,7 @@ setView(view);
 window.addEventListener("klaar-lang", function(){ renderSync(); renderAll(); });
 initSample();
 initCloud();
+resumeExam();
 try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 })();
 
