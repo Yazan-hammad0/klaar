@@ -43,6 +43,7 @@ class Drive:
         except RuntimeError: check(False, f"{self.tag}: {else_}: {self.now()}")
 
     def tap(self, selector, n=0):
+        self.soon("!document.getAnimations().some(a => a.playState === 'running')", f"{selector} never stops moving")
         at = self.p.js(f"""(() => {{ const e = document.querySelectorAll({json.dumps(selector)})[{n}]; if (!e) return null; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
             const hit = document.elementFromPoint(x, y); return [x, y, r.width, r.height, !!hit && (hit === e || e.contains(hit)), r.top >= 0 && r.bottom <= innerHeight + 1] }})()""")
         if not at: return check(False, f"{self.tag}: nothing to tap at {selector}")
