@@ -143,3 +143,8 @@ The lost exam, the report while offline and the sentence about the name also exi
 | A double tap on "I don't know" in the quick check counts twice | `js/setup.js`, website too |
 | A slow double tap in the setup also answers the next question. Back repairs it | `js/setup.js`, website too |
 | Going back within a second of an answer opens the quick check again | `js/setup.js`, website too |
+
+## Found by the test machines after round 5
+- **Android, a mistake in the round 4 fix:** hiding an old shortcut's address changed the app's start for good, and Android then lost track of the app: all six tests failed. The address is now hidden only while Capacitor starts, and put back after it (`MainActivity.java`). `tests/store.py` checks the order and the putting back.
+- **The exam timer in the Dynamic Island is not proven by a test.** One run shows it there ("29:51"), and nearly every run shows it on the lock screen, but the slow simulator often takes its picture before the island opens. Look at it on a real iPhone before the store text promises it.
+- **iPad, dark:** one picture shows Practice chosen while the page still showed Learn, 1.2 seconds after the tap. The next picture is right, so it looks like the slow machine. Try it on a real iPad.
