@@ -117,6 +117,21 @@ function splitLesson(tr){
   var p = tr.primers; if (!p.Priority || p[PARTED]) return;
   PRIO_PARTS.forEach(function(k){ p[k] = p[k] || p.Priority; }); p[PARTED] = p.Priority;
 }
+/* A date that is not a real date (from a damaged save or backup) would leave Today empty. Only the date is dropped. */
+function realDate(x){
+  if (typeof x !== "string" || !/^\d{4}-\d\d-\d\d$/.test(x)) return false;
+  var p = x.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+  return d.getFullYear() === +p[0] && d.getMonth() === +p[1] - 1 && d.getDate() === +p[2];
+}
+function cleanExam(p){
+  if (p.exam == null) return;
+  if (!isMap(p.exam)){ delete p.exam; return; }
+  Object.keys(p.exam).forEach(function(t){
+    var x = p.exam[t];
+    if (x != null && !isMap(x)) delete p.exam[t];
+    else if (x && x.date != null && !realDate(x.date)) delete x.date;
+  });
+}
 function mergeState(raw){
   var s = freshState();
   if (!isMap(raw)) return s;
@@ -124,7 +139,7 @@ function mergeState(raw){
   ["updated", "track", "view", "goal", "arrived", "onboarded", "prof", "split", "wiped"].forEach(function(k){ if (raw[k] != null) s[k] = raw[k]; });
   s.days = numbers(raw.days);
   if (isMap(raw.plan)) s.plan = raw.plan;
-  if (!isMap(s.prof)) delete s.prof;
+  if (!isMap(s.prof)) delete s.prof; else cleanExam(s.prof);
   s.goal = typeof s.goal === "number" && s.goal >= 1 && s.goal <= 500 ? Math.round(s.goal) : 30;
   ["updated", "wiped"].forEach(function(k){ if (k in s && typeof s[k] !== "number") delete s[k]; });
   ["drive", "civic"].forEach(function(t){ if (raw.t && raw.t[t]) s.t[t] = cleanTrack(raw.t[t]); });

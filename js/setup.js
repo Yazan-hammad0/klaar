@@ -182,7 +182,7 @@ function planLines(){
     L.push(label + ": " + days + " days to see every question, then mock exams.");
     var until = null;
     if (ex.when === "date" && ex.date){ var p = ex.date.split("-"); until = Math.ceil((new Date(+p[0], +p[1] - 1, +p[2]) - new Date()) / 86400000); L.push(label + " exam: in " + Math.max(0, until) + " days"); }
-    else if (ex.when) L.push(label + " exam: " + {"4w":"within 4 weeks", "3m":"in 1 to 3 months", later:"later than that", none:"not booked yet"}[ex.when]);
+    else { var said = {"4w":"within 4 weeks", "3m":"in 1 to 3 months", later:"later than that", none:"not booked yet"}[ex.when]; if (said) L.push(label + " exam: " + said); }
     if (ex.when === "4w") until = 28;
     if (until != null && days + 7 > until) L.push(goal < 50 ? "That's tight. Going up to " + (goal === 15 ? 30 : 50) + " a day gives you a week of mock exams before the real one." : "That's tight. Do a full mock exam every day in the last week.");
   });
