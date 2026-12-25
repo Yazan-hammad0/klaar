@@ -6,8 +6,8 @@ const AUDIO = "klaar-audio-1";
 // The street (look/a2/drive/data) and its still pictures. Big, and they change less often than the app, so they have a cache of their own.
 // release.py stamps a new name when one of them changes. Only what this phone really uses is in here: one mood, not three.
 const STREET = "klaar-street-0";
-const isStreet = rest => /^(look\/a2\/drive\/data|street\/stills)\/[\w.-]+$/.test(rest);
-const SHELL = ["./", "./css/app.css", "./css/street.css", "./js/i18n-data.js", "./js/i18n.js", "./js/content.js", "./js/lessons.js", "./js/untaught.js", "./js/view.js", "./js/map.js", "./js/glossary.js", "./js/stats.js", "./js/config.js", "./js/backend.js", "./look/a2/drive/draw.js", "./js/street.js", "./js/road.js", "./js/guide.js", "./js/app.js", "./js/sync.js", "./js/shell.js", "./js/exchange.js", "./js/setup.js", "./js/onboard.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./fonts/overpass-latin-wght-normal.woff2"];
+const isStreet = rest => /^(look\/a2\/drive\/data|street\/stills)\/(?!mood-)[\w.-]+$/.test(rest);   // the three small mood pictures belong to the app
+const SHELL = ["./", "./css/app.css", "./css/street.css", "./js/i18n-data.js", "./js/i18n.js", "./js/content.js", "./js/lessons.js", "./js/untaught.js", "./js/view.js", "./js/map.js", "./js/glossary.js", "./js/stats.js", "./js/config.js", "./js/backend.js", "./look/a2/drive/draw.js", "./js/street.js", "./js/road.js", "./js/guide.js", "./js/app.js", "./js/sync.js", "./js/shell.js", "./js/exchange.js", "./js/setup.js", "./js/onboard.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./street/stills/mood-evening.webp", "./street/stills/mood-night.webp", "./street/stills/mood-morning.webp", "./fonts/overpass-latin-wght-normal.woff2"];
 // "no-cache" asks the server about every file, so nothing stale gets in, and a file the phone already has is not sent twice.
 // addAll is all or nothing: if one file does not arrive, the old version stays in charge.
 self.addEventListener("install", e => {

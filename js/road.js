@@ -35,6 +35,39 @@ api.today = function(lamp){
 };
 api.lamp = function(l){ lampNow = l; S.need(); };
 
+/* ---- Learn: one road through the neighbourhood. You scroll, you drive ---- */
+var LEN = 366, learn = null;
+/* metres along the road for place i of n, and the point beside the road where its sign stands */
+function at(i){ return 11 + i * (LEN - 22) / Math.max(1, learn.n - 1); }
+function beside(s, side, out){ var p = S.road(s); return [p[0] + Math.cos(p[2]) * out * side, p[1] - Math.sin(p[2]) * out * side, 0]; }
+function high(s){ var a = S.road(Math.max(0, s - 15)), b = S.road(s + 11), h = 0, i; for (i = 0; i < 9; i++) h += S.road(Math.max(0, s - 10 + i * 2.5))[2] / 9; return {eye:[b[0] - Math.sin(h) * 27, b[1] - Math.cos(h) * 27, 17.5], at:[b[0], b[1], 0], fov:56, shift:0}; }
+function learnFrame(){
+  var s = learn.s, h = at(learn.here), y = S.road(h), v = [S.you(y[0], y[1], y[2], {brake:true})];
+  return {cam:high(s), clock:0, things:v.concat([S.car(-1.7, -20, Math.PI, 1), S.car(-1.7, -86, Math.PI, 0), S.tram(-8.8, -58, -1), S.car(58, 1.5, -Math.PI / 2, 2), S.car(171, 1.5, -Math.PI / 2, 3), S.bike(86, -3.72, Math.PI / 2, 86, 2), S.bike(40, 3.62, -Math.PI / 2, 41, 1), S.tram(S.XC + 1.65, 38, 1)])};
+}
+function signs(){
+  if (!learn || scene !== "learn") return; var cam = high(learn.s), box = learn.view.getBoundingClientRect(), W = box.width, H = box.height, last = -1e9, foot = learn.foot.offsetTop;
+  learn.li.map(function(li, i){ var d = at(i) - learn.s; return [i, li, d]; }).forEach(function(q){
+    var i = q[0], li = q[1], show = q[2] > -9 && q[2] < 52, side = i % 2 ? -1 : 1; if (i === learn.here) side = 1;
+    if (show){ var p = S.project(cam, beside(at(i), side, side > 0 ? 6.2 : 5.2)), y = p[1] - box.top, w = li.firstChild.offsetWidth, h = li.firstChild.offsetHeight, x = Math.max(12, Math.min(W - w - 12, p[0] - box.left - (side > 0 ? 24 : w - 24)));
+      show = y < foot - 14 && y - 26 - h > 92; if (show){ li.style.transform = "translate(" + x.toFixed(1) + "px," + (y - 26 - h).toFixed(1) + "px)"; li.style.setProperty("--post", Math.max(6, Math.min(w - 8, p[0] - box.left - x)).toFixed(0) + "px"); } }
+    li.classList.toggle("away", !show); li.style.zIndex = String(100 - i);
+  });
+}
+/* with very large letters, reduced motion or no live street: the same road, painted flat, with every place under the other */
+function flat(){ return calm() || !S.live() || parseFloat(getComputedStyle(document.documentElement).fontSize) > 21; }
+api.learn = function(v){
+  var li = $$(".lr-road > li", v), here = li.findIndex(function(x){ return x.firstChild.classList.contains("now"); });
+  learn = {v:v, view:$(".lr-view", v), foot:$(".lr-foot", v), li:li, n:li.length, here:here < 0 ? li.length - 1 : here, s:0};
+  var root = $(".lr", v), f = flat(); root.classList.toggle("flat", f); li.forEach(function(x, i){ x.style.transform = ""; if (i === learn.here) x.classList.add("here"); });
+  if (f){ api.strip(); if (!S.live() && !calm() && S.state() !== "still") S.whenReady(function(){ if (learn && learn.v === v && scene === "strip" && !v.hidden && document.body.getAttribute("data-view") === "learn" && S.live()){ api.learn(v); api.toHere(); } }); return; }
+  root.style.setProperty("--long", Math.round((at(learn.n - 1) - 12) * PX) + "px");
+  set("learn", function(y){ learn.s = Math.max(0, Math.min(LEN, y / PX)); S.need(); signs(); }, signs); learn.s = 0; S.show(learnFrame, "learn"); signs();
+  li.forEach(function(x, i){ x.firstChild.addEventListener("focus", function(){ if (x.classList.contains("away")) scroller().scrollTop = Math.max(0, at(i) - 12) * PX; }); });
+};
+var PX = 17;                                      /* pixels you scroll for one metre */
+api.toHere = function(){ if (scene !== "learn" || !learn) return false; scroller().scrollTop = Math.max(0, at(learn.here) - 7) * PX; scrolled(); return true; };
+
 /* ---- the other tabs: the same street, in a strip above the page ---- */
 var STRIP = {eye:[-1.9, -77, 2.5], at:[1.9, -62, 1.2], fov:60, shift:.33};
 api.strip = function(){ set("strip"); S.show(function(){ return S.crossing(STRIP, {on:lampNow || "red"}); }, "strip"); };

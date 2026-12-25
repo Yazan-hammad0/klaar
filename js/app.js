@@ -2209,29 +2209,23 @@ var LES_TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 
 function renderLearn(){
   var t = S.track, tr = S.t[t], done = tr.primers || {}, v = $("#v-learn");
   var order = ((window.LESSON_ORDER && LESSON_ORDER[t]) || []).filter(function(k){ return topicLesson(t, k); });
-  var way = pathFor(t), due = pathDue(t);
+  var way = pathFor(t), due = pathDue(t), html, i = 0;
   var nextK = null; if (!due) order.some(function(k){ if (!done[k]){ nextK = k; return true; } return false; });
-  function row(k, i){
-    var ls = lessonState(t, k), st = ls || (k === nextK ? "now" : ""), n = lessonQs(t, k), steps = topicLesson(t, k).length;
-    return '<li><button class="ln ' + st + '" data-ln="' + esc(k) + '"><span class="ln-dot">' + (ls === "done" ? LES_TICK : (i + 1)) + '</span>' +
-      '<span class="ln-main"><b>' + esc(k) + '</b><small>' + steps + (steps === 1 ? " step" : " steps") + (n ? ", " + n + (n === 1 ? " question" : " questions") : "") + '</small></span>' +
-      '<span class="ln-st">' + (LES_WORD[ls] || (st === "now" ? "Next" : "")) + '</span></button></li>';
+  /* one place on the road: its name, and in words whether you did it. Colour alone never says it */
+  function place(attr, name, st, small){
+    return '<li><button class="ln ' + st + '" ' + attr + '><b>' + esc(name) + '</b><span class="ln-st">' + (st === "done" ? LES_TICK : "") + (st === "now" ? "Next" : LES_WORD[st] || small) + '</span></button></li>';
   }
-  var html = '<h1 class="td-h">Learn</h1><p class="pk-sub">The lessons in order. Each one ends with questions on only what it taught.</p>';
+  function row(k){ var n = topicLesson(t, k).length; return place('data-ln="' + esc(k) + '"', k, lessonState(t, k) || (k === nextK ? "now" : ""), n + (n === 1 ? " step" : " steps")); }
   if (t === "civic"){
-    var i = 0;
-    PARTS.forEach(function(x){
-      var ks = order.filter(function(k){ return (TOPIC_PART[k] || "knm") === x[0]; });
-      if (!ks.length) return;
-      html += '<h2 class="pk-h">' + esc(x[1]) + '</h2><ol class="ln-path">' + ks.map(function(k){ return row(k, i++); }).join("") + '</ol>';
-    });
+    html = '<h1 class="td-h">Learn</h1>' + PARTS.map(function(x){ var ks = order.filter(function(k){ return (TOPIC_PART[k] || "knm") === x[0]; }); return ks.length ? '<h2 class="pk-h">' + esc(x[1]) + '</h2><ol class="ln-path">' + ks.map(row).join("") + '</ol>' : ""; }).join("");
   } else {
-    var ws = way && !due ? lessonState(t, way.name, pathQs(way)) : "";
-    if (way) html += '<div class="ln-path"><button class="ln ' + (due ? "now" : ws) + '" data-act="ln-way"><span class="ln-dot">' + (ws === "done" ? LES_TICK : "★") + '</span>' +
-      '<span class="ln-main"><b>' + esc(way.name) + '</b><small>' + way.steps().length + ' steps, for people who have driven abroad</small></span><span class="ln-st">' + (due ? "Next" : LES_WORD[ws]) + '</span></button></div>';
-    html += '<ol class="ln-path">' + order.map(row).join("") + '</ol>';
+    var ws = way && !due ? lessonState(t, way.name, pathQs(way)) : "", ready = order.filter(function(k){ return lessonState(t, k) === "done"; }).length, go = due ? way.name : nextK;
+    html = '<div class="lr"><div class="lr-view"><div class="lr-h"><h1>Learn</h1><p>' + ready + ' of ' + order.length + ' lessons done</p></div><ol class="lr-road">' +
+      (way ? place('data-act="ln-way"', way.name, due ? "now" : ws, way.steps().length + " steps") : "") + order.map(row).join("") +
+      '<li><button class="ln ln-end" data-act="ln-exam"><b>CBR theory exam</b><span class="ln-st">The end of this road</span></button></li></ol>' +
+      '<div class="lr-foot">' + (go ? '<button class="btn pop" data-act="ln-on">' + (Object.keys(done).length ? "Go on: " : "Start: ") + esc(go) + '</button>' : '<button class="btn pop" data-act="ln-exam">Take a mock exam</button>') +
+      '<button class="btn ghost" data-act="glossary">Words to know</button></div></div></div>';
   }
-  if (window.KLAAR_GLOSSARY) html += '<button class="row gl-open" data-act="glossary"><span class="badge">Aa</span><span class="row-main"><span class="row-title">Words to know</span><span class="row-sub">' + KLAAR_GLOSSARY.count(t) + ' terms, with the logic behind them</span></span><span class="nu-go">›</span></button>';
   v.innerHTML = html;
   var wy = $('[data-act="ln-way"]', v); if (wy) wy.addEventListener("click", function(){
     if (!ws) return startPath(t);
@@ -2243,6 +2237,9 @@ function renderLearn(){
     lessonSheet(k, lessonState(t, k), Math.min(UNIT_MAX, lessonQs(t, k)), function(){ practiseTopic(t, k); }, function(){ practiseTopic(t, k, true); });
   }); });
   var gl = $('[data-act="glossary"]', v); if (gl) gl.addEventListener("click", function(){ setView("glossary"); });
+  $$('[data-act="ln-exam"]', v).forEach(function(b){ b.addEventListener("click", function(){ setView("exams"); }); });
+  var on = $('[data-act="ln-on"]', v); if (on) on.addEventListener("click", function(){ if (due) startPath(t); else practiseTopic(t, nextK); });
+  if (t === "drive") KLAAR_ROAD.learn(v);
 }
 
 function lessonSheet(name, st, n, ask, read){
@@ -2349,7 +2346,7 @@ function setView(v){
   if (v === "glossary" && window.KLAAR_GLOSSARY) KLAAR_GLOSSARY.render($("#v-glossary"), S.track, function(){ setView(backTo); });
   if (v === "home"){ homeSub = null; renderHome(); }
   if (v === "profile") renderProfile();
-  scrollTop0();
+  if (v !== "learn" || !KLAAR_ROAD.toHere()) scrollTop0();   /* Learn opens where you are on the road */
 }
 function renderAll(){
   if (view === "feed") showPractice();
