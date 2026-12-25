@@ -2031,7 +2031,7 @@ function fetchNews(){
     var items = j.items.slice(0, 20), had = JSON.stringify(lsGet(NEWS_KEY) || []);
     if (had === JSON.stringify(items)) return;
     lsSet(NEWS_KEY, items);
-    if (view === "home" && !homeSub) renderHome();
+    if (view === "home" && !homeSub){ homeStale = true; freshDay(); }   /* waits, like a new day, if someone is busy */
   }).catch(function(){});
 }
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) fetchNews(); });

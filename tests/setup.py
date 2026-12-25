@@ -70,14 +70,14 @@ def exam(x):
 
 def open_app(b, storage=None, clock=None, dark=False):
     b.close_pages()
-    p = b.page(storage=storage, dark=dark)
+    p = b.page(dark=dark)
+    p.open("privacy/")  # same address, no app: every check starts from exactly this storage
+    p.js("localStorage.clear(); sessionStorage.clear();"
+         + "".join(f"localStorage.setItem({json.dumps(k)}, {json.dumps(v)});" for k, v in (storage or {}).items()))
     p.call("Page.addScriptToEvaluateOnNewDocument", source=FAKE)
     if clock:
         p.call("Emulation.setTimezoneOverride", timezoneId="Europe/Amsterdam")
         p.call("Page.addScriptToEvaluateOnNewDocument", source=CLOCK % clock)
-    if not storage:
-        p.open()
-        p.js("localStorage.clear(); sessionStorage.clear()")
     p.open()
     p.wait("!!window.KLAAR")
     time.sleep(0.3)
@@ -354,6 +354,16 @@ def new_day(b):
           "new day: the date being filled in is lost")
     click(p, "#v-home [data-act=plan-date-ok]", 0.8)
     check(count(p).startswith("0 of"), f"new day, after saving a date: still {count(p)!r}")
+
+    # news that arrives while the date is being filled in waits too
+    p = fresh()
+    time.sleep(1.8)  # the app's own first look at the news
+    click(p, "#v-home [data-act=plan-date-edit]")
+    type_date(p, "#plan-date-in", "2027-05-05")
+    p.js("localStorage.removeItem('klaarNews')")
+    shown(p)
+    time.sleep(0.8)
+    check(p.js("var d = document.querySelector('#plan-date-in'); !!d && d.value === '2027-05-05'"), "news: the date being filled in is lost")
 
     for name, open_it, close_it in (("a sheet", "document.querySelector('#confusing').click()", "document.querySelector('[data-act=cf-x]').click()"),
                                     ("the setup", "KLAAR_SETUP.open(true)", "document.querySelector('#setup').remove()")):
