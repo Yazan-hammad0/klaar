@@ -448,7 +448,7 @@ def fourth_screens(b):
     check(p.js("!(KLAAR.profile().exam || {}).drive") and "That date has passed" in p.js("document.body.innerText"), "Today: takes a date that has passed")
 
     java = (STORE / "android/app/src/main/java/klaar/drive/MainActivity.java").read_text()
-    check(re.search(r"LAUNCHED_FROM_HISTORY[\s\S]*if \(again\) forgetAddress\(\);\s*super\.onCreate\(savedInstanceState\);\s*forgetAddress\(\);", java), "Android: an old shortcut is used again")
+    check(re.search(r"savedInstanceState != null \|\| [^\n]*LAUNCHED_FROM_HISTORY[\s\S]*if \(again\) setIntent\([^\n]*setData\(null\)\);\s*super\.onCreate\(savedInstanceState\);[^\n]*\s*setIntent\(opened\);", java), "Android: an old shortcut is used again")
     notes = (ROOT / "docs/store/SUBMISSION.md").read_text(encoding="utf-8")
     check("under Profile, and today" not in notes and '"Add exam date"' in notes, "review notes: the wrong place for the exam date")
 
