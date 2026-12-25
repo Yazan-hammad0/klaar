@@ -9,7 +9,10 @@ Newest first.
 - **Lessons as a drive** (founder's idea, being tested): the car drives itself, you hold to drive, the world stops at a situation, you decide and see what it does. No steering, no score for speed. People choose their own mood.
 - **The app stays a light download:** only the mood you chose, and lesson packs that load ahead.
 - **The mock exam stays like the CBR exam:** 50 questions, 30 minutes, 44 to pass, no drive and no feedback in between.
-- **Advice, not decided yet:** live 3D, drawn by the phone. It replaces the first advice (scenes rendered in advance). Why, and what it costs: [LOOK-A2.md](LOOK-A2.md).
+- **Live 3D is the method**, decided after the founder drove the test on his iPhone: it runs smoothly, and seeing what happens after a wrong answer is what makes it work. Hold to drive, the three decisions, the endings and the moods stay. What it costs: [LOOK-A2.md](LOOK-A2.md).
+- **Real speeds:** 50 on the avenue, 30 in the neighbourhood, slower where a careful driver is slower. The meter never shows a made-up number.
+- **Ordinary neighbourhoods, not towers.** Most of the Netherlands looks like that. Every extra car, person or bike keeps the traffic and parking rules too.
+- **You choose the light before the first drive**, in one tap, and can change it during the drive.
 
 ## 24 December 2026: the name
 - **The app is Klaar Drive. Klaar stays the main brand.** The app still calls itself Klaar when it speaks ("Hi, I'm Klaar"), and the logo stays `klaar`.

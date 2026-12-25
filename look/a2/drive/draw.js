@@ -37,7 +37,6 @@ void main(){ w = lo + pos * span; t = uv / 128.; id = int(m + .5); gl_Position =
 
 var F_STREET = COMMON + `in vec3 w; in vec2 t; flat in int id; out vec4 o;
 void main(){
-  if (w.z > 2.4 && distance(w, eye) < 7.5) discard;                 /* a branch right in front of the camera would hide the road */
   vec4 a = mat(id, 0), b = mat(id, 1), c = mat(id, 2), f = mat(id, 3); vec3 view = w - eye; float d = length(view); view /= d;
   vec3 n = normalize(cross(dFdx(w), dFdy(w))); if (dot(n, view) > 0.) n = -n;
   vec3 col = a.rgb; float rough = a.w; int layer = int(b.z + (b.z < 0. ? -.5 : .5)); bool flat_ = f.w > .5;
@@ -73,7 +72,7 @@ var F_LIVE = COMMON + `in vec3 w, n, p, amb; flat in vec3 tint; flat in vec2 on;
 float lump(vec3 q){ vec3 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); vec2 k = i.xy + i.z * vec2(37., 17.), l = k + vec2(37., 17.); return mix(mix(mix(hash(k), hash(k + vec2(1., 0.)), f.x), mix(hash(k + vec2(0., 1.)), hash(k + 1.), f.x), f.y), mix(mix(hash(l), hash(l + vec2(1., 0.)), f.x), mix(hash(l + vec2(0., 1.)), hash(l + 1.), f.x), f.y), f.z); }
 void main(){
   vec4 a = mat(id, 0), b = mat(id, 1), c = mat(id, 2); vec3 view = w - eye; float d = length(view); view /= d; vec3 N = normalize(n); if (dot(N, view) > .15) N = -N; float kind = mat(id, 3).z;
-  if (kind > 4.5 && w.z > 2.4 && d < 7.5) discard;                 /* a branch right in front of the camera would hide the road */
+  if (kind > 4.5 && w.z > 4.3 && fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.0671, .00584)))) > smoothstep(6., 11., d)) discard;                 /* branches right in front of the camera would hide the road: they fade out. The trunk stays */
   vec3 col = id == ids.x && tint.r >= 0. ? tint : a.rgb;
   if (kind > 4.5) { float k = lump(p * vec3(9., 9., 4.5)) + .35 * lump(p * vec3(23., 23., 11.)); col = mix(vec3(.13, .115, .075), vec3(.46, .42, .29), smoothstep(.62, .74, k)); col = mix(col, vec3(.24, .21, .14), smoothstep(.30, .24, k)); }          /* a plane tree drops its bark in patches */
   float rough = a.w, metal = b.x; int layer = int(b.z + (b.z < 0. ? -.5 : .5)); if (layer == 7) col = texture(skins, vec3((p.x / 1.06 + .26) / .52, (p.z / .97 - .657) / .11, 7.)).rgb;
@@ -215,7 +214,7 @@ window.KlaarDraw = function(canvas, files){
       /* glow */
       var g = [], nt = mood == "night"; if (nt) BULBS.forEach(function(q){ g.push(q[0], q[1], 7.28, 3.2, 1, .80, .52, .5); });
       things.forEach(function(q){ var s = Math.sin(q.turn), c = Math.cos(q.turn); function at(x, y, z, r, col, k){ g.push(q.x + x * c + y * s, q.y - x * s + y * c, z, r, col[0], col[1], col[2], k); }
-        if (q.mesh == "car" || q.mesh == "other"){ if (q.blink) at(.98, -2.12, .84, 1.3, [1, .55, .08], nt ? .8 : .5); if (nt || q.brake) [-.75, .75].forEach(function(x){ at(x, -2.12, .84, q.brake ? 1.2 : .8, [1, .08, .04], nt ? .7 : .35); }); if (nt) [-.7, .7].forEach(function(x){ at(x, 2.05, .68, 1.6, [1, .92, .78], .6); }); }
+        if (q.mesh == "car" || q.mesh == "other" || q.mesh == "van"){ var van = q.mesh == "van", e = van ? 2.7 : 2.12, lit = nt || mood == "morning"; if (q.blink) at(.98, -2.12, .84, 1.3, [1, .55, .08], nt ? .8 : .5); if (lit || q.brake) [-.75, .75].forEach(function(x){ at(van ? x * 1.2 : x, -e, van ? 1.1 : .84, q.brake ? 1.2 : .8, [1, .08, .04], nt ? .7 : .35); }); if (lit) [-.7, .7].forEach(function(x){ at(x * (van ? 1.1 : 1), e - .05, van ? .85 : .68, nt ? 1.6 : 1.1, [1, .92, .78], nt ? .6 : .5); }); }
         else if (q.mesh == "tram"){ [-.8, .8].forEach(function(x){ at(x, q.front * 11.7, .9, 2.0, [1, .95, .85], nt ? .9 : .5); }); } else if (nt && q.mesh.slice(0, 4) == "bike") at(0, -1, .75, .5, [1, .1, .05], .8); });
       if (g.length){ gl.useProgram(P.dot.p); gl.uniformMatrix4fv(P.dot.u.vp, false, vp); gl.uniform1f(P.dot.u.px, f * H / 2); gl.bindVertexArray(dots); gl.bindBuffer(gl.ARRAY_BUFFER, dotBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g), gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, g.length / 8); calls++;
         if (nt){ gl.useProgram(P.rain.p); gl.uniform1f(P.rain.u.t, time); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(rain); gl.drawArrays(gl.LINES, 0, 840); gl.enable(gl.DEPTH_TEST); calls++; } gl.depthMask(true); gl.disable(gl.BLEND); }
