@@ -33,13 +33,13 @@ main:focus,h1:focus,h2:focus{outline:none}
 .gap{flex:1 0 13rem;pointer-events:none} .gap.tall{flex-basis:20rem}
 .scr.lights .gap{flex-basis:19rem}
 .top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:2.75rem;margin-bottom:.9rem}
-.brand{display:flex;align-items:center;gap:.5rem;font-weight:750;font-size:1.55rem;letter-spacing:-.02em;line-height:1;color:var(--ink)}
-.brand svg{width:2rem;height:2rem;flex:none}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:750;font-size:min(1.55rem,8.5vw);letter-spacing:-.02em;line-height:1;color:var(--ink)}
+.brand svg{width:min(2rem,44px);height:min(2rem,44px);flex:none}
 @media (prefers-color-scheme:dark){.brand{color:#F3EFE2}}
 /* back to Today: a small sign with a point, and on the right the light that follows you everywhere */
 .stop{position:relative;min-height:2.75rem;padding:.45rem .85rem .3rem 1.5rem;color:#fff;font-weight:620}
 .stop::before,.stop::after{content:"";position:absolute;inset:0;clip-path:polygon(100% 0,1.1rem 0,0 50%,1.1rem 100%,100% 100%);background:var(--paint)} .stop::after{inset:2.5px 2.5px 2.5px 4px;background:var(--blue)} .stop span{position:relative;z-index:1}
-.light{display:block;width:min(11.2rem,46vw)} .light svg{display:block;width:100%}
+.light{display:block;width:min(11.2rem,46vw);background:#14202E;border:2.5px solid #F7F4EA;border-radius:.45rem;padding:.28rem .3rem .1rem;color:#FFF3CF;text-align:center} .light svg{display:block;width:100%} .light b{display:block;font-size:max(16px,min(1rem,5vw));font-weight:600;line-height:1.3}
 
 /* ---- the message board over the road: a question ---- */
 .board{position:relative;margin-top:.1rem}
@@ -71,10 +71,10 @@ details summary{list-style:none;cursor:pointer;display:inline-block;min-height:2
 @keyframes up{from{transform:translateY(120%)}to{transform:none}}
 
 /* ---- four answers on one direction sign ---- */
-.ways{background:var(--paint);padding:2.5px;border-radius:4px;margin-bottom:.6rem} .ways>div{background:var(--blue);border-radius:2px;padding:0 .95rem}
-.ways button{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;min-height:3.05rem;padding:.65rem 0 .5rem;color:#fff;font-weight:620;font-size:1.1rem;line-height:1.2} .ways button+button{border-top:2px solid var(--paint)}
-.ways button:active{background:var(--blue-low)} .ways .mark{width:1.9rem;height:1.9rem;flex:none;margin-top:-.2rem} .ways .mark :first-child{stroke:#fff;stroke-width:2} .ways .yes span{font-weight:780} .ways .no span{text-decoration:line-through;text-decoration-thickness:2px}
-
+.ways{position:relative;margin-bottom:.6rem} .ways::before{content:"";position:absolute;left:1.55rem;top:-.6rem;bottom:-20rem;width:.72rem;background:var(--steel);border-right:.22rem solid var(--steel-low);border-radius:.36rem .36rem 0 0} .ways>div{position:relative;display:grid;gap:.4rem}
+.ways button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;min-height:3rem;padding:.6rem 2rem .45rem 1rem;color:#fff;font-weight:620;font-size:1.1rem;line-height:1.2}
+.ways button::before,.ways button::after{content:"";position:absolute;inset:0;z-index:0;background:var(--paint);clip-path:polygon(0 0,calc(100% - 1.4rem) 0,100% 50%,calc(100% - 1.4rem) 100%,0 100%)} .ways button::after{inset:2.5px 4px 2.5px 2.5px;background:var(--blue)} .ways button>*{position:relative;z-index:1}
+.ways button:active::after{background:var(--blue-low)} .ways .mark{width:1.9rem;height:1.9rem;flex:none;margin-top:-.2rem} .ways .mark :first-child{stroke:#fff;stroke-width:2} .ways .yes span{font-weight:780} .ways .no>span:first-child{text-decoration:line-through;text-decoration-thickness:2px} .ways .no::after{background:#46566A} .ways .no .sr{position:absolute}
 /* ---- the banner between the houses ---- */
 .banner{position:relative;padding:1.2rem 1.35rem 1.35rem;transform-origin:50% -1rem}
 .banner .cloth{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -101,6 +101,7 @@ details summary{list-style:none;cursor:pointer;display:inline-block;min-height:2
 .signpost{position:relative;display:flex;flex-direction:column;gap:.55rem;padding-top:.7rem}
 .signpost::before{content:"";position:absolute;left:1.55rem;top:0;bottom:-20rem;width:.72rem;background:var(--steel);border-right:.22rem solid var(--steel-low);border-radius:.36rem .36rem 0 0}
 .scr{overflow-x:clip}
+.lights .signpost::before{top:1.6rem}
 .plank{position:relative;display:flex;align-items:center;gap:.75rem;width:100%;min-height:3.5rem;padding:.72rem 2.5rem .6rem 1.1rem;color:#fff;font-weight:650;font-size:1.13rem;line-height:1.22;transition:transform .12s}
 .plank::before,.plank::after{content:"";position:absolute;z-index:0;clip-path:polygon(0 0,calc(100% - var(--tip)) 0,100% 50%,calc(100% - var(--tip)) 100%,0 100%)}
 .plank::before{--tip:1.7rem;inset:0;background:var(--paint)}
@@ -128,6 +129,7 @@ details summary{list-style:none;cursor:pointer;display:inline-block;min-height:2
 .plate{position:absolute;left:0;top:0;background:#FBF9F2;color:#14202E;border:2px solid #14202E;border-radius:3px;font-weight:700;font-size:1rem;line-height:1.15;padding:.38rem .55rem .24rem;white-space:nowrap}
 .plate{font-size:min(1.05rem,6vw)}
 .plate.big{font-size:min(1.25rem,6.6vw);padding:.45rem .7rem .28rem}
+.plate small{display:block;font-size:max(16px,.8em);font-weight:560;text-align:center;margin-top:.1rem}
 .plate.on{background:#19B35C;color:#0B1A12;border-color:#0B1A12;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;padding:.36rem .7rem .22rem;animation:lit .5s cubic-bezier(.2,.9,.25,1) both}
 @keyframes lit{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
 .shout{position:absolute;left:0;top:0;font-weight:850;font-size:1.7rem;color:#fff;-webkit-text-stroke:.42rem #14202E;paint-order:stroke fill;letter-spacing:.01em;white-space:nowrap}
@@ -171,10 +173,11 @@ details summary{list-style:none;cursor:pointer;display:inline-block;min-height:2
 .spot .name{display:block;position:relative;background:var(--blue);color:#fff;font-weight:620;font-size:min(1.06rem,7.2vw);line-height:1.18;padding:.58rem .75rem .46rem;border-radius:3px;box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 3.5px #fff;width:fit-content;max-width:100%}
 .spot .name small{display:block;font-size:1rem;font-weight:450;margin-top:.12rem}
 .spot .mark{float:left;width:2rem;height:2rem;margin:.15rem .6rem 0 0} .spot .mark circle{stroke:#fff;stroke-width:2} .spot.done .name>span{display:block;overflow:hidden}
+.spot .cut{display:inline-block} .spot .cut::first-letter{text-transform:uppercase}
 .spot .leg{position:absolute;left:1.1rem;top:50%;height:calc(50% + 1.3rem);width:.34rem;background:var(--steel-low)}
 .spot.next .name{background:var(--yellow);color:#14202E;box-shadow:inset 0 0 0 2px var(--yellow),inset 0 0 0 4px #14202E} .spot.next small{font-weight:600}
 body .spot.next .name{font-size:min(1.25rem,8vw);font-weight:700}
-.place{position:absolute;transform:translateY(-50%);color:#C6C8C8;font-weight:450;font-size:max(16px,min(1rem,6vw));line-height:1;white-space:nowrap;padding-top:.14em}
+.place{position:absolute;transform:translateY(-50%);color:#E6E5DF;font-weight:450;font-size:max(16px,min(1rem,6vw));line-height:1;white-space:nowrap;padding-top:.14em}
 
 /* the tram that passes when you go somewhere else in town */
 #tram{position:fixed;inset:0;pointer-events:none;overflow:hidden;visibility:hidden}

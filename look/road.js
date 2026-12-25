@@ -11,6 +11,8 @@ var PLACES = [
 ];
 var spots = [], heads = [], z = 0;
 PLACES.forEach(function(p){ p.z0 = z; p.zh = z + (p.at || 4.5); heads.push({name:p.name, z:p.zh, up:p.up || 0, x:p.id === "round" ? 11.6 : p.id === "town" ? 9.6 : p.id === "rail" ? 5.4 : p.id === "ring" || p.id === "motor" ? 8.6 : 4.6}); z += p.head || HEAD; p.zl = z; for (var i = 0; i < p.n; i++){ spots.push({z:z + STEP / 2, place:p.id}); z += STEP; } p.z1 = z; });
+/* the roundabout lesson stands before the roundabout: `stop` is where you wait, just short of the shark teeth */
+spots[1].z = PLACES[1].z0 + 5.8; spots[1].stop = PLACES[1].zh - 10.4 - 2.6;
 heads.push({name:"The exam", z:z + 4.5, up:5.6, x:8.6}); var END = z, by = {}; PLACES.forEach(function(p){ by[p.id] = p; });
 
 function build(){

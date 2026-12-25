@@ -12,7 +12,7 @@ Open `look/index.html` from a local server (`python3 -m http.server 8765`, then 
 
 ## What is real
 - Seven connected screens: Today, Learn, a lesson step, a question, the right answer, the wrong answer, the result. All by tapping, in light and dark.
-- The town is drawn by our own code (`gl.js`, `kit.js`, `world.js`, `road.js`, `stage.js`), without a library or a picture file. The JavaScript and CSS are 54 KB compressed. The font is Overpass (open licence, in `look/fonts/`).
+- The town is drawn by our own code (`gl.js`, `kit.js`, `world.js`, `road.js`, `stage.js`), without a library or a picture file. The JavaScript and CSS are 55 KB compressed. The font is Overpass (open licence, in `look/fonts/`).
 - An ordinary question with four answers in words, as an extra state behind Practice: you stand behind your own car, with the answers as four lines on one direction sign. Fog comes only after you answer. Its text and source also come from the app.
 - The question, the lesson step, the lesson names, their order, the step counts and both source links come from the app's own files (`js/content.js`, `js/lessons.js`).
 - The scene is worked out from the answer: the same positions draw the picture and feed the test that measures the room between road users.
@@ -31,6 +31,25 @@ Open `look/index.html` from a local server (`python3 -m http.server 8765`, then 
 
 ## Critique log
 Asked each round, with the logo and name covered: which parts could belong to any app, and what looks broken or hard to read?
+
+### Fresh round 3
+By a third critic who had not seen it before, again without the logo. The last item is from the coordinator.
+
+| What the critic said | What changed |
+|---|---|
+| Wrong: half a car, a small cyclist, a blank wall and empty asphalt | The camera stands low beside her. Her face, both hands and the whole tail of the car are in one picture |
+| Result: a smile with angry brows, and a shadow like a beard in the dark | Raised brows and a crooked smile. Faces are lit evenly, day and night |
+| Question: dull brown indicators | The right one lights up first and stays lit while the street holds still, and always with reduced motion |
+| "In fog like this" in the dark is only darkness | Pale grey fog that glows ahead of the headlights and red around the fog light |
+| "You are here" at the roundabout, but the car is past it | The sign and the car are before the roundabout. The car waits just short of the shark teeth |
+| "Step 5 of 6", 7 dots and "8 out of 10" seem to disagree | The light says it in words: "7 right, 1 to go". The road says "8 of 10 right". The step count is gone from Today and Learn |
+| The button's post cuts into "out of 10" | The post starts behind the button |
+| Four rows in one box, and two red crosses | Each answer is its own plank on one post. One cross, on the chalk board. Your own answer is struck through and named for a screen reader |
+| The car: lenses, tyres, floating | Flat orange lenses, round and wider tyres, dark ground under the car |
+| Learn repeats "Priority:" | Left out on the sign, still there for a screen reader. Place names are whiter. The cyclist in the tab bar is the same woman |
+| "klaar" on Today runs over the church tower | The tower stands further right, behind the light, so the name has open sky, on small phones and at double text size too |
+
+Left as it is: at double text size you still scroll to reach the street. On a phone 375 by 667, the button after a worded question starts below the edge, one short scroll away. She is not in the fog question.
 
 ### Fresh round 2
 By another critic who had not seen it before, and saw the screens without the logo.

@@ -95,7 +95,7 @@ function Stage(canvas){
     P.parts.forEach(function(p){ if (p.z0 == null || (p.z1 > c.at[2] - (c.back || 30) && p.z0 < c.at[2] + (c.front || 90))) list.push({g:p.g}); });
     env.t = t; env.head = null; tintYou = s.night ? c.map ? [2.3, 1.7, 1.2] : [1.65, 1.12, 1.0] : null; if (s.night && c.map){ env.shade = env.shade.map(function(v){ return v * 1.3; }); env.light = env.light.map(function(v){ return v * 1.3; }); }
     if (s.place === "lights") lights(list, s, env); else if (s.place === "turn") (s.behind ? behind : junction)(list, s, env); else s.mills = P.lamps.mills, window.TownRoad.life(list, s, env, {M:M, rider:rider, walker:walker, carItem:carItem});
-    if (s.fog && !c.map){ var fg = s.night ? [.17, .20, .25] : [.80, .83, .84]; env.sky = env.sky.map(function(v, i){ return lerp(v, fg[i], s.fog); }); }
+    if (s.fog && !c.map){ var fg = s.night ? [.40, .44, .50] : [.82, .85, .86]; env.sky = env.sky.map(function(v, i){ return lerp(v, fg[i], s.fog); }); }
     view.vp = c.map ? mapView(c) : lookAt(c); view.eye = c.eye || [c.at[0], 60, c.at[2] - 40];
     env.eye = view.eye; env.haze = c.map ? [0, 0] : s.fog ? [lerp(60, 7, s.fog), lerp(200, 48, Math.pow(s.fog, .4))] : c.haze || [45, 170]; env.focus = c.focus || c.at; env.span = c.span || 34;
     env.dir = s.night ? [.45, .8, -.35] : c.sun || [-.62, .78, -.42];
@@ -126,15 +126,15 @@ function Stage(canvas){
   /* right behind your own car on the main road: for questions about the car itself */
   function behind(out, s, env){
     var z = -38, f = s.fog || 0; out.push(carItem(M.you, {x:D.LANE, z:z, dir:0}, {7:f, 8:f > .55 ? 1 : 0})); env.head = [D.LANE, z + 2, 0, 1];
-    env.pools = [[D.LANE, 3.6, z - 5, 8.5]];
+    env.pools = [[D.LANE, 3.6, z - 5, 8.5]]; if (f > 0){ env.fogA = [D.LANE, .8, z + 5, f * (s.night ? .8 : .7)]; env.fogB = [D.LANE - .61, .43, z - 2.1, f > .55 ? .75 : 0]; }
   }
   function junction(out, s, env){
-    var q = T.turnState(s.kind, s.w), sig = new Float32Array(9), on = s.blink == null ? (s.t * 1.45) % 1 < .55 : s.blink, you = q.you;
-    out.push(carItem(M.you, you, {3:you.blink ? on ? 1 : .3 : 0})); env.head = [you.x + Math.sin(you.dir) * 2, you.z + Math.cos(you.dir) * 2, Math.sin(you.dir), Math.cos(you.dir)];
-    q.bike.t = s.t; q.bike.look = s.kind === "wrong" ? .7 * ease((s.w - 1.2) / .4) - 1.35 * ease((s.w - 2.1) / .4) : 0; q.bike.mood = s.kind === "wrong" && s.w > .5 ? -1 : s.kind === "right" && s.w > 3.4 ? 1 : 0; rider(out, "anna", q.bike.x, q.bike.z, 0, q.bike);
+    var q = T.turnState(s.kind, s.w), sig = new Float32Array(9), on = s.blink, you = q.you;
+    out.push(carItem(M.you, you, {3:you.blink ? on ? 1 : .35 : 0})); env.head = [you.x + Math.sin(you.dir) * 2, you.z + Math.cos(you.dir) * 2, Math.sin(you.dir), Math.cos(you.dir)];
+    q.bike.t = s.t; q.bike.look = s.kind === "wrong" ? .7 * ease((s.w - 1.2) / .4) - 2.35 * ease((s.w - 2.1) / .4) : 0; q.bike.mood = s.kind === "wrong" && s.w > .5 ? -1 : s.kind === "right" && s.w > 3.4 ? 1 : 0; rider(out, "anna", q.bike.x, q.bike.z, 0, q.bike);
     if (q.bike.skid > .05) out.push({g:M.skid, flat:true, m:m4.mul(m4.move(q.bike.x, 0, q.bike.z - .53 - q.bike.skid), m4.scale(1, 1, q.bike.skid))});
     if (s.rings) out.push({g:M.ring, flat:true, m:m4.mul(m4.move(you.x, 0, you.z), m4.scale(1.75 * s.rings, 1, 2.75 * s.rings))}, {g:M.ring, flat:true, m:m4.mul(m4.move(q.bike.x, 0, q.bike.z), m4.scale(1.0 * s.rings, 1, 1.5 * s.rings))});
-    env.pools = s.close ? [[q.bike.x - 4, 4, q.bike.z + 1.5, 7.6], [you.x - 5, 4, you.z - 1, 8]] : [[q.bike.x - .6, 5, q.bike.z - .8, 6], [you.x - 2, 3.6, you.z - 3, 7.5]];
+    env.pools = s.close ? [[q.bike.x - 2.5, 5, q.bike.z + 1, 6], [you.x - 5, 4, you.z - 1, 8]] : [[q.bike.x - .6, 5, q.bike.z - .8, 6], [you.x - 2, 3.6, you.z - 3, 7.5]];
     walker(out, "kees", 21 + (s.t * 1.1) % 16, -4.4, Math.PI / 2, s.t);
     /* the other way: traffic on the left half, coming towards you */
     if (!s.close) {     var z = 75 - ((s.t * 7.5 + 20) % 150); out.push(carItem(M.white, {x:-D.LANE, z:z, dir:Math.PI})); }

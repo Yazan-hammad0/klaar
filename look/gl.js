@@ -26,7 +26,7 @@ function lerp(a, b, t){ return a + (b - a) * t; }
 
 /* what a surface is made of; the shader draws the pattern */
 var MAT = {plain:0, brick:1, asphalt:2, tiles:3, water:4, grass:5, clinker:6, glass:7, glow:8, paint:9, roof:10, lit:11, red:12, leaf:13, sign:14, cloud:15,
-           lensR:16, lensA:17, lensG:18, check:19, indR:20, indL:21, brake:22, head:23, tail:24, glow2:25, fog:26};
+           lensR:16, lensA:17, lensG:18, check:19, indR:20, indL:21, brake:22, head:23, tail:24, glow2:25, fog:26, skin:27};
 
 var hexes = {};
 function rgb(h){
@@ -153,7 +153,8 @@ precision highp float; precision highp int; precision highp sampler2DShadow;
 in vec3 vW, vN, vC, vS; flat in int vMat; out vec4 o;
 uniform sampler2DShadow uShadow;
 uniform vec3 uDir, uShade, uLight, uSky, uEye, uLampK[10]; uniform float uNight, uT, uTexel; uniform vec2 uHaze;
-uniform vec4 uLamp[10]; uniform int uLamps; uniform vec4 uHead; uniform float uSig[9];
+uniform vec4 uLamp[10]; uniform int uLamps; uniform vec4 uHead, uFogA, uFogB; uniform float uSig[9];
+float ray(vec3 p){ vec3 d = normalize(vW - uEye); return length(cross(p - uEye, d)); }
 float hash(vec2 p){ p = fract(p * vec2(.1031, .11369)); p += dot(p, p.yx + 19.19); return fract(p.x * p.y * 95.43); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
 /* bricks of size s: returns tone, 1 is the plain colour. Fades to plain when a brick gets smaller than the pixels */
@@ -177,12 +178,12 @@ void main(){
   else if (m == 4){ float a = sin(g.x * .8 + sin(g.y * .5 + uT * .25) * 1.6 + uT * .3) * sin(g.y * 3.1 + sin(g.x * .35) + uT * .5); c *= 1. + .16 * step(.72, a) - .07 * step(a, -.6); }
   else if (m == 7 || m == 11){ float d = fract((wall.x + wall.y) * .23); c = mix(c, vec3(.82, .93, .96), .32 * (step(d, .22) + step(.32, d) * step(d, .4))); }
   if (m == 11 && uNight > .5){ c = vec3(1., .80, .45) * (.86 + .14 * step(.5, fract(wall.y * 1.1))); glow = 1.; }
-  if (m >= 16){
+  if (m >= 16 && m < 27){
     float s = uSig[m == 16 ? 0 : m == 17 ? 1 : (m == 18 || m == 19) ? 2 : m == 20 ? 3 : m == 21 ? 4 : m == 22 ? 5 : m == 23 ? 6 : m == 26 ? 8 : 7];
     if (m == 19) c = mix(vec3(.13, .22, .19), vec3(1.), s); else c = mix(vC * .30, min(vC * 1.12, 1.), s);
     if (m == 24) c = mix(vC, vec3(1., .22, .16), max(s, uNight * .55));
     if (m == 23) c = mix(vC, vec3(1., .97, .84), uNight);
-    if (m == 20 || m == 21) { c = mix(vC, vec3(1., .50, .04), s); glow = max(glow, s); }
+    if (m == 20 || m == 21) { c = mix(vC, vec3(1., .56, .05), s); glow = max(glow, s); }
     glow = max(s, m >= 22 && m != 26 ? uNight : 0.);
   }
   if (m == 25){ c = vC; glow = 1.; }
@@ -210,7 +211,11 @@ void main(){
     }
   }
   col = mix(col, c, glow);
+  if (m == 27) col = c * mix(vec3(1.), vec3(.96, .92, .95), uNight) * (.92 + .08 * lit);   /* faces stay readable in any light */
   float far = smoothstep(uHaze.x, uHaze.y, distance(vW, uEye)); if (uHaze.y > 0.) col = mix(col, uSky, m == 15 ? 0. : far * (uHaze.y < 60. && m != 26 ? 1. : .8));
+  /* fog lights up where a lamp shines into it: uFogA ahead of the headlights, uFogB around the red rear fog light. w is how much */
+  if (uFogA.w > 0.){ float d = ray(uFogA.xyz), a = distance(uFogA.xyz, uEye); col = mix(col, vec3(.98, .95, .84), uFogA.w * exp(-d * d * .55) * smoothstep(a - 2.5, a + 1., distance(vW, uEye))); }
+  if (uFogB.w > 0. && m != 26){ float d = ray(uFogB.xyz); col = mix(col, vec3(1., .20, .14), uFogB.w * exp(-d * d * 7.)); }
   o = vec4(col, 1.);
 }`;
 var DVS = `#version 300 es
@@ -276,7 +281,7 @@ function Renderer(canvas){
     gl.uniform3fv(u.uDir, zc); gl.uniform3fv(u.uShade, env.shade); gl.uniform3fv(u.uLight, env.light); gl.uniform3fv(u.uSky, env.sky); gl.uniform3fv(u.uEye, env.eye);
     gl.uniform1f(u.uNight, env.night ? 1 : 0); gl.uniform1f(u.uT, env.t); gl.uniform1f(u.uTexel, 1 / SIZE); gl.uniform2fv(u.uHaze, env.haze);
     var lamps = env.night ? env.lamps.slice(0, 10) : [], arr = new Float32Array(40), tone = new Float32Array(30); lamps.forEach(function(l, i){ arr.set(l.slice(0, 4), i * 4); tone.set(l[4] || env.lampC, i * 3); });
-    gl.uniform4fv(u.uLamp, arr); gl.uniform3fv(u.uLampK, tone); gl.uniform1i(u.uLamps, lamps.length); gl.uniform4fv(u.uHead, env.head || [0, 0, 0, 0]);
+    gl.uniform4fv(u.uLamp, arr); gl.uniform3fv(u.uLampK, tone); gl.uniform1i(u.uLamps, lamps.length); gl.uniform4fv(u.uHead, env.head || [0, 0, 0, 0]); gl.uniform4fv(u.uFogA, env.fogA || [0, 0, 0, 0]); gl.uniform4fv(u.uFogB, env.fogB || [0, 0, 0, 0]);
     list.forEach(function(d){
       gl.uniformMatrix4fv(u.uM, false, d.m || I); gl.uniform3fv(u.uTint, d.tint || WHITE); gl.uniform1fv(u.uSig, d.sig || ZERO);
       gl.bindVertexArray(d.g.vao); gl.drawArrays(gl.TRIANGLES, 0, d.g.n); triangles += d.g.n / 3;

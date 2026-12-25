@@ -74,7 +74,7 @@ function buildLights(){
   K.boat(M, -16, 17.2, 90, "#1F5C8C"); K.boat(M, 15, 24.4, -90, "#A8322B"); K.boat(M, 27, 17, 90, "#2F6E52"); K.boat(M, -29, 24.5, -90, "#E9E3D2");
   /* behind the canal the old fronts look at you; the road slips between them to the church */
   row(M, WALK + .3, 32, 180, 1, 0, 8, 5); row(M, -WALK - .3, 32, 180, -1, 0, 8, 9);
-  row(M, WALK + 6, 41, -90, 0, 1, 6, 3); row(M, -WALK - 6, 41, 90, 0, 1, 6, 7); church(M, 1.5, 78);
+  row(M, WALK + 6, 41, -90, 0, 1, 6, 3); row(M, -WALK - 6, 41, 90, 0, 1, 6, 7); church(M, 9.5, 78);
   [60, 66, 72].forEach(function(z, i){ [-6.4, 8.6].forEach(function(x, j){ K.tree(M, x + j * i * .3, z, 1.1, 200 + i * 2 + j); }); }); [-26, -19, 13, 21, 30].forEach(function(x, i){ K.tree(M, x, 29.2, .82, 20 + i); }); [-34, -24.5, -14, 14.5, 25, 36].forEach(function(x, i){ K.tree(M, x, 11.4, .8, 40 + i); });
   /* this side: a corner shop left and right, more behind you */
   row(M, -WALK, -12.5, 90, 0, -1, 7, 2, {shop:true}); row(M, WALK, -12.5, -90, 0, -1, 7, 6, {shop:true});

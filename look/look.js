@@ -31,14 +31,18 @@ var OK = '<svg class="mark" viewBox="0 0 32 32" role="img" aria-label="Correct">
 var NO = '<svg class="mark" viewBox="0 0 32 32" role="img" aria-label="Wrong"><path d="M10 1.5h12L30.500 10v12L22 30.500H10L1.500 22V10z" fill="#B3241B"/><path d="M10.500 10.500l11 11M21.500 10.500l-11 11" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 var HALF = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#14202E" stroke-width="4"/><path d="M16 3a13 13 0 0 0 0 26z" fill="#14202E"/></svg>';
 var RIDER = '<svg viewBox="0 0 54 61" aria-hidden="true"><g class="ride" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="wheel"><circle cx="12" cy="47" r="9.500" stroke="#14202E" stroke-width="2.600"/><path d="M12 38v18M3 47h18" stroke="#C9CED1" stroke-width="1"/></g><g class="wheel"><circle cx="42" cy="47" r="9.500" stroke="#14202E" stroke-width="2.600"/><path d="M42 38v18M33 47h18" stroke="#C9CED1" stroke-width="1"/></g>' +
-  '<path d="M12 47l8-15h15l7 15M20 32l5 15h-13M25 47l10-15-1.500-6h-4" stroke="#F6B719" stroke-width="2.600"/><path d="M16.500 30.500h7" stroke="#14202E" stroke-width="3.600"/><path d="M22 28l7 7-3 11M22 28l3 9-3 8" stroke="#1D2A3A" stroke-width="4.600"/><path d="M21.500 27c0-6 1-11 3.500-13" stroke="#5FB0D8" stroke-width="8.500"/><path d="M25.500 16l3 7 5 2" stroke="#4A97BE" stroke-width="3.600"/><path d="M24 11.500l-7 3" stroke="#F6B719" stroke-width="3.600"/><circle cx="27" cy="6.500" r="4.700" fill="#EDC09B"/><path d="M22.500 7c-.5-5 3-6.500 5.500-5.700 2 .6 3 1.800 3.200 2.700-3 .3-5 .3-5.500 4z" fill="#4A2A1E" stroke="#4A2A1E" stroke-width="1"/></g></svg>';
+  '<path d="M12 47l8-15h15l7 15M20 32l5 15h-13M25 47l10-15-1.500-6h-4" stroke="#14202E" stroke-width="2.600"/><path d="M5.500 35h10v8.500h-10z" fill="#3D8A72" stroke="#3D8A72" stroke-width="1.500"/><path d="M37 24.500h11v6.500H37z" fill="#B88555" stroke="#B88555" stroke-width="1.500"/><path d="M40 23c1-2.500 4-2.500 5 0" stroke="#7FC06A" stroke-width="3"/><path d="M16.500 30.500h7" stroke="#5A3B28" stroke-width="3.600"/><path d="M22 28l7 7-3 11M22 28l3 9-3 8" stroke="#1D2A3A" stroke-width="4.600"/><path d="M21.500 27c0-6 1-11 3.500-13" stroke="#3E8DBB" stroke-width="8.500"/><path d="M25.500 16l3 7 5 2" stroke="#5FAAD3" stroke-width="3.600"/><path d="M27 11.500l-8 3.500" stroke="#F6C62F" stroke-width="3.600"/><circle cx="27" cy="6.500" r="4.700" fill="#EDC09B"/><path d="M22.500 7c-.5-5 3-6.500 5.500-5.700 2 .6 3 1.800 3.200 2.700-3 .3-5 .3-5.500 4z" fill="#5B3422" stroke="#5B3422" stroke-width="1"/><circle cx="21.500" cy="3" r="2.600" fill="#5B3422"/></g></svg>';
 var CAT = '<svg class="attic" viewBox="0 0 84 92" aria-hidden="true"><rect x="2" y="2" width="80" height="82" fill="#F7F4EA"/><rect class="pane" x="9" y="9" width="66" height="68"/><path d="M22 77V56c0-8 4-13 9-15l-1-10 7 5h8l7-5-1 10c5 3 8 8 8 14l1 22z" fill="#E08A3C"/><path d="M59 77c9 0 12-6 11-15" fill="none" stroke="#E08A3C" stroke-width="5" stroke-linecap="round"/><path d="M36 45v2M46 45v2M39 50.500l2 1.500 2-1.500" stroke="#14202E" stroke-width="2.400" stroke-linecap="round" fill="none"/><path d="M42 9v20M9 29h66" stroke="#F7F4EA" stroke-width="4"/><rect x="0" y="82" width="84" height="8" fill="#F7F4EA"/></svg>';
 function banner(html, cls, delay){
   return '<div class="banner ' + (cls || "") + '"' + (delay ? ' style="animation-delay:' + delay + 's"' : "") + '><svg class="rope l up" viewBox="0 0 96 38" preserveAspectRatio="none" aria-hidden="true"><path d="M96 36Q50 26 0 2"/></svg><svg class="rope r up" viewBox="0 0 96 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36Q46 26 96 2"/></svg><svg class="rope l dn" viewBox="0 0 96 38" preserveAspectRatio="none" aria-hidden="true"><path d="M96 4L0 34"/></svg><svg class="rope r dn" viewBox="0 0 96 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4L96 34"/></svg>' +
     '<svg class="cloth" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 5 100 0Q99.300 50 100 98Q50 103 0 98Q.7 50 0 0Z" fill="var(--cloth)"/><path d="M0 0Q6 7 9.500 17Q4 9 0 6ZM100 0Q94 7 90.500 17Q96 9 100 6ZM0 98Q6 92 9 84Q4 90 0 93ZM100 98Q94 92 91 84Q96 90 100 93Z" fill="var(--cloth-fold)"/></svg><i class="ring" style="left:.42rem;top:.5rem"></i><i class="ring" style="right:.42rem;top:.5rem"></i><i class="ring" style="left:.42rem;bottom:.6rem"></i><i class="ring" style="right:.42rem;bottom:.6rem"></i><div class="txt">' + html + '</div></div>'; }
 /* the same light on every screen: red, the eight small lamps, green. Never colour alone: green has the check */
 function light(n, no, label){ var x = ""; for (var i = 0; i < NEED; i++) x += '<circle cx="' + (46 + i * 14) + '" cy="18" r="4.600" fill="' + (i < n ? "#FFE28A" : "#465364") + '"/>';
-  return '<span class="light"><svg viewBox="0 0 186 36" aria-hidden="true"><rect x="1.500" y="1.500" width="183" height="33" rx="7" fill="#14202E" stroke="#F7F4EA" stroke-width="3"/><circle cx="21" cy="18" r="10" fill="' + (n < NEED ? "#F0402F" : "#4A2526") + '"/>' + x + '<circle cx="165" cy="18" r="10" fill="' + (n < NEED ? "#1F4638" : "#19B35C") + '"/><path d="M160.500 18.300l3.200 3.200 6-6.600" fill="none" stroke="' + (n < NEED ? "#7E9A8E" : "#fff") + '" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr">' + label + " " + no + ". " + n + " of the " + NEED + ' right answers you need.</span></span>'; }
+  return '<span class="light"><svg viewBox="6 4 174 28" aria-hidden="true"><circle cx="21" cy="18" r="10" fill="' + (n < NEED ? "#F0402F" : "#4A2526") + '"/>' + x + '<circle cx="165" cy="18" r="10" fill="' + (n < NEED ? "#1F4638" : "#19B35C") + '"/><path d="M160.500 18.300l3.200 3.200 6-6.600" fill="none" stroke="' + (n < NEED ? "#7E9A8E" : "#fff") + '" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><b>' + count(n) + '</b><span class="sr">' + label + " " + no + '.</span></span>'; }
+/* what a lamp is, in words, wherever the light is */
+function count(n){ return n < NEED ? n + " right, " + (NEED - n) + " to go" : n + " right, klaar"; }
+/* on a sign the family name is left out, but it stays in the text for a screen reader */
+function short(k){ return k.indexOf("Priority: ") ? esc(k) : '<span class="sr">Priority: </span><span class="cut">' + esc(k.slice(10)) + '</span>'; }
 /* the dark message board over the road: questions */
 function board(html, cls){ return '<div class="board ' + (cls || "") + '"><i class="arm" aria-hidden="true"></i><div class="led">' + html + '</div></div>'; }
 /* the chalk board on the pavement: what just happened, and why if you ask */
@@ -71,8 +75,8 @@ var CAMS = {
   learn:function(){ var s = mapScale(); return {map:true, at:[0, 0, (learnH() - learnPad() - screen.scrollTop - H * .8) / (s * .8)], cx:W / 2 - col / 2 + 7.7 * s * (rem > 20 ? .4 : 1), cy:H * .8, scale:s, focus:null, span:Math.max(44, H / s * .72), back:40, front:H / s * 1.25 + 20, sun:[.5, .8, -.42]}; }
 };
 CAMS.play = function(){ return {eye:[-6.4, 15, -29], at:[4.4, 0, -4.2], zoom:2.75, cx:W / 2, cy:H * .48, focus:[4, 0, 0], span:34, haze:[60, 200]}; };
-/* cut to the front, so you see her face */
-CAMS.wrong = function(){ var f = free(); return {eye:[-6.6, 4.4, -.6], at:[6.8, 1.2, -4.35], zoom:2.6 * fit(f, 480), cx:W / 2, cy:lerp(f[0], f[1], .55), focus:[5, 0, -2], span:34, haze:[60, 200]}; };
+/* cut to beside her, low, so you see her face and the tail of the car she braked for */
+CAMS.wrong = function(){ var f = free(); return {eye:[-1.6, 1.9, -6.7], at:[5.9, 1.15, -4.12], zoom:1.72 * fit(f, 430), cx:W / 2, cy:lerp(f[0], f[1], .60), focus:[5, 0, -2], span:34, haze:[60, 200]}; };
 CAMS.right = function(){ var f = free(), c = CAMS.play(); c.cy = lerp(f[0], f[1], .5); c.at = [5.0, .5, .6]; c.zoom = 3.6 * fit(f, 480); return c; };
 function blend(a, b, t){ if (!a || a.map || b.map || t >= 1) return b; var o = Object.assign({}, b); ["eye", "at", "focus"].forEach(function(k){ o[k] = b[k].map(function(v, i){ return lerp(a[k][i], v, t); }); }); ["zoom", "cx", "cy"].forEach(function(k){ o[k] = lerp(a[k], b[k], t); }); return o; }
 function camTo(name, secs){ S.camFrom = S.camNow || null; S.cam = name; S.camAt = clock.t; S.camLong = calm.matches ? 0 : secs || 0; }
@@ -88,8 +92,8 @@ var drawn = "", slow = 0, frames = 0;
 function render(force){
   if (!stage || !S.cam || document.hidden && !clock.manual) return;
   var k = S.camLong ? ease((clock.t - S.camAt) / S.camLong) : 1, c = blend(S.camFrom, CAMS[S.cam](), k); S.camNow = c; if (c.map) c.focus = [2, 0, c.at[2] + (c.cy - H / 2) / c.scale / .8];
-  var s = {place:S.place, t:S.t, kind:S.kind, w:S.w, night:dark.matches, light:S.light, since:clock.t - S.greenAt, gone:S.gone, behind:S.name === "words", fog:S.fog ? calm.matches ? 1 : ease((clock.t - S.fog) / 1.8) : 0, close:S.name === "wrong", tram:S.tram, lamps:S.lamps, rings:S.rings ? calm.matches ? 1 : ease((clock.t - S.rings) / .35) : 0, blink:calm.matches || S.solid ? true : (clock.t * 1.45) % 1 < .72, cam:c};
-  if (S.place === "learn"){ s.you = Road.spots[nextLesson()].z - 1; s.youX = 1.45; }
+  var s = {place:S.place, t:S.t, kind:S.kind, w:S.w, night:dark.matches, light:S.light, since:clock.t - S.greenAt, gone:S.gone, behind:S.name === "words", fog:S.fog ? calm.matches ? 1 : ease((clock.t - S.fog) / 1.8) : 0, close:S.name === "wrong", tram:S.tram, lamps:S.lamps, rings:S.rings ? calm.matches ? 1 : ease((clock.t - S.rings) / .35) : 0, blink:calm.matches || S.solid || S.name === "question" && !S.kind && clock.t - S.from > 1.2 ? true : ((clock.t - (S.from || 0) + 40) * 1.45) % 1 < .72, cam:c}; S.blinking = s.blink;
+  if (S.place === "learn"){ var sp = Road.spots[nextLesson()]; s.you = sp.stop || sp.z - 1; s.youX = 1.45; }
   var key = [s.place, S.t.toFixed(3), S.w.toFixed(3), s.night, s.light, S.light === "green" ? s.since.toFixed(2) : "", s.blink, S.kind, s.lamps, s.rings.toFixed(2), s.fog.toFixed(3), c.map ? c.at[2].toFixed(3) : c.eye.concat(c.at, c.zoom, c.cy).map(function(v){ return v.toFixed(3); }), W, H, ratio, screen.scrollTop].join("|");
   if (key === drawn && !force) return; drawn = key; frames++;
   stage.frame(s);
@@ -133,9 +137,9 @@ var SCREENS = {
     var done = ME.done; S.lamps = done ? 0 : ME.score;
     screen.innerHTML = '<section class="scr tabs lights"><div class="top"><span class="brand">' + LOGO + 'klaar</span></div>' +
       '<h1 class="sr" tabindex="-1">Today</h1><div class="gap"></div><p class="sr">' + ME.days + ' days to your exam. The light is red: not klaar yet. ' + S.lamps + ' of the ' + NEED + ' right answers you need.</p><div class="signpost">' +
-      plank(done ? "learn" : "lesson", done ? "Next lesson: roundabouts" : "Go on with Priority", "go in", done ? STEPS2 + " steps" : "Lesson 1, step " + (stepNo + 1) + " of " + STEPS.length) + '</div></section>';
+      plank(done ? "learn" : "lesson", done ? "Next lesson: roundabouts" : "Go on with Priority", "go in", done ? STEPS2 + " steps" : "Lesson 1 of " + ORDER.length) + '</div></section>';
     mark("<b style='font-size:7rem;line-height:.8'>" + ME.days + "</b><span style='font-size:2.1rem;margin-top:.7rem'>days to go</span>", 1.6, -15.45, 1.8, 1.25);
-    note("Not klaar yet", "plate big", function(){ return [3.75, 2.42, -7.9]; }, "-50%", "0");
+    note("Not klaar yet<small>" + count(S.lamps) + "</small>", "plate big", function(){ return [3.75, 2.42, -7.9]; }, "-50%", "0");
     camTo("today", .9);
   },
   learn:function(){
@@ -143,8 +147,8 @@ var SCREENS = {
     var next = nextLesson();
     screen.innerHTML = '<h1 class="sr" tabindex="-1">Learn. ' + ORDER.length + ' lessons on one road, up to the exam.</h1><div class="drive"><ol>' + ORDER.map(function(k, i){
       var st = i === next ? "next" : i < next ? "done" : "open", steps = window.LESSONS.drive[k].length;
-      var small = st === "next" ? "You are here" + (i ? "" : ", step " + (stepNo + 1) + " of " + steps) : st === "done" ? "Done, " + ME.score + " of 10 right" : steps + " steps";
-      return '<li class="spot ' + st + '" data-i="' + i + '"><span class="leg" aria-hidden="true"></span><button data-act="spot" data-i="' + i + '"><span class="name">' + (st === "done" ? OK.replace('role="img" aria-label="Correct"', 'aria-hidden="true"') : "") + '<span>' + esc(k) + '<small>' + small + '</small></span></span></button></li>'; }).join("") + '</ol>' +
+      var small = st === "next" ? "You are here" : st === "done" ? "Done, " + ME.score + " right" : steps + " steps";
+      return '<li class="spot ' + st + '" data-i="' + i + '"><span class="leg" aria-hidden="true"></span><button data-act="spot" data-i="' + i + '"><span class="name">' + (st === "done" ? OK.replace('role="img" aria-label="Correct"', 'aria-hidden="true"') : "") + '<span>' + short(k) + '<small>' + small + '</small></span></span></button></li>'; }).join("") + '</ol>' +
       Road.heads.map(function(h, i){ return '<h2 class="place" data-h="' + i + '">' + h.name + '</h2>'; }).join("") + '</div>';
     layRoad(); screen.scrollTop = learnY(Road.spots[next].z) - H * (next ? .40 : .66); camTo("learn", 0);
   },
@@ -179,8 +183,8 @@ var SCREENS = {
     screen.innerHTML = '<section class="scr lights"><div class="top" style="visibility:hidden"></div>' +
       (ok ? banner('<h1 tabindex="-1">' + esc(ORDER[0]) + ' is done. Even she agrees.</h1>', "drop", late(4.2)) : '<h1 class="sr" tabindex="-1">Not klaar yet. One to go.</h1>') + '<div class="gap"></div><div class="signpost">' +
       (ok ? plank("learn", "Next: roundabouts", "go in", null, late(4.8)) : plank("retry", "Do the cyclist again", "go in", null, late(.9))) + plank("today", "Back to today", "back in", null, late(ok ? 4.9 : 1.0)) + '</div></section>';
-    var num = mark("<b style='font-size:8rem;line-height:.8'>" + ME.score + "</b><span style='font-size:1.7rem;margin-top:.5rem'>out of 10</span>", 1.6, ok ? -12.4 : -15.35, ok ? 1.5 : 1.65, ok ? 1.5 : 1.35); if (ok && !q){ num.style.opacity = 0; num.style.transition = "opacity .4s"; after(5.0, function(){ num.style.opacity = 1; }); }
-    var pl = note("Not klaar yet", "plate big", function(){ return [3.75, 2.42, -7.9]; }, "-50%", "0");
+    var num = mark("<b style='font-size:8rem;line-height:.8'>" + ME.score + "</b><span style='font-size:1.7rem;margin-top:.5rem'>of 10 right</span>", 1.6, ok ? -12.4 : -15.35, ok ? 1.5 : 1.65, ok ? 1.5 : 1.35); if (ok && !q){ num.style.opacity = 0; num.style.transition = "opacity .4s"; after(5.0, function(){ num.style.opacity = 1; }); }
+    var pl = note("Not klaar yet<small>" + count(S.lamps) + "</small>", "plate big", function(){ return [3.75, 2.42, -7.9]; }, "-50%", "0");
     function full(){ S.lamps = NEED; haptic("tap"); }
     function green(){ S.light = "green"; S.greenAt = clock.t; pl.textContent = "klaar"; pl.className = "plate on"; if (q) S.gone = true; haptic("green"); tell("Green light. Klaar. " + ME.score + " out of 10 right."); }
     if (ok){ if (q) { S.lamps = NEED; green(); } else { after(1.3, full); after(2.4, green); after(3.2, function(){ camTo("thanks", 1.4); }); } } else tell("Red light. Not klaar yet. " + ME.score + " out of 10 right.");
@@ -218,7 +222,7 @@ function verdict(kind){
 /* a question in words: the line you chose and the right line get their mark, the reason is underneath */
 function word(btn){
   var k = +btn.dataset.k, ok = k === FOG.c, box = $(".ways", screen); haptic(ok ? "right" : "wrong");
-  $$(".ways button", screen).forEach(function(b){ var n = +b.dataset.k; b.disabled = true; if (n === FOG.c){ b.insertAdjacentHTML("beforeend", OK); b.classList.add("yes"); } else if (b === btn){ b.insertAdjacentHTML("beforeend", NO); b.classList.add("no"); } else b.classList.add("dim"); });
+  $$(".ways button", screen).forEach(function(b){ var n = +b.dataset.k; b.disabled = true; if (n === FOG.c){ if (!ok) b.insertAdjacentHTML("beforeend", OK); b.classList.add("yes"); } else if (b === btn){ b.insertAdjacentHTML("beforeend", '<span class="sr">, your answer</span>'); b.classList.add("no"); } else b.classList.add("dim"); });
   var src = new URL(FOG.source).hostname.replace("www.", ""), d = document.createElement("div"); $(".gap", screen).classList.add("low");
   d.innerHTML = '<div class="chalk up"><div class="slate">' + (ok ? OK : NO) + '<div><h2 tabindex="-1"><span class="sr">' + (ok ? "Correct. " : "Wrong. ") + '</span>' + (ok ? "Fog in, light on." : "Not then. In fog like this.") + '</h2><p>' + esc(FOG.e) + '</p><a class="src" href="' + esc(FOG.source) + '" target="_blank" rel="noopener">The rule: ' + src + '</a></div></div></div><div class="signpost">' + plank("question", "Next question", "go in", null, .2) + '</div>';
   while (d.firstChild) box.parentNode.appendChild(d.firstChild);
