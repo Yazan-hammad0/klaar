@@ -28,7 +28,7 @@ function carAt(s, left){
   var i = Math.floor(s), f = s - i, a = T[i], b = T[i + 1];
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
-var WAIT = 84, ACROSS = 186, TURNING = 116, AWAY = 330;
+var WAITL = 44, WAIT = 84, ACROSS = 186, TURNING = 116, AWAY = 330;
 function clamp(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
 function io(x){ x = clamp(x); return x * x * (3 - 2 * x); }
 function out(x){ x = clamp(x); return 1 - (1 - x) * (1 - x); }
@@ -37,7 +37,7 @@ function inn(x){ x = clamp(x); return x * x; }
 /* Everything that moves is a function of time, so any moment can be drawn and checked on its own */
 var LEN = {right:3300, wrong:1900, left:4000};
 function pose(mode, ms){
-  var t = ms / 1000, p = {car:0, bike:372, tilt:0, foot:0, brake:0, skid:0, hey:0, thanks:0, van:-140, pedal:0};
+  var t = ms / 1000, p = {car:0, bike:372, tilt:0, foot:0, brake:0, leek:0, hey:0, thanks:0, van:-140, pedal:0};
   if (mode === "right") {
     /* she crosses, looks back and says thanks; only then do you start your turn */
     p.car = t < 2.35 ? WAIT * out((t - .1) / 1.15) : WAIT + (TURNING - WAIT) * io((t - 2.35) / .95);
@@ -47,16 +47,17 @@ function pose(mode, ms){
     p.thanks = out((t - 2.3) / .25);
     p.pedal = Math.min(u, 2.6) * 7;
   } else if (mode === "left") {
-    p.car = t < 2.35 ? WAIT * out((t - .1) / 1.2) : WAIT + (AWAY - WAIT) * io((t - 2.35) / 1.6);
+    p.car = t < 2.2 ? WAITL * out((t - .1) / .8) : WAITL + (AWAY - WAITL) * io((t - 2.2) / 1.7);
     p.brake = t > .25 && t < 2.3 ? 1 : 0;
-    p.van = -60 + Math.max(0, t - .3) * 205;
+    p.van = -60 + Math.max(0, t - .3) * 215;
   } else if (mode === "wrong") {
     p.car = ACROSS * (t < 1.0 ? .78 * inn((t + .15) / 1.15) / 1 : .78 + .22 * out((t - 1.0) / .45));
     if (t <= 0) p.car = 0;
     p.brake = t > 1.0 ? 1 : 0;
     /* rolls 34 units, sees the car, brakes over 28 and stops 1.2 m short of it */
     p.bike = 372 - 34 * inn(t / .55) - 28 * out((t - .55) / .42);
-    p.skid = out((t - .58) / .4);
+    /* a leek jumps out of the crate */
+    p.leek = clamp((t - .72) / .5);
     p.tilt = -7 * Math.sin(Math.PI * clamp((t - .55) / .6)) - 3 * clamp((t - .7) / .3);
     p.foot = io((t - .85) / .2);
     p.hey = out((t - 1.15) / .2);
@@ -65,7 +66,7 @@ function pose(mode, ms){
   return p;
 }
 /* for people who asked for less motion: the one picture that tells the story */
-var STILL = {right:3300, wrong:LEN.wrong, left:1300};
+var STILL = {right:3300, wrong:LEN.wrong, left:1090};
 
 var CAR = "M-15-51Q0-55 15-51Q21-49 21.5-38L22 38Q21.500 50 16 51.500Q0 54-16 51.500Q-21.500 50-22 38L-21.500-38Q-21-49-15-51Z";
 function car(cls, name, left, u){
@@ -77,11 +78,14 @@ function car(cls, name, left, u){
     (name ? '<text class="roof" x="0" y="19" text-anchor="middle">' + name + '</text>' : "") +
     (name ? '<g class="blink"' + (left ? ' transform="scale(-1 1)"' : "") + '><path d="M15-51L22-43L26-49L20-55ZM16 51L22 44L27 50L20 56ZM23-16h6v7h-6z"/><path class="ray" d="M27-55l7-5M30-47l9-1M27 56l7 5M31 49l9 1"/></g>' : "") + '</g>';
 }
+/* two leeks in her crate. One of them is the one that falls out */
+var LEEKS = '<path class="stalk" d="M-5-14L-4-20"/><path class="leaf" d="M-4-20L-7-31M-4-20L-3-33M-4-20L0-30"/><g class="loose"><path class="stalk" d="M4-14L4-20"/><path class="leaf" d="M4-20L2-32M4-20L6-33M4-20L10-29"/></g>';
+var LEEK = '<path class="shade" d="M-15 4H1L17 8L13 0H-15Z"/><path class="stalk big" d="M-14 0H0"/><path class="leaf big" d="M0 0L15-6M0 0L18 0M0 0L14 6"/><path class="root" d="M-16-2L-20-4M-16 0H-21M-16 2L-19 4"/>';
 function bike(u){ return '<g class="blight"><path fill="url(#b' + u + ')" class="beam" d="M-3-28L-13-74H13L3-28Z"/></g>' +
   '<path class="wheel" d="M0-28V-9M0 9V28"/><path class="frame" d="M0-12V14"/>' +
   '<path class="bags" d="M-10 14h6v12h-5q-2-5-1-12zM10 14h-6v12h5q2-5 1-12z"/><path class="wheel" d="M0 12V27"/>' +
   '<path class="crate" d="M-8-25h16v11H-8z"/><path class="slat" d="M-8-21.300H8M-8-17.700H8"/>' +
-  '<path class="leek" d="M-4-24L2-15M0-25L5-16"/>' +
+  LEEKS +
   '<path class="leg legL" d="M-4 9L-5-3"/><path class="leg legR" d="M4 9L5-3"/><path class="leg footdown" d="M5 9L16 6M16 8V1"/>' +
   '<path class="bar" d="M-12-7Q-9-12 0-11Q9-12 12-7"/><path class="arm" d="M9 4L11.500-7"/><path class="arm hold" d="M-9 4L-11.500-7"/><path class="arm wave" d="M-9 4L-20-2L-22-12"/>' +
   '<path class="coat" d="M-11 5Q-10-1 0-2Q10-1 11 5Q10 12 0 13Q-10 12-11 5Z"/>' +
@@ -127,7 +131,7 @@ function ground(uid){
     '<path class="verge" d="M168-60H190V84Q186 98 168 98ZM168 460V306Q171 288 190 284V460Z"/>' +
     '<circle class="lid" cx="62" cy="116" r="11"/><path class="lidline" d="M54 112h16M52 116h20M54 120h16"/>' +
     '<g class="paint"><path class="line" d="' + dashes(96, -60, 92) + dashes(96, 262, 440) + '"/><path class="line side" d="M258 176h34M312 176h34M366 176h34M420 176h34M474 176h34M528 176h34M582 176h34"/>' +
-    '<g transform="translate(215 74)">' + SYMBOL + '</g>' + '</g>' +
+    '</g>' +
     t1.shadow + t2.shadow + t1.crown + t2.crown;
 }
 var uid = 0;
@@ -140,14 +144,14 @@ function make(o){
   var vb = o.view;
   el.style.aspectRatio = vb[2] + "/" + vb[3];
   el.innerHTML = '<svg class="gnd" viewBox="' + vb.join(" ") + '" aria-hidden="true">' + (o.lesson ? groundLeft(uid) : ground(uid)) + '</svg>' +
-    '<svg class="traffic" viewBox="' + vb.join(" ") + '" aria-hidden="true"><path class="skid" d="M215 402V338"/>' +
+    '<svg class="traffic" viewBox="' + vb.join(" ") + '" aria-hidden="true">' +
     '<g class="mv vanS">' + '<path class="shade" d="' + CAR + '"/></g><g class="mv van">' + car('other', '', false, uid) + '</g>' +
     '<g class="mv carS"><path class="shade" d="' + CAR + '"/></g><g class="mv bikeS"><path class="shade" d="M-11 5L-3-27H3L11 5L4 28H-4Z"/></g>' +
     '<g class="mv bike"><g class="rider" transform="scale(1.14)">' + '<rect class="hit" x="-24" y="-34" width="48" height="68"/>' + bike(uid) + '</g></g><g class="mv car">' + car("you", "You", o.lesson, uid) + '</g>' +
-    '<g class="hey"><path d="M247 291L264 268H334V314H264Z"/><text x="297" y="306" text-anchor="middle">H\u00e9!</text></g>' +
+    '<g class="fallen">' + LEEK + '</g><g class="hey"><path d="M247 291L264 268H334V314H264Z"/><text x="297" y="306" text-anchor="middle">H\u00e9!</text></g>' +
     '<g class="hey thanks"><path d="M247 96L264 73H376V119H264Z"/><text x="318" y="110" text-anchor="middle">Dank je!</text></g></svg>';
   function q(s){ return el.querySelector(s); }
-  var n = {car:q(".car"), carS:q(".carS"), bike:q(".bike"), bikeS:q(".bikeS"), van:q(".van"), vanS:q(".vanS"), legL:q(".legL"), legR:q(".legR"), skid:q(".skid"), hey:q(".hey"), thanks:q(".thanks")};
+  var n = {car:q(".car"), carS:q(".carS"), bike:q(".bike"), bikeS:q(".bikeS"), van:q(".van"), vanS:q(".vanS"), legL:q(".legL"), legR:q(".legR"), leek:q(".fallen"), hey:q(".hey"), thanks:q(".thanks")};
   function put(g, x, y, r){ g.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ")" + (r ? " rotate(" + r.toFixed(2) + ")" : "")); }
   el.draw = function(mode, ms){
     var p = pose(mode, ms), c = carAt(p.car, o.lesson), vx = o.lesson ? 204 : 60;
@@ -159,18 +163,27 @@ function make(o){
     n.legL.setAttribute("d", "M-4 9L-5 " + (-1 + k).toFixed(1)); n.legR.setAttribute("d", "M4 9L5 " + (-1 - k).toFixed(1));
     el.classList.toggle("braking", !!p.brake);
     el.classList.toggle("stopped", p.foot > .5);
-    n.skid.setAttribute("d", "M215 " + (372 + 28 - 34) + "V" + (372 + 28 - 34 - 28 * p.skid).toFixed(1)); n.skid.style.opacity = p.skid ? 1 : 0;
+    /* where the leek is: 0 in the crate, 1 on the red asphalt, just in front of her. Next time it is still lying
+       there, and she takes it along when she passes */
+    var f = mode === "wrong" ? p.leek : el.lost ? 1 - clamp((312 - p.bike) / 34) : 0, up = Math.sin(f * Math.PI) * 26, k2 = out(f);
+    n.leek.setAttribute("transform", "translate(" + (219 + 9 * k2).toFixed(1) + " " + ((p.bike - 26) * (1 - k2) + 262 * k2 - (mode === "wrong" ? up * .4 : 0)).toFixed(1) + ") rotate(" + (-90 + 118 * k2).toFixed(1) + ") scale(" + (.9 + up / 60).toFixed(2) + ")");
+    n.leek.style.opacity = f > .04 ? 1 : 0; el.classList.toggle("spilt", f > .04); el.leek = f;
     n.hey.style.opacity = p.hey; n.thanks.style.opacity = p.thanks;
     el.classList.toggle("waving", p.thanks > .3);
     el.shown = {mode:mode, ms:ms};
   };
+  el.lost = !!o.lost;
   el.blink = function(on){ el.classList.toggle("lit", on); };
   el.draw("idle", 0);
   el.blink(true);
   return el;
 }
 /* the cyclist and your car on their own, for the other screens */
-function rider(){ uid++; return '<svg viewBox="-24 -32 48 66" aria-hidden="true"><defs>' + DEFS(uid) + '</defs>' + bike(uid) + '</svg>'; }
+function rider(spilt){ uid++; return '<svg' + (spilt ? ' class="spilt"' : '') + ' viewBox="-24 -32 48 66" aria-hidden="true"><defs>' + DEFS(uid) + '</defs>' + bike(uid) + '</svg>'; }
 function yours(vb){ uid++; return '<svg class="mycar" viewBox="' + vb + '" aria-hidden="true"><defs>' + DEFS(uid) + '</defs>' + car("car", "You", false, uid) + '</svg>'; }
-window.SCENE = {rider:rider, yours:yours, tree:tree, SYMBOL:SYMBOL, make:make, pose:pose, carAt:carAt, CAR:CAR, LEN:LEN, STILL:STILL};
+function leek(){ return '<svg class="lying" viewBox="-22 -12 44 24" aria-hidden="true">' + LEEK + '</svg>'; }
+/* a Dutch police car, its lights off: the picture must not say which signals count */
+function police(){ uid++; return '<svg class="police" viewBox="-31 -58 62 116" aria-hidden="true"><defs>' + DEFS(uid) + '</defs>' + car("cop", "", false, uid) +
+  '<path fill="#1B4FA8" d="M-22-12l6 5v8l-6-5zM22-12l-6 5v8l6-5zM-22 14l6 5v8l-6-5zM22 14l-6 5v8l6-5z"/><path fill="#E8502A" d="M-22 1l6 5v8l-6-5zM22 1l-6 5v8l6-5z"/><path fill="#1B4FA8" d="M-14-42L0-34L14-42V-35L0-27L-14-35Z"/><rect x="-14" y="6" width="28" height="7" rx="2" fill="#8D959C" stroke="#17191B" stroke-width="1.200"/></svg>'; }
+window.SCENE = {leek:leek, police:police, rider:rider, yours:yours, tree:tree, SYMBOL:SYMBOL, make:make, pose:pose, carAt:carAt, CAR:CAR, LEN:LEN, STILL:STILL};
 })();

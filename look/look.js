@@ -30,12 +30,14 @@ function run(d, f){
   if (!ticking && fake == null) { ticking = true; requestAnimationFrame(tick); }
   return j;
 }
-window.LOOK = {hold:function(){ fake = performance.now(); }, step:function(ms){ fake += ms; tick(); return new Promise(function(ok){ setTimeout(ok, 0); }); }, go:function(n){ if (n === "question") reset(); go(n, "cut"); }};
+window.LOOK = {again:function(){ again(); return go("question", "cut"); }, hold:function(){ fake = performance.now(); }, step:function(ms){ fake += ms; tick(); return new Promise(function(ok){ setTimeout(ok, 0); }); }, go:function(n){ if (n === "question") reset(); go(n, "cut"); }};
 function io(x){ return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
 function out(x){ return 1 - Math.pow(1 - x, 3); }
 
 /* ---------- where this person is. Made up for the sketch, the rest is the app's own data ---------- */
-var S = {days:23, answered:9, right:7,  read:{"Priority: special manoeuvres":6}, done:{"Bikes, plates and bridges":9}, picked:-1, missed:[2, 6]};
+var S = {days:23, answered:9, right:7,  read:{"Priority: special manoeuvres":6}, done:{"Bikes, plates and bridges":9}, picked:-1, missed:[2, 6], leek:false};
+/* the missed ones by name: two questions from the app's own bank, and the one that is built here */
+var NAMES = {2:"A tram from the left", 6:"Left turn, oncoming car", 9:"Right turn, cyclist"};
 var TOPIC = "Priority", STEP = 4;
 var Q = null;
 var BANK = DRIVE.QUESTIONS.concat(EXTRA.drive).filter(Boolean);
@@ -58,36 +60,35 @@ var LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height=
 var TURN = '<svg class="turn" viewBox="0 0 96 214" aria-hidden="true"><path d="M6 214V104Q6 54 48 54H54V4L94 68L54 132V84H48Q30 84 30 106V214Z"/></svg>';
 function roll(html){ return '<span class="roll"><span class="rin">' + html + '</span></span>'; }
 function painted(html){ return '<span class="p" style="display:block">' + html + '</span>'; }
-/* a stop line, and your car waiting at it. This is the one thing to do */
-function stop(label, to){ return '<button class="stop" data-go="' + to + '"><span class="bar" aria-hidden="true"></span><span class="big">' + label + '</span><span class="nose">' + SCENE.yours("-31 -58 62 74") + '</span></button>'; }
-function foot(label, to, lane){ return '<div class="foot">' + stop(label, to) + (lane ? lanes(lane) : '<div class="under"></div>') + '</div>'; }
-function lanes(on){
-  return '<nav class="lanes" aria-label="Sections">' + [["today", "Today"], ["learn", "Learn"], ["question", "Practice"]].map(function(x){
-    return '<button class="big" data-lane="' + x[0] + '"' + (x[0] === on ? ' aria-current="page"' : "") + '>' + x[1] + '</button>'; }).join("") + '</nav>';
+/* a stop line, your car waiting at it, and a yellow board that says where to: the one thing to do */
+function stop(label, to){ return '<button class="stop" data-go="' + to + '"><span class="bar" aria-hidden="true"></span><span class="nose">' + SCENE.yours("-31 -58 62 116") + '</span><span class="go"><span>' + label + '</span></span></button>'; }
+function foot(label, to, lane){ return '<div class="foot">' + stop(label, to) + (lane ? tabs(lane) : '<div class="under"></div>') + '</div>'; }
+/* the menu is the pavement: another surface, with a kerb in between */
+function tabs(on){
+  return '<nav class="tabs" aria-label="Sections">' + [["today", "Today"], ["learn", "Learn"], ["question", "Practice"]].map(function(x){
+    return '<button data-lane="' + x[0] + '"' + (x[0] === on ? ' aria-current="page"' : "") + '><span>' + x[1] + '</span></button>'; }).join("") + '</nav>';
 }
 /* one stripe per question: whole = right, broken = missed, chalk outline = not asked yet */
 function zebra(fresh){
-  var h = "", bad = S.missed.length; for (var i = 0; i < 10; i++) h += '<i class="' + (i >= S.answered ? "off" : S.missed.indexOf(i) >= 0 ? "miss" : "p") + (fresh && i === 9 ? " last" : "") + '"></i>';
-  return '<div class="zebra" role="img" aria-label="' + S.right + ' right, ' + bad + ' missed' + (S.answered < 10 ? ', 1 to go' : '') + '">' + h + '</div><p class="say key" aria-hidden="true">' + S.right + ' right, ' + bad + ' missed' + (S.answered < 10 ? ', 1 to go' : '') + '</p>';
+  var h = "", nr = "", bad = S.missed.length, left = S.answered < 10 ? ", 1 to go" : "";
+  for (var i = 0; i < 10; i++) { var m = S.missed.indexOf(i) >= 0; h += '<i class="' + (i >= S.answered ? "off" : m ? "miss" : "p") + (fresh && i === 9 ? " last" : "") + '"></i>'; nr += '<i' + (m ? ' class="on"' : "") + '>' + (m ? i + 1 : "") + '</i>'; }
+  return '<div class="zebra" role="img" aria-label="' + S.right + ' right, ' + bad + ' missed' + left + '">' + h + '</div>' +
+    (fresh ? '<div class="nrs" aria-hidden="true">' + nr + '</div>' : '<p class="say key" aria-hidden="true">' + S.right + ' right, ' + bad + ' missed' + left + '</p>');
 }
 /* the cycle path along your lane, and the cyclist from the question. She has something to say on every screen */
-function path(){ return '<div class="path" aria-hidden="true"><svg class="mark" viewBox="-20 -14 40 28">' + SCENE.SYMBOL + '</svg></div>'; }
-function talk(line){ return '<div class="talk"><p class="bubble"><span>' + line + '</span></p>' + SCENE.rider() + '</div>'; }
-function row(a, b){ return '<div class="row">' + a + (b ? "<b>" + b + "</b>" : "") + '</div>'; }
+function path(){ return '<div class="path" aria-hidden="true"><svg class="mark" viewBox="-20 -14 40 28">' + SCENE.SYMBOL + '</svg></div>' + (S.leek ? '<div class="dropped" role="img" aria-label="Her leek is still lying on the cycle path">' + SCENE.leek() + '</div>' : ""); }
+function talk(line, link){ return '<div class="talk">' + (link || "") + '<p class="bubble"><span>' + line + '</span></p>' + SCENE.rider(S.leek) + '</div>'; }
+function row(a, b){ return '<div class="row">' + a + (b || "") + '</div>'; }
+/* how far you are: lane dashes, painted as far as you have come */
+function dashes(n, all, what){ var h = ""; for (var i = 1; i <= all; i++) h += '<i class="' + (i < n ? "p" : i === n ? "on" : "") + '"></i>'; return '<span class="dash" role="img" aria-label="' + what + " " + n + " of " + all + '">' + h + '</span>'; }
 function back(to, label){ return '<button class="back" data-back="' + to + '" aria-label="Back, ' + label + '">' + BACK + label + '</button>'; }
 function sceneFor(lesson){
   /* always the whole junction: on a short phone it gets smaller and shows more street on both sides */
-  var W = Math.min(innerWidth, 480), full = lesson ? 292 : 370, px = Math.max(210, Math.min(full * W / 390, innerHeight - (lesson ? 560 : 474))), w = Math.round(full * W / px);
-  return SCENE.make({lesson:lesson, view:[195 - w / 2, lesson ? 52 : 42, w, full],
+  var W = Math.min(innerWidth, 480), full = lesson ? 304 : 356, px = Math.max(210, Math.min(full * W / 390, innerHeight - (lesson ? 560 : 474))), w = Math.round(full * W / px);
+  return SCENE.make({lost:!lesson && S.leek, lesson:lesson, view:[195 - w / 2, lesson ? 52 : 48, w, full],
     label:lesson ? "Seen from above: a yellow car, you, waits to turn left. A white car comes the other way and drives straight on, first. Then you turn."
                  : "Seen from above: you drive the yellow car and signal right, towards a side street. On your right, a cyclist rides the same way on a separate red cycle path that crosses that side street."});
 }
-function lightsSvg(pass){
-  return '<div class="lights" role="img" aria-label="' + (pass ? "The light is green: done" : "The light is amber: not yet") + '"><svg class="pole" viewBox="0 0 58 150"><path d="M25-60h8v72h-8z" fill="#2B2E31"/><rect x="4" y="10" width="50" height="136" rx="10" fill="#16181A" stroke="#fff" stroke-width="2.500"/>' +
-    '<circle cx="29" cy="34" r="17" fill="#3A1511"/><circle cx="29" cy="78" r="17" fill="' + (pass ? "#3A2C07" : "#FFB000") + '"/><circle class="go" cx="29" cy="122" r="17" fill="' + (pass ? "#1FC46A" : "#0B2E1B") + '"/>' +
-    (pass ? '<path d="M21 122.500l5.500 5.500 10.500-11.500" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>' : "") + '</svg></div>';
-}
-
 /* ---------- Learn: one road, driven from the bottom to the top ---------- */
 /* what you pass at each lesson: the thing the lesson is about, drawn on the road where there is one */
 var MARK = {
@@ -128,49 +129,58 @@ function place(t, i, state, name, sub, extra){
 
 /* ---------- the screens ---------- */
 /* the rule for this step in short; the app's own full text is one tap away */
-var SHORT = "Turning left or right, you let everyone on your road who goes straight on go first. That is oncoming traffic, but also cyclists, mopeds and people walking beside you.";
+var SHORT = "You turn, they go straight on: they go first. Cars, cyclists, mopeds and people on foot.";
+function low(t){ return short(t).toLowerCase(); }
+/* the question's own picture, where the four-answer version has one */
+var PICTURE = {"Which signals make a police car":["police", "A police car comes towards you. Its lights are off for now."]};
 var SCREENS = {
   today:{html:function(){
-    var more = S.answered < 10, n = nextLesson();
+    var more = S.answered < 10, n = nextLesson(), again = !more && S.leek;
     return '<div class="wrap today">' + path() +
       '<div class="gantry"><span class="brand">' + LOGO + '<span translate="no">klaar</span></span><p class="exam"><span>Theory exam</span><b>' + S.days + ' days</b></p></div>' +
-      (more ? '<h1 class="tall" aria-label="Next: turning right">' + roll(painted("Turning")) + roll('<span class="p l2">right' + TURN + '</span>') + '</h1><p class="say">One left. It has a cyclist in it.</p>'
-            : '<h1 class="tall" aria-label="Done for today">' + roll(painted("Done")) + roll(painted("today")) + '</h1><p class="say">Next is ' + short(n).toLowerCase() + '. It can wait until tomorrow.</p>') +
-      talk(more ? "That\u2019s me." : "See you tomorrow.") + zebra() + '</div>' + (more ? foot("Read the rule", "lesson", "today") : foot("Go on anyway", "learn", "today"));
+      (more || again ? '<h1 class="tall" aria-label="' + (again ? "Again" : "Next") + ': turning right">' + roll(painted("Turning")) + roll('<span class="p l2">right' + TURN + '</span>') + '</h1><p class="say">' + (again ? "Her leek is still on the road." : "One more question. She is in it.") + '</p>'
+            : '<h1 class="tall" aria-label="Done for today">' + roll(painted("Done")) + roll(painted("today")) + '</h1><p class="say">Next is ' + low(n) + '. It can wait until tomorrow.</p>') +
+      talk(more ? "That\u2019s me." : again ? "I need that leek." : "See you tomorrow.", more || again ? '<button class="txt" data-go="lesson">The rule first</button>' : "") + zebra() + '</div>' +
+      (more ? foot("Answer it", "question", "today") : again ? foot("Try it again", "retry", "today") : foot("Start it now", "next", "today"));
   }},
   learn:{html:function(){
-    var li = place("*", 0, "done", "What\u2019s different here", "Done. " + LESSON_PATHS.drive.steps().length + " steps"), i = 0;
+    var li = place("*", 0, "done", "What\u2019s different here", "Done"), i = 0, n = nextLesson();
     LESSON_ORDER.drive.forEach(function(t){
-      var s = lessonState(t), n = LESSONS.drive[t].length; i++;
-      var sub = s === "done" ? "Done. " + S.done[t] + " of 10 right" : s === "read" ? "Read. " + S.read[t] + " of 10 right, 8 makes it done" : s === "now" ? (t === TOPIC ? S.answered + " of 10 questions asked" : n + " steps, then 10 questions") : n + " steps";
-      li += place(t, i, s, short(t), sub, s === "now" ? '<div class="here" style="left:CARpx">' + SCENE.yours("-34 -58 68 116") + '</div><div class="her" aria-hidden="true" style="left:HERpx">' + SCENE.rider() + '<p class="bubble"><span>No rush.</span></p></div>' : "");
+      var s = lessonState(t), k = LESSONS.drive[t].length; i++;
+      var sub = s === "done" ? "Done, " + S.done[t] + " of 10 right" : s === "read" ? S.read[t] + " of 10 right. Get 8 to finish" : s === "now" ? (t === TOPIC ? "1 question to go" : k + " steps, 10 questions") : k + " steps, 10 questions";
+      li += place(t, i, s, short(t), sub, s === "now" ? '<div class="here" style="left:CARpx">' + SCENE.yours("-34 -58 68 116") + '</div><div class="her" aria-hidden="true" style="left:HERpx">' + SCENE.rider(S.leek) + '<p class="bubble"><span>' + (S.leek ? "Mind my leek." : "No rush.") + '</span></p></div>' : "");
     });
-    return '<div class="wrap learn"><h1 class="sr">Lessons, in order</h1><ol>' + li + '</ol></div>' + (S.answered < 10 ? foot("Go on", "lesson", "learn") : foot("Drive on", "next", "learn"));
+    return '<div class="wrap learn"><h1 class="sr">Lessons, in order</h1><ol>' + li + '</ol></div>' + (S.answered < 10 ? foot("Finish priority", "lesson", "learn") : foot("Start " + low(n), "next", "learn"));
   }},
   lesson:{html:function(){
     var t = S.topic || TOPIC, k = S.step == null ? STEP : S.step, s = LESSONS.drive[t][k], main = s.scene === "turnStraight", more = k + 1 < LESSONS.drive[t].length;
-    return '<div class="wrap step">' + row(back("learn", short(t)), "Step " + (k + 1) + " of " + LESSONS.drive[t].length) + '<h1 class="big">' + painted(s.h) + '</h1>' + (main ? '<div data-scene="lesson"></div>' : "") +
-      '<p class="say rule">' + (main ? SHORT : s.t) + '</p>' + (main ? '<p class="say full" id="full" hidden>' + s.t + '</p>' : "") + '<p class="say why">' + s.why + '</p>' +
-      '<div class="more">' + (main ? '<button class="txt" data-full aria-expanded="false" aria-controls="full">The full rule</button>' : "") + '<a class="txt" href="' + s.src + '" target="_blank" rel="noopener">The law</a></div></div>' +
-      (main ? foot("Your turn", "question") : more ? foot("Next step", "step") : worded(t) ? foot("Try a question", "four") : foot("All lessons", "learn"));
+    return '<div class="wrap step' + (main ? " main" : "") + '">' + row(back("learn", short(t)), dashes(k + 1, LESSONS.drive[t].length, "Step")) + '<h1 class="ask1">' + painted(s.h) + '</h1>' + (main ? '<div data-scene="lesson"></div>' : "") +
+      '<div class="told">' + path() + '<p class="say rule">' + (main ? SHORT : s.t) + '</p><div class="tell"><p class="bubble"><span>' + s.why + '</span></p>' + SCENE.rider(S.leek) + '</div>' +
+      (main ? '<div class="more"><button class="txt" data-full aria-expanded="false" aria-controls="full">Word for word</button></div><div id="full" hidden><p class="say">' + s.t + '</p><p class="say"><a class="txt" href="' + s.src + '" target="_blank" rel="noopener">The law itself</a></p></div>'
+            : '<div class="more"><a class="txt" href="' + s.src + '" target="_blank" rel="noopener">The law itself</a></div>') + '</div></div>' +
+      (main ? foot("Now you drive", "question") : more ? foot("Next step", "step") : worded(t) ? foot("Try a question", "four") : foot("All lessons", "learn"));
   }},
   question:{html:function(){
-    return '<div class="wrap quiz">' + row(back("lesson", "Priority"), S.retry ? "Missed, 1 of " + S.retry : "Question 10 of 10") + '<div data-scene="question"></div><div class="ask" id="ask">' +
+    return '<div class="wrap quiz">' + row(back("lesson", "Priority"), S.retry ? '<b>Second try</b>' : dashes(10, 10, "Question")) + '<div data-scene="question"></div><div class="ask" id="ask">' +
       '<p class="say">You turn right. A cyclist on the separate cycle path beside you goes straight on.</p><h1 class="big">Who goes first?</h1><p class="say hint">Tap a lane, or tap them in the picture.</p>' +
-      '<div class="opts">' + WHO.map(function(o, i){ return '<button data-opt="' + i + '" aria-label="' + o.say + '"><span class="tall">' + o.w + '</span></button>'; }).join("") + '</div></div></div>';
+      '<div class="opts">' + WHO.map(function(o, i){ return '<button data-opt="' + i + '" aria-label="' + o.say + '"><span class="pic">' + (i ? SCENE.rider(S.leek) : SCENE.yours("-31 -58 62 116")) + '</span><span class="tall">' + o.w + '</span></button>'; }).join("") + '</div></div></div>';
   }},
-  /* the same idea for an ordinary question: four worded answers are four lanes, one above the other */
+  /* an ordinary question: your road has four turnings, each answer is one of them. You steer into it.
+     The right turning gets painted white, a wrong one turns out to be closed off */
   four:{html:function(){
-    var q = worded(S.topic) || worded("Priority: crossings and buses");
+    var q = worded(S.topic) || worded("Priority: crossings and buses"), few = q.o.every(function(o){ return o.length < 9; }), pic = null;
+    Object.keys(PICTURE).forEach(function(k){ if (q.q.indexOf(k) === 0) pic = PICTURE[k]; });
     S.four = q;
-    return '<div class="wrap quad">' + row(back("learn", short(q.t)), "One question") + '<h1 class="big' + (q.q.length > 50 ? " long" : "") + '">' + painted(q.q) + '</h1><p class="say hint">Pick a lane.</p><div class="rows">' +
-      q.o.map(function(o, i){ return '<button data-row="' + i + '"><span>' + o + '</span><small></small></button>'; }).join("") + '</div><div class="after"></div></div>';
+    return '<div class="wrap quad">' + row(back("learn", short(q.t))) + '<div class="town"><div class="street" aria-hidden="true"></div>' + (pic ? '<div class="other" role="img" aria-label="' + pic[1] + '">' + SCENE[pic[0]]() + '</div>' : "") +
+      '<h1 class="ask1">' + q.q + '</h1><div class="turns' + (few ? " few" : "") + '">' +
+      q.o.map(function(o, i){ return '<button data-row="' + i + '"><span class="to">' + o + '</span><small></small></button>'; }).join("") + '</div><div class="me">' + SCENE.yours("-31 -58 62 116") + '</div></div></div>';
   }},
   result:{html:function(){
     var pass = S.right >= 8, m = S.missed.length;
-    return '<div class="wrap score">' + path() + lightsSvg(pass) + row(back("today", "Priority")) + '<h1 class="tall" aria-label="' + S.right + ' out of 10">' + painted(S.right + '/10') + '</h1>' +
-      '<p class="say lead">' + (pass ? "Priority is done." : "Not done yet.") + '</p><p class="say">' + (pass ? "You know who goes first. That puts you ahead of half the roundabout." : "8 makes it done. You are one short.") + '</p>' +
-      '<div class="gap"></div>' + talk(pass ? "Nice driving." : "My brakes are fine.") + zebra(true) + '</div>' + (pass ? foot("Next lesson", "next") : foot("Do the " + m + " you missed", "retry"));
+    return '<div class="wrap score">' + path() + row(back("today", "Priority")) + '<h1 class="tall" aria-label="' + S.right + ' out of 10">' + painted(S.right + '/10') + '</h1>' +
+      '<p class="say lead">' + (pass ? "Priority is done." : "One short. You need 8.") + '</p><p class="say">' + (pass ? "Two to drive again some time:" : "These went wrong:") + '</p>' +
+      '<ol class="lost">' + S.missed.map(function(i){ return '<li><b>' + (i + 1) + '</b> ' + NAMES[i] + '</li>'; }).join("") + '</ol><div class="gap"></div>' +
+      talk(pass ? (S.back ? "Got my leek back." : "Nice driving.") : "You cut me off. Question 10.") + zebra(true) + '</div>' + (pass ? foot("Next lesson", "next") : foot("Drive those " + m + " again", "retry"));
   }}
 };
 
@@ -242,10 +252,9 @@ function rolls(el, p){
   });
 }
 function arrive(name, el, how){
-
   if (el.scene) {
     blink(el.scene);
-    if (name === "lesson") show(el.scene, "left");
+    if (name === "lesson") lessonPlay(el.scene);
   }
   if (name === "result") {
     var last = el.querySelector(".last"), pass = S.right >= 8;
@@ -270,21 +279,31 @@ function show(sc, mode){
   if (playing) kill(playing);
   if (calm.matches) { sc.draw(mode, SCENE.STILL[mode]); return Promise.resolve(); }
   playing = run(SCENE.LEN[mode], function(x, ms){ sc.draw(mode, Math.min(ms, SCENE.LEN[mode])); });
-  if (blinkJob) { var j = playing; }
   var me = playing;
   return me.done.then(function(){ if (playing === me) playing = null; });
+}
+
+/* the lesson plays once and then goes back to the moment that is the rule: they come, you wait */
+function lessonPlay(sc){
+  show(sc, "left").then(function(){
+    if (playing || !sc.isConnected || calm.matches) return;
+    var tr = sc.querySelector(".traffic");
+    playing = run(700, function(x){ if (x > .5 && !(sc.shown.ms === SCENE.STILL.left)) sc.draw("left", SCENE.STILL.left); tr.style.opacity = Math.abs(x - .5) * 2; });
+    playing.done.then(function(){ playing = null; tr.style.opacity = ""; });
+  });
 }
 
 /* ---------- answering ---------- */
 function answer(i){
   if (S.picked >= 0 || busy) return;
   S.picked = i;
-  var ok = WHO[i].ok, el = cur, box = el.querySelector(".opts"), b = box.children[i];
+  var hadLeek = S.leek, ok = WHO[i].ok, el = cur, box = el.querySelector(".opts"), b = box.children[i];
   haptic("pick");
   box.classList.add("set"); b.classList.add("pick"); b.setAttribute("aria-pressed", "true");
   [].forEach.call(box.children, function(c){ c.setAttribute("aria-disabled", "true"); });
   if (S.answered < 10) { S.answered = 10; if (ok) S.right++; else S.missed.push(9); }
-  else if (S.retry && ok) { S.right++; S.missed = S.missed.filter(function(x){ return x !== 9; }); }
+  else if (S.missed.indexOf(9) >= 0 && ok) { S.right++; S.missed = S.missed.filter(function(x){ return x !== 9; }); }
+  S.back = ok && hadLeek; S.leek = !ok;
   if (S.right >= 8) { S.done[TOPIC] = S.right; delete S.read[TOPIC]; } else S.read[TOPIC] = S.right;
   S.ok = ok;
   blink(el.scene);
@@ -294,32 +313,64 @@ function answer(i){
     return show(el.scene, ok ? "right" : "wrong");
   }).then(function(){ if (cur === el) verdict(el, ok); });
 }
-function verdict(el, ok){
-  var a = el.querySelector("#ask"), v = document.createElement("div");
+/* the giant word and why. Both kinds of question end in this */
+function panel(ok, lead, why, extra, link, linkText, instead){
+  var v = document.createElement("div");
   v.className = "verdict " + (ok ? "yes" : "no");
   v.innerHTML = '<div class="fill"></div><div class="head"><h1 class="tall" tabindex="-1">' + roll('<span class="p" style="display:block">' + (ok ? "Yes." : "No.") + '</span>') + '</h1>' +
-    '<div class="because"><p class="lead">' + (ok ? "The cyclist goes first, then you." : "She goes first, and she had to brake.") + '</p><p>' + Q.e + '</p><p class="said">You picked \u201c' + WHO[S.picked].w + '\u201d</p></div></div>' +
-    '<div class="more"><button class="txt" data-replay>Play it again</button><a class="txt" href="' + Q.source + '" target="_blank" rel="noopener">The rule, page 26</a></div>';
-  a.replaceWith(v);
-  var f = document.createElement("div"); f.className = "foot"; f.innerHTML = stop("Your score", "result") + '<div class="under"></div>'; el.appendChild(f);
-  if (ok) haptic("right");
-  say((ok ? "Yes. The cyclist goes first, then you. " : "No. The cyclist goes first and had to brake. ") + Q.e);
-  v.querySelector("h1").focus({preventScroll:true});
+    '<div class="because"><p class="lead">' + lead + '</p><p>' + why + '</p>' + extra + '</div></div>' +
+    '<div class="more">' + instead + '<a class="txt" href="' + link + '" target="_blank" rel="noopener">' + linkText + '</a></div>';
+  return v;
+}
+function unroll(v, ok){
   if (calm.matches) return;
   var fl = v.querySelector(".fill");
   run(480, function(x){ rolls(v, io(x)); if (!ok) fl.style.transform = "scaleY(" + out(Math.min(1, x * 1.6)).toFixed(3) + ")"; });
 }
-function reset(){ if (S.picked >= 0) { S.answered = 9; S.right = 7; S.missed = [2, 6]; S.retry = 0; delete S.done[TOPIC]; delete S.read[TOPIC]; S.picked = -1; } }
+function verdict(el, ok){
+  var lead = ok ? (S.back ? "She goes first. And she has her leek back." : "The cyclist goes first, then you.") : "She goes first. There goes her leek.";
+  var v = panel(ok, lead, Q.e, '<p class="said">You picked \u201c' + WHO[S.picked].w + '\u201d</p>', Q.source, "The rule, page 26", '<button class="txt" data-replay>Play it again</button>');
+  el.querySelector("#ask").replaceWith(v);
+  var f = document.createElement("div"); f.innerHTML = foot("Your score", "result"); el.appendChild(f.firstChild);
+  if (ok) haptic("right");
+  say((ok ? "Yes. " : "No. ") + lead + " " + Q.e);
+  v.querySelector("h1").focus({preventScroll:true});
+  unroll(v, ok);
+}
+function reset(){ if (S.answered === 10 || S.picked >= 0) { S.answered = 9; S.right = 7; S.missed = [2, 6]; S.retry = 0; S.leek = S.back = false; delete S.done[TOPIC]; delete S.read[TOPIC]; S.picked = -1; } }
+/* the missed question once more. The road is as you left it: the leek is still there */
+function fresh(){ if (S.leek) again(); else reset(); }
+function again(){ if (S.missed.indexOf(9) < 0) { S.answered = 10; S.right = 7; S.missed = [2, 6, 9]; S.read[TOPIC] = 7; } S.leek = true; S.retry = S.missed.length; S.picked = -1; }
+
+/* four turnings: up your lane, then a tight right turn into the one you chose */
+function steer(me, y0, y1, x){
+  var X = 78, r = 26, up = y0 - y1 - r, arc = r * Math.PI / 2, all = up + arc + 30, s = all * x, px, py, a;
+  if (s < up) { px = X; py = y0 - s; a = 0; }
+  else if (s < up + arc) { a = (s - up) / r; px = X + r - r * Math.cos(a); py = y1 + r - r * Math.sin(a); }
+  else { a = Math.PI / 2; px = X + r + s - up - arc; py = y1; }
+  me.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px) rotate(" + (a * 180 / Math.PI).toFixed(1) + "deg)";
+}
 function answerRow(b){
-  var q = S.four, i = +b.dataset.row, ok = i === q.c, box = b.parentNode; if (box.classList.contains("set")) return;
-  haptic("pick"); box.classList.add("set");
-  [].forEach.call(box.children, function(c, k){ c.setAttribute("aria-disabled", "true"); if (k === i) { c.classList.add("pick"); c.setAttribute("aria-pressed", "true"); } if (k === q.c) c.classList.add("best");
-    c.querySelector("small").textContent = k === i ? (ok ? "You picked this. Yes." : "You picked this. No.") : k === q.c ? "This one" : ""; });
-  var a = cur.querySelector(".after"); a.innerHTML = '<p class="say lead">' + (ok ? "Yes." : "No.") + '</p><p class="say">' + q.e + '</p><p class="say"><a class="txt" href="' + q.source + '" target="_blank" rel="noopener">The rule</a></p>';
-  var f = document.createElement("div"); f.innerHTML = foot("All lessons", "learn"); cur.appendChild(f.firstChild);
-  box.querySelector(".best").scrollIntoView({block:"center"});
-  say((ok ? "Yes. " : "No. The right answer: " + q.o[q.c] + ". ") + q.e); haptic(ok ? "right" : "wrong");
-  var fl = calm.matches ? 1 : 0; b.style.setProperty("--fill", fl); if (!fl) run(240, function(x){ b.style.setProperty("--fill", out(x)); });
+  var q = S.four, el = cur, i = +b.dataset.row, ok = i === q.c, box = b.parentNode; if (box.classList.contains("set")) return;
+  haptic("pick"); box.classList.add("set"); b.classList.add("pick"); b.setAttribute("aria-pressed", "true");
+  [].forEach.call(box.children, function(c){ c.setAttribute("aria-disabled", "true"); });
+  var me = el.querySelector(".me"), y0 = me.offsetTop + me.offsetHeight / 2, y1 = box.offsetTop + b.offsetTop + b.offsetHeight / 2 + 6;
+  me.style.top = me.offsetTop + "px"; me.style.bottom = "auto";
+  function drive(x){ steer(me, 0, y1 - y0, x); }
+  (calm.matches ? Promise.resolve(drive(1)) : run(1100, function(x){ drive(io(x)); }).done).then(function(){
+    if (cur !== el) return;
+    [].forEach.call(box.children, function(c, k){
+      if (k === q.c) { c.classList.add("best"); c.querySelector("small").textContent = ok ? "You picked this one" : "This is the one"; }
+      else if (k === i) { c.classList.add("shut"); c.querySelector("small").textContent = "Closed. You picked this"; }
+      else c.classList.add("rest"); });
+    var v = panel(ok, ok ? "That is the one." : "It is \u201c" + q.o[q.c] + "\u201d.", q.e, "", q.source, "The rule", "");
+    el.querySelector(".wrap").appendChild(v);
+    var f = document.createElement("div"); f.innerHTML = foot("All lessons", "learn"); el.appendChild(f.firstChild);
+    var w = el.querySelector(".wrap"); w.scrollTop = w.scrollHeight;
+    v.querySelector("h1").focus({preventScroll:true});
+    say((ok ? "Yes. " : "No. The right answer: " + q.o[q.c] + ". ") + q.e); haptic(ok ? "right" : "wrong");
+    unroll(v, ok);
+  });
 }
 
 document.addEventListener("click", function(e){
@@ -327,21 +378,21 @@ document.addEventListener("click", function(e){
   var d = b.dataset;
   if (d.opt) answer(+d.opt);
   else if (d.row) answerRow(b);
-  else if ("full" in d) { var f = cur.querySelector("#full"), open = f.hidden; f.hidden = !open; b.setAttribute("aria-expanded", open); b.textContent = open ? "Less" : "The full rule"; if (open) f.scrollIntoView({block:"nearest"}); }
+  else if ("full" in d) { var f = cur.querySelector("#full"), open = f.hidden; f.hidden = !open; b.setAttribute("aria-expanded", open); b.textContent = open ? "Less" : "Word for word"; if (open) f.scrollIntoView({block:"nearest"}); }
   else if ("replay" in d) { show(cur.scene, S.ok ? "right" : "wrong"); }
-  else if (d.back) { if (d.back === "today" || d.back === "learn") { S.topic = null; S.step = null; } if (d.back === "lesson") reset(); go(d.back, "back"); }
-  else if (d.lane) { if (d.lane === at) return; if (d.lane === "question") reset(); go(d.lane, ORDER.indexOf(d.lane) < ORDER.indexOf(at) ? "left" : "right2"); }
+  else if (d.back) { if (d.back === "today" || d.back === "learn") { S.topic = null; S.step = null; } go(d.back, "back"); }
+  else if (d.lane) { if (d.lane === at) return; if (d.lane === "question") fresh(); go(d.lane, ORDER.indexOf(d.lane) < ORDER.indexOf(at) ? "left" : "right2"); }
   else if (d.topic) { S.topic = d.topic === "*" ? "Priority" : d.topic; S.step = d.topic === "*" ? 0 : d.topic === TOPIC ? STEP : 0; go("lesson", "drive"); }
   else if (d.go) {
     if (d.go === "step") { S.step++; go("lesson", "drive"); }
     else if (d.go === "next") { S.topic = nextLesson(); S.step = 0; go("lesson", "drive"); }
-    else if (d.go === "retry") { S.retry = S.missed.length; S.picked = -1; go("question", "drive"); }
-    else { if (d.go === "lesson") { S.topic = TOPIC; S.step = STEP; } if (d.go === "learn") S.topic = S.step = null; if (d.go === "question") { S.retry = 0; reset(); } go(d.go, "drive"); }
+    else if (d.go === "retry") { again(); go("question", "drive"); }
+    else { if (d.go === "lesson") { S.topic = TOPIC; S.step = STEP; } if (d.go === "learn") S.topic = S.step = null; if (d.go === "question") fresh(); go(d.go, "drive"); }
   }
 });
 document.addEventListener("click", function(e){ var g = at === "question" && e.target.closest(".mv.car, .mv.bike"); if (g) answer(g.classList.contains("bike") ? 1 : 0); });
-document.addEventListener("click", function(e){ var s = e.target.closest(".is-lesson"); if (s) show(s, "left"); });
-window.addEventListener("popstate", function(){ var n = location.hash.slice(1); if (SCREENS[n] && n !== at) { if (n === "question") reset(); go(n, "cut"); } });
+document.addEventListener("click", function(e){ var s = e.target.closest(".is-lesson"); if (s) lessonPlay(s); });
+window.addEventListener("popstate", function(){ var n = location.hash.slice(1); if (SCREENS[n] && n !== at) { if (n === "question") fresh(); go(n, "cut"); } });
 
 /* what you see from the driver's seat: poplars, a farm, a church and two wind turbines */
 $("sky").innerHTML = '<svg viewBox="0 0 780 90" aria-hidden="true"><g fill="currentColor"><path d="M0 91V83H780V91Z"/><path d="M268 84V62l22-20 22 20V84ZM366 84V60h30V84ZM366 60V44l8-30 8 30h14V62Z"/>' +

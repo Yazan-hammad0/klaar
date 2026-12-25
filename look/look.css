@@ -4,21 +4,21 @@
 @font-face{font-family:Overpass;src:url(fonts/overpass-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{
   color-scheme:light dark;
-  --tar:#5D6164; --seal:#3F4346; --lid:#4C5053;
-  --paint:#FCFBF5; --ink:#17191B; --chalk:rgba(252,251,245,.62);
-  --red:#A93A2B; --redseam:#95301F; --blue:#0B4A9C; --yellow:#FFCB05; --go:#12A150;
-  --tile:#C3C0B6; --joint:#ABA89D; --kerb:#DEDBD1; --verge:#8C8B62; --crown:#6E7350; --twig:#8A8F68;
-  --shade:rgba(18,20,24,.34); --glass:#23282E; --other:#E9E7DF; --coat:#1558B0; --hair:#3B2417; --face:#E3B08C;
-  --water:#5B97B8; --land:#8F9167; --land2:#9B9A6C; --sky:#BFE0EE; --far:#5F7A72; --later:#5D6164; --grain:.5;
+  --tar:#3D444A; --seal:#2B3035; --lid:#33393E;
+  --paint:#FDFCF7; --ink:#17191B; --chalk:rgba(252,251,245,.62);
+  --red:#BC3627; --redseam:#A02B1D; --blue:#0A55B5; --yellow:#FFCB05; --go:#12A150;
+  --tile:#E3D3B8; --joint:#CDB996; --kerb:#F4EFE2; --verge:#86B94E; --crown:#3E8547; --twig:#75B36B;
+  --shade:rgba(18,20,24,.3); --glass:#23282E; --other:#F4F2EA; --coat:#1558B0; --hair:#3B2417; --face:#E3B08C;
+  --water:#46A0CF; --land:#7DB24A; --land2:#90C15C; --sky:#A9DDF3; --far:#3F7A62; --later:#3D444A; --grain:.42; --word:#17191B;
   --pad:18px; --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){:root{
-  --tar:#1D2125; --seal:#101215; --lid:#14171A;
+  --tar:#1B2026; --seal:#0E1114; --lid:#14181D;
   --paint:#FFFEF6; --chalk:rgba(255,254,246,.55);
-  --red:#7C261B; --redseam:#661C12; --blue:#0B3270; --yellow:#FFC400; --go:#1FC46A;
-  --tile:#33383D; --joint:#292D31; --kerb:#4A5056; --verge:#3A4431; --crown:#33412B; --twig:#5A6B49;
-  --shade:rgba(0,0,0,.45); --glass:#0E1114; --other:#9BA3AA; --coat:#2E6FC4; --hair:#1F130C; --face:#B98A6B;
-  --water:#173A52; --land:#262C22; --land2:#2B3126; --sky:#0B1220; --far:#05080D; --later:#2C333A; --grain:.28;
+  --red:#8A2A1D; --redseam:#701F14; --blue:#0B3F88; --yellow:#FFC400; --go:#1FC46A;
+  --tile:#4D463C; --joint:#3D372F; --kerb:#8E8A7E; --verge:#2F5A36; --crown:#3B6B40; --twig:#69966A;
+  --shade:rgba(0,0,0,.45); --glass:#0E1114; --other:#C9CDD0; --coat:#2E6FC4; --hair:#1F130C; --face:#B98A6B;
+  --water:#1D5877; --land:#1F3F2A; --land2:#264A31; --sky:#0B1626; --far:#05080D; --later:#1B2026; --grain:.28; --word:#FFFEF6;
 }}
 *{box-sizing:border-box;margin:0}
 html{height:100%;background:var(--tar);-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -66,27 +66,35 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .say a,.txt{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 .txt{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 
-/* a stop line and your car waiting at it: the one thing to do */
-.stop{position:relative;display:block;width:100%;min-height:92px;padding:30px 104px 8px var(--pad)}
-.stop .bar{position:absolute;left:0;right:0;top:0;height:18px;background:var(--paint)}
-.stop .big{font-size:2.75rem;line-height:1.02;display:block}
-.nose{position:absolute;right:22px;top:26px;width:66px}
+/* a stop line, your car waiting at it, and a yellow board that says where to */
+.stop{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:104px;padding:22px var(--pad) 10px 14px}
+.stop .bar{position:absolute;left:0;right:0;top:0;height:14px;background:var(--paint)}
+.nose{flex:none;width:42px}
 .mycar{display:block;width:100%;height:auto;overflow:visible}
-.stop:active .nose{transform:translateY(-8px)}
+/* the board: black on yellow with a point, as on temporary direction signs. It is thick, so you can push it in */
+.go{flex:1;min-width:0;display:block;background:var(--ink);clip-path:polygon(0 0,calc(100% - 24px) 0,100% 50%,calc(100% - 24px) 100%,0 100%);padding:3px 5px 8px 3px}
+.go span{display:flex;align-items:center;min-height:54px;background:var(--yellow);color:var(--ink);font-weight:800;font-size:1.4375rem;line-height:1.12;padding:9px 34px 5px 15px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%)}
+.stop:active .go{padding:7px 5px 4px 3px}
 .under{height:var(--bot)}
 
-/* the lanes under it: pick one */
-.lanes{position:relative;z-index:1;background:var(--tar);display:grid;grid-template-columns:1fr 1fr 1fr;border-top:4px solid var(--paint)}
-.lanes button{position:relative;min-height:calc(54px + var(--bot));padding:8px 2px calc(2px + var(--bot));font-size:min(1.75rem,11.5vw);line-height:1.1;text-align:center}
-.lanes button+button::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;background:var(--paint)}
-.lanes [aria-current]{background:var(--paint);color:var(--ink)}
+/* the menu is the pavement beside the road, with a kerb in between */
+.tabs{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:var(--tile);border-top:7px solid var(--kerb);padding:6px 10px calc(4px + var(--bot))}
+.tabs button{min-height:46px;color:var(--word);font-weight:700;font-size:min(1.125rem,6.4vw);line-height:1.1;text-align:center}
+.tabs span{display:block;padding:8px 2px 5px}
+.tabs [aria-current] span{background:var(--word);color:var(--tile)}
 
 /* ---- the cycle path beside you, and her ---- */
 .path{position:absolute;right:0;top:0;bottom:0;width:78px;background:var(--red)}
 .path .mark{position:absolute;left:11px;width:56px;top:42%}
 .today,.score{--lane:78px;padding-inline-end:var(--lane)}
-.talk{position:relative;flex:none;display:flex;justify-content:flex-end;margin-top:10px;min-height:42px}
+.talk{position:relative;flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 10px;margin-top:10px;min-height:42px}
 .talk>svg{position:absolute;right:-78px;top:-20px;width:78px;height:auto;overflow:visible}
+.talk .txt{margin-inline:var(--pad) auto}
+.lying{display:block;width:100%;overflow:visible}
+.dropped{position:absolute;right:11px;width:56px;top:54%;transform:rotate(-24deg)}
+.stalk{fill:none;stroke:#FBFAEE;stroke-width:4;stroke-linecap:round}.leaf{fill:none;stroke:#3F9A3A;stroke-width:3;stroke-linecap:round}
+.stalk.big{stroke-width:6}.leaf.big{stroke-width:4.500}.root{fill:none;stroke:#D8CFAE;stroke-width:1.200;stroke-linecap:round}
+.spilt .loose{opacity:0}
 .bubble{position:relative;margin-inline-end:-6px;width:max-content;max-width:100%;color:var(--ink);font-weight:700;font-size:1.0625rem;line-height:1.2}
 .bubble span{display:block;background:var(--paint);padding:9px 26px 7px 13px;clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%)}
 
@@ -97,7 +105,7 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 /* one real sign, on its two posts: how far to the exam */
 .exam{position:absolute;right:14px;top:calc(-1*var(--top));background:var(--blue);color:#fff;border-radius:0 0 8px 8px;padding:calc(var(--top) + 10px) 14px 8px;font-weight:600;font-size:min(1.0625rem,6vw);line-height:1.2;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 5px #fff,-6px 6px 0 var(--shade)}
 .exam b{display:block;font-weight:800;font-size:min(2rem,11vw);line-height:1.1}
-.today h1{display:block;margin:auto 0;padding-inline-start:13px;white-space:nowrap;font-size:clamp(52px,(100vh - 505px)/3.24,34vw);padding-bottom:.13em;line-height:1.5}
+.today h1{display:block;margin:auto 0;padding-inline-start:13px;white-space:nowrap;font-size:clamp(44px,(100vh - 544px)/3.24,34vw);padding-bottom:.13em;line-height:1.5}
 .today .l2{display:block;position:relative;margin-right:-.62em!important;padding-right:.62em!important}
 .turn{position:absolute;left:1.36em;top:.3em;height:1.26em;width:auto;fill:var(--paint)}
 .today .say{padding-top:6px;padding-inline-end:12px}
@@ -105,6 +113,7 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .zebra i{background:var(--paint)}
 .zebra i.off{background:none;border:2px dashed var(--paint)}
 .zebra i.miss{clip-path:polygon(0 0,100% 0,100% 28%,72% 19%,46% 34%,22% 18%,0 27%,0 70%,30% 82%,55% 65%,78% 80%,100% 71%,100% 100%,0 100%,0 70%,0 27%)}
+.nrs{display:grid;grid-template-columns:repeat(10,1fr);gap:11px;padding:5px 10px 10px var(--pad);flex:none;text-align:center;font-weight:700;font-size:min(1rem,4.400vw);line-height:1.3;height:32px}.nrs i{font-style:normal}
 .key{flex:none;padding-top:6px!important;padding-bottom:12px;font-weight:600;font-size:1rem}
 
 /* ---- learn: one road, driven upwards ---- */
@@ -126,19 +135,29 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .plate{display:block;width:fit-content;margin:3px 0 0 9px;background:var(--paint);color:var(--ink);font-weight:600;font-size:1rem;line-height:1.2;padding:5px 9px 3px}
 .new .board{background:none;box-shadow:inset 0 0 0 2px var(--paint);color:#fff;background:var(--later)}
 .done .plate{border-inline-start:9px solid var(--go)}
+.read .plate{border-inline-start:9px solid var(--yellow)}
 .learn .now{min-height:250px;align-items:flex-end;padding-bottom:34px}
-.learn .now .board{font-family:Wegdek;font-weight:400;font-size:min(3.6rem,17vw);line-height:1.02;padding:11px 16px 5px}
+.learn .now .board{font-size:min(1.9rem,9.500vw);line-height:1.1;padding:13px 18px 9px}
 .here{position:absolute;bottom:14px;width:36px;margin-left:-3px}
 .her{position:absolute;bottom:176px;margin-left:27px;width:36px}
 .her>svg{width:36px}
 .her .bubble{position:absolute;max-width:none;margin:0;left:36px;top:-2px;font-size:1rem}
 .her .bubble span{padding:7px 11px 5px 24px;clip-path:polygon(15px 0,100% 0,100% 100%,15px 100%,0 50%)}
 
-/* ---- the lesson step ---- */
-.step h1,.quad h1{font-size:min(3.4rem,22vw);line-height:1.13;padding:4px var(--pad) 10px;text-wrap:balance}
-.step .say{margin-top:12px}
-.step .why{font-weight:700}
-.more{display:flex;flex-wrap:wrap;gap:0 24px;padding:4px var(--pad) 10px}
+/* ---- the lesson step: she tells you ---- */
+.ask1{font-weight:800;font-size:min(1.875rem,9vw);line-height:1.17;text-wrap:balance;hyphens:manual;overflow-wrap:anywhere}
+.step .ask1{padding:4px var(--pad) 14px}
+.dash{display:flex;gap:7px;align-items:center}
+.dash i{width:min(18px,4vw);height:7px;border:1.500px solid var(--paint)}
+.dash .p{background:var(--paint);-webkit-mask:none;mask:none}.dash .on{background:var(--yellow);border-color:var(--yellow)}
+.told{--lane:78px;position:relative;flex:1;padding:14px var(--lane) 8px 0}
+.told .rule{font-weight:600;font-size:1.1875rem;line-height:1.32;padding-inline-end:12px}
+.told .path .mark{top:auto;bottom:14px}
+.tell{position:relative;margin-top:16px;padding-inline-start:var(--pad);display:flex;justify-content:flex-end}
+.tell>svg{position:absolute;right:-78px;top:50%;margin-top:-54px;width:78px;height:auto;overflow:visible}
+.tell .bubble{font-size:1.0625rem;font-weight:600;line-height:1.3}
+.told .dropped{display:none}
+.more{display:flex;flex-wrap:wrap;gap:0 24px;padding:4px var(--pad) 6px}
 
 /* ---- the junction ---- */
 .scene{position:relative;width:100%;flex:none;overflow:hidden;display:block}
@@ -157,11 +176,11 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .blink{fill:#FF8A00;stroke:var(--ink);stroke-width:1;opacity:0}.blink .ray{stroke:#FFB04D;stroke-width:2.400;stroke-linecap:round}.lit .blink{opacity:1}
 .beam{opacity:0}
 .wheel{fill:none;stroke:var(--ink);stroke-width:3.600;stroke-linecap:round}.frame{fill:none;stroke:var(--paint);stroke-width:2.600}
-.bags{fill:var(--yellow);stroke:var(--ink);stroke-width:1}.crate{fill:var(--paint);stroke:var(--ink);stroke-width:1.300}.slat{stroke:var(--ink);stroke-width:1}.leek{stroke:#5B8B3A;stroke-width:2.600;stroke-linecap:round}
+.cop .body{fill:#F7F8F8}
+.bags{fill:var(--yellow);stroke:var(--ink);stroke-width:1}.crate{fill:var(--paint);stroke:var(--ink);stroke-width:1.300}.slat{stroke:var(--ink);stroke-width:1}
 .bar{fill:none;stroke:var(--ink);stroke-width:2.600;stroke-linecap:round}.arm{fill:none;stroke:var(--coat);stroke-width:4.200;stroke-linecap:round}
 .coat{fill:var(--coat);stroke:var(--paint);stroke-width:1.200}.hair{fill:var(--hair)}.face{fill:var(--face)}.rear{fill:#FF4A33}
 .leg{fill:none;stroke:#1D2733;stroke-width:5;stroke-linecap:round}.footdown{opacity:0}.stopped .footdown{opacity:1}.stopped .legR{opacity:0}
-.skid{fill:none;stroke:#1A0F0C;stroke-width:4.500;stroke-linecap:round;opacity:0}
 .wave{opacity:0}.waving .wave{opacity:1}.waving .hold{opacity:0}
 .hey{opacity:0}.hey path{fill:var(--paint);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.hey text{font:400 36px Wegdek;fill:var(--ink)}
 .routes .rt{fill:none;stroke:var(--paint);stroke-width:11}.routes .rh{fill:var(--paint)}.routes text{font:400 46px Wegdek;fill:var(--paint);stroke:var(--ink);stroke-width:0}
@@ -171,30 +190,48 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .ask{position:relative;flex:1;display:flex;flex-direction:column}
 .ask .say{padding-top:12px}
 .ask h1{font-size:min(16vw,4.6rem);line-height:1.1;padding:10px var(--pad) 0}
-.ask .hint,.quad .hint{padding-top:0;padding-bottom:12px;font-weight:600}
-.opts{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:128px;border-top:4px solid var(--paint)}
-.opts button{position:relative;display:grid;place-items:center;padding:4px 6px calc(4px + var(--bot))}
-.opts button+button{background:var(--red)}
-.opts .tall{position:relative;font-size:min(5.1rem,20vw);line-height:1.5}
-.opts button::before,.rows button::before{content:"";position:absolute;inset:0;background:var(--paint);transform:scaleY(var(--fill,0));transform-origin:50% 100%}
+.ask .hint{padding-top:0;padding-bottom:12px;font-weight:600}
+.opts{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:150px;border-top:4px solid var(--paint)}
+.opts button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px calc(2px + var(--bot))}
+.opts .pic{position:relative;height:62px;display:block}.opts .pic svg{height:62px;width:auto;display:block;overflow:visible}
+.opts .tall{position:relative;font-size:min(4.2rem,17vw);line-height:1.42}
+.opts button::before{content:"";position:absolute;inset:0;background:var(--paint);transform:scaleY(var(--fill,0));transform-origin:50% 100%}
 .opts button+button::after{content:"";position:absolute;left:-3px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(0deg,var(--paint) 0 24px,transparent 0 42px)}
 .opts.set button::after{background:var(--paint)}
-.opts .pick,.rows .pick{color:var(--ink)}
+.opts .pick{color:var(--ink)}
 .hit{fill:transparent}
 .quiz .mv.car,.quiz .mv.bike{cursor:pointer}
 
-/* ---- four worded answers: four lanes, one above the other ---- */
-.rows{border-block:4px solid var(--paint);flex:none}
-.rows button{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;width:100%;min-height:72px;padding:12px var(--pad) 9px;font-weight:700;font-size:1.25rem;line-height:1.2}
-.rows button>*{position:relative}
-.rows button::before{transform:scaleX(var(--fill,0));transform-origin:0 50%}
-.rows small{font-size:1rem;font-weight:600}
-.rows button+button::after{content:"";position:absolute;left:0;right:0;top:-2px;height:4px;background:repeating-linear-gradient(90deg,var(--paint) 0 24px,transparent 0 42px)}
-.rows.set button::after{background:var(--paint)}
-.rows.set .best small::before{content:"\2713  ";font-family:system-ui}
-.quad .after{padding:14px 0}
-.quad .long{font-size:min(2.7rem,14vw)}
-.quad .lead{font-weight:700;font-size:1.4375rem}
+/* ---- four worded answers: four turnings off your road ---- */
+.quad{background:var(--land)}
+.quad .row{background:var(--tar);margin-top:0;padding-top:calc(var(--top) + 2px)}
+.town{position:relative;flex:1 0 auto;padding:16px 0 74px}
+.street{position:absolute;left:0;top:0;bottom:0;width:108px;background:linear-gradient(var(--paint) 34px,transparent 0) 50px 6px/4px 54px repeat-y,var(--tar);border-inline-end:4px solid var(--kerb)}
+.other{position:absolute;left:10px;top:44px;width:31px}
+.other svg{display:block;width:100%;transform:rotate(180deg);overflow:visible}
+/* the question hangs over the grass as a blue sign: normal letters, because you have to read it */
+.town .ask1{position:relative;margin:0 12px 18px 122px;background:var(--blue);color:#fff;font-weight:700;font-size:min(1.3125rem,6.600vw);line-height:1.27;padding:15px 14px 11px 16px;border-radius:7px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 5px #fff,-5px 6px 0 var(--shade);text-wrap:pretty}
+.turns{position:relative;display:grid;gap:18px}
+.turns button{position:relative;display:flex;flex-direction:column;justify-content:center;margin-inline-start:104px;min-height:66px;padding:9px 12px 6px 78px;background:var(--tar);box-shadow:0 -4px 0 var(--kerb),0 4px 0 var(--kerb);font-weight:700;font-size:1.125rem;line-height:1.2;text-align:start;overflow-wrap:anywhere}
+.turns button>*{position:relative}
+.turns small{font-size:1rem;font-weight:600;line-height:1.2}
+.turns small:empty{display:none}
+/* the mouth of a turning: broken edge line, so you may drive in */
+.turns button::before{content:"";position:absolute;left:1px;top:3px;bottom:3px;width:4px;background:repeating-linear-gradient(0deg,var(--paint) 0 12px,transparent 0 21px)}
+.few .to{font:400 2.6rem/1.05 Wegdek,sans-serif;padding-top:4px}
+/* the right one: solid white, with an arrow on it. The wrong one: a red and white barrier across it */
+.turns .best{background:var(--paint);color:var(--ink);font-size:1.3125rem}
+.turns .best:not(.pick)::after{content:"";position:absolute;left:18px;top:50%;width:46px;height:34px;margin-top:-17px;background:var(--ink);clip-path:polygon(0 34%,55% 34%,55% 0,100% 50%,55% 100%,55% 66%,0 66%)}
+.turns .shut{background:var(--seal)}
+.turns .shut .to{text-decoration:line-through;text-decoration-thickness:3px}
+.turns .shut::after{content:"";position:absolute;left:63px;top:-5px;bottom:-5px;width:11px;background:repeating-linear-gradient(0deg,#D8281C 0 11px,#fff 0 22px);box-shadow:0 0 0 1.500px var(--ink)}
+.turns .shut{padding-inline-start:86px}
+.turns .rest{background:var(--seal)}
+.me{position:absolute;left:-13px;bottom:14px;width:26px;transform:translateX(78px)}
+.quad .verdict{flex:none;margin-top:-62px;z-index:1}
+.quad .verdict.yes .fill{display:block;background:var(--tar);border-top:4px solid var(--kerb)}
+.quad .verdict h1{font-size:min(25vw,6.400rem)}
+.quad .verdict .lead{font-size:1.25rem}
 
 /* ---- the verdict ---- */
 .verdict{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
@@ -203,19 +240,19 @@ button{border:0;background:none;padding:0;text-align:start;cursor:pointer}
 .verdict>*{position:relative}
 .verdict .head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 18px;padding:9px var(--pad) 0 13px;fill:none}
 .verdict h1{flex:none;font-size:min(31vw,8.4rem);line-height:1.58}
-.verdict .because{flex:1 1 11.5rem;padding:13px 0 6px}
+.verdict .because{flex:1 1 11.5rem;padding:9px 0 2px}
 .verdict .lead{font-weight:700;font-size:1.4375rem;line-height:1.2;margin-bottom:8px}
 .said{margin-top:8px}.said b{font-weight:800}
 .verdict .more{display:flex;flex-wrap:wrap;gap:0 24px;padding-inline:var(--pad);margin-top:auto}
 
 /* ---- the score ---- */
-.score .row{margin-inline-end:0}
-.score h1{font-size:clamp(110px,(100vh - 430px)/1.9,64vw);line-height:1.6;padding:0 0 0 8px;letter-spacing:-.02em;white-space:nowrap}
-.score .lead{font-weight:700;font-size:1.625rem;line-height:1.2;margin-bottom:4px}
+.score h1{font-size:clamp(84px,(100vh - 560px)/1.75,56vw);line-height:1.55;padding:0 0 0 8px;letter-spacing:-.02em;white-space:nowrap}
+.score .lead{font-weight:800;font-size:1.625rem;line-height:1.2;margin-bottom:2px}
 .score .say{padding-inline-end:12px}
-.score .gap{flex:1;min-height:14px}
-.lights{position:absolute;right:10px;top:var(--top);z-index:2;width:58px}
-.pole{display:block;width:58px;height:150px;overflow:visible}
+.score .gap{flex:1;min-height:8px}
+.lost{list-style:none;padding:6px 12px 0 var(--pad);font-weight:600;font-size:1.125rem;line-height:1.3}
+.lost li{display:flex;gap:12px;padding:5px 0 3px}
+.lost b{flex:none;min-width:1.5em;font-weight:800;font-variant-numeric:tabular-nums}
 
 .roll,.rin{display:block}
 .roll{overflow:hidden;padding:.14em 0 .1em;margin:-.14em 0 -.1em}
