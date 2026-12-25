@@ -157,7 +157,7 @@ window.KlaarDraw = function(canvas, files){
     /* cam: {eye, at, fov (degrees, whole height), shift (part of the height, up)}; things: [{mesh, x, y, z, turn, half, len, coat, brake, blink, beam}] */
     draw:function(cam, things, time){
       var W = canvas.width, H = canvas.height, f = 1 / Math.tan(cam.fov * Math.PI / 360), near = .3, far = 1600; tri = calls = 0;
-      var pr = new Float32Array([f * H / W, 0, 0, 0, 0, f, 0, 0, 0, -2 * cam.shift, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]), view = lookAt(cam.eye, cam.at, [0, 0, 1]), vp = mul(pr, view), S = M.sunDir, hasSun = M.sun[0] > .01, sm = null;
+      var pr = new Float32Array([f * H / W, 0, 0, 0, 0, f, 0, 0, 2 * (cam.side || 0), -2 * cam.shift, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]), view = lookAt(cam.eye, cam.at, [0, 0, 1]), vp = mul(pr, view), S = M.sunDir, hasSun = M.sun[0] > .01, sm = null;
       things.forEach(function(q){ q.M = place(q.x, q.y, q.z || 0, q.turn); });
       if (hasSun){
         var c = [cam.at[0], cam.at[1], 0], r = 55, X0 = norm(cross([0, 0, 1], S)), Y0 = cross(S, X0), step = 2 * r / SH, stepY = 2 * 30 / SH, da = Math.round(dot(X0, c) / step) * step - dot(X0, c), db = Math.round(dot(Y0, c) / stepY) * stepY - dot(Y0, c); c = [c[0] + X0[0] * da + Y0[0] * db, c[1] + X0[1] * da + Y0[1] * db, Y0[2] * db];   /* whole steps, or the edges of shadows crawl while you drive */

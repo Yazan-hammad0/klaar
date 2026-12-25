@@ -30,6 +30,9 @@ class Drive:
         p.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce" if calm else "no-preference"}])
         p.open("look/a2/drive/" + query); p.wait("window.ready === true", 60); p.js("KlaarDrive.pixels(.25); KlaarDrive.manual(true)")
         if text: p.js(f"document.documentElement.style.fontSize = document.body.style.fontSize = '{text}px'")
+        first = p.js("!document.querySelector('#moods').hidden"); check(first or b.driven, f"{tag}: the first thing is not the choice of light"); b.driven = True
+        if first:
+            check(p.js("document.querySelector('#stage').inert && document.querySelectorAll('#moods [aria-pressed=true]').length === 0"), f"{tag}: a light is chosen before you choose"); self.light("evening")
 
     def now(self): return self.p.js("KlaarDrive.now()")
     def step(self, s): self.p.js(f"KlaarDrive.step({s})")
@@ -49,6 +52,10 @@ class Drive:
         if not at: return check(False, f"{self.tag}: nothing to tap at {selector}")
         check(at[4] and at[5], f"{self.tag}: {selector} {n} is covered or outside the screen"); check(at[2] >= 44 and at[3] >= 44, f"{self.tag}: {selector} is only {at[2]:.0f}x{at[3]:.0f}")
         self.finger(True, at[0], at[1]); self.finger(False); time.sleep(.05)
+
+    def light(self, m):
+        """One tap on a strip of the street."""
+        self.tap(f"#moods [data-mood={m}] span"); self.soon(f"document.querySelector('#moods').hidden && !document.querySelector('#stage').inert && document.body.dataset.mood === '{m}'", f"one tap does not choose {m}")
 
     def until(self, state, limit=40):
         for _ in range(limit):
@@ -74,7 +81,7 @@ def thumb(b):
     check("Not right" in p.js("document.querySelector('#say').textContent"), "a screen reader does not hear the result")
     for k, right in ((1, 1), (2, 0)):
         d.finger(True); d.until("ask"); d.finger(False); time.sleep(.45); d.tap("#answers button", right); check(d.now()["part"] == f"ok{k}", f"the right answer leads to {d.now()}"); check("Right." in p.js("document.querySelector('#why').innerText"), "no 'Right'")
-    d.finger(True); d.until("end"); d.finger(False); check(d.now()["results"] == [False, True, True], "wrong count"); check("2 of 3" in p.js("document.querySelector('#end').innerText"), "the end does not say 2 of 3")
+    d.finger(True); d.until("end"); d.finger(False); check(d.now()["results"] == [False, True, True], "wrong count"); check("2 of 3" in p.js("document.querySelector('#end').innerText"), "the end does not say 2 of 3"); whole_car(d)
     d.tap("#more"); check(d.now()["state"] == "drive" and d.now()["n"] == 0, "cannot drive again"); d.done()
 
 
@@ -105,21 +112,32 @@ def small(b):
             p.wait("!document.getAnimations().some(a => a.playState === 'running')", 20)
             o = p.js("(() => { const a = document.querySelector('#ask').getBoundingClientRect(), r = [...document.querySelectorAll('#answers button')].map(b => b.getBoundingClientRect()); return [r.every(q => q.bottom <= innerHeight && q.top >= 0 && q.height >= 44), innerWidth > innerHeight || a.bottom <= r[0].top, document.documentElement.scrollWidth <= innerWidth] })()")
             check(all(o), f"{d.tag}: question {k + 1} does not fit (answers on the screen, question clear of them, not too wide): {o}"); p.js(f"document.querySelectorAll('#answers button')[{[1, 1, 0][k]}].click()")
+        d.finger(True); d.until("end"); d.finger(False); whole_car(d); check(p.js("(r => r.top >= 0 && r.bottom <= innerHeight + 1)(document.querySelector('#more').getBoundingClientRect())"), f"{d.tag}: Drive again is outside the screen"); check(p.js("(b => b.every((r, i) => !i || r.left >= b[i - 1].right) && b[2].right <= innerWidth)([...document.querySelectorAll('.top > :not(#bar)')].map(e => e.getBoundingClientRect()))"), f"{d.tag}: the top row does not fit")
         d.done()
 
 
+def whole_car(d):
+    """The end panel leaves the whole car in view: its corners in the last picture, against the edges of the panel."""
+    q = d.p.js("""(() => { const s = KlaarDrive.now(), f = KlaarDrive.frame(s.part, 999), c = f.cam, m = f.things[0], sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], n = a => a.map(x => x / Math.hypot(...a));
+        const z = n(sub(c.at, c.eye)), x = n(cr(z, [0, 0, 1])), y = cr(x, z), k = 1 / Math.tan(c.fov * Math.PI / 360), out = [];
+        for (const u of [-1, 1]) for (const v of [-1, 1]) for (const h of [0, 1.6]) { const p = sub([m.x + Math.cos(m.turn) * u * m.half + Math.sin(m.turn) * v * m.len, m.y - Math.sin(m.turn) * u * m.half + Math.cos(m.turn) * v * m.len, h], c.eye), w = dot(p, z); out.push([(k * innerHeight / innerWidth * dot(p, x) / w - 2 * (c.side || 0) + 1) / 2 * innerWidth, (1 - k * dot(p, y) / w - 2 * c.shift) / 2 * innerHeight]) }
+        const r = document.querySelector('#end').getBoundingClientRect(), t = document.querySelector('.top').getBoundingClientRect(); return [out, r.left, r.top, t.bottom] })()""")
+    out, left, top, bar = q; check(all(bar < y and (y < top or x < left) for x, y in out), f"{d.tag}: the end panel (from {left:.0f}, {top:.0f}) or the top row hides part of the car: {[[round(x), round(y)] for x, y in out]}")
+
+
 def moods_offline(b):
-    """Every mood loads and is remembered; then the internet goes away."""
+    """The light is chosen in one tap, easy to change on the way, remembered, and all three work without internet."""
     d = Drive(b, "moods"); p = d.p
-    p.js("navigator.serviceWorker.ready.then(() => true)"); time.sleep(1); p.open("look/a2/drive/"); p.wait("window.ready === true", 60); p.js("KlaarDrive.pixels(.25); KlaarDrive.manual(true)")
-    seen = {}
+    p.js("navigator.serviceWorker.ready.then(() => true)"); time.sleep(1); p.open("look/a2/drive/"); p.wait("window.ready === true", 60); check(p.js("document.querySelector('#moods').hidden && document.body.dataset.mood") == "evening", "it asks again although you chose"); p.js("KlaarDrive.pixels(.25); KlaarDrive.manual(true)")
+    seen = {}; look = "(() => { KlaarDrive.paint(); const c = document.createElement('canvas'); c.width = 39; c.height = 84; const x = c.getContext('2d'); x.drawImage(document.querySelector('#view'), 0, 0, 39, 84); const q = x.getImageData(0, 0, 39, 84).data; let s = 0; for (let i = 0; i < q.length; i += 4) s += q[i] + q[i + 1] + q[i + 2]; return s / q.length })()"
+    d.finger(True); d.step(4); d.finger(False); at = d.now()
     for m in ("night", "evening"):
-        d.tap("#pause"); d.tap(f"[data-mood={m}]"); p.wait(f"document.body.dataset.mood === '{m}' && document.querySelector('#note').textContent === ''", 40); d.tap("#on"); seen[m] = p.js("(() => { KlaarDrive.paint(); const c = document.createElement('canvas'); c.width = 39; c.height = 84; const x = c.getContext('2d'); x.drawImage(document.querySelector('#view'), 0, 0, 39, 84); const q = x.getImageData(0, 0, 39, 84).data; let s = 0; for (let i = 0; i < q.length; i += 4) s += q[i] + q[i + 1] + q[i + 2]; return s / q.length })()")
-    check(seen["night"] < seen["evening"] * .8, f"night is not darker than evening: {seen}"); check(seen["night"] > 5, f"nothing is drawn: {seen}")
-    d.tap("#pause"); d.tap("[data-mood=night]"); p.wait("document.body.dataset.mood === 'night'", 40)
+        check(p.js("document.querySelector('#mood').innerText.trim()").lower() == p.js("document.body.dataset.mood"), "the button on the road does not name the light"); d.tap("#mood"); d.soon("!document.querySelector('#moods').hidden", "the button on the road does not open the choice"); d.light(m); seen[m] = p.js(look)
+    check(abs(d.now()["t"] - at["t"]) < .5 and d.now()["part"] == at["part"], "changing the light changes where you are"); check(seen["night"] < seen["evening"] * .8, f"night is not darker than evening: {seen}"); check(seen["night"] > 5, f"nothing is drawn: {seen}")
+    d.tap("#pause"); d.tap("#light"); d.soon("!document.querySelector('#moods').hidden", "the pause screen does not lead to the light"); d.light("night")
     p.call("Network.emulateNetworkConditions", offline=True, latency=0, downloadThroughput=-1, uploadThroughput=-1); b.httpd.shutdown(); b.httpd.server_close()
-    p.errors.clear(); p.call("Page.reload"); time.sleep(.5); p.wait("window.ready === true", 40); check(p.js("document.body.dataset.mood") == "night", "the mood is not remembered"); p.js("KlaarDrive.manual(true)")
-    d.tap("#pause"); d.tap("[data-mood=morning]"); p.wait("document.querySelector('#note').textContent.startsWith('This mood')", 20); check(p.js("document.body.dataset.mood") == "night", "a mood that is not on the phone breaks the one that is"); d.tap("#on"); d.finger(True); check(d.until("ask"), "does not drive without internet")
+    p.errors.clear(); p.call("Page.reload"); time.sleep(.5); p.wait("window.ready === true", 40); check(p.js("document.body.dataset.mood") == "night", "the light is not remembered"); p.js("KlaarDrive.manual(true)")
+    d.tap("#mood"); d.soon("!document.querySelector('#moods').hidden", "no choice without internet"); d.light("morning"); d.finger(True); check(d.until("ask"), "does not drive without internet")
     check(not [e for e in p.errors if "ERR_" not in e and "Failed to load" not in e], f"offline: {p.errors[:3]}")
 
 
@@ -172,6 +190,7 @@ def main():
     size = sum(f.stat().st_size for f in (ROOT / "look/a2/drive").rglob("*") if f.is_file() and "night" not in f.name and "morning" not in f.name); check(size < 1.8e6, f"the first download is {size / 1e6:.2f} MB"); said = {}
     def run(f):
         with Browser() as b:
+            b.driven = False
             try: said[f.__name__] = f(b)
             except Exception as e: failures.append(f"{f.__name__}: {type(e).__name__} {e}")
     with ThreadPoolExecutor(2) as pool: list(pool.map(run, [thumb, small, traffic, other_ways, as_stills, moods_offline]))

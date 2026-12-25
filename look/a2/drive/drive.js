@@ -3,9 +3,9 @@
 (function(){
 "use strict";
 var $ = function(s){ return document.querySelector(s); }, Q = window.DRIVE_QUESTIONS, ask = new URLSearchParams(location.search);
-var KEY = "klaarLookDrive", set = {mood:"evening", tap:false, stills:null};
+var KEY = "klaarLookDrive", set = {mood:"evening", picked:false, tap:false, stills:null};
 try { Object.assign(set, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
-if (["evening", "night", "morning"].indexOf(ask.get("m")) >= 0) set.mood = ask.get("m");
+if (["evening", "night", "morning"].indexOf(ask.get("m")) >= 0) { set.mood = ask.get("m"); set.picked = true; }
 function keep(){ try { localStorage.setItem(KEY, JSON.stringify(set)); } catch(e){} }
 var calm = matchMedia("(prefers-reduced-motion: reduce)");
 function stills(){ return set.stills === null ? calm.matches : set.stills; }
@@ -78,8 +78,13 @@ function frame(part, t){
   if (part == "start"){ var o2 = 60 - 13.6 * t; if (o2 > -160) th.push({mesh:"car", x:-1.7, y:o2, z:0, turn:Math.PI, half:.92, len:2, dark:.86, coat:[.22, .23, .24]}); }
   var a = follow(p.s), b = SPOT[p.at], k = p.cam, cam = {eye:[], at:[], fov:60, shift:.05};
   for (var i = 0; i < 3; i++){ cam.eye[i] = mix(a.eye[i], b.eye[i], k); cam.at[i] = mix(a.at[i], b.at[i], k); }
-  cam.shift = mix(.02, .085, k); return {cam:cam, things:th};
+  cam.shift = mix(.02, .085, k);
+  if (part.slice(1) == "k2" || part == "on2"){ var e = ease((t - PARTS[part].T + 3.4) / 3.2); cam.shift += e * room[1]; cam.side = e * room[0]; }        /* the last picture leaves the bottom, or the right half, to the panel */
+  return {cam:cam, things:th};
 }
+
+var room = [0, 0];
+function measure(){ var e = $("#end"), was = e.hidden; e.style.visibility = "hidden"; e.hidden = false; var r = e.getBoundingClientRect(); room = r.left > innerWidth * .3 ? [.25, 0] : [0, r.height / innerHeight / 2 + .01]; e.hidden = was; e.style.visibility = ""; }
 
 /* ---- the screen ---- */
 var canvas = $("#view"), draw = null, clock = 0, part = "start", t = 0, n = 0, results = [], state = "load", hold = false, latch = false, speed = 0, last = 0, busy = false, quality = 1, slow = [], shown = "";
@@ -127,7 +132,7 @@ function finish(){
   state = "end"; hold = false; var ok = results.filter(Boolean).length; $("#why").classList.remove("on"); $("#go").hidden = true; $("#end").hidden = false; $("#end h2").textContent = "You are there."; $("#end p").textContent = ok + " of 3 decisions right.";
   var l = $("#end ol"); l.textContent = ""; results.forEach(function(r, i){ var li = document.createElement("li"); li.className = r ? "good" : "bad"; li.textContent = (r ? "Right: " : "Not right: ") + ["cyclist beside you", "stopping on a cycle lane", "tram from the left"][i]; l.append(li); }); $("#end h2").focus({preventScroll:true}); $("#done").style.transform = "scaleX(1)";
 }
-function restart(){ n = 0; results = []; part = "start"; t = 0; speed = 0; hold = latch = false; state = "drive"; $("#end").hidden = true; $("#ask").hidden = $("#answers").hidden = true; document.body.classList.remove("asking"); $("#go").hidden = false; $("#why").classList.remove("on"); $("#hint").classList.remove("off"); told = ""; paint(); said(); say(SAY.start); label(); }
+function restart(){ n = 0; results = []; part = "start"; t = 0; speed = 0; hold = latch = false; state = "drive"; $("#end").hidden = true; $("#ask").hidden = $("#answers").hidden = true; document.body.classList.remove("asking"); $("#go").hidden = false; $("#why").classList.remove("on"); $("#hint").classList.remove("off"); told = ""; measure(); paint(); said(); say(SAY.start); label(); }
 function label(){ var g = $("#go"), s = stills(), on = latch || hold; g.textContent = s ? "Next" : set.tap ? (on ? "Tap to stop" : "Tap to drive") : "Hold to drive"; if (s) g.removeAttribute("aria-pressed"); else g.setAttribute("aria-pressed", String(on)); g.setAttribute("aria-label", s ? "Next picture" : "Drive"); document.body.classList.toggle("moving", on && state == "drive"); }
 
 /* ---- hold, tap, keyboard, screen reader ---- */
@@ -144,9 +149,20 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden) h
 var before = null;
 function menu(open){ if (open){ halt(); before = document.activeElement; $("#menu").hidden = false; $("#stage").inert = true; marks(); $("#menu h2").focus({preventScroll:true}); } else { $("#menu").hidden = true; $("#stage").inert = false; label(); (state == "ask" ? $("#ask h2") : $("#pause")).focus({preventScroll:true}); } }
 $("#pause").onclick = function(){ menu(true); }; $("#on").onclick = function(){ menu(false); }; $("#again").onclick = function(){ menu(false); restart(); }; $("#more").onclick = function(){ restart(); $("#go").focus({preventScroll:true}); };
-addEventListener("keydown", function(e){ if (e.key == "Escape" && state != "load") menu($("#menu").hidden); });
-function marks(){ document.querySelectorAll("[data-mood]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.mood == set.mood)); }); document.querySelectorAll("[data-way]").forEach(function(b){ var w = stills() ? "stills" : set.tap ? "tap" : "hold"; b.setAttribute("aria-pressed", String(b.dataset.way == w)); }); }
-document.querySelectorAll("[data-mood]").forEach(function(b){ b.onclick = function(){ mood(b.dataset.mood); }; });
+addEventListener("keydown", function(e){ if (e.key != "Escape" || state == "load") return; if ($("#moods").hidden) menu($("#menu").hidden); else if (set.picked) pick(false); });
+function marks(){ document.querySelectorAll("#moods [data-mood]").forEach(function(b){ b.setAttribute("aria-pressed", String(set.picked && b.dataset.mood == set.mood)); }); $("#mood span").textContent = NAME[set.mood]; $("#mood").setAttribute("aria-label", "Mood: " + NAME[set.mood] + ". Change it"); document.querySelectorAll("[data-way]").forEach(function(b){ var w = stills() ? "stills" : set.tap ? "tap" : "hold"; b.setAttribute("aria-pressed", String(b.dataset.way == w)); }); }
+
+/* ---- evening, night or morning: the same moment in three kinds of light, side by side. One tap and you are in it ---- */
+var NAME = {evening:"Evening", night:"Night", morning:"Morning"}, strip = document.querySelectorAll("#moods [data-mood]");
+function strips(){ return Promise.all([].map.call(strip, function(b){ return moodFiles(b.dataset.mood).catch(function(){ return null; }); })).then(function(l){
+  l.forEach(function(f, i){ if (!f) return; draw.setMood(f); var was = set.mood; set.mood = f.mood; paint(); set.mood = was; var c = strip[i].querySelector("canvas"); c.width = canvas.width; c.height = canvas.height; c.getContext("2d").drawImage(canvas, 0, 0); });
+  if (moods[set.mood]) return moods[set.mood].then(function(f){ draw.setMood(f); paint(); }); }); }
+function pick(open){
+  if (open){ halt(); speed = 0; $("#menu").hidden = true; $("#stage").inert = true; $("#note").textContent = ""; strip.forEach(function(b){ b.classList.remove("go"); }); marks(); return strips().then(function(){ $("#moods").hidden = false; $("#when").focus({preventScroll:true}); }); }
+  $("#moods").hidden = true; $("#stage").inert = false; label(); (state == "ask" ? $("#ask h2") : set.picked ? $("#mood") : $("#go")).focus({preventScroll:true});
+}
+strip.forEach(function(b){ b.onclick = function(){ if (b.classList.contains("go")) return; $("#note").textContent = ""; mood(b.dataset.mood).then(function(ok){ if (!ok) return; set.picked = true; keep(); marks(); b.classList.add("go"); setTimeout(function(){ pick(false); }, calm.matches ? 0 : 400); }); }; });
+$("#mood").onclick = $("#light").onclick = function(){ pick(true); };
 document.querySelectorAll("[data-way]").forEach(function(b){ b.onclick = function(){ set.stills = b.dataset.way == "stills"; set.tap = b.dataset.way == "tap"; keep(); marks(); label(); }; });
 
 /* ---- the files ---- */
@@ -155,20 +171,20 @@ function json(f){ return get(f).then(function(r){ return r.json(); }); }
 function packed(f){ return get(f).then(function(r){ return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }); }
 function image(f){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = function(){ no(new Error(f)); }; i.src = "data/" + f; }); }
 function moodFiles(m){ return moods[m] || (moods[m] = Promise.all([json(m + ".json"), json(m + "-mats.json"), image(m + "-sky.webp"), image(m + "-mirror.webp")]).then(function(q){ return {mood:m, numbers:q[0], mats:q[1], sky:q[2], mirror:q[3]}; }).catch(function(e){ delete moods[m]; throw e; })); }
-function mood(m){ var was = set.mood; $("#note").textContent = "Loading"; return moodFiles(m).then(function(f){ set.mood = m; keep(); draw.setMood(f); document.body.dataset.mood = m; $("#note").textContent = ""; marks(); paint(); }).catch(function(){ set.mood = was; $("#note").textContent = "This mood is not on your phone yet. Connect to the internet once."; marks(); }); }
+function mood(m){ return moodFiles(m).then(function(f){ set.mood = m; keep(); draw.setMood(f); document.body.dataset.mood = m; marks(); paint(); return true; }).catch(function(){ $("#note").textContent = NAME[m] + " is not on your phone yet. Connect to the internet once."; return false; }); }
 function plain(){ document.body.classList.add("plain"); $("#load").hidden = false; $("#load p").textContent = "This phone cannot show the drive. The lessons and practice work as always."; }
 function begin(){
   if (!window.DecompressionStream) return plain();
   Promise.all([json("shared.json"), packed("street.bin.gz"), packed("live.bin.gz"), image("surfaces.webp")]).then(function(q){
     try { draw = window.KlaarDraw(canvas, {shared:q[0], street:q[1], live:q[2], surfaces:q[3]}); } catch(e){ console.error(e); }
     if (!draw) return plain();
-    return mood(set.mood).then(function(){ $("#load").hidden = true; $("#stage").inert = false; state = "drive"; restart(); window.ready = true; });
+    return mood(set.mood).then(function(ok){ if (!ok) throw new Error("mood"); restart(); return set.picked ? null : pick(true); }).then(function(){ $("#load").hidden = true; if (set.picked) $("#stage").inert = false; window.ready = true; });
   }).catch(function(e){ console.error(e); $("#load p").textContent = "The drive did not load. Connect to the internet once and try again."; });
 }
 canvas.addEventListener("webglcontextlost", function(e){ e.preventDefault(); location.reload(); });
-addEventListener("resize", paint); calm.addEventListener("change", label);
+addEventListener("resize", function(){ measure(); paint(); if (!$("#moods").hidden) strips(); }); calm.addEventListener("change", label);
 /* for the tests and the pictures: jump to a moment */
-window.KlaarDrive = {show:function(p, at, time){ part = p; t = at < 0 ? PARTS[p].T : at; clock = time || 0; paint(); }, parts:PARTS, now:function(){ return {state:state, part:part, t:t, n:n, results:results.slice(), speed:speed, quality:quality}; }, frame:frame, pace:pace, limit:limit, manual:function(on){ byHand = on; }, roll:function(v){ speed = v; paint(); }, pixels:function(k){ quality = k; paint(); }, step:function(s){ for (var i = 0; i < s * 20; i++) advance(.05); paint(); said(); }, stats:function(){ return draw.stats(); }, paint:paint, gl:function(){ return draw.gl; }};
+window.KlaarDrive = {show:function(p, at, time){ part = p; t = at < 0 ? PARTS[p].T : at; clock = time || 0; paint(); }, parts:PARTS, now:function(){ return {state:state, part:part, t:t, n:n, results:results.slice(), speed:speed, quality:quality}; }, frame:frame, pace:pace, limit:limit, manual:function(on){ byHand = on; }, go:press, roll:function(v){ speed = v; paint(); }, pixels:function(k){ quality = k; paint(); }, step:function(s){ for (var i = 0; i < s * 20; i++) advance(.05); paint(); said(); }, stats:function(){ return draw.stats(); }, paint:paint, gl:function(){ return draw.gl; }};
 if ("serviceWorker" in navigator && !ask.has("nosw")) navigator.serviceWorker.register("sw.js").catch(function(){});
 begin();
 })();
