@@ -260,6 +260,9 @@ def main():
             p = open_app(b)
             ready(p)
             installed(p)
+            # the pictures of the street are saved after the app itself, one by one: result-green is the last
+            p.wait("caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('klaar-street-')).map(k=>caches.open(k).then(c=>c.keys()))))"
+                   ".then(all=>all.flat().some(r=>r.url.includes('/result-green-')))", 60)
             offline_screens(b)
             updates(b, root)
     finally:
