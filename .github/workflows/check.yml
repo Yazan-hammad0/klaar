@@ -56,3 +56,5 @@ jobs:
         run: python3 tests/drive.py
       - name: The guided lesson and the street in the app
         run: python3 tests/guide.py
+      - name: The new places
+        run: python3 tests/places.py

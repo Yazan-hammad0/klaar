@@ -9,6 +9,7 @@ uniform vec3 eye, sunDir, sun, hazeCol, tintLo, tintHi; uniform vec3 par; /* exp
 uniform vec2 screen; uniform float night, top; uniform mat4 shadowM; uniform sampler2D mats, sky; uniform sampler2DArray skins, mirror; uniform sampler2DShadow shade;
 uniform float shadowOn; uniform vec4 beam[2];
 uniform vec3 cube[6]; uniform vec4 bulbs[8];
+uniform float lined; uniform vec4 lineA[2]; uniform vec3 lineB[2];              /* a place: two lines of mirror probes. A: where it starts and which way, B: step, count, first probe */
 vec4 mat(int m, int k){ return texelFetch(mats, ivec2(k, m), 0); }
 vec3 dec(vec3 c, float k){ return c * c * k; }
 vec3 film(vec3 x){ x = max(x * .6, 0.); return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.); }
@@ -20,8 +21,10 @@ vec3 finish(vec3 c, float d){
 vec2 ball(vec3 d){ return vec2(atan(d.x, d.y) / 6.2831853, acos(clamp(d.z, -1., 1.)) / 3.14159265); }
 vec3 skyAt(vec3 d){ vec2 u = ball(d); u.y = min(u.y * 1024. / 560., .998); return dec(textureLod(sky, u, 0.).rgb, top); }
 vec3 mirrorAt(vec3 d, vec2 p, float r){
-  float i = p.x < 9. ? clamp((p.y + 170.) / 20., 0., 8.8) : 10. + clamp((p.x - 12.) / 10., 0., 20.); float a = floor(i); vec2 u = ball(d); float l = r * 5.;
-  vec3 A = textureLod(mirror, vec3(u, a), l).rgb, B = textureLod(mirror, vec3(u, min(a + 1., 30.)), l).rgb; return dec(mix(A, B, i - a), top);
+  float i = p.x < 9. ? clamp((p.y + 170.) / 20., 0., 8.8) : 10. + clamp((p.x - 12.) / 10., 0., 20.), last = 30.;
+  if (lined > .5) { float best = 1e9; for (int k = 0; k < 2; k++) { vec4 L = lineA[k]; vec3 M = lineB[k]; vec2 q = p - L.xy; float s = dot(q, L.zw), c = clamp(s, 0., (M.y - 1.) * M.x), far = abs(q.x * L.w - q.y * L.z) + abs(s - c); if (far < best) { best = far; i = M.z + c / M.x; last = M.z + M.y - 1.; } } }
+  float a = floor(i); vec2 u = ball(d); float l = r * 5.;
+  vec3 A = textureLod(mirror, vec3(u, a), l).rgb, B = textureLod(mirror, vec3(u, min(a + 1., last)), l).rgb; return dec(mix(A, B, i - a), top);
 }
 float castAt(vec3 w){ if (shadowOn < .5) return 1.; vec4 q = shadowM * vec4(w, 1.); vec3 p = q.xyz * .5 + .5; if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1.) return 1.; float s = 0., k = 1. / float(textureSize(shade, 0).x);
   for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += texture(shade, vec3(p.xy + vec2(i, j) * k * 1.3, p.z - .0022)); return s / 9.; }
@@ -82,7 +85,7 @@ var V_LIVE = `#version 300 es
 precision highp float; in vec3 pos; in vec3 nor; ${MANY} layout(location=9) in vec3 e0; layout(location=10) in vec3 e1; layout(location=11) in vec3 e2; layout(location=12) in vec3 e3; layout(location=13) in vec3 e4; layout(location=14) in vec3 e5; uniform mat4 vp; out vec3 w, n, p, amb; flat out vec3 tint; flat out vec2 on; flat out int id; uniform vec3 eye; flat out float away;
 void main(){ away = distance(a.xy, eye.xy); p = body(pos * size); w = a.xyz + spin(p); n = spin(nor); vec3 q = n * n; amb = q.x * (n.x > 0. ? e0 : e1) + q.y * (n.y > 0. ? e2 : e3) + q.z * (n.z > 0. ? e4 : e5); tint = b.rgb; on = c.xy; id = int(m + .5); gl_Position = vp * vec4(w, 1.); }`;
 
-var F_LIVE = COMMON + `in vec3 w, n, p, amb; flat in vec3 tint; flat in vec2 on; flat in int id; flat in float away; out vec4 o; ` + KIN + ` /* ids: paint or coat, tail lamp, indicator */
+var F_LIVE = COMMON + `in vec3 w, n, p, amb; flat in vec3 tint; flat in vec2 on; flat in int id; flat in float away; out vec4 o; uniform int leaf; ` + KIN + ` /* ids: paint or coat, tail lamp, indicator */
 const vec3 SKIN[6] = vec3[6](vec3(.84,.66,.55), vec3(.78,.58,.45), vec3(.70,.50,.37), vec3(.60,.41,.29), vec3(.47,.31,.22), vec3(.34,.22,.16));
 const vec3 HAIR[6] = vec3[6](vec3(.09,.08,.07), vec3(.19,.13,.10), vec3(.34,.23,.15), vec3(.66,.53,.34), vec3(.55,.53,.51), vec3(.42,.21,.12));
 const vec3 LEGS[6] = vec3[6](vec3(.19,.25,.35), vec3(.11,.12,.14), vec3(.33,.34,.36), vec3(.60,.54,.43), vec3(.32,.33,.23), vec3(.35,.16,.17));
@@ -91,7 +94,7 @@ vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 float lump(vec3 q){ vec3 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); vec2 k = i.xy + i.z * vec2(37., 17.), l = k + vec2(37., 17.); return mix(mix(mix(hash(k), hash(k + vec2(1., 0.)), f.x), mix(hash(k + vec2(0., 1.)), hash(k + 1.), f.x), f.y), mix(mix(hash(l), hash(l + vec2(1., 0.)), f.x), mix(hash(l + vec2(0., 1.)), hash(l + 1.), f.x), f.y), f.z); }
 void main(){
   vec4 a = mat(id, 0), b = mat(id, 1), c = mat(id, 2); vec3 view = w - eye; float d = length(view); view /= d; vec3 N = normalize(n); if (dot(N, view) > .15) N = -N; float kind = mat(id, 3).z;
-  if (kind > 4.5 && fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.0671, .00584)))) > smoothstep(6.5, 10., away)) discard;                 /* a tree right beside the camera would hide the road: it fades out as a whole */
+  if ((kind > 4.5 || id == leaf) && fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.0671, .00584)))) > smoothstep(6.5, 10., away)) discard;                 /* a tree right beside the camera would hide the road: it fades out as a whole, its loose leaves too */
   vec3 col = id == ids.x && tint.r >= 0. ? tint : a.rgb;
   if (folk > 0 && id == part[2] && tint.r >= 0.) col = tint * .62;
   if (folk > 0 && on.x > -.5) { int L = int(on.x + .5), skin = L & 7, hair = (L >> 3) & 7, legs = (L >> 6) & 7;
@@ -165,7 +168,8 @@ window.KlaarDraw = function(canvas, files){
   var n = info.corners, R = reader(files.street), street = gl.createVertexArray(); gl.bindVertexArray(street);
   buf(R.planes(n, 3, 2, new Uint16Array(n * 3))); attr(0, 3, gl.UNSIGNED_SHORT, true); buf(R.planes(n, 2, 2, new Int16Array(n * 2))); attr(1, 2, gl.SHORT, false); buf(new Uint8Array(R.bytes(n))); attr(3, 1, gl.UNSIGNED_BYTE, false); buf(R.planes(info.index, 1, 4, new Uint32Array(info.index)), gl.ELEMENT_ARRAY_BUFFER);
   /* cars and people */
-  var movers = {}; R = reader(files.live); Object.keys(info.live).forEach(function(k){ var q = info.live[k], va = gl.createVertexArray(); gl.bindVertexArray(va); buf(R.planes(q.v, 3, 2, new Int16Array(q.v * 3))); attr(0, 3, gl.SHORT, true); buf(R.planes(q.v, 3, 1, new Int8Array(q.v * 3))); attr(4, 3, gl.BYTE, true); buf(new Uint8Array(R.bytes(q.v))); attr(3, 1, gl.UNSIGNED_BYTE, false); buf(R.planes(q.i, 1, 4, new Uint32Array(q.i)), gl.ELEMENT_ARRAY_BUFFER); movers[k] = {va:va, n:q.i, s:q.s}; });
+  var movers = {}; function shapes(list, data){ var R = reader(data); Object.keys(list).forEach(function(k){ var q = list[k], va = gl.createVertexArray(); gl.bindVertexArray(va); buf(R.planes(q.v, 3, 2, new Int16Array(q.v * 3))); attr(0, 3, gl.SHORT, true); buf(R.planes(q.v, 3, 1, new Int8Array(q.v * 3))); attr(4, 3, gl.BYTE, true); buf(new Uint8Array(R.bytes(q.v))); attr(3, 1, gl.UNSIGNED_BYTE, false); buf(R.planes(q.i, 1, 4, new Uint32Array(q.i)), gl.ELEMENT_ARRAY_BUFFER); movers[k] = {va:va, n:q.i, s:q.s}; }); }
+  shapes(info.live, files.live); if (files.more) shapes(info.more, files.more);                  /* a place may bring vehicles of its own */
   var full = gl.createVertexArray(); gl.bindVertexArray(full); buf(new Float32Array([-1, -1, 3, -1, -1, 3])); attr(0, 2, gl.FLOAT, false);
   var dots = gl.createVertexArray(), dotBuf = gl.createBuffer(); gl.bindVertexArray(dots); gl.bindBuffer(gl.ARRAY_BUFFER, dotBuf); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 32, 16);
   var rain = gl.createVertexArray(), rd = [], seed = 7; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; } for (var i = 0; i < 420; i++){ var a = [rnd() * 2 - 1, rnd() * 2.3, Math.pow(rnd(), 3)]; rd.push(a[0], a[1], a[2], a[0], a[1], a[2]); } gl.bindVertexArray(rain); buf(new Float32Array(rd)); attr(0, 3, gl.FLOAT, false);
@@ -193,11 +197,14 @@ window.KlaarDraw = function(canvas, files){
   var BULBS = info.lamps, props = []; Object.keys(info.props).forEach(function(k){ info.props[k].forEach(function(q){ var m = k == "car" ? "other" : k == "stands" ? "who" : k; props.push({mesh:m, x:q[0], y:q[1], z:q[2], turn:q[3], long:q[4], high:q[5], coat:q[6], look:q[7], extra:q[8], fix:true, half:{other:.92, van:.97, who:.16, pbike:.16}[m] || .25, len:{other:2, van:2.6, who:.12, pbike:.8}[m] || .25, dark:m == "other" || m == "van" ? .8 : .45}); }); });
   /* neighbours in the file go to the graphics card in one go */
   var from = -1, till = 0; function part(q){ if (q && q[0] == till && from >= 0) till += q[1]; else { if (from >= 0){ gl.drawElements(gl.TRIANGLES, till - from, gl.UNSIGNED_INT, from * 4); calls++; tri += (till - from) / 3; } from = q ? q[0] : -1; till = q ? q[0] + q[1] : 0; } }
-  function cubes(x, y){ var i = x < 9 ? Math.max(0, Math.min(8.99, (y + 170) / 20)) : 10 + Math.max(0, Math.min(20, (x - 12) / 10)), a = Math.floor(i), b = Math.min(a + 1, 30), o = new Float32Array(18); for (var k = 0; k < 18; k++) o[k] = M.cubes[a][k / 3 | 0][k % 3] * (1 - i + a) + M.cubes[b][k / 3 | 0][k % 3] * (i - a); return o; }
+  /* which probes are nearest, as a number between two of them, and the last one of that line */
+  function probe(x, y){ if (!info.lines) return [x < 9 ? Math.max(0, Math.min(8.99, (y + 170) / 20)) : 10 + Math.max(0, Math.min(20, (x - 12) / 10)), 30];
+    var best = 1e9, base = 0, at = [0, 0]; info.lines.forEach(function(L){ var s = (x - L[0]) * L[2] + (y - L[1]) * L[3], c = Math.max(0, Math.min((L[5] - 1) * L[4], s)), far = Math.abs((x - L[0]) * L[3] - (y - L[1]) * L[2]) + Math.abs(s - c); if (far < best){ best = far; at = [base + c / L[4], base + L[5] - 1]; } base += L[5]; }); return at; }
+  function cubes(x, y){ var p = probe(x, y), i = p[0], a = Math.floor(i), b = Math.min(a + 1, p[1]), o = new Float32Array(18); for (var k = 0; k < 18; k++) o[k] = M.cubes[a][k / 3 | 0][k % 3] * (1 - i + a) + M.cubes[b][k / 3 | 0][k % 3] * (i - a); return o; }
 
   /* like an eye: a street in the shade gets a little more light. Measured against the avenue where the drive starts */
   function bright(x, y){ var c = cubes(x, y), s = 0; for (var i = 0; i < 18; i++) s += c[i] / 18; return s; }
-  function eyeGain(cam){ return Math.max(.75, Math.min(2.2, Math.pow(bright(1.6, -60) / Math.max(.001, bright(cam.at[0], cam.at[1])), .6))); }
+  function eyeGain(cam){ var ref = info.ref || [1.6, -60]; return Math.max(.75, Math.min(2.2, Math.pow(bright(ref[0], ref[1]) / Math.max(.001, bright(cam.at[0], cam.at[1])), .6))); }
 
   return {setMood:setMood, gl:gl, walks:info.walks, stats:function(){ return {triangles:tri, calls:calls}; }, mats:info.mats,
     /* cam: {eye, at, fov (degrees, whole height), shift (part of the height, up)}; things: [{mesh, x, y, z, turn (clockwise from above, 0 looks along +y), half, len, coat, brake, blink, beam, step}] */
@@ -214,7 +221,7 @@ window.KlaarDraw = function(canvas, files){
         var a = new Float32Array(Math.max(1, n) * PER), out = []; Object.keys(by).forEach(function(k){ out.push([k, at, by[k].length]); by[k].forEach(function(q){ var c = q.coat || [-1, 0, 0]; a.set([q.x, q.y, q.z || 0, q.turn, c[0], c[1], c[2], q.high || 1, q.folk ? (q.look >= 0 ? q.look : -1) : q.fix ? 0 : q.brake ? 1.5 : .35, q.folk ? q.extra || 0 : q.blink || 0, q.step || 0, q.long || 1], at * PER); if (!shadow) a.set(q.cube && q.fix ? q.cube : q.cube = cubes(q.x, q.y), at * PER + 12); at++; }); });
         gl.bindBuffer(gl.ARRAY_BUFFER, crowd); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); return out; }
       function crowdDraw(p, list){ list.forEach(function(q){ var m = movers[q[0]]; many(m.va, q[1], PER, ALL); gl.uniform1f(p.u.size, m.s); var h = q[0].slice(0, 4), id = function(s){ return info.mats.indexOf(s); }, folk = h == "dog" ? 2 : /^(who|bike|chil|bakf|cour|roll)/.test(q[0]) ? 1 : 0, of = h == "bike" ? "bike." : "w."; gl.uniform1f(p.u.wide, h == "tree" || h.slice(0, 3) == "who" ? 1 : 0);
-        gl.uniform1i(p.u.folk, folk); gl.uniform1iv(p.u.part, ["xscarf", "xlong", "xskirt", "xpack", "xbeard", "xhat", "xbun"].map(function(n){ return folk ? id(of + n) : -1; })); gl.uniform4i(p.u.kin, id(of + "skin"), id(of + "hair"), id(of + "trousers"), id(of + "shoes"));
+        gl.uniform1i(p.u.folk, folk); gl.uniform1i(p.u.leaf, id("leaf")); gl.uniform1iv(p.u.part, ["xscarf", "xlong", "xskirt", "xpack", "xbeard", "xhat", "xbun"].map(function(n){ return folk ? id(of + n) : -1; })); gl.uniform4i(p.u.kin, id(of + "skin"), id(of + "hair"), id(of + "trousers"), id(of + "shoes"));
         gl.uniform4i(p.u.ids, h == "bike" ? id("bike.coat") : h == "pbik" ? id("pb.frame") : folk ? id("w.coat") : id("car.paint"), id("car.tail"), id("car.blinkR"), id("car.blinkL")); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, q[2]); calls++; tri += m.n / 3 * q[2]; }); }
       if (hasSun){
         var c = [cam.at[0], cam.at[1], 0], r = 55, X0 = norm(cross([0, 0, 1], S)), Y0 = cross(S, X0), step = 2 * r / SH, stepY = 2 * 30 / SH, da = Math.round(dot(X0, c) / step) * step - dot(X0, c), db = Math.round(dot(Y0, c) / stepY) * stepY - dot(Y0, c); c = [c[0] + X0[0] * da + Y0[0] * db, c[1] + X0[1] * da + Y0[1] * db, Y0[2] * db];   /* whole steps, or the edges of shadows crawl while you drive */
@@ -232,6 +239,7 @@ window.KlaarDraw = function(canvas, files){
         gl.uniform1i(u.skins, 0); gl.uniform1i(u.sky, 2); gl.uniform1i(u.mirror, 3); gl.uniform1i(u.mats, 4); gl.uniform1i(u.shade, 5); gl.uniform1f(u.shadowOn, hasSun ? 1 : 0); if (sm) gl.uniformMatrix4fv(u.shadowM, false, sm);
         var bm = new Float32Array(8), k = 0; things.forEach(function(q, i){ if (q.beam && k < 2){ bm.set([q.x + Math.sin(q.turn) * q.len, q.y + Math.cos(q.turn) * q.len, q.turn, q.beam], 4 * k++); } }); gl.uniform4fv(u.beam, bm);
         if (u.bulbs){ var near8 = BULBS.slice().sort(function(a, b){ return Math.hypot(a[0] - cam.at[0], a[1] - cam.at[1]) - Math.hypot(b[0] - cam.at[0], b[1] - cam.at[1]); }).slice(0, 8), z = new Float32Array(32); near8.forEach(function(q, i){ z.set([q[0], q[1], 7.3, 17], i * 4); }); gl.uniform4fv(u.bulbs, z); }
+        if (info.lines && u.lined){ var base = 0, la = [], lb = []; info.lines.forEach(function(L){ la.push(L[0], L[1], L[2], L[3]); lb.push(L[4], L[5], base); base += L[5]; }); gl.uniform1f(u.lined, 1); gl.uniform4fv(u.lineA, la); gl.uniform3fv(u.lineB, lb); }
         if (u.cube) gl.uniform3fv(u.cube, cubes(cam.at[0], cam.at[1])); return u; }
       var seen = props.filter(function(q){ return inside(vp, q, SIZES[q.mesh] || [2, 2]); }), u = common(P.live); gl.uniformMatrix4fv(u.vp, false, vp); crowdDraw(P.live, crowdOf(things.concat(seen), false));
       u = common(P.street); gl.uniformMatrix4fv(u.vp, false, vp); gl.uniform3fv(u.lo, info.box[0]); gl.uniform3fv(u.span, sub(info.box[1], info.box[0])); gl.bindVertexArray(street);
@@ -243,7 +251,7 @@ window.KlaarDraw = function(canvas, files){
       /* glow */
       var g = [], nt = mood == "night"; if (nt) BULBS.forEach(function(q){ g.push(q[0], q[1], 7.28, 3.2, 1, .80, .52, .5); });
       things.forEach(function(q){ var s = Math.sin(q.turn), c = Math.cos(q.turn); function at(x, y, z, r, col, k){ g.push(q.x + x * c + y * s, q.y - x * s + y * c, z, r, col[0], col[1], col[2], k); }
-        if (q.mesh == "car" || q.mesh == "other" || q.mesh == "van"){ var van = q.mesh == "van", e = van ? 2.7 : 2.12, lit = nt || mood == "misty"; if (q.blink) at(.98 * q.blink, -2.12, .84, 1.3, [1, .55, .08], nt ? .8 : .5); if (lit || q.brake) [-.75, .75].forEach(function(x){ at(van ? x * 1.2 : x, -e, van ? 1.1 : .84, q.brake ? 1.2 : .8, [1, .08, .04], nt ? .7 : .35); }); if (lit) [-.7, .7].forEach(function(x){ at(x * (van ? 1.1 : 1), e - .05, van ? .85 : .68, nt ? 1.6 : 1.1, [1, .92, .78], nt ? .6 : .5); }); }
+        if (q.mesh == "car" || q.mesh == "other" || q.mesh == "van" || q.mesh == "bus"){ var van = q.mesh == "van" || q.mesh == "bus", e = q.mesh == "bus" ? q.len : van ? 2.7 : 2.12, lit = nt || mood == "misty"; if (q.blink) at((q.mesh == "bus" ? 1.3 : .98) * q.blink, q.mesh == "bus" ? -e : -2.12, .84, 1.3, [1, .55, .08], nt ? .8 : .5); if (lit || q.brake) [-.75, .75].forEach(function(x){ at(van ? x * 1.2 : x, -e, van ? 1.1 : .84, q.brake ? 1.2 : .8, [1, .08, .04], nt ? .7 : .35); }); if (lit) [-.7, .7].forEach(function(x){ at(x * (van ? 1.1 : 1), e - .05, van ? .85 : .68, nt ? 1.6 : 1.1, [1, .92, .78], nt ? .6 : .5); }); }
         else if (q.mesh == "tram"){ [-.8, .8].forEach(function(x){ at(x, q.front * 11.7, .9, 2.0, [1, .95, .85], nt ? .9 : .5); }); } else if (nt && q.mesh.slice(0, 4) == "bike") at(0, -1, .75, .5, [1, .1, .05], .8); });
       if (g.length){ gl.useProgram(P.dot.p); gl.uniformMatrix4fv(P.dot.u.vp, false, vp); gl.uniform1f(P.dot.u.px, f * H / 2); gl.bindVertexArray(dots); gl.bindBuffer(gl.ARRAY_BUFFER, dotBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g), gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, g.length / 8); calls++;
         if (nt){ gl.useProgram(P.rain.p); gl.uniform1f(P.rain.u.t, time); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(rain); gl.drawArrays(gl.LINES, 0, 840); gl.enable(gl.DEPTH_TEST); calls++; } gl.depthMask(true); gl.disable(gl.BLEND); }
