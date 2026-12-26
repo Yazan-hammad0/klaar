@@ -87,8 +87,8 @@ html.shell .tabbar{position:relative;flex:none;top:auto;bottom:auto;left:auto;ri
 html.shell .tabbar::after{display:none}
 html.shell .overlay,html.shell .onb{top:0;bottom:auto;height:var(--app-h)}
 html.shell .toast{bottom:auto;top:calc(var(--app-h) - var(--tabbar) - env(safe-area-inset-bottom,0px) - 64px)}
-.v-in{animation:viewIn .3s cubic-bezier(.2,.9,.25,1) both}
-@keyframes viewIn{from{opacity:0;transform:translateX(calc(var(--dir,1) * 28px))}}
+.v-in{animation:viewIn .24s ease-out}   /* only a fade: the street, the bars and the buttons stay where they are */
+@keyframes viewIn{from{opacity:0}}
 
 /* ---------- buttons, links, inputs ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:11px 16px 7px;border:0;border-radius:var(--r);
@@ -147,9 +147,9 @@ html.shell .toast{bottom:auto;top:calc(var(--app-h) - var(--tabbar) - env(safe-a
 .qcard.enter{animation:rise .3s cubic-bezier(.2,.85,.25,1)}
 .qcard.miss{animation:shake .4s}
 .qcard.leave,#v-feed .qcard.leave{animation:leave .18s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
-@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-@keyframes leave{to{opacity:0;transform:translateY(-26px)}}
+@keyframes leave{to{opacity:0}}
 .eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;color:var(--muted);font-size:.875rem;font-weight:600;line-height:1.3}
 .tag{padding:5px 8px 1px;border-radius:var(--r);background:var(--raise);color:var(--fg);font-size:.875rem;font-weight:600}
 .tag.ai{background:var(--accent);color:var(--on)}
@@ -236,6 +236,12 @@ html.shell .nextbar{bottom:-24px}   /* main has 24px of bottom padding, which st
 /* ---------- lessons ---------- */
 .les-h{margin:0 0 8px;font-size:1.25rem;font-weight:600}
 .pr-t{margin:0 0 14px}
+.les-body{min-height:calc(100svh - 190px)}   /* never shorter than the screen, so that Next stays at the same spot */
+.les-body.in{animation:rise .26s ease-out}
+.les-body .les-h{outline:0}
+.les-foot{display:flex;gap:8px}
+.les-foot .btn{flex:2 1 0;width:auto}
+.les-foot .btn.ghost{flex:1 1 0;background:var(--raise);color:var(--fg)}
 .pr-why{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0 0 8px;padding:12px 14px;border-radius:var(--r);background:var(--raise)}
 .pr-why b{flex:none;color:var(--accent)}
 .pr-why span{flex:1 1 12rem;min-width:0}

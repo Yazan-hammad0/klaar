@@ -646,7 +646,7 @@ function topicLesson(t, topic){ return window.LESSONS && LESSONS[t] && LESSONS[t
 function had(t, k){ var x = (S.t[t].primers || {})[k]; return guided(t, k) ? x > 0 : !!x; }
 /* the first drive waits: it comes before everything else on Today and on Learn */
 function driveDue(t){ return t === "drive" && teachFirst() && guided(t, PRIO) && !had(t, PRIO); }
-function needsLesson(q){ if (focus && focus.path) return false;   /* the path has just taught it */ return teachFirst() && !!topicLesson(q.track, q.topic) && !(S.t[q.track].primers || {})[lessonKey(q.track, q.topic)]; }   /* in the middle of questions a drive does not start by itself */
+function needsLesson(q){ if (focus && focus.path) return false;   /* the path has just taught it */ if (guided(q.track, lessonKey(q.track, q.topic)) && !(focus && focus.topic === PRIO && !focus.set)) return false; return teachFirst() && !!topicLesson(q.track, q.topic) && !(S.t[q.track].primers || {})[lessonKey(q.track, q.topic)]; }   /* a drive only starts when you chose its lesson, never in the middle of other questions */
 var lesson = null, focus = null, practiceMode = null, UNIT_MAX = 10, MISTAKES = "Your mistakes";
 function inFocus(q){ return focus.set ? !!focus.set[q.id] : (focus.part ? q.track === "civic" && partOf(q) === focus.part : lessonKey(q.track, q.topic) === focus.topic); }
 /* inburgering exam parts: practise just one of them today. Every civic question belongs to one part, by its exam section,
@@ -687,7 +687,7 @@ function startLesson(first){
   lesson = {track:t, topic:lessonKey(t, first.topic), primer:{steps:topicLesson(t, first.topic), i:0}, keep:focus && focus.part && focus.track === t ? focus : null};
   cur = null; waitingForQuestions = false;
   renderFeed(true);
-  scrollTop0();
+  toCard();
 }
 function pickNext(t){
   var tr = S.t[t];
@@ -751,7 +751,7 @@ function nextQuestion(){
   lastId = q.id;
   cur = {q:q, done:false, sel:null, order:q.kind === "mc" || q.kind === "multi" ? shuffle(q.o.map(function(_, i){ return i; })) : (q.o ? q.o.map(function(_, i){ return i; }) : null), input:"", pick:[]};
   renderFeed(true);
-  scrollTop0();
+  toCard();
 }
 function renderUnitDone(){
   var F = focus, t = F.track, tr = S.t[t];
@@ -841,27 +841,34 @@ function openGuide(v, L){
 function watchRule(rule, back, label){ lesson = {track:"drive", topic:PRIO, only:rule, back:back, label:label, primer:{steps:topicLesson("drive", PRIO), i:0}}; renderFeed(); }
 function renderPrimer(v, entering){
   if (guided(lesson.track, lesson.topic) && !lesson.path) return openGuide(v, lesson);
-  var L = lesson, P = L.primer, st = P.steps[P.i], last = P.i === P.steps.length - 1;
-  var h = feedHead() + '<article class="qcard lesson primer' + (entering ? " enter" : "") + '" id="qcard"><div class="eyebrow"><span>' + esc(L.topic) + '</span><span class="tag">Lesson</span><span class="pr-count tabular">' + (P.i + 1) + ' / ' + P.steps.length + '</span></div>' +
-    (st.scene && window.LESSON_SCENE ? '<div class="lscene">' + LESSON_SCENE(st.scene) + '</div>' : (st.icon && LIBS[L.track].GLOSSARY[st.icon] ? '<div class="visual">' + LIBS[L.track].GLOSSARY[st.icon].icon + '</div>' : "")) +
-    '<h3 class="les-h">' + esc(st.h) + '</h3><p class="pr-t">' + (window.I18N && I18N.get() !== "en" ? esc(st.t) : mark(L.track, st.t)) + '</p>' +
-    (st.say ? '<div class="say" aria-label="Tap to hear">' + st.say.map(function(x){ return '<button class="say-b" data-say="' + esc(x[0]) + '">' + SPEAKER + '<span class="say-nl" lang="nl" translate="no">' + esc(x[0]) + '</span><span class="say-en">' + esc(x[1]) + '</span></button>'; }).join("") + '</div>' : "") +
-    '<p class="pr-why"><b>Why</b><span>' + esc(st.why) + '</span></p>' + (st.src ? srcLink(st.src) : "") +
-    (last ? "" : '<p class="pr-swipe">Swipe for the next step</p>') + '<div class="pr-dots" aria-hidden="true">' + P.steps.map(function(_, k){ return '<i class="' + (k === P.i ? "on" : (k < P.i ? "done" : "")) + '"></i>'; }).join("") + '</div>' +
-    '<div class="fb-actions">' + (P.i > 0 ? '<button class="btn ghost" data-act="pr-back">Back</button>' : "") + '<button class="btn' + (last ? " pop" : "") + '" data-act="pr-next">' + (last ? "Now practise" : "Next") + '</button></div></article>';
-  v.innerHTML = h;
-  var b = $('[data-act="pr-back"]', v); if (b) b.addEventListener("click", function(){ P.i--; renderFeed(); scrollTop0(); });
-  $$("[data-say]", v).forEach(function(x){ x.addEventListener("click", function(){ $$(".say-b.on", v).forEach(function(o){ o.classList.remove("on"); }); x.classList.add("on"); speak(x.getAttribute("data-say")); setTimeout(function(){ x.classList.remove("on"); }, 1600); }); });
-  var card = $("#qcard", v), sx = null, sy = 0, rtl = window.I18N && I18N.rtl();
+  /* the page is built once. Next and Back change only the words and the drawing, in the same place: the street, the count and the button stand still */
+  var L = lesson, P = L.primer, last;
+  v.innerHTML = feedHead() + '<article class="qcard lesson primer' + (entering ? " enter" : "") + '" id="qcard"><div class="eyebrow"><span>' + esc(L.topic) + '</span><span class="tag">Lesson</span><span class="pr-count tabular"></span></div><div class="les-hold"></div>' +
+    '<div class="nextbar les-foot"><button class="btn ghost" data-act="pr-back">Back</button><button class="btn" data-act="pr-next"></button></div></article>';
+  var card = $("#qcard", v), hold = $(".les-hold", v), sx = null, sy = 0, rtl = window.I18N && I18N.rtl();
+  function fill(){
+    var st = P.steps[P.i], old = hold.firstChild, box = document.createElement("div"); last = P.i === P.steps.length - 1; box.className = "les-body" + (old ? " in" : "");
+    box.innerHTML = (st.scene && window.LESSON_SCENE ? '<div class="lscene">' + LESSON_SCENE(st.scene) + '</div>' : (st.icon && LIBS[L.track].GLOSSARY[st.icon] ? '<div class="visual">' + LIBS[L.track].GLOSSARY[st.icon].icon + '</div>' : "")) +
+      '<h3 class="les-h" tabindex="-1">' + esc(st.h) + '</h3><p class="pr-t">' + (window.I18N && I18N.get() !== "en" ? esc(st.t) : mark(L.track, st.t)) + '</p>' +
+      (st.say ? '<div class="say" aria-label="Tap to hear">' + st.say.map(function(x){ return '<button class="say-b" data-say="' + esc(x[0]) + '">' + SPEAKER + '<span class="say-nl" lang="nl" translate="no">' + esc(x[0]) + '</span><span class="say-en">' + esc(x[1]) + '</span></button>'; }).join("") + '</div>' : "") +
+      '<p class="pr-why"><b>Why</b><span>' + esc(st.why) + '</span></p>' + (st.src ? srcLink(st.src) : "") +
+      '<div class="pr-dots" aria-hidden="true">' + P.steps.map(function(_, k){ return '<i class="' + (k === P.i ? "on" : (k < P.i ? "done" : "")) + '"></i>'; }).join("") + '</div>';
+    if (old) hold.replaceChild(box, old); else hold.appendChild(box);
+    $(".pr-count", card).textContent = (P.i + 1) + " / " + P.steps.length; $('[data-act="pr-back"]', card).style.visibility = P.i ? "" : "hidden";
+    var nx = $('[data-act="pr-next"]', card); nx.textContent = last ? "Now practise" : "Next"; nx.classList.toggle("pop", last);
+    $$("[data-say]", box).forEach(function(x){ x.addEventListener("click", function(){ $$(".say-b.on", v).forEach(function(o){ o.classList.remove("on"); }); x.classList.add("on"); speak(x.getAttribute("data-say")); setTimeout(function(){ x.classList.remove("on"); }, 1600); }); });
+    if (old){ toCard(); $(".les-h", box).focus({preventScroll:true}); }
+  }
+  function back(){ if (P.i > 0){ P.i--; fill(); } }
+  fill(); $('[data-act="pr-back"]', card).addEventListener("click", back);
   card.addEventListener("touchstart", function(e){ if (e.touches.length === 1){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, {passive:true});
   card.addEventListener("touchend", function(e){
     if (sx === null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    var fwd = rtl ? dx > 0 : dx < 0;
-    if (fwd) $('[data-act="pr-next"]', v).click(); else if (P.i > 0){ P.i--; renderFeed(); scrollTop0(); }
+    if (rtl ? dx > 0 : dx < 0) $('[data-act="pr-next"]', v).click(); else back();
   }, {passive:true});
   $('[data-act="pr-next"]', v).addEventListener("click", function(){
-    if (!last){ P.i++; renderFeed(); scrollTop0(); return; }
+    if (!last){ P.i++; fill(); return; }
     var tr = S.t[L.track]; tr.primers = tr.primers || {}; tr.primers[L.topic] = Date.now(); if (L.topic === "Priority") tr.primers[PARTED] = tr.primers[PARTED] || Date.now();
     if (window.KLAAR_STATS) KLAAR_STATS.lesson(L.track, L.topic);
     if (L.path){
@@ -2178,6 +2185,8 @@ function shareApp(){
 
 function scroller(){ return document.documentElement.classList.contains("shell") ? document.getElementById("main") : (document.scrollingElement || document.documentElement); }
 function scrollTop0(){ scroller().scrollTop = 0; }
+/* the next step or question in the same place: the page only moves if its first line would be out of sight, and then just that far, never to the top */
+function toCard(){ var c = $("#v-feed #qcard"), bar = $(".top"), y = c ? c.getBoundingClientRect().top - (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) - 8 : 0; if (y < 0) scroller().scrollTop += y; }
 /* ---------------- HOME: both tracks at a glance ---------------- */
 var TRACK_ICON = {
   drive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" transform="rotate(45 12 12)"/><rect x="9" y="9" width="6" height="6" transform="rotate(45 12 12)" fill="currentColor"/></svg>',

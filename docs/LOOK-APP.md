@@ -81,6 +81,7 @@ The situations are in `js/ride.js`, each with its source, its question (`from`) 
 "What's different here" in the exchange plan uses the same lesson steps, but still as cards.
 
 ## Movement and battery
+- **Nothing jumps.** The street, the bars and the main button stand still; only what changes fades in, in the same place. In a lesson you read, Next and Back change the words and the drawing and the page never goes back to the top (`toCard()` in `js/app.js`). `tests/learning.py` and `tests/guide.py` measure that the button does not move.
 - One canvas and one copy of the street for the whole app. Only the chosen mood is loaded.
 - A picture is drawn only when something changes: you scroll in Learn, you drive, the light changes. Standing still costs nothing. Behind solid ink nothing is drawn.
 - The app is there before the street: first the text, then a small picture of the street, then the live one.

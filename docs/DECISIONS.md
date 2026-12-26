@@ -5,6 +5,9 @@ Newest first.
 ## One lesson is three rides (26 December 2026)
 The founder played the first drive: useful, but too easy, and it stopped all the time. **Watch, Try and Test are now three whole rides**, not three beats per rule. In Try and Test you have to see for yourself what matters. **The test ride decides the light**; the ten question cards stay in Practice. It is Klaar's own test and says so: the CBR exam has no driving. The pattern for every lesson is in [LOOK-APP.md](LOOK-APP.md#the-guided-lesson-three-rides).
 
+## Change only what changes (26 December 2026)
+Every tap rebuilt the whole screen, and it jumped. Now the street, the bars and the main button stay where they are, and only the words change, with a short fade. A drive never starts in the middle of other questions.
+
 ## The drive comes first (26 December 2026)
 The founder could hardly find the drive: after the quick check it said Skipped and its button said Read the lesson. **A lesson with a drive is never skipped.** Until it is driven, it is the first thing on Today and the first sign on Learn, for everybody, also before "What's different here". The button says "Drive this lesson". On Learn a drive is a cream plate with a steering wheel; a lesson to read is a blue sign.
 

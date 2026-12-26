@@ -63,7 +63,13 @@ def path(b):
     p.js("document.querySelector('.tab[data-view=home]').click()")
     p.js("document.querySelector('#v-home [data-act=plan-go]').click()")
     steps = p.js("LESSON_PATHS.drive.steps().length")
+    where = "(function(){ var r = document.querySelector('#v-feed [data-act=pr-next]').getBoundingClientRect(), m = document.documentElement.classList.contains('shell') ? document.getElementById('main') : document.scrollingElement; return [Math.round(r.left), Math.round(r.top), m.scrollTop]; })()"
+    p.js("(document.documentElement.classList.contains('shell') ? document.getElementById('main') : document.scrollingElement).scrollTop = 120")
+    time.sleep(0.4)
+    spot = p.js(where)
     for i in range(steps):
+        now = p.js(where)
+        check(abs(now[0] - spot[0]) <= 1 and abs(now[1] - spot[1]) <= 1 and now[2] >= 100, f"path step {i + 1}: Next jumps from {spot[:2]} to {now[:2]}, or the page jumps to the top ({now[2]})")
         check(p.js("!!document.querySelector('#v-feed .primer .scene svg, #v-feed .primer svg')"), f"path step {i + 1} has no picture")
         check(p.js("!!document.querySelector('#v-feed .primer a[href^=https]')"), f"path step {i + 1} has no source")
         p.js("document.querySelector('#v-feed [data-act=pr-next]').click()")
@@ -220,6 +226,11 @@ def main():
         check(p.js("!!document.querySelector('#v-exams [data-act=missed]')"), "no button to practise what was missed")
         p.js("document.querySelector('#v-exams [data-act=missed]').click()")
         check(p.js("!!document.querySelector('#v-feed #qcard')"), "practising missed questions shows nothing")
+        # what you missed is about Priority and you have not driven yet: the question, not the whole drive
+        load(p, {"wrong": p.js("window.KLAAR.poolIds('drive').filter(id => window.KLAAR.topicOf(id) === 'Priority').slice(0, 3).map(id => ({id: id, due: 0}))"), "last": p.js("Object.fromEntries(window.KLAAR.poolIds('drive').filter(id => window.KLAAR.topicOf(id) === 'Priority').slice(0, 3).map(id => [id, 0]))")})
+        p.js("document.querySelector('.tab[data-view=feed]').click()")
+        p.js("document.querySelector('#v-feed [data-pk=mistakes]').click()")
+        check(p.js("!!document.querySelector('#v-feed #qcard') && !document.querySelector('.gd')"), "practising mistakes starts a whole drive")
         check(not p.errors, f"page errors {p.errors[:5]}")
 
         path(b)
