@@ -147,7 +147,7 @@ def flows(b):
     exam = ("exam date", "days to your", "Licence around", "Practical")
     check(not [w for w in exam if w in home()] and p.js("!KLAAR.profile().exam.drive"), f"Germany: Today shows an exam plan: {home()[:300]!r}")
     click(p, "#v-home [data-act=sw-anyway]")
-    check("What's different here" in home() and not [w for w in exam[1:] if w in home()], f"Germany, practising anyway: {home()[:400]!r}")
+    check("Drive this lesson" in home() and not [w for w in exam[1:] if w in home()], f"Germany, practising anyway: {home()[:400]!r}")
     p.open()
     p.wait("!!document.querySelector('#v-home .rl')")
     check("You can usually swap your licence" in home(), "Germany: 'practise anyway' is forgotten after reopening")

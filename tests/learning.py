@@ -48,7 +48,18 @@ def path(b):
     p.wait("!!window.KLAAR && !document.getElementById('setup')")
     check(p.js("window.KLAAR.plan('drive').next.kind") != "path", "someone who never drove gets the path for drivers from abroad")
     p.js("window.KLAAR.replace(%s)" % person("abroad", {}))
-    check(p.js("window.KLAAR.plan('drive').next.kind") == "path", "the path is not first for someone who drove abroad")
+    # a lesson with a drive comes first, for everybody, also when the quick check says you know it
+    for primers in ({}, {"Priority": -1, "Priority in parts": -1}):
+        p.js("window.KLAAR.replace(%s)" % person("abroad", {"primers": primers}))
+        p.js("document.querySelector('.tab[data-view=home]').click()")
+        check(p.js("document.querySelector('#v-home [data-act=plan-go]').textContent.trim()") == "Drive this lesson", f"{primers}: Today does not start with the drive")
+        p.js("document.querySelector('.tab[data-view=learn]').click()")
+        sign = p.js("(function(){ var l = [...document.querySelectorAll('#v-learn .ln')], d = l.findIndex(x => x.dataset.ln === 'Priority'); return [d, l[d].classList.contains('now'), !!l[d].querySelector('.ln-wheel'), l[d].innerText, document.querySelectorAll('#v-learn .ln-wheel').length, document.querySelector('[data-act=ln-on]').textContent]; })()")
+        check(sign[0] == 0 and sign[1] and sign[2] and "Skipped" not in sign[3] and sign[4] == 1 and sign[5] == "Drive this lesson", f"{primers}: the sign of the drive on Learn: {sign}")
+        p.js("document.querySelector('[data-act=ln-on]').click()")
+        check(p.js("!!KLAAR_GUIDE_LESSON.state()"), f"{primers}: the button on Learn does not open the drive")
+    p.js("window.KLAAR.replace(%s)" % person("abroad", {"primers": {"Priority": int(time.time() * 1000), "Priority in parts": 1}}))
+    check(p.js("window.KLAAR.plan('drive').next.kind") == "path", "after the drive, the path is not next for someone who drove abroad")
     p.js("document.querySelector('.tab[data-view=home]').click()")
     p.js("document.querySelector('#v-home [data-act=plan-go]').click()")
     steps = p.js("LESSON_PATHS.drive.steps().length")
@@ -72,7 +83,7 @@ def path(b):
             p.js("document.querySelector('#v-feed [data-act=m-next]').click()")
     check(sorted(map(str, asked)) == sorted(ids), f"the path does not ask each of its questions once: {asked}")
     done = p.js("window.KLAAR.state().t.drive.primers")
-    check("What's different here" in done and "Bikes, plates and bridges" in done and "Priority" not in done, f"wrong lessons marked done after the path: {list(done)}")
+    check("What's different here" in done and "Bikes, plates and bridges" in done and "Signs" not in done, f"wrong lessons marked done after the path: {list(done)}")
     check(p.js("window.KLAAR.plan('drive').next.kind") != "path", "the path is offered again after it is done")
     check(not p.errors, f"path: page errors {p.errors[:3]}")
 
@@ -106,10 +117,18 @@ def lessons(b):
         check(got == want, f"{args} right, wrong, older wrong: Learn says {got!r}, want {want!r}")
     word(2, 8)
     p.js("document.querySelector('#v-learn [data-ln=Priority]').click()")
-    check("8 of 10" in p.js("document.querySelector('.tsh').innerText"), "a read lesson does not say what finishes it")
+    check(p.js("document.querySelector('.tsh .btn.pop').textContent") == "Drive this lesson", "a driven lesson does not offer the drive again")
+    p.js("document.querySelector('[data-act=ln-x]').click()")
+    now = int(time.time() * 1000)
+    other = [i for i in p.js("window.KLAAR.poolIds('drive').filter(id => window.KLAAR.topicOf(id) === 'Lane use')")]
+    need = min(10, len(other))
+    load(p, {"primers": {"Lane use": now}, "seen": {i: now for i in other[:need]}, "last": {i: 0 for i in other[:need]}, "ans": need})
+    p.js("document.querySelector('.tab[data-view=learn]').click()")
+    p.js("document.querySelector('#v-learn [data-ln=\"Lane use\"]').click()")
+    check(f"{-(-need * 8 // 10)} of {need}" in p.js("document.querySelector('.tsh').innerText"), f"a read lesson does not say what finishes it: {p.js('document.querySelector(`.tsh`).innerText')!r}")
     p.js("document.querySelector('[data-act=ln-go]').click()")
     time.sleep(0.3)
-    check(p.js("document.querySelector('#v-feed .pr-count').textContent") == "1 / 10", "a read lesson does not offer its questions again")
+    check(p.js("document.querySelector('#v-feed .pr-count').textContent") == f"1 / {need}", "a read lesson does not offer its questions again")
     check(not p.errors, f"lessons: page errors {p.errors[:3]}")
 
 
@@ -132,6 +151,7 @@ def main():
             got = ready(p)
             check(abs(got - want) <= 1, f"all right {days} days ago: {got}% ready, want {want}%")
         check(p.js("Object.keys(window.KLAAR.state().t.drive.seen).length") == n, "fading removed answers")
+        load(p, dict(answered(ids, 400), primers={"Priority": 1700000000000}))   # the drive is done
         check(p.js("window.KLAAR.plan('drive').next.title") == "Refresh older answers", "old answers are not offered again")
 
         # never rounds up to the pass mark

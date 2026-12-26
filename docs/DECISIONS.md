@@ -2,6 +2,9 @@
 
 Newest first.
 
+## The drive comes first (26 December 2026)
+The founder could hardly find the drive: after the quick check it said Skipped and its button said Read the lesson. **A lesson with a drive is never skipped.** Until it is driven, it is the first thing on Today and the first sign on Learn, for everybody, also before "What's different here". The button says "Drive this lesson". On Learn a drive is a cream plate with a steering wheel; a lesson to read is a blue sign.
+
 ## Questions in the street (26 December 2026)
 A question keeps its `map`: that is the source. The app sets the same situation in the street and shows it as a still. A situation is never bent to fit a place: what does not fit keeps its flat map. The mock exam shows the same stills and changes in nothing else.
 

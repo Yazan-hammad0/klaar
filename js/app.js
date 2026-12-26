@@ -633,7 +633,11 @@ function teachFirst(){ return prof().style !== "test"; }
 /* a question's lesson: some topics share one lesson (A2 Luisteren and Listening, for example) */
 function lessonKey(t, topic){ var a = window.LESSON_ALIAS && LESSON_ALIAS[t]; return (a && a[topic]) || topic; }
 function topicLesson(t, topic){ return window.LESSONS && LESSONS[t] && LESSONS[t][lessonKey(t, topic)]; }
-function needsLesson(q){ var tr = S.t[q.track]; if (focus && focus.path) return false;   /* the path has just taught it */ return teachFirst() && !!topicLesson(q.track, q.topic) && !(tr.primers || {})[lessonKey(q.track, q.topic)]; }
+/* had: this lesson was read, or skipped after the quick check. A lesson with a drive is never skipped: only driving it counts */
+function had(t, k){ var x = (S.t[t].primers || {})[k]; return guided(t, k) ? x > 0 : !!x; }
+/* the first drive waits: it comes before everything else on Today and on Learn */
+function driveDue(t){ return t === "drive" && teachFirst() && guided(t, PRIO) && !had(t, PRIO); }
+function needsLesson(q){ if (focus && focus.path) return false;   /* the path has just taught it */ return teachFirst() && !!topicLesson(q.track, q.topic) && !(S.t[q.track].primers || {})[lessonKey(q.track, q.topic)]; }   /* in the middle of questions a drive does not start by itself */
 var lesson = null, focus = null, practiceMode = null, UNIT_MAX = 10, MISTAKES = "Your mistakes";
 function inFocus(q){ return focus.set ? !!focus.set[q.id] : (focus.part ? q.track === "civic" && partOf(q) === focus.part : lessonKey(q.track, q.topic) === focus.topic); }
 /* inburgering exam parts: practise just one of them today. Every civic question belongs to one part, by its exam section,
@@ -661,10 +665,10 @@ function startPath(t){
 }
 /* a unit = a topic's lesson, then its questions, then a short "topic done" card */
 function nextLessonTopic(t, p){
-  var order = (window.LESSON_ORDER && LESSON_ORDER[t]) || [], tr = S.t[t], done = tr.primers || {};
+  var order = (window.LESSON_ORDER && LESSON_ORDER[t]) || [], tr = S.t[t];
   for (var i = 0; i < order.length; i++){
     var k = order[i];
-    if (done[k] || !topicLesson(t, k)) continue;
+    if (had(t, k) || !topicLesson(t, k)) continue;
     if (p.some(function(x){ return lessonKey(t, x.topic) === k && !tr.seen[x.id]; })) return k;
   }
   return null;
@@ -704,7 +708,7 @@ function pickNext(t){
     return null;   /* the unit ran out: end it with the "topic done" card, never an off-topic question */
   }
   if (practiceMode === "mix" && teachFirst() && !focus){   /* a mix only asks about lessons you have done; with none done yet, it starts the next lesson */
-    var dn = tr.primers || {}, lp = p.filter(function(q){ return !topicLesson(t, q.topic) || dn[lessonKey(t, q.topic)]; });
+    var lp = p.filter(function(q){ return !topicLesson(t, q.topic) || had(t, lessonKey(t, q.topic)); });
     if (lp.length) p = lp;
   }
   if (teachFirst() && !focus){
@@ -767,7 +771,7 @@ function renderUnitDone(){
     v.innerHTML = '<article class="qcard enter unit-done res"><h2>' + (green ? esc(F.topic) + " is klaar" : esc(F.ok + " of " + F.n + " right")) + '</h2>' + lampsHtml(F) +
       '<p class="res-n">' + (green ? F.ok + ' of ' + F.n + ' right. ' + (F.ok === F.n || pct >= pass ? "The light is green." : "The light is green. The " + (miss === 1 ? "one" : miss) + " you missed " + (miss === 1 ? "comes" : "come") + " back soon.") : esc(cheer)) + '</p><p class="unit-next">' + esc(pace) + '</p>' +
       '<div class="unit-plan"><b>Next: ' + esc(P.next.title) + '</b><span>' + esc(P.next.why) + '</span></div>' +
-      '<div class="fb-actions">' + pick + '<button class="btn pop" data-act="u-next">' + (P.next.kind === "mock" ? "Go to exams" : "Go on") + '</button></div>' + sync + '</article>';
+      '<div class="fb-actions">' + pick + '<button class="btn pop" data-act="u-next">' + (P.next.kind === "mock" || P.next.drive ? goWord(P.next) : "Go on") + '</button></div>' + sync + '</article>';
   }
   F.over = true;
   if (window.KLAAR_SYNC) KLAAR_SYNC.wireNudge(v);
@@ -865,7 +869,7 @@ function renderPrimer(v, entering){
     var tr = S.t[L.track]; tr.primers = tr.primers || {}; tr.primers[L.topic] = Date.now(); if (L.topic === "Priority") tr.primers[PARTED] = tr.primers[PARTED] || Date.now();
     if (window.KLAAR_STATS) KLAAR_STATS.lesson(L.track, L.topic);
     if (L.path){
-      L.path.covers.forEach(function(k){ tr.primers[k] = tr.primers[k] || Date.now(); });   /* lessons the path showed in full */
+      L.path.covers.forEach(function(k){ if (!guided(L.track, k)) tr.primers[k] = tr.primers[k] || Date.now(); });   /* lessons the path showed in full */
       askPath(L.track, L.path); save(); nextQuestion(); return;
     }
     var unseen = pool(L.track).filter(function(x){ return lessonKey(L.track, x.topic) === L.topic && !tr.seen[x.id] && (x.lvl || 1) <= levelCap(L.track); }).length;
@@ -1593,6 +1597,7 @@ function plan(t){
   else if (stale >= 10) next = {kind:"mix", title:"Refresh older answers", why:stale + " right answers are more than " + FRESH_DAYS + " days old, so they count for less."};
   else next = {kind:"mock", title:"Take a mock exam", why:"You have seen every question. A mock exam is a good check."};
   if (pathDue(t)){ var way = lessonPath(t); next = {kind:"path", title:way.name, why:"You have driven before, so start here: " + way.steps().length + " short steps on Dutch rules, about 5 minutes, then a few questions."}; }
+  if (driveDue(t)) next = {kind:"lesson", drive:true, topic:PRIO, title:"Drive: " + PRIO, why:"You drive through the street and see who goes first."};
   var status, raise = 0;
   if (!left) status = ex ? "Every question seen. Use the days left for mock exams and your weak topics." : "Every question seen. Mock exams are the real check now.";
   else if (!ex) status = "At " + S.goal + " a day you see every question in " + (Math.ceil(left / S.goal) === 1 ? "1 day" : Math.ceil(left / S.goal) + " days") + ". Add your exam date and the plan works back from it.";
@@ -1604,7 +1609,7 @@ function plan(t){
 function practiseTopic(t, topic, lessonOnly){
   var key = lessonKey(t, topic), tr = S.t[t], steps = topicLesson(t, topic);
   cur = null; lastId = null; lesson = null; focus = null;
-  if (steps && (lessonOnly || (teachFirst() && !(tr.primers || {})[key]))) lesson = {track:t, topic:key, primer:{steps:steps, i:0}};
+  if (steps && (lessonOnly || (teachFirst() && !had(t, key)))) lesson = {track:t, topic:key, primer:{steps:steps, i:0}};
   else {
     var n = pool(t).filter(function(q){ return lessonKey(t, q.topic) === key && (q.lvl || 1) <= levelCap(t); }).length;
     if (!n){ toast("No questions on this topic yet."); return; }
@@ -1660,7 +1665,7 @@ function planHtml(t, todayLine){
     '<button class="link plan-edit" data-act="plan-date-edit">' + (exact ? "Change exam date" : "Add your exam date") + '</button></div>' +
     (P.raise ? '<button class="btn ghost plan-raise" data-act="plan-raise" data-n="' + P.raise + '">Make my goal ' + P.raise + ' a day</button>' : "") +
     '<div class="plan-next"><h3 class="plan-title">Next: ' + esc(P.next.title) + '</h3><p>' + esc(P.next.why) + '</p>' +
-    '<button class="btn pop" data-act="plan-go">' + (P.next.kind === "mock" ? "Go to exams" : "Start") + '</button></div>' +
+    '<button class="btn pop" data-act="plan-go">' + goWord(P.next) + '</button></div>' +
     '<div class="plan-date" hidden id="plan-date"><label for="plan-date-in">Exam date</label><div class="hero-row"><input type="date" class="inp" id="plan-date-in" value="' + esc(exRaw.date || "") + '"><button class="btn" data-act="plan-date-ok">Save</button></div></div>' +
     '</div>';
   return html;
@@ -1749,7 +1754,7 @@ function tilesHtml(t, ts){
 }
 function topicSheet(t, name){
   var x = topicStats(t).filter(function(y){ return y.name === name; })[0]; if (!x) return;
-  var les = topicLesson(t, name), seenLes = ((S.t[t].primers || {})[lessonKey(t, name)]);
+  var les = topicLesson(t, name), seenLes = had(t, lessonKey(t, name));
   var stat = x.state === "new" ? "Not started. " + x.total + " questions." : Math.round((x.acc || 0) * 100) + "% right. " + x.seen + " of " + x.total + " questions seen.";
   openSheet('<div class="tsh ts-' + x.state + '"><div class="tsh-h"><i></i><h2>' + esc(name) + '</h2></div><p>' + esc(stat) + '</p>' +
     '<div class="tsh-bar"><i style="width:' + Math.round(x.seen / x.total * 100) + '%"></i></div>' +
@@ -1987,10 +1992,11 @@ function civicHomeHtml(t, P){
   return nextHtml(P) + civicCountdownHtml() + stampsHtml() + checklistHtml();
 }
 /* Today's one main action */
+function goWord(n){ return n.kind === "mock" ? "Go to exams" : n.drive ? "Drive this lesson" : "Start"; }
 function nextHtml(P){
   var n = P.next, cap = n.kind === "drill" || n.kind === "mistakes" ? "Fix this first" : (P.seen ? "Next up" : "Start here");
   return '<section class="nx" aria-label="Next up"><span class="nx-cap">' + cap + '</span><h3 class="nx-t">' + esc(n.kind === "drill" ? n.topic : n.title) + '</h3><p class="nx-s">' + esc(n.why) + '</p>' +
-    '<button class="btn pop" data-act="plan-go">' + (n.kind === "mock" ? "Go to exams" : "Start") + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></section>';
+    '<button class="btn pop" data-act="plan-go">' + goWord(n) + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></section>';
 }
 function wireCivic(v){
   $$("[data-civ]", v).forEach(function(b){ b.addEventListener("click", function(){
@@ -2242,7 +2248,7 @@ function renderPicker(){
   } else {
     html += '<h2 class="pk-h">One topic</h2>' + order.map(function(k){
       var n = lessonQs(t, k);
-      return '<button class="pk-row" data-pk-topic="' + esc(k) + '"><span><b>' + esc(k) + '</b><small>' + (done[k] ? Math.min(UNIT_MAX, n) + " questions" : "Starts with the lesson") + '</small></span><i aria-hidden="true">›</i></button>'; }).join("");
+      return '<button class="pk-row" data-pk-topic="' + esc(k) + '"><span><b>' + esc(k) + '</b><small>' + (had(t, k) ? Math.min(UNIT_MAX, n) + " questions" : guided(t, k) ? "Starts with the drive" : "Starts with the lesson") + '</small></span><i aria-hidden="true">›</i></button>'; }).join("");
   }
   v.innerHTML = feedHead() + html + '</div>';
   $$("[data-pk]", v).forEach(function(b){ b.addEventListener("click", function(){
@@ -2257,7 +2263,7 @@ function renderPicker(){
 /* A lesson is "done" when you got at least 8 of your last 10 questions on it right (all of them, if it has fewer), else "read".
    It looks at saved answers, so it also holds for progress from before this rule. */
 function lessonState(t, k, qs){
-  var tr = S.t[t]; if (!(tr.primers || {})[k]) return "";
+  var tr = S.t[t]; if (qs ? !(tr.primers || {})[k] : !had(t, k)) return "";
   qs = qs || pool(t).filter(function(q){ return lessonKey(t, q.topic) === k && (q.lvl || 1) <= levelCap(t); });
   var need = Math.min(UNIT_MAX, qs.length), at = qs.filter(function(q){ return tr.last[q.id] != null; })
     .sort(function(a, b){ return (tr.seen[b.id] || 0) - (tr.seen[a.id] || 0); }).slice(0, need);
@@ -2265,26 +2271,28 @@ function lessonState(t, k, qs){
   return tr.primers[k] === -1 ? "skipped" : "read";
 }
 var LES_WORD = {done:"Done", read:"Now practise", skipped:"Skipped"};
+var WHEEL = '<svg class="ln-wheel" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.4 10.5h6.3M14.3 10.5h6.3M12 14.4V21"/></svg>';
 var LES_TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>';
 /* ---------------- Learn: the lessons in order, each followed by questions on only what it taught ---------------- */
 function renderLearn(){
   var t = S.track, tr = S.t[t], done = tr.primers || {}, v = $("#v-learn");
   var order = ((window.LESSON_ORDER && LESSON_ORDER[t]) || []).filter(function(k){ return topicLesson(t, k); });
-  var way = pathFor(t), due = pathDue(t), html, i = 0;
-  var nextK = null; if (!due) order.some(function(k){ if (!done[k]){ nextK = k; return true; } return false; });
+  var way = pathFor(t), drive = driveDue(t), due = !drive && pathDue(t), html, i = 0;
+  var nextK = null; if (!due) order.some(function(k){ if (!had(t, k)){ nextK = k; return true; } return false; });
   /* one place on the road: its name, and in words whether you did it. Colour alone never says it */
-  function place(attr, name, st, small){
-    return '<li><button class="ln ' + st + '" ' + attr + '><b>' + esc(name) + '</b><span class="ln-st">' + (st === "done" ? LES_TICK : "") + (st === "now" ? "Next" : LES_WORD[st] || small) + '</span></button></li>';
+  function place(attr, name, st, small, wheel){
+    return '<li><button class="ln ' + st + (wheel ? " ln-drive" : "") + '" ' + attr + '>' + (wheel ? WHEEL : "") + '<b>' + esc(name) + '</b><span class="ln-st">' + (st === "done" ? LES_TICK : "") + (wheel && st !== "done" && st !== "read" ? "Drive this lesson" : st === "now" ? "Next" : LES_WORD[st] || small) + '</span></button></li>';
   }
-  function row(k){ var n = topicLesson(t, k).length; return place('data-ln="' + esc(k) + '"', k, lessonState(t, k) || (k === nextK ? "now" : ""), n + (n === 1 ? " step" : " steps")); }
+  function row(k){ var n = topicLesson(t, k).length; return place('data-ln="' + esc(k) + '"', k, lessonState(t, k) || (k === nextK ? "now" : ""), n + (n === 1 ? " step" : " steps") + " to read", guided(t, k)); }
   if (t === "civic"){
     html = '<h1 class="td-h">Learn</h1>' + PARTS.map(function(x){ var ks = order.filter(function(k){ return (TOPIC_PART[k] || "knm") === x[0]; }); return ks.length ? '<h2 class="pk-h">' + esc(x[1]) + '</h2><ol class="ln-path">' + ks.map(row).join("") + '</ol>' : ""; }).join("");
   } else {
     var ws = way && !due ? lessonState(t, way.name, pathQs(way)) : "", ready = order.filter(function(k){ return lessonState(t, k) === "done"; }).length, go = due ? way.name : nextK;
     html = '<div class="lr"><div class="lr-view"><div class="lr-h"><h1>Learn</h1><p>' + ready + ' of ' + order.length + ' lessons done</p></div><ol class="lr-road">' +
-      (way ? place('data-act="ln-way"', way.name, due ? "now" : ws, way.steps().length + " steps") : "") + order.map(row).join("") +
+      order.filter(function(k){ return drive && k === PRIO; }).map(row).join("") +   /* the drive comes first: it is where the road starts */
+      (way ? place('data-act="ln-way"', way.name, due ? "now" : ws, way.steps().length + " steps to read") : "") + order.filter(function(k){ return !drive || k !== PRIO; }).map(row).join("") +
       '<li><button class="ln ln-end" data-act="ln-exam"><b>CBR theory exam</b><span class="ln-st">The end of this road</span></button></li></ol>' +
-      '<div class="lr-foot">' + (go ? '<button class="btn pop" data-act="ln-on">' + (Object.keys(done).length ? "Go on: " : "Start: ") + esc(go) + '</button>' : '<button class="btn pop" data-act="ln-exam">Take a mock exam</button>') +
+      '<div class="lr-foot">' + (go ? '<button class="btn pop" data-act="ln-on">' + (drive ? "Drive this lesson" : (Object.keys(done).length ? "Go on: " : "Start: ") + esc(go)) + '</button>' : '<button class="btn pop" data-act="ln-exam">Take a mock exam</button>') +
       '<button class="btn ghost" data-act="glossary">Words to know</button></div></div></div>';
   }
   v.innerHTML = html;
@@ -2294,8 +2302,8 @@ function renderLearn(){
   });
   $$("[data-ln]", v).forEach(function(b){ b.addEventListener("click", function(){
     var k = b.getAttribute("data-ln");
-    if (!done[k]){ practiseTopic(t, k); return; }
-    lessonSheet(k, lessonState(t, k), Math.min(UNIT_MAX, lessonQs(t, k)), function(){ practiseTopic(t, k); }, function(){ practiseTopic(t, k, true); });
+    if (!had(t, k)){ practiseTopic(t, k); return; }
+    lessonSheet(k, lessonState(t, k), Math.min(UNIT_MAX, lessonQs(t, k)), function(){ practiseTopic(t, k); }, function(){ practiseTopic(t, k, true); }, guided(t, k));
   }); });
   var gl = $('[data-act="glossary"]', v); if (gl) gl.addEventListener("click", function(){ setView("glossary"); });
   $$('[data-act="ln-exam"]', v).forEach(function(b){ b.addEventListener("click", function(){ setView("exams"); }); });
@@ -2303,7 +2311,11 @@ function renderLearn(){
   if (t === "drive") KLAAR_ROAD.learn(v);
 }
 
-function lessonSheet(name, st, n, ask, read){
+function lessonSheet(name, st, n, ask, read, drive){
+  if (drive){
+    openSheet('<div class="tsh"><h2>' + esc(name) + '</h2><p>' + (st === "done" ? "The light of this lesson is green. You can drive it again." : "You have driven this lesson. The light is not green yet.") + '</p><button class="btn pop" data-act="ln-read">Drive this lesson</button>' +
+      (n ? '<button class="btn ghost" data-act="ln-go">Practise ' + n + ' questions</button>' : "") + '<button class="link" data-act="ln-x">Close</button></div>', true);
+  } else
   openSheet('<div class="tsh"><h2>' + esc(name) + '</h2><p>' + (st === "done" ? "Done. You can practise it again, or read it again." :
       (st === "skipped" ? "You got this right in the quick check, so we skipped the lesson." : "You have read this lesson.") + (n ? " Get at least " + Math.ceil(n * 0.8) + " of " + n + " questions right to finish it." : "")) + '</p>' +
     (n ? '<button class="btn pop" data-act="ln-go">Practise ' + n + ' questions</button>' : "") +
