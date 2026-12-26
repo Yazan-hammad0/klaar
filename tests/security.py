@@ -66,6 +66,10 @@ def sign_out_and_remove():
     with Browser() as b:
         copy = state()
         p = open_page(b, dict(SIGNED_IN, klaarStateV1=copy, klaarStateBeforeRestore=copy, klaarStateBad=copy, klaarLicenceCountry="Japan"))
+        click(p, ".tab[data-view=exams]")
+        click(p, "#v-exams .row[data-m=quick]")
+        check(p.js("!!localStorage.getItem('klaarExam')"), "a running exam is not saved, so removing it proves nothing")
+        p.js("localStorage.setItem('klaarExamBad', '{')")
         click(p, "#prof-btn")
         click(p, "[data-act=acct-out]")
         click(p, "[data-out=clear]")
@@ -73,6 +77,9 @@ def sign_out_and_remove():
         left = p.js("Object.keys(localStorage).filter(k => localStorage.getItem(k).includes('Zanzibar')).join()")
         check(not left, f"sign out and remove leaves personal data in: {left}")
         check(not p.js("localStorage.getItem('klaarLicenceCountry')"), "sign out and remove keeps the licence country")
+        click(p, ".tab[data-view=exams]")
+        check(not p.js("localStorage.getItem('klaarExam') || localStorage.getItem('klaarExamBad') || document.querySelector('#x-timer')"),
+              "sign out and remove leaves the running exam for the next person")
         check(not p.errors, f"sign out: page errors: {p.errors[:3]}")
 
 

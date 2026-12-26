@@ -32,7 +32,7 @@ class _Socket:
     def __init__(self, url):
         hostport, path = url[len("ws://"):].split("/", 1)
         host, port = hostport.split(":")
-        self.s = socket.create_connection((host, int(port)), timeout=30)
+        self.s = socket.create_connection((host, int(port)), timeout=150)   # a computer without a graphics card can need more than half a minute for one street
         key = base64.b64encode(os.urandom(16)).decode()
         self.s.sendall((f"GET /{path} HTTP/1.1\r\nHost: {hostport}\r\nUpgrade: websocket\r\n"
                         f"Connection: Upgrade\r\nSec-WebSocket-Key: {key}\r\n"
@@ -81,16 +81,32 @@ class _Socket:
 
 
 class Browser:
+    """webgl=False is a phone that cannot draw the street live: the app then shows its still pictures. The tests of what the app
+    does use that, because a computer without a graphics card draws the street so slowly that everything else has to wait.
+    tests/guide.py, drive.py, look.py, places.py and scene.py look at the live street."""
+    def __init__(self, webgl=False):
+        self.gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] if webgl else ["--disable-3d-apis"]
+
     def __enter__(self):
         handler = functools.partial(_Quiet, directory=str(ROOT))
         self.httpd = _Server(("127.0.0.1", 0), handler)
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         self.url = f"http://127.0.0.1:{self.httpd.server_port}/"
         self.profile = tempfile.mkdtemp(prefix="klaar-test-")
+        return self._launch()
+
+    def restart(self, kill=False):
+        """The whole browser is closed and opened again, with the same saved data. kill: the phone stops it without warning."""
+        self.proc.kill() if kill else self.proc.terminate()
+        self.proc.wait(timeout=20)
+        (Path(self.profile) / "DevToolsActivePort").unlink(missing_ok=True)
+        return self._launch()
+
+    def _launch(self):
         self.proc = subprocess.Popen(
             [CHROME, "--headless=new", "--remote-debugging-port=0", "--no-first-run",
              "--no-default-browser-check", "--disable-background-networking",
-             *FLAGS,
+             *self.gl, *FLAGS,
              f"--user-data-dir={self.profile}", "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         port_file = Path(self.profile) / "DevToolsActivePort"

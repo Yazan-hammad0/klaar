@@ -16,6 +16,8 @@ function maxMap(a, b){
   });
   return r;
 }
+/* a guided lesson: the phone that drove last knows where you are, and what you once reached stays */
+function mergeRide(a, b){ var x = num(b.at) > num(a.at) || (num(a.at) === num(b.at) && JSON.stringify(b) > JSON.stringify(a)) ? b : a, r = Object.assign({}, x); ["seen", "tried", "green"].forEach(function(k){ var m = Math.max(num(a[k]), num(b[k])); if (m) r[k] = m; }); return r; }
 function mergeTrack(a, b){
   a = obj(a); b = obj(b);
   /* the side that answered more owns the small running values (last 20 answers, combo, anything new) */
@@ -25,7 +27,8 @@ function mergeTrack(a, b){
   r.combo = num(big.combo);
   r.recent = arr(big.recent).slice(-20);
   r.aiOk = !!(a.aiOk || b.aiOk);
-  ["seen", "primers", "days", "right", "drill"].forEach(function(k){ r[k] = maxMap(a[k], b[k]); });
+  ["seen", "primers", "days", "right", "drill", "tried"].forEach(function(k){ r[k] = maxMap(a[k], b[k]); });
+  if (a.ride || b.ride) r.ride = mergeRide(obj(a.ride), obj(b.ride));
   /* last answer per question: from whichever phone saw it most recently */
   var sa = obj(a.seen), sb = obj(b.seen), la = obj(a.last), lb = obj(b.last), last = {};
   Object.keys(la).concat(Object.keys(lb)).forEach(function(id){
@@ -128,7 +131,7 @@ if (typeof module !== "undefined" && module.exports){ module.exports = {merge: m
 var K = window.KLAAR, on = !!(window.Backend && Backend.on && K && K.state);
 var OWNER = "klaarOwnerV1", STASH = "klaarStashV1", AUTH = "klaarAuthV1", META = "klaarSyncV1", NUDGE = "klaarNudgeV1";
 /* copies app.js keeps aside (before a restore, or unreadable saves). They go when the progress leaves this phone. */
-function dropCopies(){ ["klaarStateBeforeRestore", "klaarStateBad", "klaarLicenceCountry"].forEach(function(k){ put(k, null); }); }
+function dropCopies(){ ["klaarStateBeforeRestore", "klaarStateBad", "klaarLicenceCountry", "klaarLicenceSwap", "klaarPractiseAnyway"].forEach(function(k){ put(k, null); }); K.dropExam(); }
 function get(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
 function put(k, v){ try{ if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }

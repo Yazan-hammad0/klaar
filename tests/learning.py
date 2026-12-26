@@ -48,11 +48,28 @@ def path(b):
     p.wait("!!window.KLAAR && !document.getElementById('setup')")
     check(p.js("window.KLAAR.plan('drive').next.kind") != "path", "someone who never drove gets the path for drivers from abroad")
     p.js("window.KLAAR.replace(%s)" % person("abroad", {}))
-    check(p.js("window.KLAAR.plan('drive').next.kind") == "path", "the path is not first for someone who drove abroad")
+    # a lesson with a drive comes first, for everybody, also when the quick check says you know it
+    for primers in ({}, {"Priority": -1, "Priority in parts": -1}):
+        p.js("window.KLAAR.replace(%s)" % person("abroad", {"primers": primers}))
+        p.js("document.querySelector('.tab[data-view=home]').click()")
+        check(p.js("document.querySelector('#v-home [data-act=plan-go]').textContent.trim()") == "Drive this lesson", f"{primers}: Today does not start with the drive")
+        p.js("document.querySelector('.tab[data-view=learn]').click()")
+        sign = p.js("(function(){ var l = [...document.querySelectorAll('#v-learn .ln')], d = l.findIndex(x => x.dataset.ln === 'Priority'); return [d, l[d].classList.contains('now'), !!l[d].querySelector('.ln-wheel'), l[d].innerText, document.querySelectorAll('#v-learn .ln-wheel').length, document.querySelector('[data-act=ln-on]').textContent]; })()")
+        check(sign[0] == 0 and sign[1] and sign[2] and "Skipped" not in sign[3] and sign[4] == 1 and sign[5] == "Drive this lesson", f"{primers}: the sign of the drive on Learn: {sign}")
+        p.js("document.querySelector('[data-act=ln-on]').click()")
+        check(p.js("!!KLAAR_GUIDE_LESSON.state()"), f"{primers}: the button on Learn does not open the drive")
+    p.js("window.KLAAR.replace(%s)" % person("abroad", {"primers": {"Priority": int(time.time() * 1000), "Priority in parts": 1}}))
+    check(p.js("window.KLAAR.plan('drive').next.kind") == "path", "after the drive, the path is not next for someone who drove abroad")
     p.js("document.querySelector('.tab[data-view=home]').click()")
     p.js("document.querySelector('#v-home [data-act=plan-go]').click()")
     steps = p.js("LESSON_PATHS.drive.steps().length")
+    where = "(function(){ var r = document.querySelector('#v-feed [data-act=pr-next]').getBoundingClientRect(), m = document.documentElement.classList.contains('shell') ? document.getElementById('main') : document.scrollingElement; return [Math.round(r.left), Math.round(r.top), m.scrollTop]; })()"
+    p.js("(document.documentElement.classList.contains('shell') ? document.getElementById('main') : document.scrollingElement).scrollTop = 120")
+    time.sleep(0.4)
+    spot = p.js(where)
     for i in range(steps):
+        now = p.js(where)
+        check(abs(now[0] - spot[0]) <= 1 and abs(now[1] - spot[1]) <= 1 and now[2] >= 100, f"path step {i + 1}: Next jumps from {spot[:2]} to {now[:2]}, or the page jumps to the top ({now[2]})")
         check(p.js("!!document.querySelector('#v-feed .primer .scene svg, #v-feed .primer svg')"), f"path step {i + 1} has no picture")
         check(p.js("!!document.querySelector('#v-feed .primer a[href^=https]')"), f"path step {i + 1} has no source")
         p.js("document.querySelector('#v-feed [data-act=pr-next]').click()")
@@ -72,9 +89,53 @@ def path(b):
             p.js("document.querySelector('#v-feed [data-act=m-next]').click()")
     check(sorted(map(str, asked)) == sorted(ids), f"the path does not ask each of its questions once: {asked}")
     done = p.js("window.KLAAR.state().t.drive.primers")
-    check("What's different here" in done and "Bikes, plates and bridges" in done and "Priority" not in done, f"wrong lessons marked done after the path: {list(done)}")
+    check("What's different here" in done and "Bikes, plates and bridges" in done and "Signs" not in done, f"wrong lessons marked done after the path: {list(done)}")
     check(p.js("window.KLAAR.plan('drive').next.kind") != "path", "the path is offered again after it is done")
     check(not p.errors, f"path: page errors {p.errors[:3]}")
+
+
+def lessons(b):
+    """Priority comes in parts, and Learn says Done only after 8 of 10 right."""
+    p = b.page(storage={"klaarStateV1": state({})})
+    p.open()
+    p.wait("!!window.KLAAR && !document.getElementById('setup')")
+    parts = p.js("LESSON_ORDER.drive.filter(k => k.indexOf('Priority') === 0)")
+    steps = p.js("LESSON_ORDER.drive.filter(k => k.indexOf('Priority') === 0).map(k => LESSONS.drive[k].length)")
+    check(len(parts) == 4 and p.js("LESSON_ORDER.drive.slice(0, 4)") == parts and sum(steps) == 18 and max(steps) <= 6, f"Priority parts: {dict(zip(parts, steps))}")
+    primers = lambda: p.js("window.KLAAR.state().t.drive.primers")
+    load(p, {"primers": {"Priority": 1700000000000}})
+    check(all(k in primers() for k in parts), "someone who finished the old 18-step lesson gets its parts again")
+    load(p, {"primers": {"Priority": 1800000000000, "Priority in parts": 1800000000000}})
+    check(not [k for k in parts[1:] if k in primers()], "reading the first part marks the others as read")
+
+    ids = p.js("window.KLAAR.poolIds('drive').filter(id => window.KLAAR.topicOf(id) === 'Priority')")
+    def word(right, wrong, older_wrong=0):
+        now = int(time.time() * 1000)
+        t = {"primers": {"Priority": now, "Priority in parts": now}, "seen": {}, "last": {}, "ans": right + wrong + older_wrong}
+        for k, i in enumerate(ids[:right + wrong + older_wrong]):
+            t["seen"][i] = now - k * 1000
+            t["last"][i] = 1 if k < right else 0
+        load(p, t)
+        p.js("document.querySelector('.tab[data-view=learn]').click()")
+        return p.js("document.querySelector('#v-learn [data-ln=Priority] .ln-st').textContent")
+    for args, want in (((8, 2), "Done"), ((7, 3), "Drive this lesson"), ((8, 0), "Drive this lesson"), ((0, 0), "Drive this lesson"), ((10, 0, 5), "Done")):   # Priority: green before the rides came stays green
+        got = word(*args)
+        check(got == want, f"{args} right, wrong, older wrong: Learn says {got!r}, want {want!r}")
+    word(2, 8)
+    p.js("document.querySelector('#v-learn [data-ln=Priority]').click()")
+    check(p.js("document.querySelector('.tsh .btn.pop').textContent") == "Drive this lesson", "a driven lesson does not offer the drive again")
+    p.js("document.querySelector('[data-act=ln-x]').click()")
+    now = int(time.time() * 1000)
+    other = [i for i in p.js("window.KLAAR.poolIds('drive').filter(id => window.KLAAR.topicOf(id) === 'Lane use')")]
+    need = min(10, len(other))
+    load(p, {"primers": {"Lane use": now}, "seen": {i: now for i in other[:need]}, "last": {i: 0 for i in other[:need]}, "ans": need})
+    p.js("document.querySelector('.tab[data-view=learn]').click()")
+    p.js("document.querySelector('#v-learn [data-ln=\"Lane use\"]').click()")
+    check(f"{-(-need * 8 // 10)} of {need}" in p.js("document.querySelector('.tsh').innerText"), f"a read lesson does not say what finishes it: {p.js('document.querySelector(`.tsh`).innerText')!r}")
+    p.js("document.querySelector('[data-act=ln-go]').click()")
+    time.sleep(0.3)
+    check(p.js("document.querySelector('#v-feed .pr-count').textContent") == f"1 / {need}", "a read lesson does not offer its questions again")
+    check(not p.errors, f"lessons: page errors {p.errors[:3]}")
 
 
 def main():
@@ -96,6 +157,7 @@ def main():
             got = ready(p)
             check(abs(got - want) <= 1, f"all right {days} days ago: {got}% ready, want {want}%")
         check(p.js("Object.keys(window.KLAAR.state().t.drive.seen).length") == n, "fading removed answers")
+        load(p, dict(answered(ids, 400), primers={"Priority": 1700000000000}))   # the drive is done
         check(p.js("window.KLAAR.plan('drive').next.title") == "Refresh older answers", "old answers are not offered again")
 
         # never rounds up to the pass mark
@@ -164,9 +226,15 @@ def main():
         check(p.js("!!document.querySelector('#v-exams [data-act=missed]')"), "no button to practise what was missed")
         p.js("document.querySelector('#v-exams [data-act=missed]').click()")
         check(p.js("!!document.querySelector('#v-feed #qcard')"), "practising missed questions shows nothing")
+        # what you missed is about Priority and you have not driven yet: the question, not the whole drive
+        load(p, {"wrong": p.js("window.KLAAR.poolIds('drive').filter(id => window.KLAAR.topicOf(id) === 'Priority').slice(0, 3).map(id => ({id: id, due: 0}))"), "last": p.js("Object.fromEntries(window.KLAAR.poolIds('drive').filter(id => window.KLAAR.topicOf(id) === 'Priority').slice(0, 3).map(id => [id, 0]))")})
+        p.js("document.querySelector('.tab[data-view=feed]').click()")
+        p.js("document.querySelector('#v-feed [data-pk=mistakes]').click()")
+        check(p.js("!!document.querySelector('#v-feed #qcard') && !document.querySelector('.gd')"), "practising mistakes starts a whole drive")
         check(not p.errors, f"page errors {p.errors[:5]}")
 
         path(b)
+        lessons(b)
 
     for f in failures:
         print("FAIL", f)

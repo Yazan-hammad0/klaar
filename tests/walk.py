@@ -13,9 +13,9 @@ from browser import ROOT, Browser
 
 # name: what they tap in setup, by the text on the button. A tuple is typed in the search first.
 PEOPLE = {
-    "india": ["Yes, in another country", ("indi", "India"), "None of these", "Continue", "In 1 to 3 months", "About 10 minutes", "Start"],
-    "germany": ["Yes, in another country", ("germ", "Germany"), "Continue", "Within 4 weeks", "20 minutes or more", "Start"],
-    "never": ["Never", "Not booked yet", "About 5 minutes", "Start"],
+    "india": ["Yes, in another country", ("indi", "India"), "None of these", "Continue", "In 1 to 3 months", "About 10 minutes", "Evening", "Start"],
+    "germany": ["Yes, in another country", ("germ", "Germany"), "Keep these steps on Today"],
+    "never": ["Never", "Not booked yet", "About 5 minutes", "Misty", "Start"],
 }
 failures = []
 
@@ -70,7 +70,10 @@ class Walk:
                 self.shot("country-search")
                 step = step[1]
             self.tap_text(step)
-        self.p.wait("!document.querySelector('#setup') && !!document.querySelector('#v-home [data-act=plan-go]')")
+        self.p.wait("!document.querySelector('#setup') && !!document.querySelector('#v-home .btn.pop')")
+        if self.p.js("!!document.querySelector('#v-home .sw')"):   # a licence that can usually be exchanged
+            self.shot("today-exchange")
+            self.tap("#v-home [data-act=sw-anyway]")
 
     def first_unit(self):
         """What the plan says to do first: every lesson step, then its questions."""
@@ -81,6 +84,7 @@ class Walk:
                 break
             self.shot(f"lesson{i + 1:02d}")
             self.tap("#v-feed [data-act=pr-next]")
+        self.guide()
         for i in range(14):
             if self.p.js("!!document.querySelector('#v-feed .unit-done')"):
                 self.shot("unit-done")
@@ -96,6 +100,30 @@ class Walk:
             self.tap("#v-feed [data-act=next]")
             self.p.wait("!!document.querySelector('#v-feed .unit-done') || !document.querySelector('#v-feed [data-act=next]')")   # the old card slides away first
         self.fail("the first unit does not end")
+
+    def guide(self):
+        """The guided lesson (js/guide.js): its start, the first streets of Watch and Try, and the whole test. Without motion here; tests/guide.py drives it."""
+        self.shot("guide-start")
+        for ride, streets in (("watch", 2), ("try", 2), ("test", 10)):
+            self.tap(f"#v-feed .gd [data-ride={ride}]")
+            for i in range(streets):
+                self.p.wait("(KLAAR_GUIDE_LESSON.state()||{}).ph === 'stop'")
+                if i < 2:
+                    self.shot(f"guide-{ride}{i + 1}")
+                if ride != "watch" and i % 2:       # some right, some wrong
+                    self.tap("#v-feed .gd [data-who]")
+                self.p.js("document.querySelector('[data-act=gd-main]').click()")
+                if self.p.js("(KLAAR_GUIDE_LESSON.state()||{}).ph === 'after'"):
+                    self.shot(f"guide-{ride}{i + 1}-after")
+                    self.tap("#v-feed .gd [data-act=gd-main]")
+            if ride != "test":
+                self.tap("#v-feed .gd [data-act=gd-leave]")
+                self.tap("#v-learn .ln-drive")
+                if self.p.js("!document.querySelector('#v-feed .gd')"):
+                    self.tap(".sheet [data-act=ln-read]")
+        self.p.wait("!!document.querySelector('.res')")
+        self.shot("guide-result")
+        self.tap("[data-act=res-cards]")
 
     def answer(self):
         """Right or wrong does not matter here, only that an answer can be given."""

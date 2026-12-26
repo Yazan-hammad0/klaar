@@ -67,6 +67,8 @@ def finish(p):
     check(title(p) == "When is your driving theory exam?", f"after the licence screens: {title(p)!r}")
     pick(p, "In 1 to 3 months")
     pick(p, "About 10 minutes")
+    click(p, "#setup [data-mood-pick=night]")
+    time.sleep(0.6)
     click(p, "#su-start")
     check(not p.js("!!document.querySelector('#setup')"), "setup does not close")
 
@@ -138,7 +140,17 @@ def flows(b):
     check(p.js("document.querySelectorAll('#setup .su-guide li').length") >= 3, "Germany: no steps")
     check(p.js("!!document.querySelector('#setup a[href*=\"rdw.nl/en/driving-licence\"]')"), "Germany: no RDW link")
     click(p, "#su-next")
-    finish(p)
+    check(not p.js("!!document.querySelector('#setup')"), f"Germany: setup goes on after the answer: {title(p)!r}")
+    home = lambda: p.js("document.querySelector('#v-home').innerText")
+    check("You can usually exchange your licence" in home() and p.js("document.querySelectorAll('#v-home .sw-steps li').length") >= 3, f"Germany: Today does not start with the steps: {home()[:200]!r}")
+    check(p.js("document.querySelectorAll('#v-home button').length") == 1, "Germany: more than one choice on Today")
+    exam = ("exam date", "days to your", "Licence around", "Practical")
+    check(not [w for w in exam if w in home()] and p.js("!KLAAR.profile().exam.drive"), f"Germany: Today shows an exam plan: {home()[:300]!r}")
+    click(p, "#v-home [data-act=sw-anyway]")
+    check("Drive this lesson" in home() and not [w for w in exam[1:] if w in home()], f"Germany, practising anyway: {home()[:400]!r}")
+    p.open()
+    p.wait("!!document.querySelector('#v-home .rl')")
+    check("You can usually swap your licence" in home(), "Germany: 'practise anyway' is forgotten after reopening")
     check(p.js(f"localStorage.getItem('{KEY}')") == "Germany", "country not saved on the phone")
     state = p.js("localStorage.getItem('klaarStateV1')")
     check("Germany" not in state, "the country is in the saved progress, which is synced and backed up")
@@ -176,12 +188,16 @@ def flows(b):
     pick(p, "Yes")
     check(title(p) == "You can usually exchange your licence", f"family route: {title(p)!r}")
     check(p.js("!!document.querySelector('#setup a[href*=\"BWBR0008041\"]')"), "family route: the regulation is not linked")
-    click(p, "#setup .su-back")
-    click(p, "#setup .su-back")
-    click(p, "#setup .su-back")
+    click(p, "#su-next")
+    text = p.js("document.querySelector('#v-home').innerText")
+    check("household" in text and "Decision" in text.replace("decision", "Decision") and "from the United States can usually not" not in text, f"family route on Today: {text[:300]!r}")
+    check("family" not in p.js("localStorage.getItem('klaarStateV1')"), "the family route is in the saved progress")
+    check(not p.errors, f"family: page errors: {p.errors[:3]}")
+    p = new_user(b)
+    pick(p, "Yes, in another country")
     click(p, "#setup .su-nolic")
     check(title(p) == "You need the Dutch exams.", f"no licence: {title(p)!r}")
-    check(not p.errors, f"family and no licence: page errors: {p.errors[:3]}")
+    check(not p.errors, f"no licence: page errors: {p.errors[:3]}")
     print("checked: family and no licence")
 
     # never driven: no licence questions, and nothing kept
@@ -210,11 +226,13 @@ def old_answers(b):
 
 def plan_page(b):
     """The licence plan page uses the country from setup and asks nothing of its own."""
-    def plan(drive, country=None, lic=None):
+    def plan(drive, country=None, lic=None, more=None):
         prof = {"v": 2, "at": 1, "name": "Sam", "drive": drive, "lic": lic or {}}
         store = {"klaarStateV1": json.dumps({"v": 1, "onboarded": True, "track": "drive", "view": "home", "prof": prof})}
         if country:
             store[KEY] = country
+            store["klaarPractiseAnyway"] = "1"
+        store.update(more or {})
         p = fresh_page(b, storage=store)
         p.open()
         click(p, "#v-home [data-act=your-plan]")
@@ -230,6 +248,15 @@ def plan_page(b):
         check(not p.js("!!document.querySelector('#v-home [data-lic=from]')"), f"plan page, {country}: still asks its own question")
         check(p.js("!!document.querySelector('#v-home [data-lic=by]')") == dates, f"plan page, {country}: exam dates shown is not {dates}")
         check(not p.errors, f"plan page, {country}: page errors: {p.errors[:3]}")
+    # the way it can be swapped is known: that answer and its steps, not what the country alone says
+    p, text = plan("abroad", "India", None, {"klaarLicenceSwap": "ruling"})
+    check("With the 30% ruling you can usually swap" in text and "usually not" not in text and p.js("document.querySelectorAll('#v-home .sw-steps li').length") >= 3, f"plan page, ruling: {text[:300]!r}")
+    # someone from Germany who was already practising before this screen existed keeps their Today, without a guessed countdown
+    old = {"v": 1, "onboarded": True, "track": "drive", "view": "home", "prof": {"v": 2, "at": int(time.time() * 1000), "drive": "abroad", "exam": {"drive": {"when": "3m"}}}, "t": {"drive": {"ans": 12}}}
+    p = fresh_page(b, storage={"klaarStateV1": json.dumps(old), KEY: "Germany"})
+    p.open()
+    p.wait("!!document.querySelector('#v-home .rl')")
+    check(p.js("window.KLAAR.plan('drive').exam") is None, "Germany, already practising: a guessed exam date still counts down")
     for drive in ("new", "lessons"):
         p, text = plan(drive)
         check("licence from another country?" not in text and "When do you want your licence?" in text, f"plan page, {drive}: {text[:200]!r}")

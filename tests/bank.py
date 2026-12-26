@@ -1,6 +1,6 @@
 """Question bank integrity: python3 tests/bank.py
 
-Loads the real bank in the app and checks ids, sources, answers, duplicates, answer balance,
+Loads the real bank in the app and checks ids, sources, answers, duplicates, answer balance and form,
 pictures, the held-back list (js/untaught.js), that practice only asks about signs its lesson shows, and lesson sources. It does not open any link
 (tests/links.py does) and cannot tell whether an answer is true.
 """
@@ -41,6 +41,7 @@ sbxfj 1dht3k7 rr7cq1 1i7lm9y 3hfszw plvzkc ehn6bd vnmyri v7emrx dhjkho mdlw5v v7
 def check(ok, what):
     if not ok:
         failures.append(what)
+    return ok
 
 
 # the id rules of js/app.js, run inside the page on the loaded bank
@@ -72,6 +73,8 @@ LOAD = r"""
   }); });
   var w = LESSON_PATHS.drive, path = {pick: w.pick, covers: w.covers, ids: w.ids, steps: w.steps().map(function(s){ return s ? s.h : null; })};
   return {path: path, drive: drive, civic: civic, lessons: lessons, topics: Object.keys(LESSONS.drive), untaught: UNTAUGHT,
+          guide: {order: KLAAR_GUIDE_LESSON.ORDER, needs: KLAAR_GUIDE_LESSON.NEEDS, steps: LESSONS.drive.Priority.map(function(x){ return {scene: x.scene, src: x.src}; }),
+            rides: KLAAR_RIDE.WATCH.concat(KLAAR_RIDE.TRY, KLAAR_RIDE.TEST).filter(function(m){ return !m.quiet; }).map(function(m){ return {n: m.id || m.rule, watch: !m.id, from: m.from || "", review: !!m.review, order: m.order, items: m.map.items, src: m.src}; })},
           slots: DRIVE.QUESTIONS.map(function(q){ return q ? hashId(q.q) : null; })};
 })()
 """
@@ -135,6 +138,25 @@ def balance(qs):
         check(share <= most, f"the right answer is too often the {name} option: {share:.0%}")
 
 
+def form(qs):
+    """The right answer may not stand out by its first word: the only No against two times Yes, or the only one that does not start with "Only"."""
+    for q in qs:
+        if q["kind"] not in ("mc", "hazard") or len(q["o"]) < 3:
+            continue
+        first = [re.split(r"\W+", x.strip().lower())[0] for x in q["o"]]
+        right, rest = first[q["c"]], [f for n, f in enumerate(first) if n != q["c"]]
+        other = {"yes": "no", "no": "yes"}.get(right)
+        check(not other or right in rest or rest.count(other) < 2, f"{q['id']}: the right answer is the only one with {right!r}: {q['o']}")
+        check(right in rest or len(set(rest)) > 1 or rest[0] in ("a", "the", "you"), f"{q['id']}: all wrong answers start with {rest[0]!r}, the right one does not: {q['o']}")
+
+    # an answer that starts with "Only" is right about as often as any other answer: neither a sure miss nor a sure hit
+    only = lambda x: bool(re.match(r"only\b", x.strip().lower()))
+    have = [q for q in qs if q["kind"] in ("mc", "hazard") and any(map(only, q["o"]))]
+    hits, even = sum(only(q["o"][q["c"]]) for q in have), sum(sum(map(only, q["o"])) / len(q["o"]) for q in have)
+    print(f'"Only" starts an answer in {len(have)} questions and is right in {hits} (by chance: {even:.0f})')
+    check(0.6 * even <= hits <= 1.5 * even, f'an answer that starts with "Only" is right in {hits} of {len(have)} questions, by chance it would be {even:.0f}')
+
+
 SIGN_CODE = re.compile(r"\b[A-HJ-L]\d{1,2}\b")
 
 
@@ -173,6 +195,33 @@ def pictures(qs):
         check(i in bare, f"NO_PICTURE_OK lists {i}, which no longer needs it")
 
 
+def guided(g, qs, held):
+    """The guided lesson (js/guide.js and js/ride.js): Watch is the lesson, and a situation is one the app already asks or waits for review. The traffic itself: tests/ride.py."""
+    src = {x["scene"]: x["src"] for x in g["steps"]}
+    check(g["order"] == [x["scene"] for x in g["steps"]], f"the drives {g['order']} are not the steps of the lesson {list(src)}")
+    known = {q["id"]: q for q in qs}
+
+    def people(items):
+        return sorted((i.get("k", "car"), i.get("at", ""), i.get("go", "")) for i in items if i.get("k") != "obj")
+
+    for m in g["rides"]:
+        check(official(m["src"]), f"{m['n']}: source is not official: {m['src']}")
+        if m["watch"] or m["review"]:
+            continue
+        q = known.get(m["from"])
+        if not check(q and q.get("map"), f"{m['n']}: no question {m['from']} with a picture"):
+            continue
+        check(people(q["map"]["items"]) == people(m["items"]), f"{m['n']}: other traffic than {m['from']}: {people(q['map']['items'])} / {people(m['items'])}")
+        if q["kind"] == "order":
+            def order(ids, items):
+                return [people([i for i in items if i.get("id") == x]) for x in ids]
+            check(order(q["ans"], q["map"]["items"]) == order(m["order"], m["items"]), f"{m['n']}: goes {m['order']}, {m['from']} says {q['ans']}")
+    ids = {q["id"] for q in qs if q["t"] == "Priority" and q["id"] not in held}
+    check(set(g["needs"]) == ids, f"NEEDS in js/guide.js and the Priority questions differ: {sorted(set(g['needs']) ^ ids)}")
+    for i, rules in g["needs"].items():
+        check(rules and all(r in src for r in rules), f"{i}: needs a rule that is not in the lesson: {rules}")
+
+
 def main():
     with Browser() as b:
         p = b.page()
@@ -192,6 +241,8 @@ def main():
     held = set(d["untaught"]["drive"])
     check(app_ids == set(ids) - held, "the ids worked out here differ from the app's: " +
           str(sorted(app_ids ^ (set(ids) - held))[:8]))
+
+    guided(d["guide"], qs, held)
 
     slots = d["slots"]
     check(len(slots) >= len(SLOTS), f"built-in questions were cut off the end: {len(slots)} slots, {len(SLOTS)} expected")
@@ -215,6 +266,7 @@ def main():
         seen[key] = i
 
     balance(qs)
+    form(qs)
     pictures(qs)
     signs_taught(qs, held, d["lessons"])
 

@@ -1,0 +1,12 @@
+{
+  "id": "right-turn-cycle-path",
+  "city": "rotterdam",
+  "place": "centre",
+  "junction": {"shape": "tee-right", "main": 3.2, "side": 3.0, "verge": [3.2, 5.0], "cyclePath": [5.0, 7.2], "walk": [7.2, 9.4], "giveWay": "side", "tram": {"side": "left", "own": true, "tracks": [-5.6, -8.8]}},
+  "who": [
+    {"id": "me", "kind": "car", "at": [1.6, -8.4], "heading": 0, "goes": "right", "indicator": "right"},
+    {"id": "her", "kind": "bike", "at": [6.1, -10.6], "heading": 0, "goes": "straight"}
+  ],
+  "first": ["her", "me"],
+  "far": [{"kind": "tram", "at": [-8.8, 84], "heading": 180}]
+}

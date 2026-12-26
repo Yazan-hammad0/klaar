@@ -2,7 +2,7 @@
 
 Runs every test in this folder, walks through the app as three new people at iPhone size and saves a
 picture of every screen in screenshots/ (tests/walk.py). One line per test, the output of the ones that fail, and an exit code
-of 1 if any fails. About two minutes. Needs only Python and Chrome.
+of 1 if any fails. About four minutes. Needs only Python and Chrome.
 
 Not run, and it says so: rls_live.py creates accounts on the live database, and links.py opens about a hundred
 official pages. Add --links to run links.py too.

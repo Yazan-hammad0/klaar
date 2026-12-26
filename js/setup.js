@@ -24,15 +24,18 @@ function close(){ var o = document.getElementById("setup"); if (o) o.remove(); d
 function steps(){
   if (licDone) return licence();   /* only the licence questions, from the licence plan page */
   var s = window.I18N && Object.keys(I18N.langs).length > 1 ? ["lang"] : [];
-  if (quick && has("drive") && !has("civic")) return s.concat("drive", licence(), ["examDrive", "time", "plan"]);
+  /* a licence that can usually be exchanged needs no exam: no exam date, no plan. Today shows the exchange steps. */
+  if (quick && has("drive") && !has("civic")) return s.concat("drive", licence(), swaps() ? [] : ["examDrive", "time", "mood", "plan"]);
   s.push("name");
-  if (has("drive")) s = s.concat("drive", licence(), ["examDrive", "placeDrive"]);
+  if (has("drive")) s = s.concat("drive", licence(), swaps() ? [] : ["examDrive", "placeDrive"]);
   if (has("civic")) s.push("examCivic", "placeCivic");
   if (has("civic") && a.civicSkipped) s.splice(s.indexOf("placeCivic") + 1, 0, "nl");
-  s.push("time", "when", "style", "plan");
+  s.push("time", "when", "style", "mood", "plan");
   return s;
 }
 function has(t){ return (a.goals || []).indexOf(t) >= 0; }
+/* the licence can usually be exchanged, and the person has not chosen to practise for the exam anyway */
+function swaps(){ var X = window.KLAAR_EXCHANGE; return !!X && a.drive === "abroad" && !!a.country && X.decide(a).can && !X.anyway(); }
 /* driven in another country: where the licence is from, the questions that country needs, then the answer */
 var ASK = {days:"licDays", extra:"licExtra"};
 function licence(){
@@ -54,10 +57,9 @@ function go(id, back){
   if (hist.length === 1 && !fromProf && window.KLAAR_SYNC && KLAAR_SYNC.on() && !KLAAR_SYNC.signedIn()){
     var hb = document.createElement("button"); hb.className = "onb-link su-have"; hb.textContent = "I already have an account";
     $(".su-body", el).appendChild(hb);
+    /* the setup stays behind the sign-in form, so closing the form, or reloading with it open, leaves it there */
     hb.addEventListener("click", function(){
-      try{ sessionStorage.setItem("klaarSetupLater", "1"); }catch(e){}
-      close();
-      KLAAR_SYNC.signInFirst(function(){ try{ sessionStorage.removeItem("klaarSetupLater"); }catch(e){} if (window.KLAAR && KLAAR.needsSetup()) open(false); });
+      KLAAR_SYNC.signInFirst(function(ok){ if (!ok) return; if (K.needsSetup()) open(false); else { close(); K.today(); } });
     });
   }
   el.scrollTop = 0;
@@ -79,14 +81,16 @@ function examScreen(t, cur){
   var key = t === "drive" ? "examDrive" : "examCivic", v = a[key] || {};
   return {html:'<h1>' + (t === "drive" ? "When is your driving theory exam?" : "When is your inburgering exam?") + '</h1><p class="sub">Your plan and daily pace follow from this. A guess is fine.</p><div class="su-opts">' +
       EXAM.map(function(o, i){ return '<button class="su-opt" data-i="' + i + '" aria-pressed="' + (v.when === o[2]) + '"><span><b>' + o[0] + '</b></span></button>'; }).join("") +
-      '</div><div class="su-date"><label for="su-date">I know the date</label><input type="date" class="inp" id="su-date" value="' + esc(v.date || "") + '"><button class="btn" id="su-date-ok"' + (v.date ? "" : " disabled") + '>Continue</button></div>' +
+      '</div><div class="su-date"><label for="su-date">I know the date</label><input type="date" class="inp" id="su-date" value="' + esc(v.date || "") + '"><p class="su-err" id="su-date-err" role="alert"></p><button class="btn" id="su-date-ok"' + (v.date ? "" : " disabled") + '>Continue</button></div>' +
       (quick && t === "drive" ? '<button class="onb-link su-new" id="su-new">New to Dutch driving exams? See the steps first</button>' : ""),
     wire:function(el){
       var nw = $("#su-new", el); if (nw) nw.addEventListener("click", function(){ go("about"); });
       $$(".su-opt", el).forEach(function(b){ b.addEventListener("click", function(){ a[key] = {when:EXAM[+b.getAttribute("data-i")][2]}; $$(".su-opt", el).forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); }); setTimeout(function(){ next(cur); }, reduce ? 0 : 180); }); });
-      var d = $("#su-date", el), okb = $("#su-date-ok", el);
-      d.addEventListener("input", function(){ okb.disabled = !/^\d{4}-\d{2}-\d{2}$/.test(d.value); });
-      okb.addEventListener("click", function(){ a[key] = {when:"date", date:d.value}; next(cur); });
+      var d = $("#su-date", el), okb = $("#su-date-ok", el), err = $("#su-date-err", el);
+      d.addEventListener("input", function(){ err.textContent = ""; okb.disabled = !/^\d{4}-\d{2}-\d{2}$/.test(d.value); });
+      okb.addEventListener("click", function(){
+        if (d.value < K.dayKey()){ err.textContent = "That date has passed. Pick today or a later date."; return; }
+        a[key] = {when:"date", date:d.value}; next(cur); });
     }};
 }
 
@@ -140,7 +144,10 @@ function runPlacement(t, cur){
       (q.p ? '<div class="passage" translate="no">' + esc(q.p) + '</div>' : "") +
       '<p class="qtext" translate="no">' + esc(q.q) + '</p><div class="opts">' + order.map(function(k, n){ return '<button class="opt" data-o="' + k + '"><span class="k">' + String.fromCharCode(65 + n) + '</span><span translate="no">' + esc(q.o[k]) + '</span></button>'; }).join("") + '</div>' +
       '<button class="onb-link su-idk" id="su-idk">I don\'t know</button></div>';
+    var picked = false;
     function pick(k){
+      if (picked) return;   /* a double tap counts once */
+      picked = true; $("#su-idk", el).disabled = true;
       var ok = k === q.c;
       res.push({id:q.id, ok:ok, topic:q.topic, rung:rung < (a.rungs || []).length ? a.rungs[rung].rung : null});
       $$(".opt", el).forEach(function(b){ b.disabled = true; var o = +b.getAttribute("data-o"); if (o === q.c) b.classList.add("right"); else if (o === k) b.classList.add("wrong"); });
@@ -167,6 +174,9 @@ function showResult(t, cur){
   $("#su-next", el).addEventListener("click", function(){ next(cur); });
 }
 
+function consent(){
+  return window.KLAAR_STATS && KLAAR_STATS.ready() && !KLAAR_STATS.chosen() ? '<label class="su-consent"><input type="checkbox" id="su-stats"><span>Help improve Klaar: share anonymous counts, like which questions people get wrong. No name, no email, no cookies. <a href="privacy/" target="_blank" rel="noopener">Privacy</a></span></label>' : "";
+}
 /* ---- the plan ---- */
 function planLines(){
   var L = [], goal = a.goal || 30;
@@ -177,7 +187,7 @@ function planLines(){
     L.push(label + ": " + days + " days to see every question, then mock exams.");
     var until = null;
     if (ex.when === "date" && ex.date){ var p = ex.date.split("-"); until = Math.ceil((new Date(+p[0], +p[1] - 1, +p[2]) - new Date()) / 86400000); L.push(label + " exam: in " + Math.max(0, until) + " days"); }
-    else if (ex.when) L.push(label + " exam: " + {"4w":"within 4 weeks", "3m":"in 1 to 3 months", later:"later than that", none:"not booked yet"}[ex.when]);
+    else { var said = {"4w":"within 4 weeks", "3m":"in 1 to 3 months", later:"later than that", none:"not booked yet"}[ex.when]; if (said) L.push(label + " exam: " + said); }
     if (ex.when === "4w") until = 28;
     if (until != null && days + 7 > until) L.push(goal < 50 ? "That's tight. Going up to " + (goal === 15 ? 30 : 50) + " a day gives you a week of mock exams before the real one." : "That's tight. Do a full mock exam every day in the last week.");
   });
@@ -216,7 +226,7 @@ var SCREENS = {
         var lt = $("#su-later", el); if (lt) lt.addEventListener("click", function(){ try{ sessionStorage.setItem("klaarSetupLater", "1"); }catch(e){} close(); }); }};
   },
   name:function(){
-    return {html:'<h1>' + (existing ? "Two minutes, and Klaar fits you better" : "Hi, I'm Klaar. What should I call you?") + '</h1>' + (existing ? '<p class="sub">Your progress stays. First, what should I call you?</p>' : '<p class="sub">Only for this app. It stays on your phone.</p>') +
+    return {html:'<h1>' + (existing ? "Two minutes, and Klaar fits you better" : "Hi, I'm Klaar. What should I call you?") + '</h1>' + (existing ? '<p class="sub">Your progress stays. First, what should I call you?</p>' : '<p class="sub">Only for this app. It stays on your phone, unless you make an account. Then it is saved in your account too.</p>') +
         '<input class="inp su-name" id="su-name" maxlength="30" autocomplete="given-name" placeholder="Your name" aria-label="Your name" value="' + esc(a.name || "") + '">' +
         '<div class="su-foot"><button class="btn su-main" id="su-next">Continue</button><button class="onb-link" id="su-skip">Skip</button></div>',
       wire:function(el){
@@ -270,7 +280,7 @@ var SCREENS = {
       ["None of these", "", "no"]], "extra", "licExtra");
   },
   licResult:function(){
-    var X = window.KLAAR_EXCHANGE, r = X.result(a);
+    var X = window.KLAAR_EXCHANGE, r = X.result(a), last = quick && swaps();   /* nothing left to ask: the steps go to Today */
     function p(x){ return '<p>' + esc(x) + '</p>'; }
     return {html:(r.can ? '<h1>You can usually exchange your licence</h1>' : '<h1>You need the Dutch exams.</h1><p class="su-lead">Let\'s start with what\'s different here.</p>') +
         '<p class="sub">' + esc(r.why) + '</p>' +
@@ -278,10 +288,12 @@ var SCREENS = {
         (r.notes.length ? '<div class="su-note">' + r.notes.map(p).join("") + '</div>' : "") +
         (r.links.length ? '<div class="guide-src">' + r.links.map(function(l){ return src(l[0], l[1]); }).join("") + '</div>' : "") +
         '<p class="su-fine">Rules read on ' + X.checked + '. The RDW and your town hall decide.</p>' +
-        '<div class="su-foot"><button class="btn su-main" id="su-next">' + (licDone ? "Back to your plan" : "Continue") + '</button></div>',
+        (last ? consent() : "") +
+        '<div class="su-foot"><button class="btn su-main' + (last ? " pop" : "") + '" id="su-next">' + (licDone ? "Back to your plan" : (last ? "Keep these steps on Today" : "Continue")) + '</button></div>',
       wire:function(el){ $("#su-next", el).addEventListener("click", function(){
+        if (last) return finish();
         if (!licDone) return next("licResult");
-        var done = licDone; X.save(a.country); licDone = null; close(); done();
+        var done = licDone; X.save(a); licDone = null; close(); done();
       }); }};
   },
   examDrive:function(){ return examScreen("drive", "examDrive"); },
@@ -296,10 +308,12 @@ var SCREENS = {
     ["Morning", "", "morning", "🌅"], ["During the day", "", "day", "☀️"], ["Evening", "", "evening", "🌙"], ["It changes", "", "varies", "🔀"]], "when", "when"); },
   style:function(){ return choice("How do you like to learn?", "", [
     ["Teach me first, then test me", "A short animated lesson, then questions", "learn", "🎬"], ["Test me straight away", "I learn from the answers", "test", "⚡"]], "style", "style"); },
+  mood:function(){ return {html:'<h1>When do you want to drive?</h1><p class="sub">This is the street you learn in. You can change it on Today.</p>' + KLAAR_ROAD.moodHtml(), wire:function(el){
+    var on = false; $$("[data-mood-pick]", el).forEach(function(b){ b.addEventListener("click", function(){ if (on) return; on = true; setTimeout(function(){ next("mood"); }, reduce ? 0 : 260); }); }); KLAAR_ROAD.wireMoods(el); }}; },
   plan:function(){
     var L = planLines();
     return {html:'<h1>' + (a.name ? "Your plan, " + esc(a.name) : "Your plan") + '</h1><ul class="su-plan">' + L.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><p class="sub">You can change all of this in your profile, top right.</p>' +
-        (window.KLAAR_STATS && KLAAR_STATS.ready() && !KLAAR_STATS.chosen() ? '<label class="su-consent"><input type="checkbox" id="su-stats"><span>Help improve Klaar: share anonymous counts, like which questions people get wrong. No name, no email, no cookies. <a href="privacy/" target="_blank" rel="noopener">Privacy</a></span></label>' : "") +
+        consent() +
         '<div class="su-foot"><button class="btn su-main pop" id="su-start">Start</button>' + (quick && has("drive") && a.drive !== "new" && !a.place_drive ? '<button class="onb-link" id="su-check">Driven before? Take a 2-minute check and skip what you know</button>' : "") + '</div>',
       wire:function(el){ $("#su-start", el).addEventListener("click", finish);
         var ck = $("#su-check", el); if (ck) ck.addEventListener("click", function(){ runPlacement("drive", "placeDrive"); }); }};
@@ -311,7 +325,7 @@ function finish(){
   ["drive", "civic"].forEach(function(t){ var r = a["place_" + t]; if (r && r.res && r.res.length) K.placementSave(t, r.res); });
   var old = K.profile() || {};
   /* the country stays on this phone: it is not part of the profile, so it is never synced or backed up */
-  if (window.KLAAR_EXCHANGE && a.drive){ if (a.drive !== "abroad") KLAAR_EXCHANGE.save(null); else if (a.country) KLAAR_EXCHANGE.save(a.country); }
+  if (window.KLAAR_EXCHANGE && a.drive){ if (a.drive !== "abroad") KLAAR_EXCHANGE.save(null); else if (a.country && (a.country !== KLAAR_EXCHANGE.saved() || a.days || a.extra)) KLAAR_EXCHANGE.save(a); }
   K.applyProfile({v:2, name:a.name || "", goals:a.goals, drive:a.drive || old.drive, nl:a.nl || old.nl, civicLevel:a.civicLevel || 0,
     exam:{drive:a.examDrive || null, civic:a.examCivic || null}, goal:a.goal || 30, when:a.when || "", style:a.style || "learn"}, false);
   try{ sessionStorage.removeItem("klaarSetupLater"); }catch(e){}

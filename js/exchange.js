@@ -90,10 +90,30 @@ function fromText(c){
   c = String(c).replace("Canada: ", "");
   return THE.indexOf(c) >= 0 ? "the " + c : c;
 }
-/* The only place the country is kept: this phone. Delete everything, and sign out and remove, both clear it. */
-var KEY = "klaarLicenceCountry";
+/* The only place the country is kept: this phone. Delete everything, and sign out and remove, both clear it.
+   SWAP holds how it can usually be swapped (eu, listed, dutch, ruling or family), so Today can show the right steps.
+   ANYWAY is set when the person chose to practise for the exam all the same. */
+var KEY = "klaarLicenceCountry", SWAP = "klaarLicenceSwap", ANYWAY = "klaarPractiseAnyway";
+var ROUTES = ["eu", "listed", "dutch", "ruling", "family"];
 function saved(){ try{ var c = localStorage.getItem(KEY); return c && known(c) ? c : null; }catch(e){ return null; } }
-function save(c){ try{ if (c && known(c)) localStorage.setItem(KEY, c); else localStorage.removeItem(KEY); }catch(e){} }
+/* a = the answers from setup ({country, days, extra}), or null to forget it all */
+function save(a){
+  try{
+    if (!a || !known(a.country)){ [KEY, SWAP, ANYWAY].forEach(function(k){ localStorage.removeItem(k); }); return; }
+    var d = decide(a);
+    localStorage.setItem(KEY, a.country);
+    if (d.can) localStorage.setItem(SWAP, d.route); else { localStorage.removeItem(SWAP); localStorage.removeItem(ANYWAY); }
+  }catch(e){}
+}
+/* how the saved licence can usually be swapped, or null. A country saved before SWAP existed only says so for the EU and EFTA. */
+function savedRoute(){
+  var c = saved(), r = null; if (!c) return null;
+  try{ r = localStorage.getItem(SWAP); }catch(e){}
+  return ROUTES.indexOf(r) >= 0 ? r : (isEU(c) ? "eu" : null);
+}
+/* the answers that lead to a route, to show its steps again */
+function answers(c, route){ return {country:c, days:route === "dutch" ? "no" : "yes", extra:route === "eu" || route === "listed" ? "no" : route}; }
+function anyway(on){ try{ if (on) localStorage.setItem(ANYWAY, "1"); return localStorage.getItem(ANYWAY) === "1"; }catch(e){ return false; } }
 
 /* Everything the result screen says. */
 function result(a){
@@ -130,9 +150,10 @@ function result(a){
   return r;
 }
 
-/* What can be said from the country alone: the licence plan page knows nothing else, because the other answers are not kept.
+/* What can be said on the licence plan page. With a saved route: that route's answer and steps. Without one, only what the country says.
    can: "yes", "no", or "maybe" when it still depends on the 185 days. */
-function summary(c){
+function summary(c, route){
+  if (route){ var x = result(answers(c, route)); return {can:"yes", text:x.why, notes:x.notes, links:x.links, steps:x.steps}; }
   var eu = isEU(c), listed = isListed(c), r = result({country:c, days:"yes", extra:"no"});
   var text = r.why;
   if (listed) text += " You usually need to have lived there for at least 185 days in the year you got it.";
@@ -141,5 +162,5 @@ function summary(c){
 }
 
 window.KLAAR_EXCHANGE = {summary:summary, checked:CHECKED, sources:SRC, NONE:NONE, UNLISTED:UNLISTED, countries:COUNTRIES, eu:EU, listed:LISTED,
-  matches:matches, from:fromText, questions:questions, decide:decide, result:result, saved:saved, save:save};
+  matches:matches, from:fromText, questions:questions, decide:decide, result:result, saved:saved, save:save, route:savedRoute, anyway:anyway};
 })();

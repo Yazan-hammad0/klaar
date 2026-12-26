@@ -23,6 +23,10 @@ jobs:
         run: python3 tests/security.py
       - name: Smoke test
         run: python3 tests/smoke.py
+      - name: A running exam is never lost
+        run: python3 tests/exam.py
+      - name: Setup, exam dates, a new day and offline reports
+        run: python3 tests/setup.py
       - name: Learning logic
         run: python3 tests/learning.py
       - name: Licence exchange rules
@@ -33,5 +37,39 @@ jobs:
         run: python3 tests/bank.py
       - name: Accessibility
         run: python3 tests/a11y.py
+  # side by side with the tests above, so neither comes near the time limit
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHROME: /usr/bin/google-chrome
+      CHROME_FLAGS: --no-sandbox
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Walk through as three new people
         run: python3 tests/walk.py
+      - name: Look A, the road is the app
+        run: python3 tests/look.py
+      - name: The test drive
+        run: python3 tests/drive.py
+  # the lesson, the questions and the places: side by side with the screens, for the same reason
+  street:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHROME: /usr/bin/google-chrome
+      CHROME_FLAGS: --no-sandbox
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The guided lesson and the street in the app
+        run: python3 tests/guide.py
+      - name: The traffic of the three rides
+        run: python3 tests/ride.py
+      - name: The questions in the street
+        run: python3 tests/scene.py
+      - name: The new places
+        run: python3 tests/places.py
