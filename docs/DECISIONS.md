@@ -2,6 +2,9 @@
 
 Newest first.
 
+## One lesson is three rides (26 December 2026)
+The founder played the first drive: useful, but too easy, and it stopped all the time. **Watch, Try and Test are now three whole rides**, not three beats per rule. In Try and Test you have to see for yourself what matters. **The test ride decides the light**; the ten question cards stay in Practice. It is Klaar's own test and says so: the CBR exam has no driving. The pattern for every lesson is in [LOOK-APP.md](LOOK-APP.md#the-guided-lesson-three-rides).
+
 ## The drive comes first (26 December 2026)
 The founder could hardly find the drive: after the quick check it said Skipped and its button said Read the lesson. **A lesson with a drive is never skipped.** Until it is driven, it is the first thing on Today and the first sign on Learn, for everybody, also before "What's different here". The button says "Drive this lesson". On Learn a drive is a cream plate with a steering wheel; a lesson to read is a blue sign.
 
@@ -12,7 +15,7 @@ A question keeps its `map`: that is the source. The app sets the same situation 
 The founder drove the test drive and chose its look for the whole app. The look goes live together with the bug fixes of `fix/lost-progress`, not before. Nobody uses the app yet, so quality comes before speed. The first stage is on `look/app`: he plays it before the rest is built. The test drive replaces the green light look of before.
 
 ## Show first, then test (25 December 2026)
-People come to learn, not to guess. Every lesson gets three beats: watch, try, test. Trying never counts. Only the test at the end does. See [LOOK-APP.md](LOOK-APP.md).
+People come to learn, not to guess. Every lesson gets watch, try and test. Trying never counts. Only the test at the end does. See [LOOK-APP.md](LOOK-APP.md).
 
 ## 25 December 2026: more places
 - **A place is a small pack** that loads when a lesson needs it and shares cars, people and skies with the drive.

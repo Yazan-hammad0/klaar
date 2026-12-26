@@ -56,6 +56,8 @@ jobs:
         run: python3 tests/drive.py
       - name: The guided lesson and the street in the app
         run: python3 tests/guide.py
+      - name: The traffic of the three rides
+        run: python3 tests/ride.py
       - name: The questions in the street
         run: python3 tests/scene.py
       - name: The new places

@@ -12,6 +12,11 @@ html.shell #street{height:var(--app-h)}
 #street.pic img{opacity:1;transform:translateY(calc(-1 * var(--lift,0px)))}
 #street canvas{opacity:0;transition:opacity .35s linear}
 #street.live canvas{opacity:1}
+/* another place over the street of the app, and the last picture that fades away over the next one */
+#street.live canvas.pl{opacity:0;visibility:hidden;transition:none}
+#street.live canvas.pl.on{opacity:1;visibility:visible}
+#street.live canvas.gh{opacity:0;transition:opacity .55s ease-out;pointer-events:none}
+#street.live canvas.gh.on{opacity:1;transition:none}
 #street[hidden]{display:none}
 
 /* the header and the menu: solid ink, or two plates on the open street */
@@ -109,8 +114,8 @@ html.shell .lr-view{top:0}
 
 /* ---- the guided lesson: the street fills the screen ---- */
 [data-scene="drive"] .top,[data-scene="drive"] .tabbar,[data-scene="drive"] main > .install{display:none}
-.gd{position:fixed;inset:0;height:100%;height:100svh;z-index:22;display:flex;flex-direction:column;gap:8px;max-width:620px;margin:0 auto;box-sizing:border-box;
-  padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);touch-action:none;-webkit-user-select:none;user-select:none}
+.gd{position:fixed;inset:0;height:100%;height:100svh;z-index:22;display:flex;flex-direction:column;max-width:620px;margin:0 auto;box-sizing:border-box;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.shell .gd{height:var(--app-h)}
 .gd{overflow-y:auto}   /* very large letters: everything stays within reach */
 .gd-top{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap}
@@ -120,36 +125,61 @@ html.shell .gd{height:var(--app-h)}
 .gd-beats li{min-height:44px;box-sizing:border-box;padding:13px 12px 8px;background:#0E141B;color:#BDBCB4;font-size:1rem;line-height:1.4}
 .gd-beats li[aria-current]{background:#FFC845;color:#0E141B;font-weight:600}
 .gd-n{margin-inline-start:auto;min-height:44px;box-sizing:border-box;padding:13px 10px 8px;border-radius:3px;background:#0E141B;font-size:.9375rem;line-height:1.5;white-space:nowrap}
-.gd-road{position:relative;flex:1 1 170px;min-height:130px;margin:0 -12px;cursor:pointer}
-.gd-pts i{position:absolute;left:0;top:0;width:34px;height:34px;box-sizing:border-box;border:4px solid #FFC845;border-radius:50%;outline:2px solid #0E141B;outline-offset:0}
-.gd-pts b{position:absolute;left:0;top:0;max-width:62%;background:#FFC845;color:#0E141B;border-radius:3px;padding:8px 10px 4px;font-size:1rem;font-weight:600;line-height:1.25}
-.gd-q,.gd-b.gd-p{background:#0E141B;border-radius:3px;padding:14px 14px 12px;min-height:0;overflow-y:auto;touch-action:pan-y;flex:0 1 auto}
-.gd-q{padding-bottom:8px;flex-shrink:.6}
-.gd-q h2,.gd-p h1,.gd-p h2{margin:0 0 6px;font-size:1.25rem;line-height:1.3;font-weight:600;outline:0}
-.gd-q h2{font-size:1.125rem}
-.gd-q p,.gd-p p{margin:0 0 8px;line-height:1.45}
-.gd-say p{margin:0}
-.gd-p .src{margin:0 0 10px}
-.gd-note{color:#FFC845;font-size:.9375rem}
-.gd-q .gd-note{margin-bottom:4px}
-.gd-hint{border-inline-start:4px solid #FFC845;padding:4px 0 0 12px}
-.gd-b{flex:none}
-.gd-p .btn{width:100%;margin:0;flex:none}
-.gd-p .btn + .btn,.gd-two + .btn,.gd-pick + .btn{margin-top:8px}
-.gd-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:8px}
-.gd-two .btn{padding-inline:6px}
-.gd-pick{display:grid;gap:8px}
+.gd-n[hidden]{display:none}
+.gd-road{position:relative;flex:1 1 170px;min-height:130px;margin:8px -12px;cursor:pointer}
+.gd-pts>*{position:absolute;left:0;top:0}
+.gd-pts b{max-width:62%;background:#FFC845;color:#0E141B;border-radius:3px;padding:8px 10px 4px;font-size:1rem;font-weight:600;line-height:1.25;pointer-events:none}
+.gd-at{width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.gd-at i,.gd-who i{display:grid;place-items:center;width:32px;height:32px;margin:auto;box-sizing:border-box;padding-top:3px;border-radius:50%;border:2px solid #0E141B;background:#FFF8EA;color:#0E141B;font-style:normal;font-size:1.0625rem;font-weight:600;line-height:1}
+.gd-at.on i,.gd-who [aria-pressed="true"] i{background:#0E141B;color:#FFC845;border-color:#FFC845}
+/* without a live street: the flat map */
+.gd-map{display:none}
+.gd.flat .gd-map{display:grid;place-items:center;position:absolute;inset:0 12px;overflow:hidden}
+.gd.flat .gd-map svg{width:auto;height:100%;max-width:100%;max-height:100%}
+.gd.flat .gd-road{min-height:200px}
+.gd-map .mp-slot.on .mp-bdg circle{fill:#0E141B;stroke:#FFC845}
+/* the panel: it changes in place, the bar under it never moves */
+.gd-hold{position:relative;flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+.gd-panel{box-sizing:border-box;background:#0E141B;border-radius:3px 3px 0 0;padding:14px 14px 8px;min-height:0;overflow-y:auto;touch-action:pan-y}
+.gd-panel.gd-none{display:none}
+.gd-old{position:absolute;inset:auto 0 0;max-height:100%;animation:gdOut .2s ease-in both;pointer-events:none}
+.gd-panel.in{animation:gdIn .26s ease-out both}
+@keyframes gdIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes gdOut{to{opacity:0}}
+.gd-panel h1,.gd-panel h2{margin:0 0 6px;font-size:1.25rem;line-height:1.3;font-weight:600;outline:0}
+.gd-panel p{margin:0 0 8px;line-height:1.45}
+.gd-panel h2.gd-plain{font-weight:400;font-size:1.0625rem;margin:0}
+.gd-panel .src{margin:0}
 .gd-yes{border-top:6px solid #4CC38A}
 .gd-no{border-top:6px solid #FF7A59}
-.gd-go{position:relative;text-align:center}
-.gd-go .btn{width:100%;min-height:72px;touch-action:none;font-size:1.25rem}
-.gd-go .btn.held{background:#FFC845}
-.gd-go span{display:inline-block;margin-top:6px;background:#0E141B;border-radius:3px;padding:7px 10px 3px;font-size:.9375rem}
-.gd-b.opts{display:grid;gap:6px;margin:0}
-.gd-b .opt{margin:0}
-.gd-list{list-style:none;margin:0 0 12px;padding:0}
-.gd-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0 3px;border-top:1px solid rgba(255,248,234,.16)}
-.gd-list span{color:#4CC38A;font-weight:600}
+.gd-hint{border-inline-start:4px solid #FFC845;padding:4px 0 0 12px}
+.gd-foot{flex:none;position:sticky;bottom:0;margin-top:-1px;background:#0E141B;border-radius:0 0 3px 3px;padding:0 14px 12px}
+.gd-row{display:flex;justify-content:space-between;align-items:center;gap:0 16px;min-height:48px;line-height:1.3}
+.gd-row span{color:#BDBCB4;padding-top:3px}
+.gd-row .link{text-align:start}
+.gd-row .link:only-child{margin-inline:auto}
+.gd-foot .btn{width:100%;margin:0;min-height:64px;font-size:1.1875rem;touch-action:none}
+.gd-foot .btn.held{background:#FFC845;color:#0E141B}
+.gd-foot .btn.quiet{background:#212B36;color:#FFF8EA}
+.gd.big{touch-action:pan-y}.gd.big .gd-hold,.gd.big .gd-road{flex:none}.gd.big .gd-road{height:240px}.gd.big .gd-foot{position:static}.gd.big .gd-panel{overflow:visible}.gd.big .gd-row{flex-wrap:wrap}
+/* whom you let go first: the letters of the picture */
+.gd-who{display:grid;gap:6px;margin:0 0 4px}
+.gd-who button{display:flex;align-items:center;gap:10px;min-height:50px;padding:5px 12px;border:2px solid transparent;border-radius:3px;background:#FFF8EA;color:#0E141B;font:inherit;font-weight:600;text-align:start;cursor:pointer}
+.gd-who button i{flex:none;margin:0}
+.gd-who button>span{padding-top:3px}
+.gd-who [aria-pressed="true"]{background:#FFC845}
+/* the start: three rides, and who drives */
+.gd-rides{display:grid;gap:6px;margin:0 0 12px}
+.gd-rides button{display:block;width:100%;box-sizing:border-box;padding:9px 12px 6px;border:0;border-inline-start:6px solid transparent;border-radius:3px;background:#212B36;color:#FFF8EA;font:inherit;line-height:1.35;text-align:start;cursor:pointer}
+.gd-rides .now{border-inline-start-color:#FFC845}
+.gd-rides b{display:block;font-weight:600}
+.gd-rides span{color:#BDBCB4;font-size:.9375rem}
+.gd-rides em{font-style:normal;font-weight:600;color:#FFF8EA;margin-inline-end:8px}
+.gd-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}
+.gd-modes button{min-height:48px;padding:7px 8px 3px;border:0;border-radius:3px;background:#212B36;color:#FFF8EA;font:inherit;font-weight:600;cursor:pointer}
+.gd-modes [aria-pressed="true"]{background:#FFC845;color:#0E141B}
+.gd-own{color:#BDBCB4;font-size:.9375rem}
+@media (prefers-reduced-motion:reduce){.gd-panel.in,.gd-old{animation:none}#street.live canvas.gh{transition:none}}
 
 /* ---- ten questions, ten lamps ---- */
 .lamps{display:flex;gap:6px;align-self:flex-start;margin:0 0 12px;padding:8px 10px;border-radius:3px;background:#0E141B;max-width:100%;box-sizing:border-box}
@@ -192,28 +222,13 @@ html.shell .gd{height:var(--app-h)}
 .su-body .moods{grid-template-columns:1fr 1fr;margin:16px 0}
 .su-body .moods img{width:100%}
 
-/* the main button of a panel is always in sight, also when the text above it scrolls */
-.gd-p > .btn.pop{position:sticky;bottom:0;box-shadow:0 12px 0 #0E141B,0 -8px 0 #0E141B}
 @media (max-width:389px){.gd-beats li{padding-inline:9px}.gd-n{padding-inline:8px}}
-@media (max-width:350px){.gd-n span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.gd-top{gap:6px}.gd-beats li{padding-inline:8px;font-size:.9375rem}.gd-n{padding-inline:7px;font-size:.875rem}}
-@media (max-height:620px){.gd-road{min-height:90px;flex-basis:100px}.gd-go .btn{min-height:60px}}
+@media (max-width:350px){.gd-top{gap:6px}.gd-beats li{padding-inline:8px;font-size:.9375rem}.gd-n{padding-inline:7px;font-size:.875rem}}
+@media (max-height:620px){.gd-road{min-height:90px;flex-basis:100px}.gd-foot .btn{min-height:56px}}
 
-/* the test of a guided lesson: the plate of the lesson on top, no tabs, and the drawing without a strip of street above it */
-.in-test .top,.in-test .tabbar,.in-test main > .install{display:none}
-body.in-test{--tabbar:0rem}
-.in-test #v-feed > .gd-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding:8px 0;margin-bottom:4px;background:var(--page);box-shadow:-16px 0 0 #0E141B,16px 0 0 #0E141B}
-html.shell .in-test #v-feed > .gd-top{top:0}
-body.in-test[data-scene="strip"] main > section{margin-top:0;padding-top:0}
-body.in-test main > section{min-height:100svh}
-html.shell body.in-test main > section{min-height:var(--app-h)}
-body.in-test main{padding-top:env(safe-area-inset-top,0px)}
-.in-test .visual.mpv svg.mp{max-width:max(200px,27svh)}
-.in-test .visual{margin-bottom:10px}
 /* the situation of a question in the street (js/scene.js) */
 .visual.mpv svg.mp.st{max-width:none;width:100%;aspect-ratio:4/3;border-radius:3px}
-.in-test .visual.mpv svg.mp.st{max-width:none}
 .st-bg{fill:#0E141B}.st .mp-bdg circle{stroke-width:2.5}.st .mp-bdg text{font-size:16px}
-.gd-two .btn.btn{margin-top:0}
 /* the main button of the result is always in sight, just above the tabs */
 .unit-done.res .fb-actions .btn.pop{position:sticky;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 8px);box-shadow:0 10px 0 #0E141B,0 -8px 0 #0E141B}
 html.shell .unit-done.res .fb-actions .btn.pop{bottom:0}

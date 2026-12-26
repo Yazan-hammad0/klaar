@@ -10,7 +10,7 @@ function calm(){ return matchMedia("(prefers-reduced-motion: reduce)").matches; 
 function scroller(){ return document.documentElement.classList.contains("shell") ? document.getElementById("main") : (document.scrollingElement || document.documentElement); }
 var scene = "", onScroll = null, onSize = null;
 /* the scene decides how much street you see; css/street.css reads it from the body */
-function set(name, scroll, size){ if (name !== "result") gone = false; document.body.classList.remove("in-test"); if (name !== "drive") document.getElementById("street").style.removeProperty("--lift"); scene = name; onScroll = scroll || null; onSize = size || null; document.body.setAttribute("data-scene", name); }
+function set(name, scroll, size){ if (name !== "result") gone = false; if (name !== "drive") document.getElementById("street").style.removeProperty("--lift"); scene = name; onScroll = scroll || null; onSize = size || null; document.body.setAttribute("data-scene", name); }
 function scrolled(){ var y = scroller().scrollTop; document.body.classList.toggle("scrolled", y > 8); if (onScroll) onScroll(y); }
 addEventListener("scroll", scrolled, {passive:true}); document.getElementById("main").addEventListener("scroll", scrolled, {passive:true});
 addEventListener("resize", function(){ if (onSize) onSize(); });
@@ -92,7 +92,7 @@ api.none = function(){ set("none"); S.off(); };
 api.moodHtml = function(){ return '<div class="moods" role="group" aria-label="When do you want to drive?">' + S.moods.map(function(m){ return '<button data-mood-pick="' + m + '" aria-pressed="' + (m === S.mood()) + '"><img src="street/stills/mood-' + m + '.webp" alt="" width="240" height="150"><span>' + S.names[m] + '</span></button>'; }).join("") + '</div>'; };
 api.wireMoods = function(v, after){ $$("[data-mood-pick]", v).forEach(function(b){ b.addEventListener("click", function(){ var m = b.getAttribute("data-mood-pick"); b.setAttribute("aria-busy", "true"); S.setMood(m).then(function(ok){ b.removeAttribute("aria-busy"); $$("[data-mood-pick]", v).forEach(function(x){ x.setAttribute("aria-pressed", String(x.getAttribute("data-mood-pick") === S.mood())); }); if (after) after(ok, m); }); }); }); };
 /* every picture that is made in advance (look/studio/stills.mjs): [name, what to draw]. The guided lesson adds its own */
-api.stills = function(m){ return [["today", S.crossing(TODAY)], ["strip", S.crossing(STRIP)], ["words", S.crossing(WORDS)], ["result-red", S.crossing(DONE)], ["result-green", S.crossing(DONE, {on:"green", brake:false})]].concat(window.KLAAR_GUIDE_LESSON ? KLAAR_GUIDE_LESSON.stills(m) : []); };
+api.stills = function(){ return [["today", S.crossing(TODAY)], ["strip", S.crossing(STRIP)], ["words", S.crossing(WORDS)], ["result-red", S.crossing(DONE)], ["result-green", S.crossing(DONE, {on:"green", brake:false})]]; };
 api.plate = plate; api.scene = function(){ return scene; }; api.set = set; api.LAMP = LAMP; api.calm = calm; api.esc = esc;
 return api;
 })();

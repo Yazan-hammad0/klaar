@@ -12,7 +12,9 @@ function along(t){ return function(d){ var a = Math.abs(d), i = 0, g = d < 0 ? -
 var PLACES = {
   homes:{pack:"homes", at:[36, 0], turn:0, u:along([[0, 0], [15, 1.25], [30, 2.5]]), v:along([[0, 0], [15, 1.25], [30, 2.6]])},
   tram:{pack:"", lane:true, at:[S.XC, 0], turn:PI / 2, u:along([[0, 0], [15, 1.4], [30, 2.7], [36, 2.75], [48, 4.4]]), v:along([[0, 0], [15, 1.65], [30, 3.4]])},
-  avenue:{pack:"", at:[0, 0], turn:0, u:along([[0, 0], [15, 1.6], [30, 3.2], [36, 5], [48, 7.2]]), v:along([[0, 0], [15, 1.35], [30, 4.4]])},
+  avenue:{pack:"", at:[0, 0], turn:0, u:along([[0, 0], [15, 1.6], [30, 3.2], [36, 5], [42, 6.1], [48, 9.15]]), v:along([[0, 0], [15, 1.35], [30, 4.4]])},
+  side:{pack:"", at:[0, 0], turn:-PI / 2, u:along([[0, 0], [15, 1.35], [30, 4.4]]), v:along([[0, 0], [15, 1.6], [30, 3.2], [36, 5], [42, 6.1], [48, 9.15]])},   /* the same junction, out of the side street: the shark teeth are in front of you */
+  shopside:{pack:"shops", at:[62, 0], turn:PI / 2, u:along([[0, 0], [15, 1.55], [30, 3.1], [48, 4.9]]), v:along([[0, 0], [15, 1.4], [30, 2.8]])},
   round:{pack:"roundabout", at:[0, 0], turn:PI / 2},
   shops:{pack:"shops", at:[0, 0], turn:PI / 2, u:along([[0, 0], [20, 1.5], [40, 3.1], [48, 4.45], [52, 4.2], [60, 6]]), v:function(d){ return d * .15; }}
 };
@@ -26,7 +28,7 @@ function ringWarp(cycle){ var out = along(cycle ? [[0, 0], [32, 13], [46, 16], [
 var ARM = {S:[115, 162, 0], E:[162, 85, -90], N:[85, 38, 180], W:[38, 115, 90]}, LONG = {car:14, bus:24, tram:34};
 var GO = {straight:"M0 -20V-118", left:"M0 -20V-50Q0 -77 -27 -77H-82", right:"M0 -20V-33Q0 -47 14 -47H52", uturn:"M0 -20V-46Q0 -62 -20 -62Q-40 -62 -40 -42V0"};   /* the arrows of js/map.js */
 var NONE = {motor:"no motorway yet", exit:"no motorway yet", lanes:"no road with two lanes in your direction yet"}, FROM = {drive:"no petrol station yet", unpaved:"no unpaved road yet", woonerf:"no woonerf yet", exit:"no side street behind a raised kerb yet"};
-var KNOWN = {cross:["cycle", "rails", "lights"], round:["cycle", "teeth", "signs", "tline"], road:["zebra", "stop", "park"]};
+var KNOWN = {cross:["cycle", "rails", "lights", "teeth", "signs"], round:["cycle", "teeth", "signs", "tline"], road:["zebra", "stop", "park"]};
 function choose(m, text){
   var no = function(w){ return {why:w}; }, it = m.items || [], t = text || "", bare = /no signs or (road )?markings/i.test(t), out = /^Outside/.test(m.note || "");
   if (NONE[m.g]) return no(NONE[m.g]); if (m.g === "tee") return no(FROM[m.from] || "no such side road yet"); if (!KNOWN[m.g]) return no("no such road yet");
@@ -41,6 +43,12 @@ function choose(m, text){
   if (m.g === "cross"){
     if (it.some(function(i){ return i.k === "bus"; })) return no("no junction without markings that is wide enough for a bus");
     if (m.lights && (m.lights.length > 1 || m.lights[0][0] !== "S")) return no("no junction with these lights yet");
+    if (m.teeth){   /* the three junctions with shark teeth and a give-way sign: which road has them says which one it is */
+      var arm = m.teeth.join(), arms = it.map(function(i){ return i.at || ""; }).join(""), turns = it.map(function(i){ return i.go; });
+      if (m.signs.length !== 1 || m.signs[0].join() !== arm + ",give-way" || m.rails || m.lights) return no("no junction with these signs yet");
+      if (arm === "S" && !/N/.test(arms)) return {place:"side"}; if (arm === "E" && !/W/.test(arms)) return {place:"avenue"}; if (arm === "W" && !/E/.test(arms) && !m.cycle && turns[0] !== "right") return {place:"shopside"};
+      return no("no crossroads with shark teeth yet");
+    }
     if (m.cycle && /cycle path/.test(t)) return it.some(function(i){ return i.at && i.at !== "S"; }) ? no("no crossroads with a cycle path yet") : {place:"avenue"};
     if (m.rails || m.cycle || m.lights) return bare ? no("our tram junction has cycle lanes with painted lines, the question says there are no markings") : {place:"tram"};
     return {place:"homes"};
@@ -88,7 +96,7 @@ function read(m, text){
     else if (kind === "bus") q = {mesh:"bus", x:at[0], y:at[1], z:0, turn:turn, half:1.29, len:6, dark:.84, coat:[.78, .70, .50], blink:b};
     else if (kind === "tram"){ q = S.tram(at[0], at[1], Math.cos(turn) < 0 ? -1 : 1); }
     else q = {mesh:"who", x:at[0], y:at[1], z:m.zebra ? .12 : .01, turn:turn, half:.16, len:.12, dark:.45, coat:[.60, .16, .08], high:1, look:1 + 8 * 2 + 64, extra:0, long:1, step:path ? 1.2 : .001};
-    things.push(q); var u = {item:i, thing:q, kind:kind, high:{car:1.5, bus:3.1, tram:3.4, bike:1.75, ped:1.75}[kind]}; users.push(u);
+    things.push(q); var u = {item:i, thing:q, kind:kind, fwd:path && (i.run ? trace(i.run) : path).map(function(w){ return warp(w, rides); }), pre:i.pre && trace(i.pre).map(function(w){ return warp(w, rides); }), high:{car:1.5, bus:3.1, tram:3.4, bike:1.75, ped:1.75}[kind]}; users.push(u);
     if (path){ var l = smooth(path.map(function(w){ return warp(w, rides); }), i.go === "left" ? -.7 : i.go === "right" ? .7 : 0), f = [Math.sin(turn), Math.cos(turn)], first = l.findIndex(function(w){ return Math.hypot(w[0] - at[0], w[1] - at[1]) > len + (kind === "ped" ? .5 : .7); });
       l = l.slice(Math.max(0, first)); if (l.length > 2){ u.arrow = l; l = arrow(l, i.you ? AMBER : CREAM, kind === "ped" ? .7 : 1); if (i.you) mine = l; else marks = marks.concat(l); } }
   });
@@ -104,15 +112,17 @@ function on(M, p){ var w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; ret
 /* does the line from the eye to p go through this vehicle? */
 function blocks(eye, p, q, high){ var s = Math.sin(q.turn), c = Math.cos(q.turn); for (var i = 1; i < 60; i++){ var k = i / 60, x = eye[0] + (p[0] - eye[0]) * k - q.x, y = eye[1] + (p[1] - eye[1]) * k - q.y, z = eye[2] + (p[2] - eye[2]) * k; if (z < high && Math.abs(x * c - y * s) < q.half && Math.abs(x * s + y * c) < q.len) return true; } return false; }
 var STEPS = [[11, 4.4], [11.5, 5.4], [12, 6.6], [12.5, 8], [13, 9.6], [13.5, 11.5], [14, 13.5], [14.5, 16], [15, 19]];
-function camera(f){
+/* o: for a drive, where the picture is as tall as the phone: {k: height / width of the part you see, steps: how far back and how high to try, fov: the widest} */
+function camera(f, o){
+  o = o || {k:H / W, steps:STEPS, fov:66};
   var y = f.users.filter(function(u){ return u.item.you; })[0].thing, d = [Math.sin(y.turn), Math.cos(y.turn)], pts = [], rear = 0, best = null, side = f.place === "shops" && f.users.some(function(u){ return u.item.you && u.item.x > 140; }) ? -7 : .5;   /* from a parking place: seen from above the road, not through the trees */
   f.users.forEach(function(u){ pts = pts.concat(box(u.thing, u.high)); var b = (u.thing.x - y.x) * d[0] + (u.thing.y - y.y) * d[1]; if (u.thing !== y) rear = Math.min(rear, b - u.thing.len); if (u.arrow) u.arrow.forEach(function(p, i){ if (i % 3 === 0 && i < u.arrow.length * .8 || i === u.arrow.length - 1) pts.push([p[0], p[1], 0]); }); });
   if (f.light) pts.push([f.light.x, f.light.y, 3.5]);
-  for (var i = f.place === "shops" ? 1 : 3; i < STEPS.length; i++){   /* at a junction the arrows across are hard to read from lower */
-    var back = Math.max(STEPS[i][0], rear < -4 ? 7 - rear : 0), eye = [y.x - d[0] * back + d[1] * side, y.y - d[1] * back - d[0] * side, STEPS[i][1]], at = [y.x + d[0] * 9, y.y + d[1] * 9, .8], cam = {eye:eye, at:at, fov:50, shift:0}, r;
-    for (var n = 0; n < 6; n++){ var M = S.matrix(cam, H / W), x0 = 9, x1 = -9, y0 = 9, y1 = -9; pts.forEach(function(p){ var q = on(M, p); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
-      var k = Math.tan(cam.fov * PI / 360), a = Math.atan2(cam.at[0] - eye[0], cam.at[1] - eye[1]) + Math.atan((x0 + x1) / 2 * k * W / H), far = Math.hypot(cam.at[0] - eye[0], cam.at[1] - eye[1]), e = Math.atan2(cam.at[2] - eye[2], far) + Math.atan((y0 + y1) / 2 * k);
-      cam.at = [eye[0] + Math.sin(a) * 20, eye[1] + Math.cos(a) * 20, eye[2] + Math.tan(e) * 20]; r = Math.max((x1 - x0) / 2, (y1 - y0) / 2); cam.fov = Math.max(34, Math.min(66, 2 * Math.atan(k * r / .88) * 180 / PI)); }
+  for (var i = o.steps !== STEPS ? 0 : f.place === "shops" ? 1 : 3; i < o.steps.length; i++){   /* at a junction the arrows across are hard to read from lower */
+    var back = Math.max(o.steps[i][0], rear < -4 ? 7 - rear : 0), eye = [y.x - d[0] * back + d[1] * side, y.y - d[1] * back - d[0] * side, o.steps[i][1]], at = [y.x + d[0] * 9, y.y + d[1] * 9, .8], cam = {eye:eye, at:at, fov:50, shift:0}, r;
+    for (var n = 0; n < 6; n++){ var M = S.matrix(cam, o.k), x0 = 9, x1 = -9, y0 = 9, y1 = -9; pts.forEach(function(p){ var q = on(M, p); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+      var k = Math.tan(cam.fov * PI / 360), a = Math.atan2(cam.at[0] - eye[0], cam.at[1] - eye[1]) + Math.atan((x0 + x1) / 2 * k / o.k), far = Math.hypot(cam.at[0] - eye[0], cam.at[1] - eye[1]), e = Math.atan2(cam.at[2] - eye[2], far) + Math.atan((y0 + y1) / 2 * k);
+      cam.at = [eye[0] + Math.sin(a) * 20, eye[1] + Math.cos(a) * 20, eye[2] + Math.tan(e) * 20]; r = Math.max((x1 - x0) / 2, (y1 - y0) / 2); cam.fov = Math.max(Math.min(34, o.fov), Math.min(o.fov, 2 * Math.atan(k * r / .88) * 180 / PI)); }
     var seen = f.users.every(function(u){ return u.thing === y || [.3, .6, .95].filter(function(z){ return f.users.every(function(o){ return o === u || !blocks(eye, [u.thing.x, u.thing.y, u.high * z], o.thing, o.high); }); }).length >= 2; });
     var shown = f.users.every(function(u){ if (!u.arrow) return true; var n = u.arrow.filter(function(p){ return !f.users.some(function(o){ return blocks(eye, [p[0], p[1], .03], o.thing, o.high); }); }).length; return n > u.arrow.length * .7; });
     best = cam; if (seen && shown && r <= 1) break;
@@ -151,6 +161,6 @@ function html(q){
     picture(q.map, q.q).then(function(u){ clearTimeout(late); if (el.isConnected){ el.querySelector("image").setAttribute("href", u); el.classList.add("on"); } }, function(e){ clearTimeout(late); console.warn("picture: " + (e && e.message)); flat(); }); }, 0);
   return '<div class="visual mpv stv"><svg id="' + id + '" class="mp st" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="The situation of this question, seen from behind your yellow car"><rect class="st-bg" width="' + W + '" height="' + H + '"/><image width="' + W + '" height="' + H + '"/>' + slots + "</svg></div>";
 }
-return {read:read, html:html, fits:fits, picture:picture, shot:shot, drop:drop, W:W, H:H};
+return {camera:camera, glows:glows, read:read, html:html, fits:fits, picture:picture, shot:shot, drop:drop, W:W, H:H};
 })();
 window.KLAAR_SCENE = KLAAR_SCENE;

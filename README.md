@@ -33,7 +33,8 @@ No framework and no build step. GitHub Pages serves this folder as-is.
 | `css/street.css` | The screens that stand in the street: Today, Learn, the guided lesson, a question in words, the result |
 | `js/street.js` | Loads the street once, in your mood, and draws it only when something moves. Without WebGL: still pictures |
 | `js/road.js` | What each screen shows in the street, and the road with the lessons |
-| `js/guide.js` | The guided lesson: who is where at every moment, the questions to try, and the screen |
+| `js/ride.js` | The three rides of the guided lesson: every situation with its source, and who is where at every moment |
+| `js/guide.js` | The guided lesson: its screen, the order of a ride, your place in it and the result |
 | `street/stills/` | The still pictures, made by `look/studio/stills.mjs` |
 | `js/content.js` | Question banks, road-sign drawings, glossaries. `EXTRA` holds the sourced questions added in Nov 2026, one question per line; the block right under it adds more, each checked on its page of the RVV booklet |
 | `tests/` | `all.py` runs everything below that is safe to run, and `walk.py`: a walk through the app as three new people that saves a picture of every screen in `screenshots/`. `smoke.py`, `exam.py` (a running mock exam is never lost), `setup.py` (setup, exam dates, a new day, offline reports), `learning.py`, `security.py`, `pwa.py`, `exchange.py` (licence exchange), `bank.py` (question bank) and `a11y.py` (accessibility) run in headless Chrome on every push; `links.py` checks by hand that source links still open (it skips wetten.overheid.nl) |

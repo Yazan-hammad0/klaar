@@ -93,6 +93,14 @@ function scrub(x, depth){
 }
 function isMap(x){ return !!x && typeof x === "object" && !Array.isArray(x); }
 function numbers(o){ var r = {}; if (isMap(o)) Object.keys(o).forEach(function(k){ if (typeof o[k] === "number") r[k] = o[k]; }); return r; }
+/* the rides of a guided lesson: your place in one, and the results (js/guide.js). Only what it knows, and only with the right type */
+function cleanRide(r){
+  var o = {at:0}; if (!isMap(r)) return o; ["at", "auto", "seen", "tried", "green"].forEach(function(k){ if (typeof r[k] === "number") o[k] = r[k]; });
+  function words(l){ return (Array.isArray(l) ? l : []).filter(function(x){ return typeof x === "string"; }).slice(0, 60); }
+  if (isMap(r.test) && r.test.n > 0) o.test = {n:Number(r.test.n) || 0, ok:Number(r.test.ok) || 0, at:Number(r.test.at) || 0, miss:words(r.test.miss), ans:(Array.isArray(r.test.ans) ? r.test.ans : []).slice(0, 60).map(function(x){ return x ? 1 : 0; })};
+  if (isMap(r.now) && typeof r.now.k === "string" && Array.isArray(r.now.q)) o.now = {k:r.now.k, q:words(r.now.q), i:Number(r.now.i) || 0, ans:numbers(r.now.ans), back:numbers(r.now.back), rest:r.now.rest ? 1 : 0};
+  return o;
+}
 function cleanTrack(raw){
   var d = freshTrack(), tr = Object.assign(freshTrack(), isMap(raw) ? raw : {});
   Object.keys(d).forEach(function(k){
@@ -106,7 +114,8 @@ function cleanTrack(raw){
   Object.keys(tr.mocks).forEach(function(k){
     tr.mocks[k] = (Array.isArray(tr.mocks[k]) ? tr.mocks[k] : []).filter(isMap).map(function(m){ return {s: Number(m.s) || 0, n: Number(m.n) || 0, p: !!m.p, at: Number(m.at) || 0}; });
   });
-  if (tr.tried) tr.tried = numbers(tr.tried);   /* rules tried in a guided lesson (js/guide.js): not answers, so they count for nothing else */
+  if (tr.tried) tr.tried = numbers(tr.tried);   /* from the first version of the guided lesson */
+  if (tr.ride) tr.ride = cleanRide(tr.ride);
   splitLesson(tr);
   tr.wrong = tr.wrong.filter(function(w){ return isMap(w) && typeof w.id === "string"; });
   return tr;
@@ -684,7 +693,7 @@ function pickNext(t){
   var tr = S.t[t];
   var inUnit = focus && focus.track === t && focus.asked < focus.n;
   /* a retry that cannot be asked now (just asked, not taught yet, unknown on this version, or outside this unit) stays on the list */
-  for (var i = 0; i < tr.wrong.length && !(inUnit && (focus.path || focus.test)); i++){   /* a path, and the test of a lesson, ask each of its questions once; misses come back later */
+  for (var i = 0; i < tr.wrong.length && !(inUnit && focus.path); i++){   /* a path asks each of its questions once; misses come back later */
     var w = tr.wrong[i], wq = INDEX[w.id];
     if (w.due > tr.ans || !wq || w.id === lastId || held(wq) || (inUnit && !inFocus(wq))) continue;
     tr.wrong.splice(i, 1);
@@ -757,25 +766,25 @@ function renderUnitDone(){
   /* a lesson of the driving course: is the light green, and if not, what to do again */
   var about = t === "drive" && !F.path && topicLesson(t, F.topic), green = about && lessonState(t, F.topic) === "done";
   var again = (F.log || []).slice(-F.n).filter(function(x){ return !x[1] && INDEX[x[0]]; }).map(function(x){ return INDEX[x[0]]; });
-  var pick = '<button class="btn ghost" data-act="u-pick">Choose another topic</button>', redo = about && !green && again.length;
-  if (t === "drive") KLAAR_ROAD.result(green ? "green" : "red", about && green); else KLAAR_ROAD.strip();
+  var pick = '<button class="btn ghost" data-act="u-pick">Choose another topic</button>', rides = about && guided(t, F.topic), redo = about && (rides || !green) && again.length;   /* rides: the test ride decides this light, not these cards */
+  if (t === "drive") KLAAR_ROAD.result(green ? "green" : "red", about && green && !rides); else KLAAR_ROAD.strip();
   if (redo){
     var rules = []; again.forEach(function(q){ var r = ruleOf(q); if (r && rules.indexOf(r) < 0) rules.push(r); });
     var list = rules.length ? rules.map(function(r){ return '<li><span>' + esc(KLAAR_GUIDE_LESSON.NAMES[r]) + '</span><button class="small" data-rule="' + r + '" aria-label="Watch the rule: ' + esc(KLAAR_GUIDE_LESSON.NAMES[r]) + '">Watch</button></li>'; }) :
       again.slice(0, 2).map(function(q){ return '<li><span>' + mark(t, q.q) + '</span></li>'; });
     var miss2 = again.length > 1 ? "these " + again.length + " questions" : "this question", need = Math.ceil(Math.min(UNIT_MAX, lessonQs(t, F.topic)) * .8);
-    v.innerHTML = '<article class="qcard enter unit-done res"><h2>Not klaar yet</h2>' + lampsHtml(F) + '<p class="res-n">' + F.ok + ' of ' + F.n + ' right. ' + (F.n >= need ? 'The light turns green at ' + need + '.' : 'The light turns green when these are right too.') + '</p>' +
+    v.innerHTML = '<article class="qcard enter unit-done res"><h2>' + (rides ? F.ok + " of " + F.n + " right" : "Not klaar yet") + '</h2>' + lampsHtml(F) + '<p class="res-n">' + (rides ? "The test ride sets the light of this lesson, not these questions." : F.ok + ' of ' + F.n + ' right. ' + (F.n >= need ? 'The light turns green at ' + need + '.' : 'The light turns green when these are right too.')) + '</p>' +
       '<h3>' + (rules.length ? "Watch again" : "You missed") + '</h3><ul class="res-l">' + list.join("") + '</ul>' + (!rules.length && again.length > 2 ? '<p class="unit-next">And ' + (again.length - 2) + ' more.</p>' : "") +
       '<div class="fb-actions">' + (rules.length ? pick : '<button class="btn ghost" data-act="res-les">Read the lesson</button>' + pick) + '<button class="btn pop" data-act="u-next">Do ' + miss2 + ' again</button></div>' + sync + '</article>';
   } else {
-    v.innerHTML = '<article class="qcard enter unit-done res"><h2>' + (green ? esc(F.topic) + " is klaar" : esc(F.ok + " of " + F.n + " right")) + '</h2>' + lampsHtml(F) +
-      '<p class="res-n">' + (green ? F.ok + ' of ' + F.n + ' right. ' + (F.ok === F.n || pct >= pass ? "The light is green." : "The light is green. The " + (miss === 1 ? "one" : miss) + " you missed " + (miss === 1 ? "comes" : "come") + " back soon.") : esc(cheer)) + '</p><p class="unit-next">' + esc(pace) + '</p>' +
+    v.innerHTML = '<article class="qcard enter unit-done res"><h2>' + (green && !rides ? esc(F.topic) + " is klaar" : esc(F.ok + " of " + F.n + " right")) + '</h2>' + lampsHtml(F) +
+      '<p class="res-n">' + (green && !rides ? F.ok + ' of ' + F.n + ' right. ' + (F.ok === F.n || pct >= pass ? "The light is green." : "The light is green. The " + (miss === 1 ? "one" : miss) + " you missed " + (miss === 1 ? "comes" : "come") + " back soon.") : esc(cheer)) + '</p><p class="unit-next">' + esc(pace) + '</p>' +
       '<div class="unit-plan"><b>Next: ' + esc(P.next.title) + '</b><span>' + esc(P.next.why) + '</span></div>' +
       '<div class="fb-actions">' + pick + '<button class="btn pop" data-act="u-next">' + (P.next.kind === "mock" || P.next.drive ? goWord(P.next) : "Go on") + '</button></div>' + sync + '</article>';
   }
   F.over = true;
   if (window.KLAAR_SYNC) KLAAR_SYNC.wireNudge(v);
-  $('[data-act="u-next"]', v).addEventListener("click", function(){ focus = null; if (redo) practiseSet(t, F.topic, again, F.test); else startNext(t, P.next); });
+  $('[data-act="u-next"]', v).addEventListener("click", function(){ focus = null; if (redo) practiseSet(t, F.topic, again); else startNext(t, P.next); });
   $$("[data-rule]", v).forEach(function(b){ b.addEventListener("click", function(){ watchRule(b.getAttribute("data-rule"), function(){ renderUnitDone(); }, "Back to the result"); }); });
   var rl = $('[data-act="res-les"]', v); if (rl) rl.addEventListener("click", function(){ focus = null; reviewLesson(t, F.topic); });
   $('[data-act="u-pick"]', v).addEventListener("click", function(){ focus = null; cur = null; practiceMode = null; showPractice(); scrollTop0(); });
@@ -820,26 +829,13 @@ if (window.ResizeObserver && window.MutationObserver){
 var PRIO = "Priority";
 function guided(t, k){ return t === "drive" && k === PRIO && !!window.KLAAR_GUIDE_LESSON; }
 function ruleOf(q){ return q.track === "drive" && window.KLAAR_GUIDE_LESSON ? (KLAAR_GUIDE_LESSON.NEEDS[q.id] || [])[0] : ""; }
-/* the ten questions of its test: every rule of the lesson at least once, missed and new questions first, none about anything else */
-function testSet(){
-  var tr = S.t.drive, N = KLAAR_GUIDE_LESSON.NEEDS, all = shuffle(pool("drive").filter(function(q){ return N[q.id]; })), set = [];
-  function rank(q){ return tr.last[q.id] === 0 ? 0 : (!tr.seen[q.id] ? 1 : 2); }
-  all.sort(function(a, b){ return rank(a) - rank(b) || (tr.seen[a.id] || 0) - (tr.seen[b.id] || 0); });
-  KLAAR_GUIDE_LESSON.ORDER.forEach(function(r){ var q = all.filter(function(x){ return N[x.id][0] === r && set.indexOf(x) < 0; })[0]; if (q) set.push(q); });
-  all.forEach(function(q){ if (set.length < UNIT_MAX && set.indexOf(q) < 0) set.push(q); });
-  return shuffle(set);
-}
-function guideTest(skipped){
-  var tr = S.t.drive, now = Date.now(); tr.primers = tr.primers || {};
-  tr.primers[PRIO] = tr.primers[PRIO] > 0 ? tr.primers[PRIO] : (skipped ? -1 : now); tr.primers[PARTED] = tr.primers[PARTED] || now;
-  if (!skipped && window.KLAAR_STATS) KLAAR_STATS.lesson("drive", PRIO);
-  save(); lesson = null; practiseSet("drive", PRIO, testSet(), true);
-}
+/* its saved place and results: S.t.drive.ride (js/guide.js says what is in it). A light that was green by the question cards before the rides came stays green: looked up once, at the first screen after the update */
+function rideState(){ var tr = S.t.drive; if (!tr.ride){ var was = cardState("drive", PRIO) === "done"; tr.ride = {at:0}; if (was) tr.ride.green = Date.now(); } return tr.ride; }
 function openGuide(v, L){
-  L.key = L.key || {};
-  KLAAR_GUIDE_LESSON.open({v:v, key:L.key, only:L.only, steps:topicLesson("drive", PRIO), src:srcLink, shuffle:shuffle, count:testSet().length,
-    tried:function(){ return S.t.drive.tried || {}; }, setTried:function(r){ var tr = S.t.drive; tr.tried = tr.tried || {}; tr.tried[r] = Date.now(); save(); },
-    test:guideTest, leave:function(){ lesson = null; setView("learn"); }, backTo:L.label, back:function(){ lesson = null; KLAAR_GUIDE_LESSON.close(); KLAAR_ROAD.strip(); L.back(); }});
+  KLAAR_GUIDE_LESSON.open({v:v, only:L.only, steps:topicLesson("drive", PRIO), src:srcLink, shuffle:shuffle, ride:rideState, save:save,
+    done:function(){ var tr = S.t.drive, now = Date.now(); tr.primers[PRIO] = now; tr.primers[PARTED] = tr.primers[PARTED] || now; if (window.KLAAR_STATS) KLAAR_STATS.lesson("drive", PRIO); save(); lesson = null; },
+    cards:function(){ lesson = null; practiseTopic("drive", PRIO); }, next:function(){ lesson = null; startNext("drive", plan("drive").next); },
+    leave:function(){ lesson = null; setView("learn"); }, backTo:L.label, back:function(){ lesson = null; KLAAR_ROAD.strip(); L.back(); }});
 }
 /* after a mistake: watch exactly that rule, then back to where you were */
 function watchRule(rule, back, label){ lesson = {track:"drive", topic:PRIO, only:rule, back:back, label:label, primer:{steps:topicLesson("drive", PRIO), i:0}}; renderFeed(); }
@@ -902,8 +898,6 @@ function renderFeed(entering){
   }
   var q = cur.q, html2 = feedHead(), words = q.track === "drive" && (q.kind === "mc" || q.kind === "num") && !visualFor(q) && !q.p;
   if (words) KLAAR_ROAD.words(); else KLAAR_ROAD.strip();   /* no road situation in the question: it stands in your street. A question with a drawing keeps its own picture */
-  var testing = !!(focus && focus.test && focus.track === q.track && !focus.over && inFocus(q));   /* the test of a guided lesson: its own plate on top, no tabs, no street above the drawing */
-  document.body.classList.toggle("in-test", testing); if (testing) html2 = KLAAR_GUIDE_LESSON.testTop() + html2;
   html2 += '<article class="qcard' + (entering ? " enter" : "") + (q.kind === "hazard" ? " hz" : "") + '" id="qcard" data-qid="' + esc(String(q.id)) + '">';
   var inUnit = focus && focus.track === q.track && inFocus(q);
   html2 += '<div class="eyebrow"><span>' + esc(q.topic) + '</span>' + (inUnit && focus.set && !focus.path && focus.topic !== q.topic ? '<span class="tag">Mistakes</span>' : "") + "" + (inUnit ? '<span class="pr-count tabular">' + Math.min(focus.n, focus.asked + (cur.done ? 0 : 1)) + ' / ' + focus.n + '</span>' : "") + (q.sec && q.sec !== "basics" && SEC_NAME[q.sec] !== q.topic ? '<span class="tag">' + esc(SEC_NAME[q.sec] || q.sec) + '</span>' : "") + (q.gen ? '<span class="tag ai">New</span>' : "") + '</div>';
@@ -953,7 +947,6 @@ function renderFeed(entering){
   if (keep && keep.querySelector("button,audio,input")) keep = null;
   v.innerHTML = html2;
   if (keep){ var nv = $("#qcard .visual", v); if (nv) nv.parentNode.replaceChild(keep, nv); }
-  var lv = $('[data-act="gd-leave"]', v); if (lv) lv.addEventListener("click", function(){ setView("learn"); });
   wireFeed(v);
 }
 /* a short word of encouragement after a right answer: what you just did, never the same line twice in a row */
@@ -1637,10 +1630,10 @@ function practiseMistakes(t){
   var ms = mistakes(t); if (!ms.length){ toast("No mistakes to fix right now."); return; }
   practiseSet(t, MISTAKES, ms);
 }
-function practiseSet(t, name, qs, test){
+function practiseSet(t, name, qs){
   var set = {}; qs.forEach(function(q){ set[q.id] = 1; });
   cur = null; lastId = null; lesson = null;
-  focus = {track:t, topic:name, n:Math.min(UNIT_MAX, qs.length), asked:0, ok:0, drill:true, ids:{}, set:set, test:!!test};
+  focus = {track:t, topic:name, n:Math.min(UNIT_MAX, qs.length), asked:0, ok:0, drill:true, ids:{}, set:set};
   setView("feed");
 }
 function startNext(t, n){
@@ -2263,6 +2256,10 @@ function renderPicker(){
 /* A lesson is "done" when you got at least 8 of your last 10 questions on it right (all of them, if it has fewer), else "read".
    It looks at saved answers, so it also holds for progress from before this rule. */
 function lessonState(t, k, qs){
+  if (!qs && guided(t, k)) return rideState().green ? "done" : had(t, k) ? "read" : "";   /* the test ride decides this light */
+  return cardState(t, k, qs);
+}
+function cardState(t, k, qs){
   var tr = S.t[t]; if (qs ? !(tr.primers || {})[k] : !had(t, k)) return "";
   qs = qs || pool(t).filter(function(q){ return lessonKey(t, q.topic) === k && (q.lvl || 1) <= levelCap(t); });
   var need = Math.min(UNIT_MAX, qs.length), at = qs.filter(function(q){ return tr.last[q.id] != null; })
@@ -2270,7 +2267,7 @@ function lessonState(t, k, qs){
   if (at.length >= need && at.filter(function(q){ return tr.last[q.id] === 1; }).length >= Math.ceil(need * 0.8)) return "done";
   return tr.primers[k] === -1 ? "skipped" : "read";
 }
-var LES_WORD = {done:"Done", read:"Now practise", skipped:"Skipped"};
+var LES_WORD = {drive:"Test again", done:"Done", read:"Now practise", skipped:"Skipped"};
 var WHEEL = '<svg class="ln-wheel" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.4 10.5h6.3M14.3 10.5h6.3M12 14.4V21"/></svg>';
 var LES_TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>';
 /* ---------------- Learn: the lessons in order, each followed by questions on only what it taught ---------------- */
@@ -2281,7 +2278,7 @@ function renderLearn(){
   var nextK = null; if (!due) order.some(function(k){ if (!had(t, k)){ nextK = k; return true; } return false; });
   /* one place on the road: its name, and in words whether you did it. Colour alone never says it */
   function place(attr, name, st, small, wheel){
-    return '<li><button class="ln ' + st + (wheel ? " ln-drive" : "") + '" ' + attr + '>' + (wheel ? WHEEL : "") + '<b>' + esc(name) + '</b><span class="ln-st">' + (st === "done" ? LES_TICK : "") + (wheel && st !== "done" && st !== "read" ? "Drive this lesson" : st === "now" ? "Next" : LES_WORD[st] || small) + '</span></button></li>';
+    return '<li><button class="ln ' + st + (wheel ? " ln-drive" : "") + '" ' + attr + '>' + (wheel ? WHEEL : "") + '<b>' + esc(name) + '</b><span class="ln-st">' + (st === "done" ? LES_TICK : "") + (wheel && st !== "done" && st !== "read" ? "Drive this lesson" : st === "read" && wheel ? (S.t.drive.ride && S.t.drive.ride.test ? LES_WORD.drive : "Drive this lesson") : st === "now" ? "Next" : LES_WORD[st] || small) + '</span></button></li>';
   }
   function row(k){ var n = topicLesson(t, k).length; return place('data-ln="' + esc(k) + '"', k, lessonState(t, k) || (k === nextK ? "now" : ""), n + (n === 1 ? " step" : " steps") + " to read", guided(t, k)); }
   if (t === "civic"){

@@ -102,16 +102,28 @@ class Walk:
         self.fail("the first unit does not end")
 
     def guide(self):
-        """The guided lesson (js/guide.js): six rules to watch and to try, then the test. Without motion here; tests/guide.py drives it."""
-        for i in range(60):
-            if not self.p.js("!!document.querySelector('#v-feed .gd')"):
-                return
-            if i < 8 or self.p.js("['rest','stop'].includes(KLAAR_GUIDE_LESSON.state().ph)"):
-                self.shot(f"guide{i + 1:02d}")
-            wrong = i == 4   # one wrong answer on the way, to see what it says
-            self.p.js("(document.querySelector('#v-feed .gd [data-try=\"%d\"]') || document.querySelector('#v-feed .gd .btn.pop')).click()" % wrong)
-            time.sleep(0.2)
-        self.fail("the guided lesson does not end")
+        """The guided lesson (js/guide.js): its start, the first streets of Watch and Try, and the whole test. Without motion here; tests/guide.py drives it."""
+        self.shot("guide-start")
+        for ride, streets in (("watch", 2), ("try", 2), ("test", 10)):
+            self.tap(f"#v-feed .gd [data-ride={ride}]")
+            for i in range(streets):
+                self.p.wait("(KLAAR_GUIDE_LESSON.state()||{}).ph === 'stop'")
+                if i < 2:
+                    self.shot(f"guide-{ride}{i + 1}")
+                if ride != "watch" and i % 2:       # some right, some wrong
+                    self.tap("#v-feed .gd [data-who]")
+                self.p.js("document.querySelector('[data-act=gd-main]').click()")
+                if self.p.js("(KLAAR_GUIDE_LESSON.state()||{}).ph === 'after'"):
+                    self.shot(f"guide-{ride}{i + 1}-after")
+                    self.tap("#v-feed .gd [data-act=gd-main]")
+            if ride != "test":
+                self.tap("#v-feed .gd [data-act=gd-leave]")
+                self.tap("#v-learn .ln-drive")
+                if self.p.js("!document.querySelector('#v-feed .gd')"):
+                    self.tap(".sheet [data-act=ln-read]")
+        self.p.wait("!!document.querySelector('.res')")
+        self.shot("guide-result")
+        self.tap("[data-act=res-cards]")
 
     def answer(self):
         """Right or wrong does not matter here, only that an answer can be given."""

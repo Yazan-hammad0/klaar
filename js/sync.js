@@ -16,6 +16,8 @@ function maxMap(a, b){
   });
   return r;
 }
+/* a guided lesson: the phone that drove last knows where you are, and what you once reached stays */
+function mergeRide(a, b){ var x = num(b.at) > num(a.at) || (num(a.at) === num(b.at) && JSON.stringify(b) > JSON.stringify(a)) ? b : a, r = Object.assign({}, x); ["seen", "tried", "green"].forEach(function(k){ var m = Math.max(num(a[k]), num(b[k])); if (m) r[k] = m; }); return r; }
 function mergeTrack(a, b){
   a = obj(a); b = obj(b);
   /* the side that answered more owns the small running values (last 20 answers, combo, anything new) */
@@ -26,6 +28,7 @@ function mergeTrack(a, b){
   r.recent = arr(big.recent).slice(-20);
   r.aiOk = !!(a.aiOk || b.aiOk);
   ["seen", "primers", "days", "right", "drill", "tried"].forEach(function(k){ r[k] = maxMap(a[k], b[k]); });
+  if (a.ride || b.ride) r.ride = mergeRide(obj(a.ride), obj(b.ride));
   /* last answer per question: from whichever phone saw it most recently */
   var sa = obj(a.seen), sb = obj(b.seen), la = obj(a.last), lb = obj(b.last), last = {};
   Object.keys(la).concat(Object.keys(lb)).forEach(function(id){

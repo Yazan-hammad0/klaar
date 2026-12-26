@@ -41,7 +41,7 @@ Overpass, made for road signs, for everything (one file, 39 KB, it replaces two 
 | Today | Your street. The car waits at the light. One panel: what to do now, one button. Exam date, daily goal, the route to a licence and news lie below, on ink | |
 | Today, exchange steps | The same steps on solid ink over the street | Its own scene |
 | Learn | One road seen from above. You scroll, you drive. Each lesson is a blue place sign: done has a check, here has your car, next is next. The road ends at the exam | Landmarks per lesson |
-| Lesson: Priority | A guided drive with all six rules of the lesson in three beats: watch, try, test | The other lessons |
+| Lesson: Priority | Three rides about its six rules: watch, try, test | The other lessons |
 | Other lessons | The same steps and drawings on a panel | Guided drives |
 | Question in words | The question on a plate at the top, the street behind it, answers at the thumb | |
 | Question with a drawing | The present drawing inside the same panel | The situation in the street |
@@ -50,33 +50,33 @@ Overpass, made for road signs, for everything (one file, 39 KB, it replaces two 
 | Mock exam | Solid ink, no street, no drive, nothing that tells you if you are right. The rules do not change | Driver's view pictures |
 | Setup, install page | Solid ink, cream choices, and the mood as last step | Setup in the street |
 
-## The guided lesson: watch, try, test
-The founder, 25 December 2026: people come to learn, not to guess. **Show first, then test.** This is the pattern for every lesson. Priority is the first one built with it.
+## The guided lesson: three rides
+The founder, 25 December 2026: people come to learn, not to guess. **Show first, then test.** After playing it, 26 December: useful, but too easy. A rule was asked straight after it was shown, so nobody had to remember anything, and the drive stopped all the time. So **one lesson is three whole rides**. This is the pattern for every lesson. Priority is the first one built with it.
 
-| Beat | What happens | What it saves |
+| Ride | What happens | What it saves |
 |---|---|---|
-| **1. Watch** | You hold to drive (or tap once) and nothing is asked. The world stops at the moment that matters, the picture points at what to look at, and one panel gives the rule and the why, word for word from the lesson step with its source. Then you drive on and see it done right. "See a mistake" shows somebody braking for you: nobody is ever hit. "Watch again" is always there. About 20 seconds a rule | Nothing |
-| **2. Try** | The same rule in another situation: from another side, or with another road user, so the first picture does not give the answer away. Three answers. "Show the rule" is one tap away. After an answer you see it happen. Wrong: one line about what happened, one about why, and "Try again" or "Watch the rule again". It says "Just trying. This does not count" (the word practice belongs to the tab) | A tried rule in `S.t.drive.tried`. Never a scored answer |
-| **3. Test** | Only after all rules of the lesson: ten questions the app already has, mixed, no hints, every rule at least once. The plate stays on top and the tabs are gone, so it is clearly the last part of the lesson. The ten lamps fill up. 8 right turns the light green. After a mistake "Watch this rule" plays exactly that rule and brings you back | Ordinary answers |
+| **1. Watch** | One ride past all rules. The car stops at each moment, for as long as you like. The picture points at what matters; one panel gives the rule and the why, word for word from the lesson step, with its source. "Drive on" shows it done right, "See a mistake" shows somebody braking for you (nobody is ever hit), "Back one rule" goes back. A rest after three rules | Your place |
+| **2. Try** | One whole ride with no teaching in between. The situations come in another order every time, from other sides, often with two or three others at once, and some of them have to wait for you. In some streets nothing is asked. At a stop you tap everybody you let go first, or nobody. "Hint" gives the rule. A wrong choice shows what it does, says why in one line, and the ride goes on. What you missed comes back three streets later in the same ride, at most twice | Your place, and what was right the first time. Never a scored answer |
+| **3. Test** | The same kind of ride in situations you have not seen. No hints, and nothing says right or wrong until the end. Then the result: 8 of 10 turns the light green. Every missed moment can be watched again, with its why and source | The result, and the light |
 
 Rules for a lesson built this way:
-- The plate on top always says where you are: Watch, Try or Test, and which rule of how many.
-- Three rules, a place to stop, three rules. Your place is kept, also when you close the app.
-- "I know this, take the test" is on the first screen. It marks the lesson as skipped, as the old "I know this" did.
-- A TRY question is new text, so it is written only from the source page of its rule, and has `review: true` until a person who knows the rules has read it.
-- The test never asks a rule the lesson has not shown. `NEEDS` in `js/guide.js` says which rules each question needs; `tests/bank.py` checks that all of them are in the lesson, and that every drive belongs to a lesson step.
-- Everybody's place follows from one clock. `tests/guide.py` walks through every run and checks that nobody comes closer than 70 cm to anybody.
-- With reduced motion, or without WebGL, the same three beats are still pictures: the moment, and what came of it.
+- **The test ride decides the light**, not question cards. The cards of the topic stay in Practice and no longer change this light. A light that was green by the cards before the rides came stays green.
+- It says once at the start and once at the result that this is Klaar's own test: the CBR exam has no driving, and Exams has the real form.
+- The question is always the same open one: "Who goes before you?" Never answers to pick from, because their words give the rule away. Whoever ticks everybody is not always right, and in Try there is a street where nobody goes first.
+- People in the picture have a letter and a neutral name ("Red car"). A side ("from your right") is never in the visible text: seeing that is the task. A screen reader does get it.
+- Try and Test ask every rule of the lesson, never in the same situation as an earlier ride. A situation comes from a question the app already has, or is written from the official page of its rule and has `review: true` until a person who knows the rules has read it (`tests/ride.py`, `tests/bank.py`).
+- One ride goes through more than one place, and never through the same place twice in a row when that can be helped.
+- The ride stops only for a decision (in Watch: for a rule). What was said about a wrong choice stays in the panel while you drive on.
+- "Drive for me" or "Hold to drive" is a clear choice at the start. It is remembered and can be changed on the way.
+- "I know this, take the test" is at the start. A lesson with a drive is never marked as skipped.
+- Your place in a ride is kept at every street, also when you close the app.
+- `NEEDS` in `js/guide.js` says which rules a question card needs, so that a mistake in Practice leads back to exactly that rule.
+- Everybody's place follows from one clock. `tests/ride.py` drives every street of all three rides, for the right choice and every wrong one: nobody comes closer than 55 cm (two cars passing in a narrow street), nobody jumps, and who has priority goes first.
 
-### The six rules of Priority
-| Rule | Watch | Try |
-|---|---|---|
-| Right goes first | A car from your right | A van from your left: now you go first |
-| Cyclists count too | A cyclist from your right | A cyclist from your right and a car from your left |
-| Trams go first | A tram from your left | A tram from your left and a car from your right |
-| Signs beat the rule | You pass, a car waits behind shark teeth | You stand behind the shark teeth |
-| Turning: straight on goes first | You turn right, a cyclist beside you rides on | You turn left, a van comes towards you |
-| Turning left | You turn left, an oncoming car turns right first | You turn right, an oncoming car wants to turn left |
+**Movement.** The screen of a ride is built once. The plate on top, the street and the bar with the main button stand still; only the panel between them changes, with a short fade in the same place. The main button is always at the same spot. The next street fades in over the last picture. A press that began before the screen changed never counts as an answer. With reduced motion nothing moves: every stop is a still picture and streets where nothing is asked are left out. Without WebGL the same rides are flat maps with the same letters.
+
+### The rules of Priority in the three rides
+The situations are in `js/ride.js`, each with its source, its question (`from`) or `review`, and its why. Watch has 6 moments, Try 9 and 3 streets where nothing is asked, Test 10 and 2. Every rule is asked at least once in Try and in Test.
 
 "What's different here" in the exchange plan uses the same lesson steps, but still as cards.
 
@@ -84,8 +84,8 @@ Rules for a lesson built this way:
 - One canvas and one copy of the street for the whole app. Only the chosen mood is loaded.
 - A picture is drawn only when something changes: you scroll in Learn, you drive, the light changes. Standing still costs nothing. Behind solid ink nothing is drawn.
 - The app is there before the street: first the text, then a small picture of the street, then the live one.
-- Reduced motion: no driving and no moving camera. Every moment is a still, Learn is a flat road, and one button goes to the next picture.
-- No WebGL: the same screens with pictures made in advance (`street/stills/`).
+- Reduced motion: no driving and no moving camera. Every stop is a still and Learn is a flat road.
+- No WebGL: the same screens with pictures made in advance (`street/stills/`), and the rides on flat maps.
 
 ## Files
 | File | What it does |
@@ -93,7 +93,8 @@ Rules for a lesson built this way:
 | `js/street.js` | The one street behind the app: loading, moods, camera places, the traffic light, stills |
 | `js/scene.js` | The questions in the street: from the flat map to a still in a fitting place |
 | `js/road.js` | What each screen shows in the street, and Learn as a road |
-| `js/guide.js` | The guided lesson: who is where at every moment, and its screen |
+| `js/ride.js` | The three rides: every situation, and who is where at every moment |
+| `js/guide.js` | The guided lesson: its screen, the order of a ride, and the result |
 | `css/street.css` | Today, Learn, the lesson, questions and results. `css/app.css` has everything else |
 | `look/a2/drive/draw.js`, `look/a2/drive/data/` | The drawing code and the street of the test drive. The app uses these very files, so a better street there is a better street here |
 

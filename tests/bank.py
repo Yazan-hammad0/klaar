@@ -41,6 +41,7 @@ sbxfj 1dht3k7 rr7cq1 1i7lm9y 3hfszw plvzkc ehn6bd vnmyri v7emrx dhjkho mdlw5v v7
 def check(ok, what):
     if not ok:
         failures.append(what)
+    return ok
 
 
 # the id rules of js/app.js, run inside the page on the loaded bank
@@ -72,8 +73,8 @@ LOAD = r"""
   }); });
   var w = LESSON_PATHS.drive, path = {pick: w.pick, covers: w.covers, ids: w.ids, steps: w.steps().map(function(s){ return s ? s.h : null; })};
   return {path: path, drive: drive, civic: civic, lessons: lessons, topics: Object.keys(LESSONS.drive), untaught: UNTAUGHT,
-          guide: (function(){ var G = KLAAR_GUIDE_LESSON, runs = {}; ['WATCH', 'TRY'].forEach(function(b){ runs[b] = {}; Object.keys(G[b]).forEach(function(r){ runs[b][r] = Object.keys(G[b][r].run); }); });
-            return {order: G.ORDER, halves: G.HALVES, runs: runs, tries: G.TRIES, needs: G.NEEDS, steps: LESSONS.drive.Priority.map(function(x){ return {scene: x.scene, src: x.src}; })}; })(),
+          guide: {order: KLAAR_GUIDE_LESSON.ORDER, needs: KLAAR_GUIDE_LESSON.NEEDS, steps: LESSONS.drive.Priority.map(function(x){ return {scene: x.scene, src: x.src}; }),
+            rides: KLAAR_RIDE.WATCH.concat(KLAAR_RIDE.TRY, KLAAR_RIDE.TEST).filter(function(m){ return !m.quiet; }).map(function(m){ return {n: m.id || m.rule, watch: !m.id, from: m.from || "", review: !!m.review, order: m.order, items: m.map.items, src: m.src}; })},
           slots: DRIVE.QUESTIONS.map(function(q){ return q ? hashId(q.q) : null; })};
 })()
 """
@@ -195,30 +196,30 @@ def pictures(qs):
 
 
 def guided(g, qs, held):
-    """The guided lesson (js/guide.js): every drive shows a rule of the lesson, and the test asks nothing the lesson has not shown."""
+    """The guided lesson (js/guide.js and js/ride.js): Watch is the lesson, and a situation is one the app already asks or waits for review. The traffic itself: tests/ride.py."""
     src = {x["scene"]: x["src"] for x in g["steps"]}
     check(g["order"] == [x["scene"] for x in g["steps"]], f"the drives {g['order']} are not the steps of the lesson {list(src)}")
-    check([r for h in g["halves"] for r in g["order"][h[1]:h[2]]] == g["order"], "the two halves do not hold every rule once")
-    for beat, runs in g["runs"].items():
-        check(sorted(runs) == sorted(g["order"]), f"{beat}: drives for {sorted(runs)}, not for every rule")
-        for r, kinds in runs.items():
-            check("good" in kinds and (beat == "TRY" or "bad" in kinds), f"{beat} {r}: no right and wrong drive: {kinds}")
-    tries = {t["rule"]: t for t in g["tries"]}
-    check(len(tries) == len(g["tries"]) and sorted(tries) == sorted(g["order"]), "TRY: not one question for every rule")
-    for r, t in tries.items():
-        check(official(t["source"]), f"{t['id']}: source is not official: {t['source']}")
-        # the same page as the lesson step; the step on turning cites the law, the same article is on page 26 of the booklet
-        check(t["source"] == src[r] or (r == "turnStraight" and "wetten.overheid.nl" in src[r] and t["source"] == src["leftWaits"]), f"{t['id']}: not from the source of its rule: {t['source']} / {src[r]}")
-        check(t.get("review") is True or t.get("reviewed"), f"{t['id']}: new text that is not marked for review")
-        check(len(t["o"]) == 3 and len({o[0] for o in t["o"]}) == 3, f"{t['id']}: not three different answers")
-        check(t["o"][0][1] == "good" and all(o[1] != "good" for o in t["o"][1:]), f"{t['id']}: the first answer, and only that one, must be right")
-        check(all(o[1] in g["runs"]["TRY"][r] and o[2] for o in t["o"]), f"{t['id']}: an answer with nothing to see")
+    known = {q["id"]: q for q in qs}
+
+    def people(items):
+        return sorted((i.get("k", "car"), i.get("at", ""), i.get("go", "")) for i in items if i.get("k") != "obj")
+
+    for m in g["rides"]:
+        check(official(m["src"]), f"{m['n']}: source is not official: {m['src']}")
+        if m["watch"] or m["review"]:
+            continue
+        q = known.get(m["from"])
+        if not check(q and q.get("map"), f"{m['n']}: no question {m['from']} with a picture"):
+            continue
+        check(people(q["map"]["items"]) == people(m["items"]), f"{m['n']}: other traffic than {m['from']}: {people(q['map']['items'])} / {people(m['items'])}")
+        if q["kind"] == "order":
+            def order(ids, items):
+                return [people([i for i in items if i.get("id") == x]) for x in ids]
+            check(order(q["ans"], q["map"]["items"]) == order(m["order"], m["items"]), f"{m['n']}: goes {m['order']}, {m['from']} says {q['ans']}")
     ids = {q["id"] for q in qs if q["t"] == "Priority" and q["id"] not in held}
     check(set(g["needs"]) == ids, f"NEEDS in js/guide.js and the Priority questions differ: {sorted(set(g['needs']) ^ ids)}")
     for i, rules in g["needs"].items():
-        check(rules and all(r in src for r in rules), f"{i}: needs a rule the lesson has not shown: {rules}")
-    for r in g["order"]:
-        check(any(rules[0] == r for rules in g["needs"].values()), f"the test has no question for the rule {r}")
+        check(rules and all(r in src for r in rules), f"{i}: needs a rule that is not in the lesson: {rules}")
 
 
 def main():

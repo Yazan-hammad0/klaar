@@ -26,13 +26,13 @@ function you(x, y, turn, o){ return Object.assign({mesh:"car", x:x, y:y, z:0, tu
 function car(x, y, turn, c, o){ return Object.assign({mesh:"other", x:x, y:y, z:0, turn:turn, half:.92, len:2, dark:.84, coat:PAINTS[c || 0], high:1 + .02 * (c || 0)}, o); }
 function bike(x, y, turn, along, c){ var k = ((Math.floor(along * 1.15 * 8 / 6.283) % 8) + 8) % 8, b = {mesh:"bike" + k, x:x, y:y, z:.006, turn:turn, half:.2, len:.8, dark:.6}; if (c != null) b.coat = WHO[c]; return b; }
 /* people walk up and down the pavements; the places are in the street file */
-function walkers(clock){
-  var l = []; if (!draw || !draw.walks) return l;
+function walkers(clock, pack){
+  var l = [], street = pack ? (rigs[pack] || {}).draw : draw; if (!street || !street.walks) return l;
   /* what somebody has with them (a dog, a walker): its own shape beside or before them, turning with them */
   function beside(q, mesh, side, ahead, half, len, step){ var s = Math.sin(q.turn), c = Math.cos(q.turn); l.push({mesh:mesh, part:true, x:q.x + side * c + ahead * s, y:q.y - side * s + ahead * c, z:q.z, turn:q.turn, half:half, len:len, dark:.1, step:step || 0}); }
-  draw.walks.forEach(function(w){     /* the same people as in the test drive (look/a2/drive/drive.js). Alone they keep to their right, so two who meet pass each other */
+  street.walks.forEach(function(w){     /* the same people as in the test drive (look/a2/drive/drive.js). Alone they keep to their right, so two who meet pass each other */
     var dx = w[2] - w[0], dy = w[3] - w[1], d = Math.hypot(dx, dy), s = (clock + w[5]) * w[4] % (2 * d), back = s > d; if (back) s = 2 * d - s;
-    var turn = Math.atan2(dx, dy) + (back ? Math.PI : 0), aside = w[11] || (w[12] ? 0 : (w[1] > -9 && w[1] < 9 || w[0] < 0 ? .2 : .14) * ease(Math.min(s, d - s) / 1.5)), extra = w[9], step = .001 + (clock + w[5]) * w[4] * (extra & 128 ? 6 : extra & 256 ? 5.4 : 4.2);
+    var turn = Math.atan2(dx, dy) + (back ? Math.PI : 0), aside = w[11] || (w[12] ? 0 : (pack || w[1] > -9 && w[1] < 9 || w[0] < 0 ? .2 : .14) * ease(Math.min(s, d - s) / 1.5)), extra = w[9], step = .001 + (clock + w[5]) * w[4] * (extra & 128 ? 6 : extra & 256 ? 5.4 : 4.2);
     var q = {mesh:"who", x:w[0] + dx * s / d + aside * Math.cos(turn), y:w[1] + dy * s / d - aside * Math.sin(turn), z:.12, turn:turn, half:.16, len:.12, dark:.45, coat:w[6], high:w[7], look:w[8], extra:extra, long:w[10], step:step, dry:!!(w[12] || w[11] > 0)}; l.push(q);
     if (w[12] == 1) beside(q, "rollator", 0, .55, .3, .3);
     if (w[12] == 2) beside(q, "dog", .55, .6, .12, .42, step * 1.5); });
@@ -90,7 +90,7 @@ void main(){ vec3 N = normalize(n), q = N * N; vec3 E = q.x * cube[N.x > 0. ? 0 
 
 /* ---- the camera as numbers, the same as in draw.js: also used to put a sign at a place in the street ---- */
 function matrix(cam, k){   /* k: height / width, when it is not the street behind the app */
-  var on = state === "live", W = (on ? canvas.width : box.clientWidth) || innerWidth, H = (on ? canvas.height : box.clientHeight) || innerHeight, f = 1 / Math.tan(cam.fov * Math.PI / 360), n = .3, r = 1600, sub = function(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }, norm = function(a){ var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = function(a, b){ return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }, dot = function(a, b){ return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+  var canvas = shownOn(), on = state === "live", W = (on ? canvas.width : box.clientWidth) || innerWidth, H = (on ? canvas.height : box.clientHeight) || innerHeight, f = 1 / Math.tan(cam.fov * Math.PI / 360), n = .3, r = 1600, sub = function(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }, norm = function(a){ var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = function(a, b){ return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }, dot = function(a, b){ return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
   var a = [f * (k || H / W), 0, 0, 0, 0, f, 0, 0, 2 * (cam.side || 0), -2 * (cam.shift || 0), -(r + n) / (r - n), -1, 0, 0, -2 * r * n / (r - n), 0], z = norm(sub(cam.eye, cam.at)), x = norm(cross([0, 0, 1], z)), y = cross(z, x), b = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, cam.eye), -dot(y, cam.eye), -dot(z, cam.eye), 1], o = new Float32Array(16);
   for (var c = 0; c < 4; c++) for (var i = 0; i < 4; i++) o[c * 4 + i] = a[i] * b[c * 4] + a[4 + i] * b[c * 4 + 1] + a[8 + i] * b[c * 4 + 2] + a[12 + i] * b[c * 4 + 3]; return o;
 }
@@ -103,11 +103,33 @@ var LONGER = {night:1.7, evening:1.55};   /* a question picture is exposed longe
 function shoot(d, x, cv, f, w, h, light){ var ev = light.ev; cv.width = w; cv.height = h; light.ev = ev * (LONGER[mood] || 1); try{ d.draw(f.cam, f.things, f.clock || 0); x(f, matrix(f.cam, h / w)); } finally { light.ev = ev; } var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(cv, 0, 0); return c; }
 function snap(f, w, h){ if (!draw || state !== "live") return null; var c = shoot(draw, extra, canvas, f, w, h, numbers); paint(); return c; }
 var asked = false, loop = null, last = 0, off = false;
-function size(){ var d = Math.min(2, window.devicePixelRatio || 1) * quality, w = Math.max(1, Math.round(box.clientWidth * d)), h = Math.max(1, Math.round(box.clientHeight * d)); if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; } }
+/* another place (js/ride.js): a street of its own on a canvas of its own, over the first one. The street of the app stays loaded underneath */
+var rigs = {}, front = "", ghost = null;
+function shownOn(){ return front && rigs[front] ? rigs[front].cv : canvas; }
+function place(name){
+  if (!name) return Promise.resolve(); if (rigs[name]) return rigs[name].ready;
+  var R = rigs[name] = {cv:document.createElement("canvas"), draw:null}; R.cv.className = "pl"; R.cv.setAttribute("aria-hidden", "true"); box.insertBefore(R.cv, canvas.nextSibling);
+  R.ready = Promise.all([window.KLAAR_PLACE.load(name), window.KLAAR_PLACE.mood(name, mood)]).then(function(q){ if (rigs[name] !== R) return; var d = window.KlaarDraw(R.cv, q[0]); if (!d) throw new Error("no WebGL"); R.extra = Extra(d.gl, R.cv, function(){ return R.numbers; }); R.numbers = q[1].numbers; d.setMood(q[1]); R.draw = d;
+    R.cv.addEventListener("webglcontextlost", function(){ leave(name); need(); }); });
+  R.ready.catch(function(){ leave(name); }); return R.ready;
+}
+function leave(name){ var R = rigs[name]; if (!R) return; delete rigs[name]; if (front === name) front = ""; if (R.cv.parentNode) R.cv.parentNode.removeChild(R.cv); var x = R.draw && R.draw.gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); }
+/* keep only these places: a phone has little room for more than two streets */
+function only(names){ Object.keys(rigs).forEach(function(n){ if (names.indexOf(n) < 0) leave(n); }); }
+/* the picture you see now stays and fades, while the next one is there underneath. Nothing jumps from one street to another */
+function fade(){
+  if (state !== "live" || !frame || off || matchMedia("(prefers-reduced-motion: reduce)").matches) return; paint(); var from = shownOn();
+  if (!ghost){ ghost = document.createElement("canvas"); ghost.className = "gh"; ghost.setAttribute("aria-hidden", "true"); box.appendChild(ghost); }
+  ghost.width = Math.max(1, from.width >> 1); ghost.height = Math.max(1, from.height >> 1); try{ ghost.getContext("2d").drawImage(from, 0, 0, ghost.width, ghost.height); }catch(e){ return; }
+  ghost.classList.add("on");
+}
+function unfade(){ if (ghost && ghost.classList.contains("on")) requestAnimationFrame(function(){ requestAnimationFrame(function(){ ghost.classList.remove("on"); }); }); }
+function size(){ var canvas = shownOn(), d = Math.min(2, window.devicePixelRatio || 1) * quality, w = Math.max(1, Math.round(box.clientWidth * d)), h = Math.max(1, Math.round(box.clientHeight * d)); if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; } }
 function paint(){
-  if (!draw || !frame || off || document.hidden) return; size();
-  var f = typeof frame === "function" ? frame() : frame; f.cam.fov = f.cam.fov || 60; f.cam.shift = f.cam.shift || 0;
-  draw.draw(f.cam, f.things, f.clock || 0); extra(f, matrix(f.cam)); API.drawn++;
+  if (!draw || !frame || off || document.hidden) return;
+  var f = typeof frame === "function" ? frame() : frame, R = f.pack ? rigs[f.pack] : null; if (f.pack && !(R && R.draw)) return;
+  if (front !== (f.pack || "")){ front = f.pack || ""; Object.keys(rigs).forEach(function(n){ rigs[n].cv.classList.toggle("on", n === front); }); } size(); f.cam.fov = f.cam.fov || 60; f.cam.shift = f.cam.shift || 0;
+  (R || {draw:draw}).draw.draw(f.cam, f.things, f.clock || 0); (R ? R.extra : extra)(f, matrix(f.cam)); API.drawn++;
   if (!seen){ seen = true; box.classList.add("live"); }
 }
 function need(){ if (asked || loop) return; asked = true; requestAnimationFrame(function(){ asked = false; paint(); }); }
@@ -158,7 +180,7 @@ function crossing(cam, o){
   o = o || {}; var y = o.y == null ? WAIT : o.y;
   return {cam:cam, clock:o.clock || 0, light:Object.assign({}, LIGHT, {on:o.on || "red"}), paint:CROSSING, things:[you(1.6, y, 0, {brake:o.brake !== false}), car(-1.7, 26, Math.PI, 1), car(-1.7, -8, Math.PI, 0), car(1.65, 70, 0, 4), tram(-5.6, -28, 1), bike(6.1, -44, 0, -44, 1)].concat(o.more || [])};
 }
-var API = window.KLAAR_STREET = {snap:snap, shoot:shoot, Extra:Extra, capable:capable, load:load, moods:MOODS, names:NAME, drawn:0, mood:function(){ return mood; }, picked:function(){ return picked; }, setMood:setMood, state:function(){ return state; }, live:function(){ return state === "live"; },
+var API = window.KLAAR_STREET = {place:place, only:only, has:function(n){ return !n || !!(rigs[n] && rigs[n].draw); }, fade:fade, unfade:unfade, snap:snap, shoot:shoot, Extra:Extra, capable:capable, load:load, moods:MOODS, names:NAME, drawn:0, mood:function(){ return mood; }, picked:function(){ return picked; }, setMood:setMood, state:function(){ return state; }, live:function(){ return state === "live"; },
   /* f: what to draw (or a function that says so). name: the picture that stands in for it */
   show:function(f, name){ off = false; loop = null; box.hidden = false; frame = f; picture(name || "today"); need(); }, off:function(){ off = true; loop = null; box.hidden = true; }, need:need, play:play, stop:function(){ loop = null; }, now:paint,
   whenReady:function(f){ if (state === "live" || state === "still") f(); else waiting.push(f); }, picture:picture, still:function(name){ return STILLS + name + "-" + mood + ".webp"; },
