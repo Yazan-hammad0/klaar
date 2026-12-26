@@ -56,7 +56,7 @@ The founder, 25 December 2026: people come to learn, not to guess. **Show first,
 | Ride | What happens | What it saves |
 |---|---|---|
 | **1. Watch** | One ride past all rules. The car stops at each moment, for as long as you like. The picture points at what matters; one panel gives the rule and the why, word for word from the lesson step, with its source. "Drive on" shows it done right, "See a mistake" shows somebody braking for you (nobody is ever hit), "Back one rule" goes back. A rest after three rules | Your place |
-| **2. Try** | One whole ride with no teaching in between. The situations come in another order every time, from other sides, often with two or three others at once, and some of them have to wait for you. In some streets nothing is asked. At a stop you tap everybody you let go first, or nobody. "Hint" gives the rule. A wrong choice shows what it does, says why in one line, and the ride goes on. What you missed comes back three streets later in the same ride, at most twice | Your place, and what was right the first time. Never a scored answer |
+| **2. Try** | One whole ride with no teaching in between. The situations come in another order every time, from other sides, often with two or three others at once, and some of them have to wait for you. In some streets nothing is asked. At a stop you tap everybody you let go first, or nobody. "Hint" names the rules to think of, not who goes first. A wrong choice shows what it does, says why in one line, and the ride goes on. What you missed comes back three streets later in the same ride, at most twice | Your place, and what was right the first time. Never a scored answer |
 | **3. Test** | The same kind of ride in situations you have not seen. No hints, and nothing says right or wrong until the end. Then the result: 8 of 10 turns the light green. Every missed moment can be watched again, with its why and source | The result, and the light |
 
 Rules for a lesson built this way:
@@ -66,14 +66,17 @@ Rules for a lesson built this way:
 - People in the picture have a letter and a neutral name ("Red car"). A side ("from your right") is never in the visible text: seeing that is the task. A screen reader does get it.
 - Try and Test ask every rule of the lesson, never in the same situation as an earlier ride. A situation comes from a question the app already has, or is written from the official page of its rule and has `review: true` until a person who knows the rules has read it (`tests/ride.py`, `tests/bank.py`).
 - One ride goes through more than one place, and never through the same place twice in a row when that can be helped.
-- The ride stops only for a decision (in Watch: for a rule). What was said about a wrong choice stays in the panel while you drive on.
+- The ride stops only for a decision (in Watch: for a rule). What was said about a wrong choice stays in the panel while you drive on, and is gone three seconds into the next street, so that it is never read as being about that street.
+- The names must not give the answer away either: a tram or a cyclist sometimes waits for you. Whoever ticks every tram and cyclist, or everybody, must fail.
+- The one line why is about everybody you could choose, also about who waits. A hint names every rule the street needs.
+- Nobody comes from or drives into a street that is not there: the junctions with shark teeth have three streets (`tests/ride.py`).
 - "Drive for me" or "Hold to drive" is a clear choice at the start. It is remembered and can be changed on the way.
 - "I know this, take the test" is at the start. A lesson with a drive is never marked as skipped.
 - Your place in a ride is kept at every street, also when you close the app.
 - `NEEDS` in `js/guide.js` says which rules a question card needs, so that a mistake in Practice leads back to exactly that rule.
 - Everybody's place follows from one clock. `tests/ride.py` drives every street of all three rides, for the right choice and every wrong one: nobody comes closer than 55 cm (two cars passing in a narrow street), nobody jumps, and who has priority goes first.
 
-**Movement.** The screen of a ride is built once. The plate on top, the street and the bar with the main button stand still; only the panel between them changes, with a short fade in the same place. The main button is always at the same spot. The next street fades in over the last picture. A press that began before the screen changed never counts as an answer. With reduced motion nothing moves: every stop is a still picture and streets where nothing is asked are left out. Without WebGL the same rides are flat maps with the same letters.
+**Movement.** The screen of a ride is built once. The plate on top, the street and the bar with the main button stand still; only the panel between them changes, with a short fade in the same place. The main button is always at the same spot. The next street fades in over the last picture. The camera does not swing with the car: round a bend it already looks where you will stand, and after a turn it follows slowly (`tests/guide.py camera`). A press that began before the screen changed never counts as an answer. With reduced motion nothing moves: every stop is a still picture and streets where nothing is asked are left out. Without WebGL the same rides are flat maps with the same letters.
 
 ### The rules of Priority in the three rides
 The situations are in `js/ride.js`, each with its source, its question (`from`) or `review`, and its why. Watch has 6 moments, Try 9 and 3 streets where nothing is asked, Test 10 and 2. Every rule is asked at least once in Try and in Test.
@@ -81,7 +84,7 @@ The situations are in `js/ride.js`, each with its source, its question (`from`) 
 "What's different here" in the exchange plan uses the same lesson steps, but still as cards.
 
 ## Movement and battery
-- **Nothing jumps.** The street, the bars and the main button stand still; only what changes fades in, in the same place. In a lesson you read, Next and Back change the words and the drawing and the page never goes back to the top (`toCard()` in `js/app.js`). `tests/learning.py` and `tests/guide.py` measure that the button does not move.
+- **Nothing jumps.** The street, the bars and the main button stand still; only what changes fades in, in the same place. In a lesson you read, Next and Back change the words and the drawing and the page never goes back to the top (`toCard()` in `js/app.js`). The drawing is small enough that the rule is in sight without scrolling. `tests/learning.py` and `tests/guide.py` measure that the button does not move.
 - One canvas and one copy of the street for the whole app. Only the chosen mood is loaded.
 - A picture is drawn only when something changes: you scroll in Learn, you drive, the light changes. Standing still costs nothing. Behind solid ink nothing is drawn.
 - The app is there before the street: first the text, then a small picture of the street, then the live one.

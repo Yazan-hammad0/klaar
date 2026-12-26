@@ -209,6 +209,8 @@ html.shell .gd{height:var(--app-h)}
 .res h3{margin:6px 0 2px;font-size:1rem;font-weight:600}
 .res .lamps{padding-inline:0;margin-bottom:6px}
 .res-n{margin:0 0 6px}
+.res .nextbar{background:#0E141B}
+.res-l li b{display:block;font-weight:600}
 .res-l{list-style:none;margin:0;padding:0}
 .res-l li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 6px;border-top:1px solid rgba(255,248,234,.16);line-height:1.35}
 .res-l li > span:only-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}

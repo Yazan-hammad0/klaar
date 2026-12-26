@@ -4,6 +4,7 @@ The guided lesson (three rides: watch, try, test; its traffic is in tests/ride.p
  - lesson: hold to drive or drive for me, the world stops, a mistake, back one rule; the main button never moves
  - rides: all three rides to the end, with wrong and right choices. What you miss in Try comes back, Test says nothing until the end; your place is kept
  - result: the traffic light, a question card leads back to exactly its rule, a mock exam has no street
+ - camera: it never swings
  - closed: the place in a ride survives closing the tab, closing the browser, and a browser that is stopped
  - saved: progress saved by the live version (tests/data/live-progress.json, made with version b221c196fe) opens unchanged
  - still: when nothing moves nothing is drawn, a mock exam shows no street, and the street starts without internet
@@ -365,6 +366,30 @@ def closed(b):
     print("closed: tab closed, browser closed, browser stopped: the place in the ride is kept")
 
 
+def camera(b):
+    """The camera never swings: round the bend up to a question, and after a turn. Worked out at 30 pictures a second."""
+    now = int(time.time() * 1000)
+    for ride, k, most in (("try", "t-beside", 65), ("try", "t-three", 65), ("test", "e-ring", 20)):
+        p = start(b, drive={"ride": {"at": now, "seen": now, "tried": now, "now": {"k": ride, "q": [k], "i": 0, "ans": {}, "back": {}}}})
+        go(p)
+        phase(p, "pre")
+        turns = """(function(end){ var G = KLAAR_GUIDE_LESSON, g = G.state(), a0 = null, m = 0, n = 0;
+          while (KLAAR_GUIDE_LESSON.state() === g && g.time < end - .05 && n++ < 900){ G.step(1 / 30); var c = G.frame().cam, a = Math.atan2(c.at[0] - c.eye[0], c.at[1] - c.eye[1]);
+            if (a0 != null) m = Math.max(m, Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))) * 30 * 180 / Math.PI); a0 = a; } return n < 900 ? m : 999; })"""
+        before = p.js(f"{turns}(0)")
+        skip(p)
+        phase(p, "stop")
+        after = 0
+        if ride == "try":
+            choose(p)
+            after = p.js(f"{turns}(KLAAR_GUIDE_LESSON.state().b.runs.good.T)")
+        check(before <= 20, f"{k}: the camera turns {before:.0f} degrees a second on the way to the question")
+        check(after <= most, f"{k}: the camera turns {after:.0f} degrees a second after the question")
+        check(not p.errors, f"{k}: page errors: {p.errors[:3]}")
+        b.close_pages()
+    print("camera: no swing on the way to a question, a calm turn after it")
+
+
 def offline(b):
     p = small(b.page(storage=state()))
     p.open()
@@ -401,11 +426,11 @@ def big(b):
     print("big: every button can be reached with letters twice as large")
 
 
-LIVE_PARTS = ("lesson", "result", "offline")
+LIVE_PARTS = ("camera", "lesson", "result", "offline")
 
 
 def main():
-    want = sys.argv[1:] or ["rides", "kept", "closed", "big", "lesson", "result", "offline"]
+    want = sys.argv[1:] or ["rides", "kept", "closed", "camera", "big", "lesson", "result", "offline"]
 
     def one(name):
         try:

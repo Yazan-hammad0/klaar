@@ -29,7 +29,7 @@ var WATCH = [
   {rule:"bikeFirst", src:RIGHT, map:cross([you("straight"), bike("a", "E", "straight")]), order:["a", "you"], points:{a:"A cyclist from your right"}, good:"The cyclist rides on first. You wait, then you go."},
   {rule:"tramFirst", src:RIGHT, map:cross([you("straight"), tram("W")], {rails:1}), order:["tram", "you"], points:{tram:"A tram from your left"}, good:"The tram goes first, although it comes from your left. Then you go."},
   {rule:"signsWin", src:SIGN, map:cross([you("straight"), car("a", "E", "right")], teeth("E")), order:["you", "a"], points:{a:"Shark teeth: this car waits"}, good:"You drive on. The car waits behind the shark teeth until you have passed."},
-  {rule:"turnStraight", from:"d21", src:TURN, text:"cycle path", map:cross([you("right"), bike("a", undefined, "straight", {x:142, y:165})], {cycle:1}), order:["a", "you"], points:{a:"The cyclist goes straight on"}, good:"She rides straight on first. Then you turn."},
+  {rule:"turnStraight", from:"d21", src:TURN, text:"cycle path", map:cross([you("right"), bike("a", undefined, "straight", {x:142, y:165})], {cycle:1}), order:["a", "you"], under:["a"], points:{a:"Goes straight on"}, good:"She rides straight on first. Then you turn."},
   {rule:"leftWaits", from:"x-d-85nudc", src:TURN, map:cross([you("left"), car("a", "N", "right")]), order:["a", "you"], points:{a:"It turns right, into the same street"}, good:"The oncoming car turns right first. Then you turn left."}
 ];
 /* nothing is asked here: you drive on, and there is traffic */
@@ -39,33 +39,34 @@ var FREE = {
   shops:{quiet:true, map:cross([you("straight"), car("a", "N", "straight"), car("b", "W", "right")], teeth("W")), order:["a", "you", "b"]},
   tram:{quiet:true, map:cross([you("straight"), car("a", "N", "straight")], {rails:1}), order:["a", "you"]}
 };
-/* TRY: another order, other sides, and often two others at once. why: one line, said after a wrong choice */
+/* TRY: another order, other sides, and often two others at once. why: one line, said after a wrong choice, about everybody you could choose.
+   also: other rules that the street needs; the hint names all of them */
 var TRY = [
-  {id:"t-both", rule:"bikeFirst", from:"d14", src:RIGHT, map:cross([you("straight"), car("a", "W", "straight"), bike("b", "E", "straight")]), order:["b", "you", "a"], why:"The cyclist comes from your right. The car comes from your left, so it waits."},
+  {id:"t-both", rule:"bikeFirst", from:"d14", src:RIGHT, map:cross([you("straight"), car("a", "W", "straight"), bike("b", "E", "straight")]), order:["b", "you", "a"], also:["rightFirst"], why:"The cyclist comes from your right. The car comes from your left, so it waits."},
   FREE.shops,
-  {id:"t-tram", rule:"tramFirst", from:"x-d-18lczxv", src:RIGHT, map:cross([you("straight"), tram("W"), car("a", "N", "left")], {rails:1}), order:["tram", "you", "a"], why:"A tram goes first from any side. The car turns left, so it waits for you."},
-  {id:"t-left", rule:"rightFirst", review:true, src:RIGHT, map:cross([you("straight"), car("a", "W", "straight")]), order:["you", "a"], why:"It comes from your left, so you are on its right."},
-  {id:"t-teeth", rule:"signsWin", review:true, src:SIGN, map:cross([you("right"), car("a", "W", "straight"), bike("b", undefined, "straight", {x:52, y:142, r:90})], teeth("S", {cycle:1})), order:["b", "a", "you"], why:"The shark teeth are yours: let the road and the cycle path go first."},
+  {id:"t-tram", rule:"tramFirst", from:"x-d-18lczxv", src:RIGHT, map:cross([you("straight"), tram("W"), car("a", "N", "left")], {rails:1}), order:["tram", "you", "a"], also:["turnStraight"], why:"A tram goes first from any side. The car turns left, so it waits for you."},
+  {id:"t-left", rule:"rightFirst", review:true, src:RIGHT, map:cross([you("straight"), bike("b", "W", "straight"), car("a", "E", "straight")]), order:["a", "you", "b"], also:["bikeFirst"], why:"The car comes from your right. The cyclist comes from your left, so that one waits."},
+  {id:"t-teeth", rule:"signsWin", review:true, src:SIGN, map:cross([you("right"), car("a", "W", "straight"), bike("b", undefined, "straight", {x:52, y:142, r:90})], teeth("S", {cycle:1})), order:["b", "a", "you"], why:"The shark teeth are yours, so the cyclist and the car both go first."},
   FREE.homes,
-  {id:"t-opp", rule:"turnStraight", review:true, src:TURN, map:cross([you("left"), car("a", "N", "straight"), car("b", "W", "right")], teeth("W")), order:["a", "you", "b"], free:["b"], why:"You turn, and the oncoming car goes straight on."},
+  {id:"t-opp", rule:"turnStraight", review:true, src:TURN, map:cross([you("left"), car("a", "N", "straight"), car("b", "W", "left")], teeth("W")), order:["a", "you", "b"], under:["b"], also:["signsWin"], why:"The oncoming car goes straight on. The other car has the shark teeth, so it waits."},
   {id:"t-turns", rule:"leftWaits", review:true, src:TURN, map:cross([you("right"), car("a", "N", "left")]), order:["you", "a"], why:"You turn into the same street, and the one who turns left waits."},
   FREE.avenue,
-  {id:"t-beside", rule:"turnStraight", from:"x-d-17ziao7", src:TURN, map:cross([you("right"), bike("b", undefined, "straight", BESIDE), car("a", "W", "straight")], {cycle:1}), order:["b", "you", "a"], why:"You turn, and the cyclist beside you goes straight on."},
+  {id:"t-beside", rule:"turnStraight", from:"x-d-17ziao7", src:TURN, map:cross([you("right"), bike("b", undefined, "straight", BESIDE), car("a", "W", "straight")], {cycle:1}), order:["b", "you", "a"], also:["rightFirst"], why:"The cyclist goes straight on. The car comes from your left, so it waits."},
   {id:"t-ring", rule:"signsWin", from:"x-d-1srv5k", src:SIGN, map:RING_IN, order:["a", "you"], why:"The shark teeth are yours, so the car on the roundabout goes first."},
-  {id:"t-three", rule:"rightFirst", from:"x-d-1u561sj", src:TURN, map:cross([you("left"), car("a", "N", "straight"), car("b", "E", "straight")]), order:["a", "b", "you"], why:"You turn left past the oncoming car, and the other car comes from your right."}
+  {id:"t-three", rule:"rightFirst", from:"x-d-1u561sj", src:TURN, map:cross([you("left"), car("a", "N", "straight"), car("b", "E", "straight")]), order:["a", "b", "you"], also:["turnStraight"], why:"You turn left past the oncoming car, and the other car comes from your right."}
 ];
 /* TEST: ten moments, none of them the same as in TRY */
 var TEST = [
   {id:"e-right", rule:"rightFirst", review:true, src:RIGHT, map:cross([you("straight"), car("a", "W", "straight"), car("b", "E", "straight")]), order:["b", "you", "a"], why:"One car comes from your right. The other has you on its right, so it waits."},
-  {id:"e-walk", rule:"turnStraight", from:"d22", review:true, src:TURN, map:cross([you("right"), {k:"ped", id:"b", x:152, y:126, path:"M152 120V80"}, car("a", "N", "left")]), order:["b", "you", "a"], why:"You turn into the street that the pedestrian is crossing."},
+  {id:"e-walk", rule:"turnStraight", from:"d22", review:true, src:TURN, map:cross([you("right"), {k:"ped", id:"b", x:152, y:126, path:"M152 120V80"}, car("a", "N", "left")]), order:["b", "you", "a"], why:"The pedestrian crosses the street you turn into. The car turns left, so it waits."},
   FREE.tram,
   {id:"e-tram", rule:"tramFirst", review:true, src:RIGHT, map:cross([you("straight"), tram("E"), car("a", "W", "straight")], {rails:1}), order:["tram", "you", "a"], why:"A tram goes first from any side. The car comes from your left, so it waits."},
   {id:"e-ring", rule:"signsWin", from:"x-d-bi92gc", src:SIGN, slow:true, map:RING_OUT, order:["a", "you"], why:"The shark teeth on your road are before the cycle path."},
   {id:"e-lefts", rule:"leftWaits", from:"x-d-1lkbsxo", src:TURN, map:cross([you("left"), car("a", "N", "right"), car("b", "E", "straight")]), order:["a", "b", "you"], why:"You turn left, so you wait for the oncoming car, and for the one from your right."},
   {id:"e-bikes", rule:"bikeFirst", review:true, src:RIGHT, map:cross([you("straight"), bike("b", "W", "straight"), car("a", "N", "left")]), order:["you", "b", "a"], why:"The cyclist comes from your left, and the car turns left. Both wait for you."},
   FREE.shops,
-  {id:"e-avenue", rule:"signsWin", review:true, src:SIGN, map:cross([you("straight"), car("a", "E", "right"), car("b", "N", "straight")], teeth("E")), order:["b", "you", "a"], free:["b"], why:"The car on your right stands behind shark teeth, so it waits."},
-  {id:"e-lane", rule:"turnStraight", from:"x-d-daoxca", review:true, src:TURN, map:cross([you("right"), bike("b", undefined, "straight", BESIDE), car("a", "N", "left")], {cycle:1}), order:["b", "you", "a"], why:"You turn, and the cyclist beside you goes straight on."},
+  {id:"e-avenue", rule:"signsWin", review:true, src:SIGN, map:cross([you("straight"), car("a", "E", "right"), car("b", "N", "left")], teeth("E")), order:["you", "b", "a"], why:"One car stands behind shark teeth, the other turns left. Both wait for you."},
+  {id:"e-lane", rule:"turnStraight", from:"x-d-daoxca", review:true, src:TURN, map:cross([you("right"), bike("b", undefined, "straight", BESIDE), car("a", "N", "left")], {cycle:1}), order:["b", "you", "a"], why:"The cyclist beside you goes straight on. The car turns left, so it waits."},
   {id:"e-many", rule:"bikeFirst", from:"x-d-1doaich", review:true, src:TURN, map:cross([you("left"), car("a", "N", "straight"), bike("b", "E", "straight"), car("c", "W", "right")], {cycle:1}), order:["a", "b", "c", "you"], free:["c"], why:"You turn left past the oncoming car, and the cyclist comes from your right."},
   {id:"e-both", rule:"tramFirst", review:true, src:RIGHT, map:cross([you("straight"), tram("W"), car("a", "E", "straight")], {rails:1}), order:["tram", "a", "you"], why:"A tram goes first from any side, and the car comes from your right."}
 ];

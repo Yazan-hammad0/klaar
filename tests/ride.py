@@ -2,11 +2,12 @@
 
 Every street of Watch, Try and Test, from the way in to the way out, for the right choice and for every wrong one. Nothing is drawn, so this is quick.
  - nobody ever comes closer than 55 cm to anybody (two cars that pass in a narrow street), nobody jumps, nobody drives faster than 45 km/h
+ - nobody drives into a street that is not there (three of the junctions have only three streets)
  - who has priority goes first in the picture, and you only go after them; after a wrong choice the one you forgot has to brake or wait
  - Try and Test ask every rule in situations that Watch, and each other, do not show; new ones come from the official page of their rule and wait for review
  - a ride in a new order every time holds every street once, goes through all the places and never asks the same rule twice in a row
 """
-import concurrent.futures, sys
+import concurrent.futures, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -33,6 +34,10 @@ DRIVE = r"""
     out.push(row); });
   return out; })
 """
+
+EXIT = {("S", "straight"): "N", ("S", "left"): "W", ("S", "right"): "E", ("N", "straight"): "S", ("N", "left"): "E", ("N", "right"): "W",
+        ("E", "straight"): "W", ("E", "left"): "S", ("E", "right"): "N", ("W", "straight"): "E", ("W", "left"): "N", ("W", "right"): "S"}
+CLOSED = {"S": "N", "E": "W", "W": "E"}     # the street with the shark teeth: there is none across from it
 
 RULES = r"""
 (function(){ var R = KLAAR_RIDE, G = KLAAR_GUIDE_LESSON, steps = {}; LESSONS.drive.Priority.forEach(function(s){ steps[s.scene] = s.src; });
@@ -71,6 +76,13 @@ def rules():
         check(not p.errors, f"rules: page errors: {p.errors[:3]}")
     check([m["rule"] for m in d["WATCH"]] == list(d["steps"]), "Watch is not the lesson, rule by rule")
     maps = [m["map"] for m in d["WATCH"]]
+    for ride in ("WATCH", "TRY", "TEST"):
+        for m in d[ride]:
+            j = json.loads(m["map"])
+            if j["g"] == "cross" and j.get("teeth"):
+                shut = CLOSED[j["teeth"][0]]
+                for i in j["items"]:
+                    check(i.get("at") != shut and EXIT.get((i.get("at"), i.get("go"))) != shut, f"{ride} {m['id']}: {i['id']} uses a street that is not there")
     for ride in ("TRY", "TEST"):
         asked = [m for m in d[ride] if not m["quiet"]]
         check({m["rule"] for m in asked} == set(d["order"]), f"{ride}: not every rule is asked: {sorted({m['rule'] for m in asked})}")

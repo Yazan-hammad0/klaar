@@ -843,7 +843,7 @@ function renderPrimer(v, entering){
   if (guided(lesson.track, lesson.topic) && !lesson.path) return openGuide(v, lesson);
   /* the page is built once. Next and Back change only the words and the drawing, in the same place: the street, the count and the button stand still */
   var L = lesson, P = L.primer, last;
-  v.innerHTML = feedHead() + '<article class="qcard lesson primer' + (entering ? " enter" : "") + '" id="qcard"><div class="eyebrow"><span>' + esc(L.topic) + '</span><span class="tag">Lesson</span><span class="pr-count tabular"></span></div><div class="les-hold"></div>' +
+  v.innerHTML = '<article class="qcard lesson primer' + (entering ? " enter" : "") + '" id="qcard"><div class="eyebrow"><span>' + esc(L.topic) + '</span><span class="tag">Lesson</span><span class="pr-count tabular"></span></div><div class="les-hold"></div>' +
     '<div class="nextbar les-foot"><button class="btn ghost" data-act="pr-back">Back</button><button class="btn" data-act="pr-next"></button></div></article>';
   var card = $("#qcard", v), hold = $(".les-hold", v), sx = null, sy = 0, rtl = window.I18N && I18N.rtl();
   function fill(){

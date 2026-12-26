@@ -118,7 +118,7 @@ function room(){ if (!el) return; var B = $(".gd-panel", el); el.classList.remov
   var r = $(".gd-road", el).getBoundingClientRect(); want = Math.max(-.06, Math.min(.3, .5 - (r.top + r.height * .5) / tall())); if (calm() || !g || !g.b) sh = want; wake(); points(); }
 /* the camera of a moment, for a free part of `high` pixels that starts at `top` */
 function seat(b, top, high){
-  var H = tall(), W = document.getElementById("street").clientWidth || innerWidth; high = Math.max(120, high); var c = C.camera(b.f, {k:high / W, steps:STEPS, fov:58});
+  var H = tall(), W = document.getElementById("street").clientWidth || innerWidth; high = Math.max(120, high); var c = C.camera(b.f, {k:high / W, steps:b.m.also || b.ids.length > 2 ? STEPS.slice(3) : STEPS, fov:58});
   return {eye:c.eye, at:c.at, fov:2 * Math.atan(Math.tan(c.fov * Math.PI / 360) * H / high) * 180 / Math.PI, shift:.5 - (top + high / 2) / H};
 }
 /* how much room is left once the words of the next stop are there: measured before you arrive, so that the camera goes there in one move */
@@ -129,8 +129,9 @@ function plan(o){
 var last = null;   /* between two streets the last picture stays */
 function frame(){
   if (!g || !g.b) return last; var b = g.b, l = b.at(g.how, g.time), me = l.filter(function(q){ return q.id === "you"; })[0], y = [me.x, me.y, me.turn], go = b.runs[g.how].go.you.from || 0;
-  if (soft){ heading = heading == null ? y[2] : heading + Math.atan2(Math.sin(y[2] - heading), Math.cos(y[2] - heading)) * soft; y[2] = heading; } else if (heading == null) heading = y[2]; else y[2] = heading;
-  var k = b.m.quiet ? 0 : g.time < 0 ? S.ease((g.time + 3.4) / 3.2) : g.how.indexOf("bad") ? 1 - S.ease((g.time - go - .7) / 2.8) : 1, near = follow(y); near.fov = 60; near.shift = sh;
+  if (b.m.slow){ var out = b.U.you.u.thing.turn; heading = y[2] = out; }   /* round a bend up to the question: the camera already looks where you will stand, and does not swing with the car */
+  else if (soft){ heading = heading == null ? y[2] : heading + Math.atan2(Math.sin(y[2] - heading), Math.cos(y[2] - heading)) * soft; y[2] = heading; } else if (heading == null) heading = y[2]; else y[2] = heading;
+  var k = b.m.quiet ? 0 : g.time < 0 ? S.ease((g.time + 3.4) / 3.2) : g.how.indexOf("bad") ? 1 - S.ease((g.time - go - .5) / 4.6) : 1, near = follow(y); near.fov = 60; near.shift = sh;
   var cam = g.cam ? S.between(near, g.cam, k) : near, blink = !speed || Math.floor(clock / .36) % 2 === 0; if (!blink) l.forEach(function(q){ q.blink = 0; });
   return last = {pack:b.pack, cam:cam, clock:clock, things:l.concat(S.walkers(clock, b.pack)), glows:blink ? C.glows(l) : [], marks:g.ph === "stop" ? b.f.marks : []};
 }
@@ -141,7 +142,7 @@ function tick(dt){
   if (!g || !g.b || KLAAR_ROAD.scene() !== "drive") return false;
   var bad = g.how.indexOf("bad") === 0, end = g.ph === "pre" ? 0 : (bad ? g.till : g.b.runs[g.how].T), moves = (g.ph === "pre" || g.ph === "after") && !still(), go = moves && (bad && g.ph === "after" || going2());
   speed += ((go ? 1 : 0) - speed) * Math.min(1, dt * (go ? 5 : 9)); if (!go && speed < .02) speed = 0;       /* the world slows down, it does not freeze in one frame */
-  if (moves){ g.time += dt * speed; clock += dt * speed; soft = Math.min(1, dt * speed * 5) || 1e-6; if (g.time >= end){ if (g.ph === "pre" && g.b.m.quiet) g.ph = "after"; else { g.time = end; if (g.ph === "pre"){ speed = 0; halt(); } else { arrive(); return true; } } } }
+  if (moves){ g.time += dt * speed; clock += dt * speed; soft = Math.min(1, dt * speed * 1.7) || 1e-6; if (g.time >= end){ if (g.ph === "pre" && g.b.m.quiet) g.ph = "after"; else { g.time = end; if (g.ph === "pre"){ speed = 0; halt(); } else { arrive(); return true; } } } }
   sh += (want - sh) * Math.min(1, dt * 5); if (Math.abs(want - sh) < .001) sh = want;
   setTimeout(points, 0);
   return speed > 0 || go || sh !== want;
@@ -158,7 +159,7 @@ function points(){
   if (map || !P.length) return; var cam = frame().cam, road = $(".gd-road", el).getBoundingClientRect(), base = box.getBoundingClientRect(), put = [];
   P.forEach(function(p, i){ var u = p[2], lab = box.children[i], w = lab.offsetWidth, h = lab.offsetHeight, q = S.project(cam, [u.thing.x, u.thing.y, u.high + .2]), x = Math.max(6, Math.min(road.width - w - 6, q[0] - base.left - w / 2)), y = Math.max(road.top - base.top + 4, q[1] - base.top - h);
     /* two labels never lie on each other: the second one goes under its owner, beside the first, or above it */
-    var low = S.project(cam, [u.thing.x, u.thing.y, 0])[1] - base.top + 2, free = function(c){ return c[0] >= 4 && c[0] + w <= road.width - 4 && put.every(function(o){ return !(c[0] < o[0] + o[2] + 2 && o[0] < c[0] + w + 2 && c[1] < o[1] + o[3] + 2 && o[1] < c[1] + h + 2); }); }, spot = [[x, y], [x, low], [x + w, y], [x - w, y], [x, y - h - 4]].filter(free)[0] || [x, y]; x = spot[0]; y = spot[1]; put.push([x, y, w, h]); lab.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)"; });
+    var low = S.project(cam, [u.thing.x, u.thing.y, 0])[1] - base.top + 2, free = function(c){ return c[0] >= 4 && c[0] + w <= road.width - 4 && put.every(function(o){ return !(c[0] < o[0] + o[2] + 2 && o[0] < c[0] + w + 2 && c[1] < o[1] + o[3] + 2 && o[1] < c[1] + h + 2); }); }, spot = ((b.m.under || []).indexOf(p[0]) >= 0 ? [[x, low]] : []).concat([[x, y], [x, low], [x + w, y], [x - w, y], [x, y - h - 4]]).filter(free)[0] || [x, y]; x = spot[0]; y = spot[1]; put.push([x, y, w, h]); lab.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)"; });
 }
 /* without a live street: the flat map of this moment, with the same letters */
 function flat(yes){
@@ -178,9 +179,11 @@ function enter(again){
     if (g !== wait || !el || !el.isConnected) return; S.fade();
     g = {b:b, k:k, kind:kind, only:only, how:"good", time:-R.PRE, ph:"pre", cap:null, pick:[], ride:only ? "watch" : n.k}; heading = null; soft = 0; flat(!ok); plate(only ? "" : n.k);
     if (!ok || calm()){ g.time = 0; if (ok){ g.cam = plan(words()); show(); } halt(); S.unfade(); return; }
-    put({panel:cap ? cap.html : "", cls:cap ? cap.cls : "", focus:false, main:"drive", row:switcher(), say:cap ? null : "You drive to the next street."}); if (!m.quiet) g.cam = plan(words()); sh = want; show(); S.unfade(); S.only([b.pack, ahead()]); if (m.quiet) setTimeout(fetchNext, 900); wake();
+    put({panel:cap ? cap.html : "", cls:cap ? cap.cls : "", focus:false, main:"drive", row:switcher(), say:cap ? null : "You drive to the next street."}); if (!m.quiet) g.cam = plan(words()); sh = want; show();
+    if (cap){ var here = g; setTimeout(function(){ if (g === here && g.ph === "pre") put({panel:"", focus:false, main:"drive", row:switcher()}); }, 3000); }   /* what was wrong in the last street: gone before the next one asks something */
+    S.unfade(); S.only([b.pack, ahead()]); if (m.quiet) setTimeout(fetchNext, 900); wake();
   }
-  var wait = g = {k:k, only:only, ph:"load", cap:cap, how:"good", time:0, b:null, kind:kind};
+  var wait = g = {k:k, only:only, ph:"load", cap:cap, how:"good", time:0, b:null, kind:kind, pick:[]};
   if (!S.live()) return go(false); if (S.has(b.pack)) return go(true);
   var late = setTimeout(function(){ if (g === wait) put({panel:shown.html, cls:shown.cls, focus:false, main:["One moment", function(){}], say:"The next street is loading."}); }, 700);
   S.place(b.pack).then(function(){ clearTimeout(late); go(true); }, function(){ clearTimeout(late); go(false); });
@@ -202,7 +205,7 @@ function words(){
     if (b.first.length && !still()) row.push(["gd-bad", "See a mistake", mistake]);
     return {cls:"gd-p", panel:'<h2>' + esc(st ? st.h : who(b)) + '</h2><p>' + esc(st ? st.t : m.why) + '</p>' + (st ? '<p class="gd-why"><b>Why?</b> ' + esc(st.why) + '</p>' : "") + ctx.src(st ? st.src : m.src), row:row, main:["Drive on", function(){ play("good"); }], say:"The car stops. " + R.scene(b) + " " + others(b)};
   }
-  return {cls:"gd-p gd-ask", panel:'<h2>' + mine(b) + ' Who goes before you?</h2><p class="sr-only">' + esc(R.scene(b)) + '</p><div class="gd-who" role="group" aria-label="Who goes before you?">' + b.ids.filter(function(i){ return i !== "you"; }).map(function(i){ return '<button data-who="' + i + '" aria-pressed="false"><i aria-hidden="true">' + letter(b, i) + '</i><span>' + called(b, i) + '<span class="sr-only">, ' + esc(R.side(b, i)) + '</span></span></button>'; }).join("") + '</div>' + (g.ride === "try" ? '<p class="gd-hint" hidden>' + esc(step(m.rule).t) + '</p>' : ""),
+  return {cls:"gd-p gd-ask", panel:'<h2>' + mine(b) + ' Who goes before you?</h2><p class="sr-only">' + esc(R.scene(b)) + '</p><div class="gd-who" role="group" aria-label="Who goes before you?">' + b.ids.filter(function(i){ return i !== "you"; }).map(function(i){ return '<button data-who="' + i + '" aria-pressed="false"><i aria-hidden="true">' + letter(b, i) + '</i><span>' + called(b, i) + '<span class="sr-only">, ' + esc(R.side(b, i)) + '</span></span></button>'; }).join("") + '</div>' + (g.ride === "try" ? '<p class="gd-hint" hidden>' + "Think of " + [m.rule].concat(m.also || []).map(function(r){ return "“" + esc(NAMES[r]) + "”"; }).join(" and ") + ".</p>" : ""),
     row:[["", "Tap everybody you let go first"]].concat(g.ride === "try" ? [["gd-hint", "Hint", hint]] : []), main:["I go first", confirm], say:"The car stops. " + R.scene(b)};
 }
 function others(b){ return b.ids.filter(function(i){ return i !== "you"; }).map(function(i){ return called(b, i) + " " + R.side(b, i) + "."; }).join(" "); }
@@ -210,7 +213,7 @@ function others(b){ return b.ids.filter(function(i){ return i !== "you"; }).map(
 function called(b, id){ var n = R.name(b, id); return / car$/.test(n) && (g && g.map || !S.live()) ? "Car " + letter(b, id) : n; }
 function list(b, ids){ return ids.map(function(i){ var n = called(b, i); return (/^Car /.test(n) ? "" : "the ") + n.charAt(0).toLowerCase() + n.slice(1); }).join(" and "); }
 function who(b){ if (!b.first.length) return "You go first"; var t = list(b, b.first); return t.charAt(0).toUpperCase() + t.slice(1) + (b.first.length > 1 ? " go" : " goes") + " before you"; }
-function hint(){ var h = $(".gd-panel .gd-hint", el), b = $('.gd-row [data-act="gd-hint"]', el); h.hidden = !h.hidden; b.textContent = h.hidden ? "Hint" : "Hide the hint"; b.setAttribute("aria-expanded", String(!h.hidden)); shown.html = "*"; resized(); }
+function hint(){ var h = $(".gd-panel .gd-hint", el), b = $('.gd-row [data-act="gd-hint"]', el); h.hidden = !h.hidden; b.textContent = h.hidden ? "Hint" : "Hide"; b.setAttribute("aria-expanded", String(!h.hidden)); shown.html = "*"; resized(); }
 
 /* ---- you decide ---- */
 function chips(){ $$("[data-who]", el).forEach(function(b){ b.addEventListener("click", function(){ pick(b.getAttribute("data-who")); }); }); }
@@ -268,8 +271,8 @@ function result(fresh){
   var t = save.test, need = Math.ceil(t.n * PASS), pass = t.ok >= need, green = !!save.green, c = ctx; close(true);
   KLAAR_ROAD.result(green ? "green" : "red", fresh);
   c.v.innerHTML = '<article class="qcard unit-done res' + (fresh ? " enter" : "") + '"><h2 tabindex="-1">' + (pass ? "Priority is klaar" : "Not klaar yet") + '</h2><div class="lamps" role="img" aria-label="' + t.ok + ' of ' + t.n + ' right">' + (t.ans || []).map(function(a){ return '<i class="' + (a ? "ok" : "no") + '"></i>'; }).join("") + '</div><p class="res-n">' + t.ok + ' of ' + t.n + ' right. ' +
-    (pass ? "The light is green." : green ? "The light stays green, you passed before." : "The light turns green at " + need + ".") + '</p>' + (t.miss.length ? '<h3>What you missed</h3><ul class="res-l">' + t.miss.filter(moment).map(function(k){ var b = R.build(moment(k)); return '<li><span>' + esc(who(b)) + '</span><button class="small" data-miss="' + k + '" aria-label="Watch again: ' + esc(who(b)) + '">Watch</button></li>'; }).join("") + '</ul>' : "") +
-    '<p class="unit-next">' + OWN + '</p><div class="fb-actions"><button class="btn ghost" data-act="res-cards">Practise with questions</button>' + (pass ? '<button class="btn ghost" data-act="res-again">Drive again</button>' : '<button class="btn ghost" data-act="res-out">Stop here</button>') + '<button class="btn pop" data-act="res-go">' + (pass ? "Go on" : "Drive the test again") + '</button></div></article>';
+    (pass ? "The light is green." : green ? "The light stays green, you passed before." : "The light turns green at " + need + ".") + '</p>' + (t.miss.length ? '<h3>What you missed</h3><ul class="res-l">' + t.miss.filter(moment).map(function(k){ var b = R.build(moment(k)); return '<li><span><b>' + esc(NAMES[b.m.rule]) + '</b>' + esc(who(b)) + '</span><button class="small" data-miss="' + k + '" aria-label="Watch again: ' + esc(NAMES[b.m.rule] + ". " + who(b)) + '">Watch</button></li>'; }).join("") + '</ul>' : "") +
+    '<p class="unit-next">' + OWN + '</p><div class="fb-actions"><button class="btn ghost" data-act="res-cards">Practise with questions</button>' + (pass ? '<button class="btn ghost" data-act="res-again">Drive again</button>' : '<button class="btn ghost" data-act="res-out">Stop here</button>') + '</div><div class="nextbar"><button class="btn pop" data-act="res-go">' + (pass ? "Go on" : "Drive the test again") + '</button></div></article>';
   function tap(a, f){ var b = $('[data-act="' + a + '"]', c.v); if (b) b.addEventListener("click", f); }
   tap("res-cards", c.cards); tap("res-out", c.leave); tap("res-go", pass ? c.next : again); tap("res-again", again); function again(){ open(c); start("test"); }
   $$("[data-miss]", c.v).forEach(function(b){ b.addEventListener("click", function(){ var o = Object.assign({}, c, {only:b.getAttribute("data-miss"), backTo:"Back to the result", back:function(){ ctx = c; save = c.ride(); result(false); }}); open(o); }); }); $("h2", c.v).focus({preventScroll:true});
@@ -288,6 +291,6 @@ function open(c){
 /* the street came while you were already in the lesson */
 S.whenReady(function(){ if (g && !g.b && g.ph === "rest") room(); });
 
-return {NEEDS:NEEDS, ORDER:ORDER, NAMES:NAMES, RIDES:RIDES, open:open, close:function(){ close(); }, pause:function(){ if (g) close(); }, state:function(){ return g; }, moment:moment, mixed:function(list, shuffle){ var c = ctx; ctx = {shuffle:shuffle}; try{ return mixed(list); } finally { ctx = c; } }, frame:function(){ return g && g.b ? frame() : null; }, skip:function(){ if (g && g.b) g.time = g.ph === "pre" ? -.05 : g.b.runs[g.how].T - .05; wake(); }};
+return {NEEDS:NEEDS, ORDER:ORDER, NAMES:NAMES, RIDES:RIDES, open:open, close:function(){ close(); }, pause:function(){ if (g) close(); }, state:function(){ return g; }, moment:moment, mixed:function(list, shuffle){ var c = ctx; ctx = {shuffle:shuffle}; try{ return mixed(list); } finally { ctx = c; } }, frame:function(){ return g && g.b ? frame() : null; }, step:function(dt){ return tick(dt); }, skip:function(){ if (g && g.b) g.time = g.ph === "pre" ? -.05 : g.b.runs[g.how].T - .05; wake(); }};
 })();
 window.KLAAR_GUIDE_LESSON = KLAAR_GUIDE_LESSON;

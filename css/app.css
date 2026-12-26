@@ -160,6 +160,8 @@ html.shell .toast{bottom:auto;top:calc(var(--app-h) - var(--tabbar) - env(safe-a
 .visual svg{width:96px;height:96px}
 .lscene{margin:0 0 16px}
 .lscene svg{display:block;width:100%;max-width:max(240px,42vh);margin:0 auto;aspect-ratio:1;border-radius:var(--r)}
+.primer .lscene{margin-bottom:12px}
+.primer .lscene svg{max-width:max(180px,29vh)}   /* the rule itself has to be in sight without scrolling */
 .inrow{margin-top:8px}
 
 /* ---------- answers: cream boards ---------- */
