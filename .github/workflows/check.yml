@@ -54,6 +54,17 @@ jobs:
         run: python3 tests/look.py
       - name: The test drive
         run: python3 tests/drive.py
+  # the lesson, the questions and the places: side by side with the screens, for the same reason
+  street:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHROME: /usr/bin/google-chrome
+      CHROME_FLAGS: --no-sandbox
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: The guided lesson and the street in the app
         run: python3 tests/guide.py
       - name: The traffic of the three rides

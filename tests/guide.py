@@ -160,6 +160,16 @@ def lesson(b):
     p.wait("KLAAR_GUIDE_LESSON.state().k === 'bikeFirst' && KLAAR_GUIDE_LESSON.state().ph === 'pre'", 60)
     skip(p)     # it drives by itself now
     phase(p, "stop")
+    go(p)       # and on to the next rule without another touch: nothing on the way asks for one
+    p.wait("KLAAR_GUIDE_LESSON.state().ph === 'after'")
+    skip(p)
+    p.wait("KLAAR_GUIDE_LESSON.state().k === 'tramFirst' && KLAAR_GUIDE_LESSON.state().ph === 'pre'", 60)
+    skip(p)
+    phase(p, "stop")
+    tap(p, "[data-act=gd-back]")
+    p.wait("KLAAR_GUIDE_LESSON.state().k === 'bikeFirst' && KLAAR_GUIDE_LESSON.state().ph === 'pre'", 60)
+    skip(p)
+    phase(p, "stop")
     tap(p, "[data-act=gd-back]")
     p.wait("KLAAR_GUIDE_LESSON.state().k === 'rightFirst' && KLAAR_GUIDE_LESSON.state().ph === 'pre'", 60)
     skip(p)

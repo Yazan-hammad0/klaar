@@ -139,7 +139,7 @@ function frame(){
 function wake(){ if (g && g.b && S.live() && !g.map) S.play(tick); }
 function tick(dt){
   if (!g || !g.b || KLAAR_ROAD.scene() !== "drive") return false;
-  var bad = g.how.indexOf("bad") === 0, end = g.ph === "pre" ? 0 : g.b.runs[g.how].T + (bad ? 1 : 0), moves = (g.ph === "pre" || g.ph === "after") && !still(), go = moves && (bad && g.ph === "after" || going2());
+  var bad = g.how.indexOf("bad") === 0, end = g.ph === "pre" ? 0 : (bad ? g.till : g.b.runs[g.how].T), moves = (g.ph === "pre" || g.ph === "after") && !still(), go = moves && (bad && g.ph === "after" || going2());
   speed += ((go ? 1 : 0) - speed) * Math.min(1, dt * (go ? 5 : 9)); if (!go && speed < .02) speed = 0;       /* the world slows down, it does not freeze in one frame */
   if (moves){ g.time += dt * speed; clock += dt * speed; soft = Math.min(1, dt * speed * 5) || 1e-6; if (g.time >= end){ if (g.ph === "pre" && g.b.m.quiet) g.ph = "after"; else { g.time = end; if (g.ph === "pre"){ speed = 0; halt(); } else { arrive(); return true; } } } }
   sh += (want - sh) * Math.min(1, dt * 5); if (Math.abs(want - sh) < .001) sh = want;
@@ -229,9 +229,10 @@ function confirm(){
   g.cap = a.ok ? null : {cls:"gd-cap gd-no", html:'<h2>Not quite. ' + esc(who(b)) + '</h2><p>' + esc(b.m.why) + '</p>'};
   play(a.how, a.ok ? {cls:"gd-cap gd-yes", html:"<h2>Correct</h2>"} : g.cap);
 }
-/* and this is what it does */
+/* and this is what it does. After a mistake the ride goes on a moment after everybody stands still */
+function still2(b, how){ var T = b.runs[how].T, z = b.at(how, T), t = T; while (t > .5 && b.at(how, t - .1).every(function(q, i){ return Math.hypot(q.x - z[i].x, q.y - z[i].y) < .15; })) t -= .1; return Math.min(T + 1, t + 1.3); }
 function play(how, cap){
-  var bad = how.indexOf("bad") === 0, b = g.b; g.how = how; g.ph = "after"; g.time = 0; speed = 0; heading = null; soft = 0; paused = latch = false; cap = cap || (g.kind === "watch" && b.m.good ? {cls:"gd-cap gd-yes", html:'<h2 class="gd-plain">' + esc(b.m.good) + '</h2>'} : {html:"", cls:""});
+  var bad = how.indexOf("bad") === 0, b = g.b; g.how = how; g.ph = "after"; g.time = 0; g.till = bad ? still2(b, how) : 0; speed = 0; heading = null; soft = 0; paused = latch = false; cap = cap || (g.kind === "watch" && b.m.good ? {cls:"gd-cap gd-yes", html:'<h2 class="gd-plain">' + esc(b.m.good) + '</h2>'} : {html:"", cls:""});
   var o = {panel:cap.html, cls:cap.cls, main:"drive", row:switcher(), say:cap.html.replace(/<[^>]*>/g, " ") || "You drive on.", focus:false};
   if (still()){ if (!g.map){ g.time = bad ? b.runs[how].T : Math.min(b.runs[how].T, (b.runs[how].go.you.from || 0) + .2); } if (!cap.html) return arrive(); o.main = ["Go on", arrive]; o.row = []; o.focus = true; g.cap = null; put(o); S.need(); return; }
   if (bad){ o.main = ["Go on", arrive]; o.row = []; } put(o); wake();
