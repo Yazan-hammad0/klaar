@@ -83,7 +83,7 @@ class _Socket:
 class Browser:
     """webgl=False is a phone that cannot draw the street live: the app then shows its still pictures. The tests of what the app
     does use that, because a computer without a graphics card draws the street so slowly that everything else has to wait.
-    tests/guide.py and tests/drive.py look at the live street."""
+    tests/guide.py, drive.py, look.py, places.py and scene.py look at the live street."""
     def __init__(self, webgl=False):
         self.gl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] if webgl else ["--disable-3d-apis"]
 

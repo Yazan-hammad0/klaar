@@ -511,6 +511,7 @@ var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 L13 8 L4
 
 /* ---------------- shared question renderer ---------------- */
 function visualFor(q){
+  var set = window.KLAAR_SCENE ? KLAAR_SCENE.html(q) : ""; if (set) return set;   /* the same situation in the street; where that does not fit, the flat map */
   if (q.map && window.KLAAR_MAP) return '<div class="visual mpv">' + KLAAR_MAP(q.map) + '</div>';
   if (q.view && window.KLAAR_VIEW) return '<div class="visual dv">' + KLAAR_VIEW(q.view) + '</div>';
   if (q.sign && DRIVE.signSvg) return '<div class="visual" role="img" aria-label="Picture for this question">' + DRIVE.signSvg(q.sign).replace("<svg ", '<svg aria-hidden="true" ') + '</div>';

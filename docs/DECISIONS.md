@@ -2,6 +2,9 @@
 
 Newest first.
 
+## Questions in the street (26 December 2026)
+A question keeps its `map`: that is the source. The app sets the same situation in the street and shows it as a still. A situation is never bent to fit a place: what does not fit keeps its flat map. The mock exam shows the same stills and changes in nothing else.
+
 ## The new look first (25 December 2026)
 The founder drove the test drive and chose its look for the whole app. The look goes live together with the bug fixes of `fix/lost-progress`, not before. Nobody uses the app yet, so quality comes before speed. The first stage is on `look/app`: he plays it before the rest is built. The test drive replaces the green light look of before.
 

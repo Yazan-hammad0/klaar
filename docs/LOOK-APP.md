@@ -91,6 +91,7 @@ Rules for a lesson built this way:
 | File | What it does |
 |---|---|
 | `js/street.js` | The one street behind the app: loading, moods, camera places, the traffic light, stills |
+| `js/scene.js` | The questions in the street: from the flat map to a still in a fitting place |
 | `js/road.js` | What each screen shows in the street, and Learn as a road |
 | `js/guide.js` | The guided lesson: who is where at every moment, and its screen |
 | `css/street.css` | Today, Learn, the lesson, questions and results. `css/app.css` has everything else |
@@ -107,3 +108,37 @@ Rules for a lesson built this way:
 | Everything there is: all moods and all still pictures | 6.6 MB, which no phone needs |
 
 The app itself opens first; the street follows. Without WebGL the 1.27 MB is not downloaded, only the pictures you come to.
+
+## Questions in the street
+`js/scene.js` reads the `map` a question already has and sets the same people, directions, signs, lines and light in a place that has them. Nothing is written per question. Your arrow is amber, the others are cream. The picture shows the situation, never the answer.
+
+- **One still per question**, drawn when the question opens, kept in memory for the last 16. No picture files, nothing keeps drawing. Practice and the mock exam use the same still.
+- **The camera** sits behind your car and rises until everybody is in the picture and nobody hides behind somebody else.
+- **The flat map stays** without WebGL, when a place does not load, and for what does not fit.
+- **In the dark** a question picture is exposed longer than the street, and the others get light colours, so that everybody can be seen.
+- `tests/scene.py` compares every picture with its map: who, from where, to where, signs, lines and lights, room between everybody, and whether everybody can be seen.
+
+21 of 40 maps of the Priority topics are in the street. What a place adds: the sign that belongs to a line the map does draw (zebra sign, bus stop sign, roundabout sign, give-way sign beside the shark teeth), the cycle path around the roundabout, tram rails without a tram (x-d-17ziao7, x-d-daoxca, x-d-d9ge3j where the map has none), and parked cars.
+
+These 19 stay flat, because the place, a sign or a marking is not there yet:
+
+| Question | What is missing |
+|---|---|
+| d15 | Tram rails on a junction without markings: ours has painted cycle lanes |
+| d16 | A petrol station |
+| d17 | An unpaved road |
+| d23, x-d-bxcsyi | A motorway |
+| d25 | A home zone (woonerf) |
+| d26 | Somebody with a white cane |
+| d27 | A junction with flashing amber lights |
+| x-d-1qgcjm5 | A junction without markings that is wide enough for a bus |
+| x-d-166xi10 | A road outside the built-up area |
+| x-d-1e00a4d | A road with two lanes your way |
+| x-d-b8cz2c | A roundabout without signs and shark teeth |
+| x-d-8wa5t9 | A roundabout outside the built-up area |
+| x-d-1weu7br | A light for pedestrians |
+| x-d-18jpjfr | A tram stop without a platform |
+| x-d-1te92mi | A zebra crossing over tram rails |
+| x-d-x6yg6y | A side street behind a raised kerb |
+| x-d-tq8eb | Shark teeth without a sign |
+| x-d-1kqmofo | A moped |

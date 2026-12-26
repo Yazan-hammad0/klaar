@@ -3,11 +3,11 @@ const VERSION = "a9299ae34d";
 const CACHE = "klaar-" + VERSION;
 // Kept across releases. A clip's name is a hash of its text, so bump the number here if you re-record existing clips.
 const AUDIO = "klaar-audio-1";
-// The street (look/a2/drive/data) and its still pictures. Big, and they change less often than the app, so they have a cache of their own.
+// The street (look/a2/drive/data), the places of the questions (look/a2/places/<name>/) and its still pictures. Big, and they change less often than the app, so they have a cache of their own.
 // release.py stamps a new name when one of them changes. Only what this phone really uses is in here: one mood, not four.
 const STREET = "klaar-street-0";
-const isStreet = rest => /^(look\/a2\/drive\/data|street\/stills)\/(?!mood-)[\w.-]+$/.test(rest);   // the four small mood pictures belong to the app
-const SHELL = ["./", "./css/app.css", "./css/street.css", "./js/i18n-data.js", "./js/i18n.js", "./js/content.js", "./js/lessons.js", "./js/untaught.js", "./js/view.js", "./js/map.js", "./js/glossary.js", "./js/stats.js", "./js/config.js", "./js/backend.js", "./look/a2/drive/draw.js", "./js/street.js", "./js/road.js", "./js/guide.js", "./js/app.js", "./js/sync.js", "./js/shell.js", "./js/exchange.js", "./js/setup.js", "./js/onboard.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./street/stills/mood-evening.webp", "./street/stills/mood-night.webp", "./street/stills/mood-morning.webp", "./street/stills/mood-misty.webp", "./fonts/overpass-latin-wght-normal.woff2"];
+const isStreet = rest => /^(look\/a2\/drive\/data|look\/a2\/places\/\w+|street\/stills)\/(?!mood-)[\w.-]+$/.test(rest);   // the four small mood pictures belong to the app
+const SHELL = ["./", "./css/app.css", "./css/street.css", "./js/i18n-data.js", "./js/i18n.js", "./js/content.js", "./js/lessons.js", "./js/untaught.js", "./js/view.js", "./js/map.js", "./js/glossary.js", "./js/stats.js", "./js/config.js", "./js/backend.js", "./look/a2/drive/draw.js", "./js/street.js", "./look/a2/places/place.js", "./js/scene.js", "./js/road.js", "./js/guide.js", "./js/app.js", "./js/sync.js", "./js/shell.js", "./js/exchange.js", "./js/setup.js", "./js/onboard.js", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./street/stills/mood-evening.webp", "./street/stills/mood-night.webp", "./street/stills/mood-morning.webp", "./street/stills/mood-misty.webp", "./fonts/overpass-latin-wght-normal.woff2"];
 // "no-cache" asks the server about every file, so nothing stale gets in, and a file the phone already has is not sent twice.
 // addAll is all or nothing: if one file does not arrive, the old version stays in charge.
 self.addEventListener("install", e => {
@@ -36,7 +36,7 @@ self.addEventListener("fetch", e => {
   // news is fetched fresh whenever the phone is online; never cache it here
   if (rest === "news.json") return;
   if (/^audio\/[^\/]+\.mp3$/.test(rest)) { e.respondWith(clip(url.href, req.headers.get("range"))); return; }
-  if (/^look\//.test(rest) && !isStreet(rest) && rest !== "look/a2/drive/draw.js") return;   // the look previews are pages of their own
+  if (/^look\//.test(rest) && !isStreet(rest) && rest !== "look/a2/drive/draw.js" && rest !== "look/a2/places/place.js") return;   // the look previews are pages of their own
   if (isStreet(rest)) { e.respondWith(caches.open(STREET).then(c => street(c, url.href))); return; }
   // The page and its files all come from this version's own cache, so an old page never runs with new files or the other
   // way round. A new release arrives as a new sw.js with a full cache of its own; shell.js then reloads or offers to.

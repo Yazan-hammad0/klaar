@@ -40,7 +40,8 @@ function walkers(clock){
 function tram(x, y, front){ return {mesh:"tram", x:x, y:y, z:Math.abs(x) < 20 ? .11 : .02, turn:0, half:1.15, len:11.8, dark:.8, front:front, beam:mood === "night" ? 1.1 : 0}; }
 
 /* ---- our own additions: a traffic light, paint, the shadow of the pole. Drawn after the street, with its depth ---- */
-function Extra(gl){
+/* cv: the canvas it draws on; num(): the light of the street that is on it (a place has its own) */
+function Extra(gl, cv, num){
   var COMMON = "#version 300 es\nprecision highp float;", LIT = COMMON + `
 in vec3 w, n, c; flat in float lamp; out vec4 o; uniform vec3 eye, sunDir, sun, hazeCol, par, tintLo, tintHi, cube[6], on; uniform float night;
 vec3 film(vec3 x){ x = max(x * .6, 0.); return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.); }
@@ -53,7 +54,7 @@ void main(){ vec3 N = normalize(n), q = N * N; vec3 E = q.x * cube[N.x > 0. ? 0 
   var VG = COMMON + "in vec4 pos; in vec4 col; uniform mat4 vp; uniform float px; out vec4 c; void main(){ gl_Position = vp * vec4(pos.xyz, 1.); gl_PointSize = clamp(pos.w * px / gl_Position.w, 1., 400.); c = col; }", FG = COMMON + "in vec4 c; out vec4 o; void main(){ float r = length(gl_PointCoord - .5) * 2.; o = vec4(c.rgb * pow(clamp(1. - r, 0., 1.), 2.4) * c.a, 0.); }";
   function program(v, f, names){ var p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function(q){ var s = gl.createShader(q[0]); gl.shaderSource(s, q[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); });
     names.forEach(function(n, i){ gl.bindAttribLocation(p, i, n); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return {p:p, u:function(n){ return gl.getUniformLocation(p, n); }}; }
-  var lit = program(V, LIT, ["pos", "nor", "col", "id"]), flat = program(VP, FP, ["pos"]), glow = program(VG, FG, ["pos", "col"]);
+  var lit = program(V, LIT, ["pos", "nor", "col", "id"]), flat = program(VP, FP, ["pos"]), plain = program(VP, COMMON + "uniform vec3 rgb; out vec4 o; void main(){ o = vec4(rgb, 1.); }", ["pos"]), glow = program(VG, FG, ["pos", "col"]);
   /* the shape: a pole in black and white, a black shield with a white edge, three lamps with a hood */
   var P = [];
   function face(a, b, c, d, n, k, id){ [a, b, c, a, c, d].forEach(function(p){ P.push(p[0], p[1], p[2], n[0], n[1], n[2], k[0], k[1], k[2], id || 0); }); }
@@ -65,36 +66,42 @@ void main(){ vec3 N = normalize(n), q = N * N; vec3 E = q.x * cube[N.x > 0. ? 0 
       if (Math.sin(a + .13) > -.3) face([r * 1.1 * Math.cos(a), -.2, z + r * 1.1 * Math.sin(a)], [r * 1.1 * Math.cos(b), -.2, z + r * 1.1 * Math.sin(b)], [r * 1.1 * Math.cos(b), -.4, z + r * 1.1 * Math.sin(b)], [r * 1.1 * Math.cos(a), -.4, z + r * 1.1 * Math.sin(a)], [Math.cos(a) * .7, 0, Math.sin(a) * .7], dark); } });
   function made(data, spec, per){ var va = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (data) gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); var o = 0; spec.forEach(function(n, i){ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, per * 4, o * 4); o += n; }); gl.bindVertexArray(null); return {va:va, b:b}; }
   var pole = made(P, [3, 3, 3, 1], 10), quads = made(null, [3], 3), dots = made(null, [4, 4], 8), count = P.length / 10;
-  function cubes(x, y){ var i = x < 9 ? Math.max(0, Math.min(8.99, (y + 170) / 20)) : 10 + Math.max(0, Math.min(20, (x - 12) / 10)), a = Math.floor(i), b = Math.min(a + 1, 30), o = new Float32Array(18); for (var k = 0; k < 18; k++) o[k] = numbers.cubes[a][k / 3 | 0][k % 3] * (1 - i + a) + numbers.cubes[b][k / 3 | 0][k % 3] * (i - a); return o; }
+  function cubes(x, y){ var i = x < 9 ? Math.max(0, Math.min(8.99, (y + 170) / 20)) : 10 + Math.max(0, Math.min(20, (x - 12) / 10)), a = Math.floor(i), b = Math.min(a + 1, 30), o = new Float32Array(18); for (var k = 0; k < 18; k++) o[k] = num().cubes[a][k / 3 | 0][k % 3] * (1 - i + a) + num().cubes[b][k / 3 | 0][k % 3] * (i - a); return o; }
   function bright(x, y){ return cubes(x, y).reduce(function(a, b){ return a + b / 18; }, 0); }
   function lay(vp, list, k, times){ if (!list.length) return; gl.useProgram(flat.p); gl.uniformMatrix4fv(flat.u("vp"), false, vp); gl.uniform1f(flat.u("k"), k); gl.bindVertexArray(quads.va); gl.bindBuffer(gl.ARRAY_BUFFER, quads.b); var v = []; list.forEach(function(q){ [0, 1, 2, 0, 2, 3].forEach(function(i){ v.push(q[i][0], q[i][1], q[i][2] || .016); }); }); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW);
     gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.SRC_COLOR); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); for (var i = 0; i < times; i++) gl.drawArrays(gl.TRIANGLES, 0, v.length / 3); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); }
   return function(f, vp){
-    var nt = mood === "night", L = f.light, g = (f.glows || []).slice(), S = numbers.sunDir;
+    var nt = mood === "night", L = f.light, g = (f.glows || []).slice(), S = num().sunDir;
     /* paint lets the light and the shadows of the street show through: it makes what is there about three times lighter */
     lay(vp, f.paint || [], .86, 2);
     if (L){
       var on = L.on === "red" ? [1, 0, 0] : L.on === "amber" ? [0, 1, 0] : [0, 0, 1], c = Math.cos(L.turn || 0), s = Math.sin(L.turn || 0), gain = Math.max(.75, Math.min(nt ? 1.2 : 2.2, Math.pow(bright(1.6, -60) / Math.max(.001, bright(f.cam.at[0], f.cam.at[1])), .6)));
-      if (numbers.sun[0] > .01){ var k = 1 / S[2], x = -S[0] * k, y = -S[1] * k, h = Math.min(3.4, 3 / Math.hypot(x, y) * 3); lay(vp, [[[L.x - .05, L.y - .05, L.z + .016], [L.x + .05, L.y + .05, L.z + .016], [L.x + x * h + .05, L.y + y * h + .05, L.z + .016], [L.x + x * h - .05, L.y + y * h - .05, L.z + .016]]], .33, 1); }
-      gl.useProgram(lit.p); var u = lit.u; gl.uniformMatrix4fv(u("vp"), false, vp); gl.uniform3f(u("at"), L.x, L.y, L.z); gl.uniform2f(u("turn"), c, s); gl.uniform3fv(u("eye"), f.cam.eye); gl.uniform3fv(u("sunDir"), S); gl.uniform3fv(u("sun"), numbers.sun); gl.uniform3fv(u("hazeCol"), numbers.haze[0]); gl.uniform3f(u("par"), numbers.ev * gain * (nt ? 1.7 : 1), numbers.haze[1], numbers.haze[2]); gl.uniform3fv(u("tintLo"), numbers.tint[1]); gl.uniform3fv(u("tintHi"), numbers.tint[0]); gl.uniform3fv(u("cube"), cubes(L.x, L.y)); gl.uniform3fv(u("on"), on); gl.uniform1f(u("night"), nt ? 1 : 0);
+      if (num().sun[0] > .01){ var k = 1 / S[2], x = -S[0] * k, y = -S[1] * k, h = Math.min(3.4, 3 / Math.hypot(x, y) * 3); lay(vp, [[[L.x - .05, L.y - .05, L.z + .016], [L.x + .05, L.y + .05, L.z + .016], [L.x + x * h + .05, L.y + y * h + .05, L.z + .016], [L.x + x * h - .05, L.y + y * h - .05, L.z + .016]]], .33, 1); }
+      gl.useProgram(lit.p); var u = lit.u; gl.uniformMatrix4fv(u("vp"), false, vp); gl.uniform3f(u("at"), L.x, L.y, L.z); gl.uniform2f(u("turn"), c, s); gl.uniform3fv(u("eye"), f.cam.eye); gl.uniform3fv(u("sunDir"), S); gl.uniform3fv(u("sun"), num().sun); gl.uniform3fv(u("hazeCol"), num().haze[0]); gl.uniform3f(u("par"), num().ev * gain * (nt ? 1.7 : 1), num().haze[1], num().haze[2]); gl.uniform3fv(u("tintLo"), num().tint[1]); gl.uniform3fv(u("tintHi"), num().tint[0]); gl.uniform3fv(u("cube"), cubes(L.x, L.y)); gl.uniform3fv(u("on"), on); gl.uniform1f(u("night"), nt ? 1 : 0);
       gl.bindVertexArray(pole.va); gl.drawArrays(gl.TRIANGLES, 0, count);
       var q = on.indexOf(1), z = L.z + TOP + H - .27 - q * .36; g.push([L.x - .3 * s, L.y - .3 * c, z, nt ? 3.4 : 2.2, LENS[q][0], LENS[q][1], LENS[q][2], nt ? .75 : .5]);
     }
-    if (g.length){ gl.useProgram(glow.p); gl.uniformMatrix4fv(glow.u("vp"), false, vp); gl.uniform1f(glow.u("px"), canvas.height / 2 / Math.tan(f.cam.fov * Math.PI / 360)); gl.bindVertexArray(dots.va); gl.bindBuffer(gl.ARRAY_BUFFER, dots.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([].concat.apply([], g)), gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, g.length); gl.depthMask(true); gl.disable(gl.BLEND); }
+    /* flat arrows on the road, in one plain colour. The street hides what is behind something: f.marks = [{rgb, tri:[x, y, z, ...]}] */
+    (f.marks || []).forEach(function(m){ gl.useProgram(plain.p); gl.uniformMatrix4fv(plain.u("vp"), false, vp); gl.uniform3fv(plain.u("rgb"), m.rgb); gl.bindVertexArray(quads.va); gl.bindBuffer(gl.ARRAY_BUFFER, quads.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.tri), gl.DYNAMIC_DRAW); gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4); gl.drawArrays(gl.TRIANGLES, 0, m.tri.length / 3); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); });
+    if (g.length){ gl.useProgram(glow.p); gl.uniformMatrix4fv(glow.u("vp"), false, vp); gl.uniform1f(glow.u("px"), cv.height / 2 / Math.tan(f.cam.fov * Math.PI / 360)); gl.bindVertexArray(dots.va); gl.bindBuffer(gl.ARRAY_BUFFER, dots.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([].concat.apply([], g)), gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, g.length); gl.depthMask(true); gl.disable(gl.BLEND); }
     gl.bindVertexArray(null);
   };
 }
 
 /* ---- the camera as numbers, the same as in draw.js: also used to put a sign at a place in the street ---- */
-function matrix(cam){
+function matrix(cam, k){   /* k: height / width, when it is not the street behind the app */
   var on = state === "live", W = (on ? canvas.width : box.clientWidth) || innerWidth, H = (on ? canvas.height : box.clientHeight) || innerHeight, f = 1 / Math.tan(cam.fov * Math.PI / 360), n = .3, r = 1600, sub = function(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }, norm = function(a){ var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = function(a, b){ return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }, dot = function(a, b){ return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
-  var a = [f * H / W, 0, 0, 0, 0, f, 0, 0, 2 * (cam.side || 0), -2 * (cam.shift || 0), -(r + n) / (r - n), -1, 0, 0, -2 * r * n / (r - n), 0], z = norm(sub(cam.eye, cam.at)), x = norm(cross([0, 0, 1], z)), y = cross(z, x), b = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, cam.eye), -dot(y, cam.eye), -dot(z, cam.eye), 1], o = new Float32Array(16);
+  var a = [f * (k || H / W), 0, 0, 0, 0, f, 0, 0, 2 * (cam.side || 0), -2 * (cam.shift || 0), -(r + n) / (r - n), -1, 0, 0, -2 * r * n / (r - n), 0], z = norm(sub(cam.eye, cam.at)), x = norm(cross([0, 0, 1], z)), y = cross(z, x), b = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, cam.eye), -dot(y, cam.eye), -dot(z, cam.eye), 1], o = new Float32Array(16);
   for (var c = 0; c < 4; c++) for (var i = 0; i < 4; i++) o[c * 4 + i] = a[i] * b[c * 4] + a[4 + i] * b[c * 4 + 1] + a[8 + i] * b[c * 4 + 2] + a[12 + i] * b[c * 4 + 3]; return o;
 }
 /* where a place in the street is on the screen: [x, y, metres away], in CSS pixels */
 function project(cam, p){ var m = matrix(cam), w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(1 + (m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w) * box.clientWidth / 2, (1 - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w) * box.clientHeight / 2, w]; }
 
 /* ---- draw, but only when it is asked for ---- */
+/* one picture of a frame, as a canvas of its own. d draws it, x adds arrows and lights, cv is the canvas they draw on */
+var LONGER = {night:1.7, evening:1.55};   /* a question picture is exposed longer in the dark: everybody in it has to be seen */
+function shoot(d, x, cv, f, w, h, light){ var ev = light.ev; cv.width = w; cv.height = h; light.ev = ev * (LONGER[mood] || 1); try{ d.draw(f.cam, f.things, f.clock || 0); x(f, matrix(f.cam, h / w)); } finally { light.ev = ev; } var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(cv, 0, 0); return c; }
+function snap(f, w, h){ if (!draw || state !== "live") return null; var c = shoot(draw, extra, canvas, f, w, h, numbers); paint(); return c; }
 var asked = false, loop = null, last = 0, off = false;
 function size(){ var d = Math.min(2, window.devicePixelRatio || 1) * quality, w = Math.max(1, Math.round(box.clientWidth * d)), h = Math.max(1, Math.round(box.clientHeight * d)); if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; } }
 function paint(){
@@ -127,7 +134,7 @@ function load(){
   if (state !== "wait") return; if (!capable()) return fallback(); state = "loading";
   Promise.all([json("shared.json"), packed("street.bin.gz"), packed("live.bin.gz"), image("surfaces.webp"), moodFiles(mood)]).then(function(q){
     draw = window.KlaarDraw(canvas, {shared:q[0], street:q[1], live:q[2], surfaces:q[3]}); if (!draw) return fallback();
-    extra = Extra(draw.gl); numbers = q[4].numbers; draw.setMood(q[4]); state = "live"; paint(); keep(["shared.json", "street.bin.gz", "live.bin.gz", "surfaces.webp"].concat(ofMood(mood))); waiting.splice(0).forEach(function(f){ f(); });
+    extra = Extra(draw.gl, canvas, function(){ return numbers; }); numbers = q[4].numbers; draw.setMood(q[4]); state = "live"; paint(); keep(["shared.json", "street.bin.gz", "live.bin.gz", "surfaces.webp"].concat(ofMood(mood))); waiting.splice(0).forEach(function(f){ f(); });
   }).catch(function(e){ console.warn("street: " + (e && e.message)); fallback(); });
 }
 /* a picture made in advance: the first thing you see, and all there is without WebGL */
@@ -151,7 +158,7 @@ function crossing(cam, o){
   o = o || {}; var y = o.y == null ? WAIT : o.y;
   return {cam:cam, clock:o.clock || 0, light:Object.assign({}, LIGHT, {on:o.on || "red"}), paint:CROSSING, things:[you(1.6, y, 0, {brake:o.brake !== false}), car(-1.7, 26, Math.PI, 1), car(-1.7, -8, Math.PI, 0), car(1.65, 70, 0, 4), tram(-5.6, -28, 1), bike(6.1, -44, 0, -44, 1)].concat(o.more || [])};
 }
-var API = window.KLAAR_STREET = {load:load, moods:MOODS, names:NAME, drawn:0, mood:function(){ return mood; }, picked:function(){ return picked; }, setMood:setMood, state:function(){ return state; }, live:function(){ return state === "live"; },
+var API = window.KLAAR_STREET = {snap:snap, shoot:shoot, Extra:Extra, capable:capable, load:load, moods:MOODS, names:NAME, drawn:0, mood:function(){ return mood; }, picked:function(){ return picked; }, setMood:setMood, state:function(){ return state; }, live:function(){ return state === "live"; },
   /* f: what to draw (or a function that says so). name: the picture that stands in for it */
   show:function(f, name){ off = false; loop = null; box.hidden = false; frame = f; picture(name || "today"); need(); }, off:function(){ off = true; loop = null; box.hidden = true; }, need:need, play:play, stop:function(){ loop = null; }, now:paint,
   whenReady:function(f){ if (state === "live" || state === "still") f(); else waiting.push(f); }, picture:picture, still:function(name){ return STILLS + name + "-" + mood + ".webp"; },

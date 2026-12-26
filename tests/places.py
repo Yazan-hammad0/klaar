@@ -220,7 +220,7 @@ def main():
     names = json.loads("[" + (PLACES / "place.js").read_text().split("names:[")[1].split("]")[0] + "]")
     check(names and set(names) == {f.parent.name for f in PLACES.glob("*/place.json")}, "place.js does not list the places that are built")
     streets = {n: street(n, files(n)) for n in names}
-    with Browser() as b:
+    with Browser(webgl=True) as b:
         for n in names:
             phone(b, n, streets[n]); b.close_pages()
         small(b, names)

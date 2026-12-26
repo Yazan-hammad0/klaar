@@ -206,6 +206,10 @@ html.shell body.in-test main > section{min-height:var(--app-h)}
 body.in-test main{padding-top:env(safe-area-inset-top,0px)}
 .in-test .visual.mpv svg.mp{max-width:max(200px,27svh)}
 .in-test .visual{margin-bottom:10px}
+/* the situation of a question in the street (js/scene.js) */
+.visual.mpv svg.mp.st{max-width:none;width:100%;aspect-ratio:4/3;border-radius:3px}
+.in-test .visual.mpv svg.mp.st{max-width:none}
+.st-bg{fill:#0E141B}.st .mp-bdg circle{stroke-width:2.5}.st .mp-bdg text{font-size:16px}
 .gd-two .btn.btn{margin-top:0}
 /* the main button of the result is always in sight, just above the tabs */
 .unit-done.res .fb-actions .btn.pop{position:sticky;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 8px);box-shadow:0 10px 0 #0E141B,0 -8px 0 #0E141B}
