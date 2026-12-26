@@ -93,6 +93,16 @@ class Browser:
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         self.url = f"http://127.0.0.1:{self.httpd.server_port}/"
         self.profile = tempfile.mkdtemp(prefix="klaar-test-")
+        return self._launch()
+
+    def restart(self, kill=False):
+        """The whole browser is closed and opened again, with the same saved data. kill: the phone stops it without warning."""
+        self.proc.kill() if kill else self.proc.terminate()
+        self.proc.wait(timeout=20)
+        (Path(self.profile) / "DevToolsActivePort").unlink(missing_ok=True)
+        return self._launch()
+
+    def _launch(self):
         self.proc = subprocess.Popen(
             [CHROME, "--headless=new", "--remote-debugging-port=0", "--no-first-run",
              "--no-default-browser-check", "--disable-background-networking",

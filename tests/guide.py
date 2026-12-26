@@ -4,6 +4,7 @@ The guided lesson (three rides: watch, try, test; its traffic is in tests/ride.p
  - lesson: hold to drive or drive for me, the world stops, a mistake, back one rule; the main button never moves
  - rides: all three rides to the end, with wrong and right choices. What you miss in Try comes back, Test says nothing until the end; your place is kept
  - result: the traffic light, a question card leads back to exactly its rule, a mock exam has no street
+ - closed: the place in a ride survives closing the tab, closing the browser, and a browser that is stopped
  - saved: progress saved by the live version (tests/data/live-progress.json, made with version b221c196fe) opens unchanged
  - still: when nothing moves nothing is drawn, a mock exam shows no street, and the street starts without internet
  - big: with letters twice as large the main button can still be reached
@@ -341,6 +342,29 @@ def kept(b):
     print("saved: progress of the live version is all there")
 
 
+def closed(b):
+    """The tab is closed, the browser is closed, the browser is stopped by the phone: the street you were in and your answers are there again."""
+    def back(p):
+        p.open("?still")
+        tap(p, "#v-home [data-act=plan-go]")
+        p.wait("!!document.querySelector('.gd h1')")
+        return {k: v for k, v in saved(p)["ride"]["now"].items() if v}
+    p = start(b, still=True)
+    tap(p, "[data-ride=try]")
+    phase(p, "stop")
+    choose(p); go(p); phase(p, "stop")
+    want = {k: v for k, v in saved(p)["ride"]["now"].items() if v}
+    check(want["i"] >= 1 and len(want["ans"]) == 1, f"nothing to keep: {want}")
+    b.close_pages()
+    got = back(b.page())
+    check(got == want, f"the tab was closed: your place is lost: {got} / {want}")
+    for kill in (False, True):
+        time.sleep(6)      # the browser writes to disk every few seconds
+        b.restart(kill)
+        check(back(b.page()) == want, f"the browser was {'stopped' if kill else 'closed'}: your place is lost")
+    print("closed: tab closed, browser closed, browser stopped: the place in the ride is kept")
+
+
 def offline(b):
     p = small(b.page(storage=state()))
     p.open()
@@ -381,7 +405,7 @@ LIVE_PARTS = ("lesson", "result", "offline")
 
 
 def main():
-    want = sys.argv[1:] or ["rides", "kept", "big", "lesson", "result", "offline"]
+    want = sys.argv[1:] or ["rides", "kept", "closed", "big", "lesson", "result", "offline"]
 
     def one(name):
         try:

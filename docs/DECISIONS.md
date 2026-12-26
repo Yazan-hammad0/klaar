@@ -5,6 +5,9 @@ Newest first.
 ## One lesson is three rides (26 December 2026)
 The founder played the first drive: useful, but too easy, and it stopped all the time. **Watch, Try and Test are now three whole rides**, not three beats per rule. In Try and Test you have to see for yourself what matters. **The test ride decides the light**; the ten question cards stay in Practice. It is Klaar's own test and says so: the CBR exam has no driving. The pattern for every lesson is in [LOOK-APP.md](LOOK-APP.md#the-guided-lesson-three-rides).
 
+## Where progress is kept (26 December 2026)
+The founder closed a tab in Chrome on his iPhone and his progress was gone. That was the private preview page: there the app runs in a frame of another website. By WebKit's published rules (all iPhone browsers that use WebKit), saved data in such a frame is kept apart per website and is temporary. The real app is a website of its own. `tests/guide.py closed` shows, in desktop Chrome, that a ride goes on where it was after the tab is closed, the browser is closed and the browser is stopped. Not shown: the same on a real iPhone. What can still remove progress in the real app: a private tab, clearing website data, and by WebKit's rules seven days of using the browser without opening Klaar. An app on the home screen is exempt from that last rule. Accounts, a later job, are the full answer.
+
 ## Change only what changes (26 December 2026)
 Every tap rebuilt the whole screen, and it jumped. Now the street, the bars and the main button stay where they are, and only the words change, with a short fade. A drive never starts in the middle of other questions.
 
