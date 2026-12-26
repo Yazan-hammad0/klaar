@@ -217,7 +217,8 @@ def rides(b):
         check(p.js("document.querySelector('.gd-hint').hidden"), "try: the rule is shown before it is asked for")
         if n == 0:
             tap(p, "[data-act=gd-hint]")
-            check(len(text(p, ".gd-hint")) > 40, "try: no hint")
+            names = p.js("(function(){ var G = KLAAR_GUIDE_LESSON, m = G.state().b.m; return [m.rule].concat(m.also || []).map(function(r){ return G.NAMES[r]; }); })()")
+            check(names and all(n in text(p, ".gd-hint") for n in names), f"try: the hint does not name {names}: {text(p, '.gd-hint')!r}")
         right = n not in (1, 2)
         choose(p, right)
         said = text(p, ".gd-panel")
